@@ -14,11 +14,13 @@ export type Grade = 'A' | 'B' | 'C';
 /** Pointer back to a row in the evidence spreadsheet or a baseline source. */
 export type SourceId = string;
 
-/** A relative risk with its reported 95% interval. */
+/** A relative risk with its reported interval (95% unless ciLevel says otherwise). */
 export interface RelativeRisk {
   rr: number;
   low: number;
   high: number;
+  /** Interval level in percent as reported by the paper. Default 95. */
+  ciLevel?: number;
   sourceId: SourceId;
 }
 
@@ -83,8 +85,11 @@ export interface PrevalenceBand {
  */
 export interface RiskRow {
   level: string;
+  /** Cause group id, or '*' for an all-cause relative risk applied to every cause. */
   cause: string;
   ages?: AgeRange;
+  /** Restricts the row to one sex; rows without one apply to both. */
+  sex?: Sex;
   risk: RelativeRisk;
 }
 
@@ -117,7 +122,7 @@ export interface Factor {
   /** Quiz chapter the factor belongs to, used for colors in the app. */
   chapter: string;
   grade: Grade;
-  /** Ordered list of exposure levels. The first is the reference level. */
+  /** Ordered list of exposure levels, low to high exposure. Levels without a risk row have RR 1. */
   levels: string[];
   risks: RiskRow[];
   prevalence: PrevalenceBand[];

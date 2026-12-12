@@ -202,3 +202,25 @@ describe('VO2max', () => {
     expect(c.sd).toBeLessThan(1.5);
   });
 });
+
+describe('evidence row options', () => {
+  const allCause: Factor = {
+    id: 'bmiTest',
+    chapter: 'you',
+    grade: 'A',
+    levels: ['normal', 'high'],
+    risks: [{ level: 'high', cause: '*', sex: 'male', risk: { rr: 1.5, low: 1.4, high: 1.6, ciLevel: 99, sourceId: 'x' } }],
+    prevalence: [{ ages: { min: 0, max: 110 }, sex: 'male', shares: { normal: 0.5, high: 0.5 }, sourceId: 'p' }],
+  };
+  const b2: EvidenceBundle = { version: 't2', causes: bundle.causes, factors: [allCause] };
+  it('applies an all-cause row to every cause and leaves cause shares unchanged', () => {
+    const r = simulate(prepare(b2, constantBaseline(0.02), base({ bmiTest: { kind: 'level', level: 'high' } }), opts), opts.runs);
+    const heart = r.causes.find((c) => c.cause === 'heart')!.share.p50;
+    expect(heart).toBeCloseTo(0.5, 2);
+    expect(r.lifeExpectancy.p50).toBeLessThan(tableLifeExpectancy(Array(AGES).fill(0.02), 40));
+  });
+  it('rejects an interval level it does not know', () => {
+    const bad: EvidenceBundle = { ...b2, factors: [{ ...allCause, risks: [{ ...allCause.risks[0]!, risk: { rr: 1.5, low: 1.4, high: 1.6, ciLevel: 80, sourceId: 'x' } }] }] };
+    expect(() => simulate(prepare(bad, constantBaseline(0.02), base({ bmiTest: { kind: 'level', level: 'high' } }), opts), 10)).toThrow();
+  });
+});

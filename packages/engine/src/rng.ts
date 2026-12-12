@@ -57,9 +57,13 @@ export function createRng(seed: number): Rng {
   return { next, normal };
 }
 
-/** Standard deviation of ln RR implied by a reported 95% interval. */
-export function logSd(low: number, high: number): number {
-  return (Math.log(high) - Math.log(low)) / (2 * 1.96);
+const Z_BY_LEVEL: Record<number, number> = { 90: 1.6448536, 95: 1.959964, 99: 2.5758293 };
+
+/** Standard deviation of ln RR implied by a reported interval (95% unless stated). */
+export function logSd(low: number, high: number, ciLevel = 95): number {
+  const z = Z_BY_LEVEL[ciLevel];
+  if (z === undefined) throw new Error(`Unsupported interval level ${ciLevel}`);
+  return (Math.log(high) - Math.log(low)) / (2 * z);
 }
 
 /** Pick a key from a weight map using a uniform draw u in [0, 1). */

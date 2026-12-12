@@ -117,10 +117,13 @@ function prevalenceFor(factor: Factor, sex: Profile['sex'], age: number): Preval
   return band;
 }
 
-function rowsAt(factor: Factor, causeId: string, age: number): Map<string, RiskRow> {
+const appliesTo = (row: RiskRow, causeId: string, sex: Profile['sex']): boolean =>
+  (row.cause === causeId || row.cause === '*') && (row.sex === undefined || row.sex === sex);
+
+function rowsAt(factor: Factor, causeId: string, age: number, sex: Profile['sex']): Map<string, RiskRow> {
   const rows = new Map<string, RiskRow>();
   for (const row of factor.risks) {
-    if (row.cause === causeId && inRange(age, row.ages)) {
+    if (appliesTo(row, causeId, sex) && inRange(age, row.ages)) {
       if (rows.has(row.level)) {
         throw new Error(`Factor ${factor.id} has two risk rows for ${row.level}, ${causeId}, age ${age}`);
       }
@@ -180,12 +183,12 @@ export function prepare(
     }
     const causes: FactorCause[] = [];
     causeIds.forEach((causeId, causeIndex) => {
-      if (!factor.risks.some((r) => r.cause === causeId)) return;
+      if (!factor.risks.some((r) => appliesTo(r, causeId, profile.sex))) return;
       const segments: Segment[] = [];
       let lastKey = '';
       for (let x = age; x <= maxAge; x++) {
         const prev = prevalenceFor(factor, profile.sex, x);
-        const rows = rowsAt(factor, causeId, x);
+        const rows = rowsAt(factor, causeId, x, profile.sex);
         const key = segmentKey(rows, prev);
         const last = segments[segments.length - 1];
         if (last && key === lastKey) {
@@ -281,7 +284,7 @@ export function runOnce(
     for (const fc of pf.causes) {
       const z = normals[fc.drawIndex] as number;
       const logRR = (row: RiskRow | undefined): number =>
-        row ? (Math.log(row.risk.rr) + z * logSd(row.risk.low, row.risk.high)) * pf.mediationScale : 0;
+        row ? (Math.log(row.risk.rr) + z * logSd(row.risk.low, row.risk.high, row.risk.ciLevel)) * pf.mediationScale : 0;
       for (const seg of fc.segments) {
         let logBar = 0;
         let sum = 0;
