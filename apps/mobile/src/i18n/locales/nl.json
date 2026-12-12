@@ -29,7 +29,8 @@
       "consentHelp": "Je kunt dit intrekken in Instellingen. Dan worden je antwoorden gewist.",
       "start": "Start de quiz",
       "privacyLink": "Privacybeleid",
-      "termsLink": "Gebruiksvoorwaarden"
+      "termsLink": "Gebruiksvoorwaarden",
+      "restore": "Ik heb een back-upbestand"
     }
   },
   "quiz": {
@@ -232,7 +233,8 @@
     "span": "{low} tot {high}",
     "atLeast": "{value} of meer",
     "under": "onder {value}",
-    "average": "het gemiddelde in je land"
+    "average": "het gemiddelde in je land",
+    "locale": "nl-NL"
   },
   "factors": {
     "smoking": {
@@ -348,7 +350,10 @@
     "averageShare": "Gemiddeld persoon: {value}%",
     "whatIf": "Probeer veranderingen uit",
     "methodology": "Zo werkt het model",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "years": "jaar",
+    "seeAllChanges": "Bekijk alle {count} veranderingen",
+    "seeAllCauses": "Bekijk alle {count} oorzaken"
   },
   "sources": {
     "title": "Bronnen",
@@ -394,7 +399,15 @@
       "rate": "{rate} doden per miljard km",
       "interval": "Bereik {low} tot {high}, door de grootte van het aantal doden.",
       "only": "Dit verandert alleen het risico om in het verkeer te overlijden."
-    }
+    },
+    "trackingTitle": "Hoe check-ins meetellen",
+    "tracking1": "Elke check-in telt mee in een gemiddelde over 30 dagen.",
+    "tracking2": "Na 7 dagen check-ins vervangt dat gemiddelde je antwoord uit de vragenlijst.",
+    "tracking3": "Roken telt als gestopt na 30 rookvrije dagen op rij.",
+    "tracking4": "Gewicht telt mee vanaf je eerste weging in de laatste 30 dagen.",
+    "tracking5": "Beweegminuten tellen als matige inspanning, 4 MET per minuut, zoals IPAQ ze telt.",
+    "tracking6": "Gewonnen jaren vergelijken check-ins met de vragenlijst op dezelfde {runs} runs.",
+    "tracking7": "Dagdoelen komen uit het doel dat de studies per gewoonte steunen."
   },
   "charts": {
     "survivalLabel": "Kans om in leven te zijn per leeftijd. Tik op een leeftijd om af te lezen.",
@@ -439,7 +452,7 @@
     "retake": "Doe de vragenlijst opnieuw",
     "export": "Exporteer mijn gegevens",
     "exportTitle": "Vitalic-gegevensexport",
-    "exportHelp": "Deelt een leesbaar bestand met je antwoorden en toestemmingen.",
+    "exportHelp": "Deelt een leesbaar bestand met je antwoorden, check-ins en toestemming.",
     "consent": "Toestemming",
     "consentAge": "Leeftijdscheck, versie {version}, gegeven {at}",
     "consentHealth": "Toestemming gezondheidsantwoorden, versie {version}, gegeven {at}",
@@ -448,7 +461,11 @@
     "deleteYes": "Wis alles",
     "deleteNo": "Bewaar mijn gegevens",
     "delete": "Trek toestemming in en wis alle gegevens",
-    "legal": "Juridisch"
+    "legal": "Juridisch",
+    "reminders": "Herinneringen",
+    "remindersHelp": "Tijden voor check-in, tot rust komen en bewegen.",
+    "backup": "Back-up en herstel",
+    "backupHelp": "Een versleuteld bestand om je gegevens naar een nieuwe telefoon te zetten."
   },
   "legal": {
     "disclaimerTitle": "Medische disclaimer",
@@ -510,5 +527,178 @@
     "download": "Afbeelding downloaden",
     "noLever": "Maak de quiz af om een kaart te krijgen.",
     "open": "Deel mijn belangrijkste verandering"
+  },
+  "tabs": {
+    "home": "Vandaag",
+    "results": "Schatting",
+    "improve": "Verbeteren",
+    "causes": "Oorzaken",
+    "progress": "Voortgang"
+  },
+  "habits": {
+    "sleep": {
+      "name": "Slaap",
+      "prompt": "Uren geslapen afgelopen nacht",
+      "unit": "uur"
+    },
+    "activity": {
+      "name": "Bewegen",
+      "prompt": "Minuten vandaag. Tel zware inspanning dubbel.",
+      "unit": "minuten"
+    },
+    "fruitVeg": {
+      "name": "Groente en fruit",
+      "prompt": "Porties vandaag, elk ongeveer een handvol",
+      "unit": "porties"
+    },
+    "alcohol": {
+      "name": "Alcohol",
+      "prompt": "Glazen vandaag, elk 10 gram alcohol",
+      "unit": "glazen"
+    },
+    "smokeFree": {
+      "name": "Rookvrij",
+      "prompt": "Ben je vandaag rookvrij gebleven?",
+      "yes": "Rookvrij",
+      "no": "Ik heb gerookt"
+    },
+    "weight": {
+      "name": "Gewicht",
+      "prompt": "Weeg jezelf wanneer je wilt",
+      "kg": "kg",
+      "lb": "lb"
+    }
+  },
+  "home": {
+    "morning": "Goedemorgen",
+    "afternoon": "Goedemiddag",
+    "evening": "Goedenavond",
+    "settings": "Instellingen",
+    "years": "jaar",
+    "gained": "Jaren gewonnen sinds je begon",
+    "gainedRange": "Bandbreedte {low} tot {high}",
+    "noGainYet": "Na 7 dagen bewegen je check-ins dit getal.",
+    "checked": "{done} van {total} gedaan vandaag",
+    "streak": "{count} dagen op rij",
+    "streakNone": "Begin vandaag een reeks",
+    "todayTitle": "Check-ins van vandaag",
+    "counts": "Telt mee in je schatting",
+    "needs": "{days} van {min} dagen ingevuld voordat het meetelt",
+    "smokeNeeds": "{days} van {min} rookvrije dagen op rij",
+    "weightNeeds": "Telt mee vanaf je eerste weging",
+    "log": "Vul {value} in",
+    "undo": "Haal deze check-in weg",
+    "estimateTitle": "Je schatting nu",
+    "vsQuiz": "{value} jaar sinds de vragenlijst",
+    "topTitle": "Je grootste verandering",
+    "remindersTitle": "Herinneringen",
+    "remindersOff": "Geen ingesteld",
+    "remindersOn": "Volgende om {time}",
+    "backupTitle": "Back-up",
+    "backupNever": "Nog geen back-up",
+    "backupLast": "Laatste op {date}"
+  },
+  "improve": {
+    "title": "Wat je kunt verbeteren",
+    "sub": "Gerangschikt op de jaren die ze opleveren voor mensen zoals jij.",
+    "first": "Grootste verandering",
+    "years": "Jaren erbij, bandbreedte {p10} tot {p90}",
+    "track": "Houd het bij op Vandaag",
+    "noChangeTitle": "Geen verandering voorgesteld",
+    "noChangeBody": "Je haalt het doel, of de studies steunen geen verandering.",
+    "unsureTitle": "Beantwoord met weet ik niet",
+    "unsureBody": "Beantwoord deze om te zien wat een verandering oplevert.",
+    "outsideTitle": "Gevraagd, maar niet in je schatting",
+    "outsideBody": "Stemming, vapen en cannabis. Lees waarom het bewijs te zwak is."
+  },
+  "progress": {
+    "title": "Voortgang",
+    "week": "Week",
+    "month": "Maand",
+    "streakNow": "Dagen op rij met elke check-in",
+    "streakBest": "Je langste reeks",
+    "gainTitle": "Jaren gewonnen",
+    "estimateTitle": "Schatting door de tijd",
+    "onePoint": "Elke dag dat je de app opent komt er een punt bij.",
+    "tapPoint": "Tik op een punt om de check-ins erachter te zien.",
+    "pointTitle": "{date}",
+    "pointGain": "Jaren gewonnen {value}, bandbreedte {low} tot {high}",
+    "pointEstimate": "Schatting ~{value}",
+    "basisCounts": "{habit}: {days} dagen, gemiddeld {value}",
+    "basisQuiz": "{habit}: antwoord uit de vragenlijst, {days} dagen ingevuld",
+    "notLogged": "niet ingevuld",
+    "onTarget": "{met} van {total} ingevulde dagen op doel",
+    "weighIns": "{count} wegingen",
+    "average": "Gemiddelde over 30 dagen {value}, uit {days} dagen",
+    "legendMet": "Op doel",
+    "legendLogged": "Ingevuld",
+    "legendNone": "Niet ingevuld",
+    "tapDay": "Tik op een dag om die in te vullen of te wijzigen."
+  },
+  "day": {
+    "today": "Vandaag",
+    "past": "Vul een eerdere dag in",
+    "invalid": "Dagen in de toekomst kun je niet invullen."
+  },
+  "reminders": {
+    "title": "Herinneringen",
+    "intro": "Herinneringen blijven op deze telefoon en werken offline.",
+    "channel": "Herinneringen",
+    "time": "Tijd",
+    "bedtime": "Bedtijd",
+    "web": "Herinneringen werken in de app op je telefoon.",
+    "denied": "Meldingen staan uit voor Vitalic. Zet ze aan in de instellingen van je telefoon.",
+    "openSettings": "Open de instellingen van je telefoon",
+    "checkIn": {
+      "name": "Dagelijkse check-in",
+      "help": "Een seintje om vandaag in te vullen.",
+      "title": "Tijd voor je check-in",
+      "body": "Vul je slaap, bewegen en eten van vandaag in. Het kost seconden."
+    },
+    "windDown": {
+      "name": "Tot rust komen",
+      "help": "Stel je bedtijd in; de herinnering komt ervoor.",
+      "title": "Tijd om tot rust te komen",
+      "body": "Over een uur is het bedtijd.",
+      "at": "Herinnering om {time}, {minutes} minuten voor bedtijd"
+    },
+    "move": {
+      "name": "Bewegen",
+      "help": "Een dagelijks seintje om te bewegen.",
+      "title": "Tijd om te bewegen",
+      "body": "Stevig wandelen telt mee voor je 150 minuten deze week."
+    }
+  },
+  "backup": {
+    "title": "Back-up en herstel",
+    "intro1": "Je gegevens staan alleen op deze telefoon.",
+    "intro2": "Een back-up is één versleuteld bestand dat je zelf bewaart.",
+    "intro3": "Bewaar het in Bestanden, een clouddrive of op een computer.",
+    "codeTitle": "Je herstelcode",
+    "codeHelp": "Met deze code open je je back-ups. Schrijf hem op en bewaar hem goed.",
+    "codeWarn": "Zonder code kan niemand het bestand openen, wij ook niet.",
+    "make": "Maak een back-upbestand",
+    "shareTitle": "Vitalic back-up",
+    "working": "Bezig",
+    "last": "Laatste back-up {date}",
+    "never": "Nog geen back-up",
+    "restoreTitle": "Herstel uit een back-up",
+    "restoreHelp": "Dit vervangt alles op deze telefoon door de back-up.",
+    "pick": "Kies het back-upbestand",
+    "pickAgain": "Kies een ander bestand",
+    "picked": "Bestand gekozen. Typ nu de herstelcode.",
+    "codeInput": "Herstelcode",
+    "restore": "Herstel",
+    "notBackup": "Dit bestand is geen Vitalic-back-up.",
+    "wrongCode": "Deze code opent het bestand niet. Controleer hem en probeer opnieuw.",
+    "startFresh": "Begin liever opnieuw met de vragenlijst"
+  },
+  "causesPage": {
+    "title": "Doodsoorzaken",
+    "sub": "Levenslange kans voor mensen met jouw antwoorden.",
+    "mixTitle": "Hoe sterfgevallen verdeeld zijn",
+    "lowers": "Veranderingen die het verlagen",
+    "noLevers": "Geen van je veranderingen beweegt deze oorzaak veel.",
+    "whereFrom": "Waar dit getal vandaan komt"
   }
 }

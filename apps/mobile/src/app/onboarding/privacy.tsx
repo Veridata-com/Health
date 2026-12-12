@@ -9,7 +9,7 @@ const ITEMS: StringKey[] = ['onboarding.privacy.item1', 'onboarding.privacy.item
 
 export default function PrivacyScreen() {
   return (
-    <Screen footer={<Button label={t('common.continue')} color={chapterColors.you} onPress={() => router.push('/onboarding/consent')} />}>
+    <Screen chapter="you" corner="mind" footer={<Button label={t('common.continue')} gradient={[chapterColors.you, chapterColors.sleep]} onPress={() => router.push('/onboarding/consent')} />}>
       <Label variant="caption" color={colors.textTertiary}>
         {t('onboarding.progress', { step: 2, total: 3 })}
       </Label>

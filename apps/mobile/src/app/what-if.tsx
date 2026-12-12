@@ -60,7 +60,7 @@ export default function WhatIf() {
 
   if (!base || !result || !isCountry(answers.country)) {
     return (
-      <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+      <Screen chapter="movement" corner="you" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
         <Label variant="body">{t('results.missing')}</Label>
       </Screen>
     );
@@ -81,7 +81,7 @@ export default function WhatIf() {
       : t('whatIf.weight', { kg: num(kg), bmi: num(bmi ?? 0, 1) });
 
   return (
-    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen chapter="movement" corner="you" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
       <Label variant="title">{t('whatIf.title')}</Label>
       <Card>
         <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}`}>

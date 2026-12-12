@@ -16,6 +16,17 @@ export const MIGRATIONS: string[] = [
      key TEXT PRIMARY KEY,
      value TEXT NOT NULL
    );`,
+  `CREATE TABLE check_ins (
+     day TEXT NOT NULL,
+     habit TEXT NOT NULL,
+     value REAL NOT NULL,
+     at TEXT NOT NULL,
+     PRIMARY KEY (day, habit)
+   );`,
+  `CREATE TABLE snapshots (
+     day TEXT PRIMARY KEY,
+     json TEXT NOT NULL
+   );`,
 ];
 
 /** Bump when the consent wording changes, so users are asked again. */

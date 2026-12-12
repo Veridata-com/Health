@@ -2,11 +2,14 @@
  * The web version stores nothing: no cookies, no local storage, no server.
  * Records live in memory and are gone when the tab closes.
  */
-import type { ConsentRecord, Store } from './types';
+import type { CheckIn } from '../tracking/habits';
+import type { ConsentRecord, SettingKey, Snapshot, Store } from './types';
 
 let records: ConsentRecord[] = [];
 let saved: Record<string, number | string> | null = null;
-let settings: Record<string, string> = {};
+let settings: Partial<Record<SettingKey, string>> = {};
+let checkIns: CheckIn[] = [];
+let snapshots: Snapshot[] = [];
 
 export const store: Store = {
   async recordConsent(record) {
@@ -30,7 +33,42 @@ export const store: Store = {
   async setSetting(key, value) {
     settings[key] = value;
   },
+  async saveCheckIn(c) {
+    checkIns = [...checkIns.filter((x) => !(x.day === c.day && x.habit === c.habit)), c].sort((a, b) => a.day.localeCompare(b.day));
+  },
+  async deleteCheckIn(day, habit) {
+    checkIns = checkIns.filter((x) => !(x.day === day && x.habit === habit));
+  },
+  async loadCheckIns() {
+    return [...checkIns];
+  },
+  async saveSnapshot(s) {
+    snapshots = [...snapshots.filter((x) => x.day !== s.day), s].sort((a, b) => a.day.localeCompare(b.day));
+  },
+  async loadSnapshots() {
+    return [...snapshots];
+  },
+  async exportAll() {
+    return {
+      format: 1,
+      exportedAt: new Date().toISOString(),
+      answers: saved ? { ...saved } : {},
+      consents: [...records],
+      settings: { ...settings },
+      checkIns: [...checkIns],
+      snapshots: [...snapshots],
+    };
+  },
+  async importAll(data) {
+    records = [...data.consents];
+    saved = { ...data.answers };
+    settings = { ...data.settings };
+    checkIns = [...data.checkIns];
+    snapshots = [...data.snapshots];
+  },
   async deleteEverything() {
+    checkIns = [];
+    snapshots = [];
     settings = {};
     records = [];
     saved = null;

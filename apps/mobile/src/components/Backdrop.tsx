@@ -13,26 +13,28 @@ import type { ChapterId } from '@/theme';
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 
-export function Backdrop({ chapter }: { chapter: ChapterId }) {
+export function Backdrop({ chapter, corner }: { chapter: ChapterId; corner?: ChapterId }) {
+  const cornerId = corner ?? nextChapter(chapter);
   const { width, height } = useWindowDimensions();
   const reduce = useReducedMotion();
   const fromTop = useSharedValue(rgb(chapterColors[chapter]));
   const toTop = useSharedValue(rgb(chapterColors[chapter]));
-  const fromCorner = useSharedValue(rgb(chapterColors[nextChapter(chapter)]));
-  const toCorner = useSharedValue(rgb(chapterColors[nextChapter(chapter)]));
+  const fromCorner = useSharedValue(rgb(chapterColors[cornerId]));
+  const toCorner = useSharedValue(rgb(chapterColors[cornerId]));
   const mix = useSharedValue(1);
-  const shown = useRef(chapter);
+  const shown = useRef(`${chapter}:${cornerId}`);
 
   useEffect(() => {
-    if (shown.current === chapter) return;
-    shown.current = chapter;
+    const key = `${chapter}:${cornerId}`;
+    if (shown.current === key) return;
+    shown.current = key;
     fromTop.value = toTop.value;
     fromCorner.value = toCorner.value;
     toTop.value = rgb(chapterColors[chapter]);
-    toCorner.value = rgb(chapterColors[nextChapter(chapter)]);
+    toCorner.value = rgb(chapterColors[cornerId]);
     mix.value = 0;
     mix.value = withTiming(1, { duration: reduce ? 0 : motion.sceneMs, easing: Easing.inOut(Easing.quad) });
-  }, [chapter, reduce, fromTop, toTop, fromCorner, toCorner, mix]);
+  }, [chapter, cornerId, reduce, fromTop, toTop, fromCorner, toCorner, mix]);
 
   const topColors = useDerivedValue(() => {
     const m = mix.value;

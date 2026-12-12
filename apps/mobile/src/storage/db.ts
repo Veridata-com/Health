@@ -8,7 +8,8 @@ import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
 import { excludeFromBackup } from '../../modules/backup-exclusion';
 import { MIGRATIONS } from './schema';
-import type { Store } from './types';
+import type { CheckIn, HabitId } from '../tracking/habits';
+import type { BackupData, SettingKey, Snapshot, Store } from './types';
 
 const DB_NAME = 'vitalic.db';
 const KEY_NAME = 'vitalic.db.key';
@@ -91,6 +92,59 @@ export const store: Store = {
   async setSetting(key, value) {
     const db = await open();
     await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [key, value]);
+  },
+  async saveCheckIn(c) {
+    const db = await open();
+    await db.runAsync('INSERT OR REPLACE INTO check_ins (day, habit, value, at) VALUES (?, ?, ?, ?)', [c.day, c.habit, c.value, c.at]);
+  },
+  async deleteCheckIn(day, habit) {
+    const db = await open();
+    await db.runAsync('DELETE FROM check_ins WHERE day = ? AND habit = ?', [day, habit]);
+  },
+  async loadCheckIns() {
+    const db = await open();
+    const rows = await db.getAllAsync<{ day: string; habit: string; value: number; at: string }>('SELECT day, habit, value, at FROM check_ins ORDER BY day');
+    return rows.map((r) => ({ day: r.day, habit: r.habit as HabitId, value: r.value, at: r.at }));
+  },
+  async saveSnapshot(snapshot) {
+    const db = await open();
+    await db.runAsync('INSERT OR REPLACE INTO snapshots (day, json) VALUES (?, ?)', [snapshot.day, JSON.stringify(snapshot)]);
+  },
+  async loadSnapshots() {
+    const db = await open();
+    const rows = await db.getAllAsync<{ json: string }>('SELECT json FROM snapshots ORDER BY day');
+    return rows.map((r) => JSON.parse(r.json) as Snapshot);
+  },
+  async exportAll() {
+    const db = await open();
+    const settingRows = await db.getAllAsync<{ key: string; value: string }>('SELECT key, value FROM settings');
+    const data: BackupData = {
+      format: 1,
+      exportedAt: new Date().toISOString(),
+      answers: (await this.loadAnswers()) ?? {},
+      consents: await this.consentHistory(),
+      settings: Object.fromEntries(settingRows.map((r) => [r.key, r.value])) as BackupData['settings'],
+      checkIns: await this.loadCheckIns(),
+      snapshots: await this.loadSnapshots(),
+    };
+    return data;
+  },
+  async importAll(data) {
+    const db = await open();
+    await db.withTransactionAsync(async () => {
+      for (const table of ['consent', 'answers', 'settings', 'check_ins', 'snapshots']) await db.execAsync(`DELETE FROM ${table};`);
+      for (const c of data.consents) {
+        await db.runAsync('INSERT INTO consent (kind, version, granted, at) VALUES (?, ?, ?, ?)', [c.kind, c.version, c.granted ? 1 : 0, c.at]);
+      }
+      await db.runAsync('INSERT INTO answers (id, json, updated_at) VALUES (1, ?, ?)', [JSON.stringify(data.answers), data.exportedAt]);
+      for (const [key, value] of Object.entries(data.settings) as [SettingKey, string][]) {
+        await db.runAsync('INSERT INTO settings (key, value) VALUES (?, ?)', [key, value]);
+      }
+      for (const c of data.checkIns as CheckIn[]) {
+        await db.runAsync('INSERT INTO check_ins (day, habit, value, at) VALUES (?, ?, ?, ?)', [c.day, c.habit, c.value, c.at]);
+      }
+      for (const s of data.snapshots) await db.runAsync('INSERT INTO snapshots (day, json) VALUES (?, ?)', [s.day, JSON.stringify(s)]);
+    });
   },
   async deleteEverything() {
     const db = await open();

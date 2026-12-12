@@ -14,6 +14,8 @@ interface QuizState {
   reset: () => void;
   /** Forgets answers in memory only, after the store was wiped. */
   forget: () => void;
+  /** Reads the answers again from the store, after a restore. */
+  reload: () => Promise<void>;
 }
 
 const Ctx = createContext<QuizState | null>(null);
@@ -44,7 +46,11 @@ export function QuizProvider({ children }: { children: ReactNode }) {
 
   const forget = useCallback(() => setAnswers({}), []);
 
-  const value = useMemo(() => ({ answers, loaded, setAnswer, reset, forget }), [answers, loaded, setAnswer, reset, forget]);
+  const reload = useCallback(async () => {
+    setAnswers((await store.loadAnswers()) ?? {});
+  }, []);
+
+  const value = useMemo(() => ({ answers, loaded, setAnswer, reset, forget, reload }), [answers, loaded, setAnswer, reset, forget, reload]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

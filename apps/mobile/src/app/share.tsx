@@ -72,6 +72,8 @@ export default function Share() {
 
   return (
     <Screen
+      chapter="you"
+      corner="movement"
       footer={
         <View style={{ gap: space(1) }}>
           <Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} color={color} disabled={busy} onPress={share} />

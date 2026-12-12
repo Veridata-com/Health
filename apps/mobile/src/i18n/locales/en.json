@@ -29,7 +29,8 @@
       "consentHelp": "You can withdraw this in Settings. Withdrawing deletes your answers.",
       "start": "Start the quiz",
       "privacyLink": "Privacy Policy",
-      "termsLink": "Terms of Use"
+      "termsLink": "Terms of Use",
+      "restore": "I have a backup file"
     }
   },
   "quiz": {
@@ -232,7 +233,8 @@
     "span": "{low} to {high}",
     "atLeast": "{value} or more",
     "under": "under {value}",
-    "average": "the average in your country"
+    "average": "the average in your country",
+    "locale": "en-GB"
   },
   "factors": {
     "smoking": {
@@ -348,7 +350,10 @@
     "averageShare": "Average person: {value}%",
     "whatIf": "Try changes with what-if",
     "methodology": "How the model works",
-    "settings": "Settings"
+    "settings": "Settings",
+    "years": "years",
+    "seeAllChanges": "See all {count} changes",
+    "seeAllCauses": "See all {count} causes"
   },
   "sources": {
     "title": "Sources",
@@ -394,7 +399,15 @@
       "rate": "{rate} deaths per billion km",
       "interval": "Range {low} to {high}, from the size of the death count.",
       "only": "This changes only the risk of dying in traffic."
-    }
+    },
+    "trackingTitle": "How check-ins count",
+    "tracking1": "Each check-in joins a rolling 30 day average.",
+    "tracking2": "After 7 days of check-ins, the average replaces your quiz answer.",
+    "tracking3": "Smoking counts as stopped after 30 smoke-free days in a row.",
+    "tracking4": "Weight counts from your first weigh-in in the last 30 days.",
+    "tracking5": "Exercise minutes count as moderate effort, 4 MET each, as IPAQ scores them.",
+    "tracking6": "Years gained compare check-ins with quiz answers on the same {runs} runs.",
+    "tracking7": "Daily targets come from each habit's lever target in the studies."
   },
   "charts": {
     "survivalLabel": "Chance of being alive at each age. Tap an age to read it.",
@@ -439,7 +452,7 @@
     "retake": "Retake the quiz",
     "export": "Export my data",
     "exportTitle": "Vitalic data export",
-    "exportHelp": "Shares a readable file of your answers and consent record.",
+    "exportHelp": "Shares a readable file of your answers, check-ins and consent record.",
     "consent": "Consent",
     "consentAge": "Age check, version {version}, given {at}",
     "consentHealth": "Health answers consent, version {version}, given {at}",
@@ -448,7 +461,11 @@
     "deleteYes": "Delete everything",
     "deleteNo": "Keep my data",
     "delete": "Withdraw consent and delete all data",
-    "legal": "Legal"
+    "legal": "Legal",
+    "reminders": "Reminders",
+    "remindersHelp": "Check-in, wind-down and move times.",
+    "backup": "Backup and restore",
+    "backupHelp": "An encrypted file to move your data to a new phone."
   },
   "legal": {
     "disclaimerTitle": "Medical disclaimer",
@@ -510,5 +527,178 @@
     "download": "Download image",
     "noLever": "Finish the quiz to get a card.",
     "open": "Share my top change"
+  },
+  "tabs": {
+    "home": "Today",
+    "results": "Estimate",
+    "improve": "Improve",
+    "causes": "Causes",
+    "progress": "Progress"
+  },
+  "habits": {
+    "sleep": {
+      "name": "Sleep",
+      "prompt": "Hours slept last night",
+      "unit": "hours"
+    },
+    "activity": {
+      "name": "Exercise",
+      "prompt": "Minutes today. Count hard exercise twice.",
+      "unit": "minutes"
+    },
+    "fruitVeg": {
+      "name": "Fruit and vegetables",
+      "prompt": "Portions today, about a handful each",
+      "unit": "portions"
+    },
+    "alcohol": {
+      "name": "Alcohol",
+      "prompt": "Drinks today, 10 grams of alcohol each",
+      "unit": "drinks"
+    },
+    "smokeFree": {
+      "name": "Smoke-free",
+      "prompt": "Did you stay smoke-free today?",
+      "yes": "Smoke-free",
+      "no": "I smoked"
+    },
+    "weight": {
+      "name": "Weight",
+      "prompt": "Weigh yourself when you like",
+      "kg": "kg",
+      "lb": "lb"
+    }
+  },
+  "home": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "settings": "Settings",
+    "years": "years",
+    "gained": "Years gained since you started",
+    "gainedRange": "Range {low} to {high}",
+    "noGainYet": "Your check-ins move this number after 7 days.",
+    "checked": "{done} of {total} done today",
+    "streak": "{count} day streak",
+    "streakNone": "Start a streak today",
+    "todayTitle": "Today's check-ins",
+    "counts": "Counts in your estimate",
+    "needs": "{days} of {min} days logged before it counts",
+    "smokeNeeds": "{days} of {min} smoke-free days in a row",
+    "weightNeeds": "Counts from your first weigh-in",
+    "log": "Log {value}",
+    "undo": "Remove this check-in",
+    "estimateTitle": "Your estimate now",
+    "vsQuiz": "{value} years since the quiz",
+    "topTitle": "Your biggest change",
+    "remindersTitle": "Reminders",
+    "remindersOff": "None set",
+    "remindersOn": "Next at {time}",
+    "backupTitle": "Backup",
+    "backupNever": "No backup yet",
+    "backupLast": "Last one {date}"
+  },
+  "improve": {
+    "title": "Things to improve",
+    "sub": "Ranked by the years they add for people like you.",
+    "first": "Biggest change",
+    "years": "Years added, range {p10} to {p90}",
+    "track": "Track it on Today",
+    "noChangeTitle": "No change suggested",
+    "noChangeBody": "You meet the target, or the studies do not back a change.",
+    "unsureTitle": "Answered not sure",
+    "unsureBody": "Answer these to see what a change is worth.",
+    "outsideTitle": "Asked, but not in your estimate",
+    "outsideBody": "Mood, vaping and cannabis. See why the evidence is not strong enough."
+  },
+  "progress": {
+    "title": "Progress",
+    "week": "Week",
+    "month": "Month",
+    "streakNow": "Days in a row with every check-in",
+    "streakBest": "Your longest streak",
+    "gainTitle": "Years gained",
+    "estimateTitle": "Estimate over time",
+    "onePoint": "A new point appears each day you open the app.",
+    "tapPoint": "Tap a point to see the check-ins behind it.",
+    "pointTitle": "{date}",
+    "pointGain": "Years gained {value}, range {low} to {high}",
+    "pointEstimate": "Estimate ~{value}",
+    "basisCounts": "{habit}: {days} days, average {value}",
+    "basisQuiz": "{habit}: quiz answer, {days} days logged",
+    "notLogged": "not logged",
+    "onTarget": "{met} of {total} logged days on target",
+    "weighIns": "{count} weigh-ins",
+    "average": "30 day average {value}, from {days} days",
+    "legendMet": "On target",
+    "legendLogged": "Logged",
+    "legendNone": "Not logged",
+    "tapDay": "Tap a day to fill it in or change it."
+  },
+  "day": {
+    "today": "Today",
+    "past": "Fill in a past day",
+    "invalid": "Days in the future cannot be logged."
+  },
+  "reminders": {
+    "title": "Reminders",
+    "intro": "Reminders stay on this phone and work offline.",
+    "channel": "Reminders",
+    "time": "Time",
+    "bedtime": "Bedtime",
+    "web": "Reminders work in the phone app.",
+    "denied": "Notifications are off for Vitalic. Turn them on in your phone settings.",
+    "openSettings": "Open phone settings",
+    "checkIn": {
+      "name": "Daily check-in",
+      "help": "A nudge to log today.",
+      "title": "Time to check in",
+      "body": "Log today's sleep, exercise and food. It takes seconds."
+    },
+    "windDown": {
+      "name": "Wind down",
+      "help": "Set your bedtime; the reminder comes before it.",
+      "title": "Time to wind down",
+      "body": "Your bedtime is in one hour.",
+      "at": "Reminder at {time}, {minutes} minutes before bed"
+    },
+    "move": {
+      "name": "Move",
+      "help": "A daily prompt to exercise.",
+      "title": "Time to move",
+      "body": "A brisk walk counts toward your 150 minutes this week."
+    }
+  },
+  "backup": {
+    "title": "Backup and restore",
+    "intro1": "Your data lives only on this phone.",
+    "intro2": "A backup is one encrypted file that you keep yourself.",
+    "intro3": "Save it in Files, a cloud drive or on a computer.",
+    "codeTitle": "Your recovery code",
+    "codeHelp": "This code opens your backups. Write it down and keep it safe.",
+    "codeWarn": "Without it nobody can open the file, not even us.",
+    "make": "Make a backup file",
+    "shareTitle": "Vitalic backup",
+    "working": "Working",
+    "last": "Last backup {date}",
+    "never": "No backup yet",
+    "restoreTitle": "Restore from a backup",
+    "restoreHelp": "This replaces everything on this phone with the backup.",
+    "pick": "Choose the backup file",
+    "pickAgain": "Choose another file",
+    "picked": "File chosen. Now type its recovery code.",
+    "codeInput": "Recovery code",
+    "restore": "Restore",
+    "notBackup": "This file is not a Vitalic backup.",
+    "wrongCode": "This code does not open the file. Check it and try again.",
+    "startFresh": "Start fresh with the quiz instead"
+  },
+  "causesPage": {
+    "title": "Causes of death",
+    "sub": "Lifetime chance for people with your answers.",
+    "mixTitle": "How deaths split by cause",
+    "lowers": "Changes that lower it",
+    "noLevers": "None of your changes move this cause much.",
+    "whereFrom": "Where this number comes from"
   }
 }

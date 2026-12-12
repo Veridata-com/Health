@@ -18,7 +18,7 @@ export default function Support() {
   const date = new Date(`${CHECKED_ON}T12:00:00Z`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <Screen footer={<Button label={t('support.continue')} color={chapterColors.mind} onPress={() => router.replace('/computing')} />}>
+    <Screen chapter="mind" footer={<Button label={t('support.continue')} gradient={[chapterColors.mind, chapterColors.fitness]} onPress={() => router.replace('/computing')} />}>
       <View style={{ gap: space(2) }}>
         <Label variant="display">{t('support.title')}</Label>
         <Label variant="body">{t('support.body1')}</Label>

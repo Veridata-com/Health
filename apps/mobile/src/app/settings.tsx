@@ -4,9 +4,16 @@
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Share, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { forgetRecoveryCode } from '@/backup';
+import { Icon } from '@/components/icons';
+import type { IconName } from '@/components/icons';
 import { ChoiceList } from '@/components/inputs';
 import { Button, Card, Label, Screen, TextLink } from '@/components/ui';
+import { TRACKING } from '@/features';
+import { applyReminders, refreshReminders } from '@/reminders';
+import { DEFAULT_REMINDERS } from '@/reminders/settings';
+import { useTracking } from '@/tracking/TrackingProvider';
 import { COUNTRIES } from '@/data/registry';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -17,10 +24,26 @@ import { store } from '@/storage/db';
 import type { ConsentRecord } from '@/storage/types';
 import { chapterColors, colors, space } from '@/theme';
 
+function LinkRow({ icon, color, label, help, onPress }: { icon: IconName; color: string; label: string; help: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.7 }]}>
+      <Icon name={icon} color={color} size={22} />
+      <View style={{ flex: 1 }}>
+        <Label variant="body">{label}</Label>
+        <Label variant="caption" color={colors.textSecondary}>
+          {help}
+        </Label>
+      </View>
+      <Icon name="chevron" color={colors.textTertiary} size={18} />
+    </Pressable>
+  );
+}
+
 export default function Settings() {
   const { language, choose } = useLanguage();
   const { units, chooseUnits } = useUnits();
   const { answers, setAnswer, reset, forget } = useQuiz();
+  const tracking = useTracking();
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [showCountries, setShowCountries] = useState(false);
@@ -31,28 +54,42 @@ export default function Settings() {
   }, []);
 
   const exportData = async () => {
-    const data = { app: 'Vitalic', exportedAt: new Date().toISOString(), answers, consents, language };
+    const data = { app: 'Vitalic', language, ...(await store.exportAll()) };
     await Share.share({ title: t('settings.exportTitle'), message: JSON.stringify(data, null, 2) });
   };
 
   const deleteAll = async () => {
+    await applyReminders({ ...DEFAULT_REMINDERS });
+    await forgetRecoveryCode();
     await store.deleteEverything();
     forget();
+    tracking.forget();
     router.replace('/onboarding');
   };
 
   const country = typeof answers.country === 'string' ? answers.country : null;
 
   return (
-    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen chapter="you" corner="mind" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
       <Label variant="title">{t('settings.title')}</Label>
+
+      {TRACKING ? (
+        <Card>
+          <LinkRow icon="bell" color={chapterColors.mind} label={t('settings.reminders')} help={t('settings.remindersHelp')} onPress={() => router.push('/reminders' as Href)} />
+          <LinkRow icon="shield" color={chapterColors.food} label={t('settings.backup')} help={t('settings.backupHelp')} onPress={() => router.push('/backup' as Href)} />
+        </Card>
+      ) : null}
 
       <Card>
         <Label variant="headline">{t('settings.language')}</Label>
         <ChoiceList
           color={accent}
           selected={language}
-          onSelect={(v) => choose(v === 'nl' ? 'nl' : 'en')}
+          onSelect={(v) => {
+            choose(v === 'nl' ? 'nl' : 'en');
+            // Reminder texts are scheduled in a language, so they follow the change.
+            refreshReminders();
+          }}
           options={[
             { value: 'en', label: 'English' },
             { value: 'nl', label: 'Nederlands' },
@@ -135,3 +172,7 @@ export default function Settings() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), minHeight: 52 },
+});

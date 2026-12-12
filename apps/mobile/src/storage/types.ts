@@ -1,3 +1,6 @@
+import type { Percentiles } from '@vitalic/engine';
+import type { CheckIn, HabitId } from '../tracking/habits';
+
 export type ConsentKind = 'healthProcessing' | 'age18';
 
 export interface ConsentRecord {
@@ -9,7 +12,28 @@ export interface ConsentRecord {
   at: string;
 }
 
-export type SettingKey = 'language' | 'units';
+export type SettingKey = 'language' | 'units' | 'reminders' | 'trackingStart' | 'lastBackup';
+
+/** One day's estimate after the check-ins were applied, with what drove it. */
+export interface Snapshot {
+  day: string;
+  lifeExpectancy: Percentiles;
+  /** Years gained against the quiz answers, paired per run. */
+  gain: Percentiles;
+  /** The check-ins behind the point: days and mean per habit in the window. */
+  basis: { habit: HabitId; days: number; mean: number | null; counts: boolean }[];
+}
+
+/** Everything the app keeps, for the encrypted backup file. */
+export interface BackupData {
+  format: 1;
+  exportedAt: string;
+  answers: Record<string, number | string>;
+  consents: ConsentRecord[];
+  settings: Partial<Record<SettingKey, string>>;
+  checkIns: CheckIn[];
+  snapshots: Snapshot[];
+}
 
 export interface Store {
   recordConsent(record: ConsentRecord): Promise<void>;
@@ -20,6 +44,15 @@ export interface Store {
   loadAnswers(): Promise<Record<string, number | string> | null>;
   getSetting(key: SettingKey): Promise<string | null>;
   setSetting(key: SettingKey, value: string): Promise<void>;
+  saveCheckIn(checkIn: CheckIn): Promise<void>;
+  deleteCheckIn(day: string, habit: HabitId): Promise<void>;
+  loadCheckIns(): Promise<CheckIn[]>;
+  saveSnapshot(snapshot: Snapshot): Promise<void>;
+  loadSnapshots(): Promise<Snapshot[]>;
+  /** Everything in the store, for a backup. */
+  exportAll(): Promise<BackupData>;
+  /** Replaces everything in the store with a backup. */
+  importAll(data: BackupData): Promise<void>;
   /** Removes the database file and its key. Nothing is left on the device. */
   deleteEverything(): Promise<void>;
 }

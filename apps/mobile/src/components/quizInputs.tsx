@@ -17,11 +17,11 @@ import { Label } from './ui';
 
 type Gradient = readonly [string, string];
 
-const clampStep = (v: number, min: number, max: number, step: number) =>
+export const clampStep = (v: number, min: number, max: number, step: number) =>
   Math.max(min, Math.min(max, Math.round((v - min) / step) * step + min));
 
 /** Props that make a view adjustable by screen readers and arrow keys. */
-function adjustable(label: string, valueText: string, value: number, min: number, max: number, step: number, set: (v: number) => void) {
+export function adjustable(label: string, valueText: string, value: number, min: number, max: number, step: number, set: (v: number) => void) {
   const nudge = (d: number) => set(clampStep(value + d, min, max, step));
   return {
     accessible: true,
@@ -47,7 +47,7 @@ function adjustable(label: string, valueText: string, value: number, min: number
   };
 }
 
-function RoundButton({ sign, color, onPress, label }: { sign: '+' | '−'; color: string; onPress: () => void; label: string }) {
+export function RoundButton({ sign, color, onPress, label }: { sign: '+' | '−'; color: string; onPress: () => void; label: string }) {
   const scale = useSharedValue(1);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (

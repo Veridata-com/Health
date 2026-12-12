@@ -8,6 +8,7 @@ import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, Label, TextLink } from '@/components/ui';
+import { TRACKING } from '@/features';
 import { baselines, bundles } from '@/data/registry';
 import { causeText, ehisLinks, exposureText, levelText, MODEL_FACTORS, rowsFor, sexText, SOURCE_ROWS } from '@/data/sources';
 import type { ModelFactor, SourceRow } from '@/data/sources';
@@ -153,6 +154,16 @@ export default function Sources() {
             {t('sources.disclaimer')}
           </Label>
         </Section>
+
+        {TRACKING ? (
+          <Section id="tracking" title={t('sources.trackingTitle')} onY={onY}>
+            {(['tracking1', 'tracking2', 'tracking3', 'tracking4', 'tracking5', 'tracking6', 'tracking7'] as const).map((k) => (
+              <Label key={k} variant="body">
+                {t(`sources.${k}`, { runs: num(FULL_RUNS) })}
+              </Label>
+            ))}
+          </Section>
+        ) : null}
 
         {baseline ? (
           <Section id="lifeTable" title={t('sources.lifeTableTitle')} onY={onY}>

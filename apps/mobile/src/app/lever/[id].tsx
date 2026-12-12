@@ -9,13 +9,14 @@ import { CompareBar, SurvivalChart } from '@/components/charts';
 import { ChartCard } from '@/components/ChartCard';
 import { useCountUp } from '@/components/CountUp';
 import { factorColor, Legend, pct, Sourced } from '@/components/parts';
-import { Button, Label, Screen } from '@/components/ui';
+import { Button, GlowCard, Label, Reveal, Screen } from '@/components/ui';
 import { causeText, isModelFactor, levelText } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
-import { averageFor, isCountry, resultsFor } from '@/model/run';
+import { averageFor, factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
-import { colors, space } from '@/theme';
+import { chapterGradient, colors, space } from '@/theme';
+import type { ChapterId } from '@/theme';
 
 export default function LeverDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,17 +36,22 @@ export default function LeverDetail() {
 
   const average = averageFor(answers.country, answers.sex === 'female' ? 'female' : 'male', answers.age);
   const color = factorColor(answers.country, lever.factor);
+  const chapter = (factorOf(answers.country, lever.factor)?.chapter ?? 'you') as ChapterId;
   const name = t(`factors.${lever.factor}.lever` as StringKey);
   const gainText = t('results.gain', { p50: num(lever.yearsGained.p50, 1), p10: num(lever.yearsGained.p10, 1), p90: num(lever.yearsGained.p90, 1) });
   const changes = lever.causeChanges.filter((c) => Math.abs(c.after - c.before) >= 0.001);
   const max = Math.max(...changes.map((c) => Math.max(c.before, c.after)), 0.01);
 
   return (
-    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen chapter={chapter} footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+      <Reveal index={0}>
       <Label variant="caption" color={color}>
         {t(`factors.${lever.factor}.name` as StringKey)}
       </Label>
       <Label variant="title">{name}</Label>
+      </Reveal>
+      <Reveal index={1}>
+      <GlowCard gradient={chapterGradient(chapter)}>
       <Sourced focus={lever.factor} label={gainText}>
         <View style={{ gap: space(0.5) }}>
           <Label variant="hero" color={color}>
@@ -62,12 +68,17 @@ export default function LeverDetail() {
           </Label>
         </View>
       </Sourced>
+      </GlowCard>
+      </Reveal>
 
+      <Reveal index={2}>
       <ChartCard title={t('lever.curveTitle')} focus={lever.factor}>
         <Legend color={color} after />
         <SurvivalChart you={estimate.result.survival} after={lever.after.survival} average={average.survival} color={color} width={width - space(10)} />
       </ChartCard>
+      </Reveal>
 
+      <Reveal index={3}>
       <ChartCard title={t('lever.causesTitle')} focus={lever.factor}>
         {changes.length === 0 ? <Label variant="body">{t('lever.noCauses')}</Label> : null}
         {changes.map((c) => {
@@ -85,6 +96,7 @@ export default function LeverDetail() {
           );
         })}
       </ChartCard>
+      </Reveal>
 
       <Label variant="caption" color={colors.textSecondary}>
         {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}

@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { QuizProvider } from '@/quiz/store';
+import { TrackingProvider } from '@/tracking/TrackingProvider';
 import { useSkiaReady } from '@/skia/ready';
 import { UnitsProvider } from '@/units/UnitsProvider';
 import { colors } from '@/theme';
@@ -24,11 +25,13 @@ export default function RootLayout() {
         {(language) => (
           <UnitsProvider>
           <QuizProvider>
+          <TrackingProvider>
             <StatusBar style="light" />
             {/* Keyed by language so every screen redraws in the new language. */}
             <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
               <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             </Stack>
+          </TrackingProvider>
           </QuizProvider>
           </UnitsProvider>
         )}

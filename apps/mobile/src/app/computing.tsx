@@ -78,7 +78,7 @@ export default function Computing() {
   const accent = chapterColors.you;
 
   return (
-    <Screen footer={<Button label={t('computing.continue')} disabled={!done} color={accent} onPress={() => router.replace('/results')} />}>
+    <Screen chapter="you" corner="sleep" footer={<Button label={t('computing.continue')} disabled={!done} gradient={[chapterColors.you, chapterColors.sleep]} onPress={() => router.replace('/results')} />}>
       <Label variant="title">{t('computing.title')}</Label>
       <View style={styles.steps} accessibilityLiveRegion="polite">
         {ORDER.map((id) => {

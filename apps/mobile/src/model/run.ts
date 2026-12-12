@@ -1,8 +1,8 @@
 /**
  * Runs the engine with the data shipped in the app.
  */
-import { estimate, levelForValue, prepare, rankLevers, runLever, simulate, stableStringify, tableLifeExpectancy } from '@vitalic/engine';
-import type { BaselineTable, Estimate, FactorInput, LeverResult, ModelResult, ProgressEvent, Sex } from '@vitalic/engine';
+import { estimate, levelForValue, prepare, rankLevers, runLever, simulate, stableStringify, summarize, tableLifeExpectancy } from '@vitalic/engine';
+import type { BaselineTable, Estimate, FactorInput, LeverResult, ModelResult, Percentiles, ProgressEvent, Sex } from '@vitalic/engine';
 import { baselines, bundles, COUNTRIES } from '@/data/registry';
 import type { Country } from '@/data/registry';
 import type { Answers } from '@/quiz/definition';
@@ -136,4 +136,44 @@ export function whatIf(answers: Answers, overrides: Record<string, FactorInput>,
   const profile = { ...base, inputs: { ...base.inputs, ...overrides } };
   const prepared = prepare(bundles[answers.country](), baselineFor(answers.country, profile.sex), profile, { runs, maxAge: MAX_AGE });
   return simulate(prepared, runs);
+}
+
+export interface TrackedEstimate {
+  result: ModelResult;
+  /** Years gained against the quiz answers, as paired differences per run. */
+  gain: Percentiles;
+}
+
+const trackedCache = new Map<string, TrackedEstimate>();
+
+/**
+ * The estimate with tracked habits in place of the quiz answers. Both runs
+ * share the seed and run order, so run r of each is a pair and the range of
+ * the gain is correct. With no tracked inputs the gain is exactly zero.
+ */
+export function trackedEstimate(answers: Answers, overrides: Record<string, FactorInput>): TrackedEstimate | null {
+  const base = resultsFor(answers);
+  if (!base || !isCountry(answers.country)) return null;
+  const key = stableStringify({ answers, overrides });
+  const hit = trackedCache.get(key);
+  if (hit) return hit;
+  const entries = Object.entries(overrides);
+  let out: TrackedEstimate;
+  if (entries.length === 0) {
+    out = { result: base.result, gain: { p10: 0, p50: 0, p90: 0 } };
+  } else {
+    const profile = toProfile(answers);
+    const prepared = prepare(bundles[answers.country](), baselineFor(answers.country, profile.sex), profile, { runs: FULL_RUNS, maxAge: MAX_AGE });
+    const after = simulate(prepared, FULL_RUNS, new Map(entries));
+    const gains = new Float64Array(FULL_RUNS);
+    for (let r = 0; r < FULL_RUNS; r++) gains[r] = (after.perRun[r] as number) - (base.result.perRun[r] as number);
+    out = { result: after, gain: summarize(gains) };
+  }
+  trackedCache.set(key, out);
+  return out;
+}
+
+/** The evidence factor behind a model input, for targets and levels. */
+export function factorOf(country: Country, factorId: string) {
+  return bundles[country]().factors.find((f) => f.id === factorId);
 }

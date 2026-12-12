@@ -6,7 +6,7 @@ import { chapterColors, colors, space } from '@/theme';
 
 export default function WhatScreen() {
   return (
-    <Screen footer={<Button label={t('common.continue')} color={chapterColors.you} onPress={() => router.push('/onboarding/privacy')} />}>
+    <Screen chapter="you" footer={<Button label={t('common.continue')} gradient={[chapterColors.you, chapterColors.sleep]} onPress={() => router.push('/onboarding/privacy')} />}>
       <Label variant="caption" color={colors.textTertiary}>
         {t('onboarding.progress', { step: 1, total: 3 })}
       </Label>

@@ -48,7 +48,13 @@
       ],
       "expo-secure-store",
       "expo-localization",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#ccc3ff"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
