@@ -8,7 +8,7 @@
     "progress": "Stap {step} van {total}",
     "what": {
       "title": "Hoe lang leven mensen met gewoontes zoals de jouwe?",
-      "body1": "Beantwoord ongeveer 50 vragen over slaap, bewegen, eten en meer. Dat duurt 8 tot 12 minuten.",
+      "body1": "Beantwoord 10 tot 13 vragen over je lichaam, bewegen, eten en roken. Dat duurt ongeveer 3 minuten.",
       "body2": "Je ziet een bandbreedte voor je levensverwachting en de waarschijnlijke doodsoorzaken. Ook zie je welke verandering de meeste jaren oplevert.",
       "body3": "Elk getal komt uit gepubliceerd onderzoek. Tik op een getal om de bron te zien.",
       "note": "Uitkomsten gelden voor mensen met vergelijkbare gewoontes. Het is geen persoonlijke voorspelling of diagnose."
@@ -30,5 +30,230 @@
       "privacyLink": "Privacybeleid",
       "termsLink": "Gebruiksvoorwaarden"
     }
+  },
+  "quiz": {
+    "chapters": {
+      "you": "Jij",
+      "movement": "Bewegen",
+      "food": "Eten",
+      "substances": "Middelen"
+    },
+    "units": {
+      "years": "jaar",
+      "cm": "cm",
+      "kg": "kg",
+      "days": "dagen per week",
+      "minutes": "minuten per dag"
+    },
+    "notSure": "Weet ik niet",
+    "next": "Volgende",
+    "back": "Terug",
+    "estimateLabel": "Mensen met deze antwoorden worden ongeveer",
+    "estimateWaiting": "Je schatting verschijnt na leeftijd, geslacht en land.",
+    "estimateRange": "Bandbreedte {low} tot {high}",
+    "change": "{sign}{value} jr",
+    "progress": "Vraag {step} van {total}",
+    "finish": "Bekijk mijn uitkomsten",
+    "age": {
+      "title": "Hoe oud ben je?"
+    },
+    "sex": {
+      "title": "Welk geslacht kreeg je bij je geboorte?",
+      "help": "Overlevingstafels worden per geslacht bij geboorte gepubliceerd.",
+      "female": "Vrouw",
+      "male": "Man"
+    },
+    "country": {
+      "title": "Waar woon je?",
+      "help": "Je land bepaalt de sterftecijfers waarmee we beginnen."
+    },
+    "height": {
+      "title": "Hoe lang ben je?"
+    },
+    "weight": {
+      "title": "Hoeveel weeg je?"
+    },
+    "vigorousDays": {
+      "title": "Op hoeveel dagen deed je vorige week zware inspanning?",
+      "help": "Zwaar betekent dat je veel harder ademt dan normaal. Denk aan hardlopen, snel fietsen of zwaar tillen. Tel blokken van minstens 10 minuten."
+    },
+    "vigorousMinutes": {
+      "title": "Hoe lang duurde dat op die dagen?"
+    },
+    "moderateDays": {
+      "title": "Op hoeveel dagen deed je vorige week matige inspanning?",
+      "help": "Matig betekent dat je wat harder ademt dan normaal. Denk aan rustig fietsen of lichte dingen dragen. Wandelen telt hier niet mee."
+    },
+    "moderateMinutes": {
+      "title": "Hoe lang duurde dat op die dagen?"
+    },
+    "walkingDays": {
+      "title": "Op hoeveel dagen liep je vorige week minstens 10 minuten?",
+      "help": "Tel lopen op het werk, thuis, onderweg en voor je plezier."
+    },
+    "walkingMinutes": {
+      "title": "Hoe lang liep je op die dagen?"
+    },
+    "fruitVeg": {
+      "title": "Hoeveel porties groente en fruit eet je per dag?",
+      "help": "Een portie is ongeveer 80 g: een handvol, een appel of een schaaltje salade.",
+      "none": "Minder dan een",
+      "some": "1 tot 4",
+      "five": "5 of meer"
+    },
+    "smoking": {
+      "title": "Rook je tabak?",
+      "never": "Ik heb nooit gerookt",
+      "former": "Ik rookte vroeger",
+      "current": "Ik rook nu, dagelijks of af en toe"
+    }
+  },
+  "countries": {
+    "AT": "Oostenrijk",
+    "BE": "België",
+    "BG": "Bulgarije",
+    "CY": "Cyprus",
+    "CZ": "Tsjechië",
+    "DE": "Duitsland",
+    "DK": "Denemarken",
+    "EE": "Estland",
+    "EL": "Griekenland",
+    "ES": "Spanje",
+    "FI": "Finland",
+    "FR": "Frankrijk",
+    "HR": "Kroatië",
+    "HU": "Hongarije",
+    "IE": "Ierland",
+    "IT": "Italië",
+    "LT": "Litouwen",
+    "LU": "Luxemburg",
+    "LV": "Letland",
+    "MT": "Malta",
+    "NL": "Nederland",
+    "PL": "Polen",
+    "PT": "Portugal",
+    "RO": "Roemenië",
+    "SE": "Zweden",
+    "SI": "Slovenië",
+    "SK": "Slowakije"
+  },
+  "format": {
+    "between": "{low} tot onder {high}",
+    "span": "{low} tot {high}",
+    "atLeast": "{value} of meer",
+    "under": "onder {value}"
+  },
+  "factors": {
+    "smoking": {
+      "name": "Roken",
+      "lever": "Stop met roken",
+      "unit": "",
+      "never": "Nooit gerookt",
+      "former": "Vroeger gerookt",
+      "current": "Rookt nu"
+    },
+    "bmi": {
+      "name": "Body mass index",
+      "lever": "Kom op een BMI van 22,5 tot 25",
+      "unit": "kg/m²"
+    },
+    "physicalActivity": {
+      "name": "Lichamelijke activiteit",
+      "lever": "Beweeg 150 minuten per week matig intensief",
+      "unit": "MET-minuten per week"
+    },
+    "fruitVeg": {
+      "name": "Groente en fruit",
+      "lever": "Eet 5 porties groente en fruit per dag",
+      "unit": "porties per dag",
+      "per200g": "Per 200 g per dag meer"
+    }
+  },
+  "causes": {
+    "all": "Alle oorzaken",
+    "allCancer": "Alle kankers",
+    "lungCancer": "Longkanker",
+    "colorectalCancer": "Darmkanker",
+    "breastCancer": "Borstkanker",
+    "prostateCancer": "Prostaatkanker",
+    "pancreasCancer": "Alvleesklierkanker",
+    "upperAerodigestiveCancer": "Kanker van mond, keel en slokdarm",
+    "liverCancer": "Leverkanker",
+    "stomachCancer": "Maagkanker",
+    "melanoma": "Melanoom",
+    "otherCancer": "Andere kankers",
+    "ischaemicHeart": "Hartinfarct en kransvaatziekte",
+    "stroke": "Beroerte",
+    "otherCirculatory": "Andere hart- en vaatziekten",
+    "diabetes": "Diabetes",
+    "chronicRespiratory": "Chronische longziekte",
+    "pneumoniaInfluenza": "Longontsteking en griep",
+    "dementia": "Dementie",
+    "liverDisease": "Leverziekte",
+    "kidneyDisease": "Nierziekte",
+    "transport": "Verkeersongevallen",
+    "otherExternal": "Letsel en andere externe oorzaken",
+    "other": "Andere oorzaken"
+  },
+  "computing": {
+    "title": "Je cijfers worden berekend",
+    "lifeTable": "Sterftecijfers voor {rows} leeftijden in {country} geladen",
+    "factors": "{applied} van {total} leefstijlfactoren toegepast",
+    "simulations": "{total} simulaties gedraaid",
+    "levers": "{done} van {total} veranderingen getest",
+    "waiting": "Wacht",
+    "counter": "{count} van {total} runs",
+    "dots": "Elke stip is de leeftijd bij overlijden in één run.",
+    "continue": "Bekijk mijn resultaten"
+  },
+  "results": {
+    "label": "Mensen met jouw antwoorden worden gemiddeld ongeveer",
+    "hero": "~{value}",
+    "range": "Waarschijnlijke bandbreedte {low} tot {high}",
+    "rangeHelp": "De bandbreedte laat zien hoe zeker de studies zijn.",
+    "spread": "8 op de 10 mensen zoals jij overlijden tussen {low} en {high}.",
+    "national": "Gemiddelde in {country} op {age} jaar: {value}",
+    "diff": "{sign}{value} jaar ten opzichte van dat gemiddelde",
+    "leversTitle": "Veranderingen die de meeste jaren opleveren",
+    "gain": "+{p50} jaar, bandbreedte {p10} tot {p90}",
+    "grade": "Bewijsniveau {grade}",
+    "unranked": "Zwakker bewijs, niet gerangschikt",
+    "noLevers": "Je antwoorden halen al elk doel dat het model kent.",
+    "causesTitle": "Meest waarschijnlijke doodsoorzaken",
+    "share": "{p50}%, bandbreedte {p10} tot {p90}%",
+    "tapHint": "Tik op een getal om de bron te zien.",
+    "disclaimer1": "Dit zijn gemiddelden voor mensen met vergelijkbare gewoonten.",
+    "disclaimer2": "Het is geen persoonlijke voorspelling en geen diagnose.",
+    "sources": "Bronnen en methode",
+    "change": "Wijzig mijn antwoorden",
+    "missing": "Er ontbreken antwoorden. Maak eerst de vragenlijst af.",
+    "toQuiz": "Terug naar de vragenlijst"
+  },
+  "sources": {
+    "title": "Bronnen",
+    "close": "Sluiten",
+    "methodTitle": "Zo werkt het model",
+    "method1": "Het begint bij de officiële sterftecijfers van je land per leeftijd en oorzaak.",
+    "method2": "Elke gewoonte past die cijfers aan met het relatieve risico uit de studies.",
+    "method3": "Het model herhaalt dit {runs} keer en trekt elk risico uit het interval.",
+    "method4": "Bandbreedtes tonen de middelste 80% van die runs.",
+    "lifeTableTitle": "Sterftecijfers per leeftijd",
+    "lifeTable": "Eurostat-overlevingstafel voor {country}, {year}.",
+    "officialE0": "Officiële levensverwachting bij geboorte: {value}.",
+    "causesTitle": "Doodsoorzaken",
+    "causesBody": "Eurostat-doodsoorzaken voor {country}, {years}.",
+    "habitsTitle": "Hoe vaak elke gewoonte voorkomt",
+    "habitsBody": "Europese gezondheidsenquête (EHIS) 2019, {country}.",
+    "open": "Open de bron",
+    "rr": "Relatief risico {rr}",
+    "interval": "{ci}%-interval {low} tot {high}",
+    "exposure": "{level}, vergeleken met {reference}",
+    "who": "{sex}, {cause}",
+    "where": "In het artikel: {location}",
+    "grade": "Niveau {grade}",
+    "sexAll": "Iedereen",
+    "sexFemale": "Vrouwen",
+    "sexMale": "Mannen",
+    "yourLevel": "Jouw antwoord"
   }
 }

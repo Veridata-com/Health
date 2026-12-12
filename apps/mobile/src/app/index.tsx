@@ -1,14 +1,18 @@
 /**
  * Entry: people who have not given consent go through onboarding first.
+ * People who finished the quiz land on their results.
  */
 import { Redirect } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { visibleQuestions } from '@/quiz/definition';
+import { useQuiz } from '@/quiz/store';
 import { hasValidConsent } from '@/storage/consent';
 import { colors } from '@/theme';
 
 export default function Entry() {
+  const { answers, loaded } = useQuiz();
   const [ready, setReady] = useState<boolean | null>(null);
   useEffect(() => {
     hasValidConsent().then((ok) => {
@@ -16,6 +20,8 @@ export default function Entry() {
       SplashScreen.hideAsync();
     });
   }, []);
-  if (ready === null) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
-  return <Redirect href={ready ? '/quiz' : '/onboarding'} />;
+  if (ready === null || !loaded) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
+  if (!ready) return <Redirect href="/onboarding" />;
+  const finished = visibleQuestions(answers).every((q) => answers[q.id] !== undefined);
+  return <Redirect href={finished ? '/results' : '/quiz'} />;
 }

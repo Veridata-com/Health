@@ -44,3 +44,11 @@ export function t(key: StringKey, values: Record<string, string | number> = {}):
   if (text === undefined) throw new Error(`Missing string ${key}`);
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? `{${name}}`));
 }
+
+/** A number in the current language's style, with a fixed number of decimals. */
+export function num(value: number, digits = 0): string {
+  return new Intl.NumberFormat(current === 'nl' ? 'nl-NL' : 'en-GB', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}

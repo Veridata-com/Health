@@ -35,3 +35,6 @@ export function mixIntoBase(hex: string, amount = tokens.rules.glowMix): string 
   const b = parse(hex);
   return `#${a.map((v, i) => Math.round(v + ((b[i] as number) - v) * amount).toString(16).padStart(2, '0')).join('')}`;
 }
+
+/** Range bands: the series color at this opacity (spec: 18%). */
+export const bandOpacity = tokens.rules.bandOpacity;

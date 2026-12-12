@@ -203,8 +203,56 @@ export function buildCountry(code) {
   return { version, country: code, mappingNotes: MAPPING_NOTES, ...body };
 }
 
+/** Source sheet entries for the app: every evidence row, with what the sheet shows. */
+/** Short citation for each source link, as the source sheet shows it. */
+const CITATIONS = {
+  'https://doi.org/10.1016/S0140-6736(16)30175-1': 'Global BMI Mortality Collaboration. Lancet, 2016',
+  'https://doi.org/10.1136/bmj.i3857': 'Kyu et al. BMJ, 2016',
+  'https://doi.org/10.1093/ije/dyw319': 'Aune et al. Int J Epidemiol, 2017',
+  'https://doi.org/10.1016/S0140-6736(18)30134-X': 'Wood et al. Lancet, 2018',
+  'https://doi.org/10.1056/NEJMsa1211128': 'Jha et al. N Engl J Med, 2013',
+  'https://doi.org/10.1056/NEJMsa1211127': 'Thun et al. N Engl J Med, 2013',
+  'https://doi.org/10.1001/jama.2009.681': 'Kodama et al. JAMA, 2009',
+  'https://doi.org/10.1093/sleep/33.5.585': 'Cappuccio et al. Sleep, 2010',
+  'https://doi.org/10.1001/jamanetworkopen.2023.6185': 'Zhao et al. JAMA Netw Open, 2023',
+  'https://doi.org/10.3945/ajcn.117.153148': 'Schwingshackl et al. Am J Clin Nutr, 2017',
+  'https://doi.org/10.1038/s41562-023-01617-6': 'Wang et al. Nat Hum Behav, 2023',
+  'https://doi.org/10.1056/NEJMsa1407211': 'Carter et al. N Engl J Med, 2015',
+  'https://biobank.ctsu.ox.ac.uk/ukb/ukb/docs/ipaq_analysis.pdf': 'IPAQ scoring protocol, UK Biobank',
+};
+
+function fail(message) {
+  throw new Error(message);
+}
+
+function writeSources() {
+  const sources = rows.map((r) => ({
+    id: r.id,
+    citation: CITATIONS[r.doi] ?? fail(`No citation for ${r.doi}`),
+    factor: r.factor,
+    exposure: r.exposure_level,
+    sex: r.sex,
+    cause: r.cause,
+    rr: r.relative_risk === '' ? null : Number(r.relative_risk),
+    low: r.interval_low === '' ? null : Number(r.interval_low),
+    high: r.interval_high === '' ? null : Number(r.interval_high),
+    ciLevel: r.ci_level === '' ? null : Number(r.ci_level),
+    population: r.population,
+    studyType: r.study_type,
+    participants: r.participants,
+    year: r.year === '' ? null : Number(r.year),
+    link: r.doi,
+    grade: r.grade,
+    location: r.location_in_paper,
+    notes: r.notes,
+    usedInModel: r.used_in_model.startsWith('yes'),
+  }));
+  writeFileSync(join(OUT, 'sources.json'), JSON.stringify(sources));
+}
+
 function main() {
   mkdirSync(OUT, { recursive: true });
+  writeSources();
   for (const f of readdirSync(EHIS).filter((f) => f.endsWith('.json'))) {
     const code = f.replace('.json', '');
     const bundle = buildCountry(code);

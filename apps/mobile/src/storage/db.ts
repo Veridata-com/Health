@@ -69,6 +69,15 @@ export const store: Store = {
     );
     return rows.map((r) => ({ kind: r.kind as 'healthProcessing' | 'age18', version: r.version, granted: r.granted === 1, at: r.at }));
   },
+  async saveAnswers(answers) {
+    const db = await open();
+    await db.runAsync('INSERT OR REPLACE INTO answers (id, json, updated_at) VALUES (1, ?, ?)', [JSON.stringify(answers), new Date().toISOString()]);
+  },
+  async loadAnswers() {
+    const db = await open();
+    const row = await db.getFirstAsync<{ json: string }>('SELECT json FROM answers WHERE id = 1');
+    return row ? (JSON.parse(row.json) as Record<string, number | string>) : null;
+  },
   async deleteEverything() {
     const db = await open();
     await db.closeAsync();

@@ -7,6 +7,11 @@ export const MIGRATIONS: string[] = [
      granted INTEGER NOT NULL,
      at TEXT NOT NULL
    );`,
+  `CREATE TABLE answers (
+     id INTEGER PRIMARY KEY CHECK (id = 1),
+     json TEXT NOT NULL,
+     updated_at TEXT NOT NULL
+   );`,
 ];
 
 /** Bump when the consent wording changes, so users are asked again. */

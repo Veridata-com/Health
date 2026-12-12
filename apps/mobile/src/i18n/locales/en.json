@@ -8,7 +8,7 @@
     "progress": "Step {step} of {total}",
     "what": {
       "title": "How long do habits like yours let people live?",
-      "body1": "Answer about 50 questions on sleep, movement, food and more. It takes 8 to 12 minutes.",
+      "body1": "Answer 10 to 13 questions on your body, movement, food and smoking. It takes about 3 minutes.",
       "body2": "You see a life expectancy range and the likely causes of death. You also see the one change that adds the most years.",
       "body3": "Every number comes from published studies. Tap any number to see its source.",
       "note": "Results describe people with similar habits. They are not a personal prediction or a diagnosis."
@@ -30,5 +30,230 @@
       "privacyLink": "Privacy Policy",
       "termsLink": "Terms of Use"
     }
+  },
+  "quiz": {
+    "chapters": {
+      "you": "You",
+      "movement": "Movement",
+      "food": "Food",
+      "substances": "Substances"
+    },
+    "units": {
+      "years": "years",
+      "cm": "cm",
+      "kg": "kg",
+      "days": "days a week",
+      "minutes": "minutes a day"
+    },
+    "notSure": "Not sure",
+    "next": "Next",
+    "back": "Back",
+    "estimateLabel": "People with these answers live to about",
+    "estimateWaiting": "Your estimate appears after age, sex and country.",
+    "estimateRange": "Range {low} to {high}",
+    "change": "{sign}{value} yr",
+    "progress": "Question {step} of {total}",
+    "finish": "See my results",
+    "age": {
+      "title": "How old are you?"
+    },
+    "sex": {
+      "title": "What sex were you assigned at birth?",
+      "help": "Life tables are published by sex at birth.",
+      "female": "Female",
+      "male": "Male"
+    },
+    "country": {
+      "title": "Where do you live?",
+      "help": "Your country sets the starting death rates."
+    },
+    "height": {
+      "title": "How tall are you?"
+    },
+    "weight": {
+      "title": "How much do you weigh?"
+    },
+    "vigorousDays": {
+      "title": "On how many days did you do hard exercise last week?",
+      "help": "Hard means you breathe much harder than normal. Think running, fast cycling or heavy lifting. Count bouts of at least 10 minutes."
+    },
+    "vigorousMinutes": {
+      "title": "On those days, how long did it last?"
+    },
+    "moderateDays": {
+      "title": "On how many days did you do moderate exercise last week?",
+      "help": "Moderate means you breathe a bit harder than normal. Think easy cycling or carrying light loads. Leave out walking."
+    },
+    "moderateMinutes": {
+      "title": "On those days, how long did it last?"
+    },
+    "walkingDays": {
+      "title": "On how many days did you walk for at least 10 minutes last week?",
+      "help": "Count walking at work, at home, to get places and for fun."
+    },
+    "walkingMinutes": {
+      "title": "On those days, how long did you walk?"
+    },
+    "fruitVeg": {
+      "title": "How many portions of fruit and vegetables do you eat a day?",
+      "help": "A portion is about 80 g. Think a handful, one apple or a small salad.",
+      "none": "Less than one",
+      "some": "1 to 4",
+      "five": "5 or more"
+    },
+    "smoking": {
+      "title": "Do you smoke tobacco?",
+      "never": "I have never smoked",
+      "former": "I used to smoke",
+      "current": "I smoke now, daily or now and then"
+    }
+  },
+  "countries": {
+    "AT": "Austria",
+    "BE": "Belgium",
+    "BG": "Bulgaria",
+    "CY": "Cyprus",
+    "CZ": "Czechia",
+    "DE": "Germany",
+    "DK": "Denmark",
+    "EE": "Estonia",
+    "EL": "Greece",
+    "ES": "Spain",
+    "FI": "Finland",
+    "FR": "France",
+    "HR": "Croatia",
+    "HU": "Hungary",
+    "IE": "Ireland",
+    "IT": "Italy",
+    "LT": "Lithuania",
+    "LU": "Luxembourg",
+    "LV": "Latvia",
+    "MT": "Malta",
+    "NL": "Netherlands",
+    "PL": "Poland",
+    "PT": "Portugal",
+    "RO": "Romania",
+    "SE": "Sweden",
+    "SI": "Slovenia",
+    "SK": "Slovakia"
+  },
+  "format": {
+    "between": "{low} to under {high}",
+    "span": "{low} to {high}",
+    "atLeast": "{value} or more",
+    "under": "under {value}"
+  },
+  "factors": {
+    "smoking": {
+      "name": "Smoking",
+      "lever": "Stop smoking",
+      "unit": "",
+      "never": "Never smoked",
+      "former": "Former smoker",
+      "current": "Current smoker"
+    },
+    "bmi": {
+      "name": "Body mass index",
+      "lever": "Reach a BMI of 22.5 to 25",
+      "unit": "kg/m²"
+    },
+    "physicalActivity": {
+      "name": "Physical activity",
+      "lever": "Do 150 minutes of moderate exercise a week",
+      "unit": "MET-minutes a week"
+    },
+    "fruitVeg": {
+      "name": "Fruit and vegetables",
+      "lever": "Eat 5 portions of fruit and vegetables a day",
+      "unit": "portions a day",
+      "per200g": "Per 200 g a day more"
+    }
+  },
+  "causes": {
+    "all": "All causes",
+    "allCancer": "All cancers",
+    "lungCancer": "Lung cancer",
+    "colorectalCancer": "Bowel cancer",
+    "breastCancer": "Breast cancer",
+    "prostateCancer": "Prostate cancer",
+    "pancreasCancer": "Pancreatic cancer",
+    "upperAerodigestiveCancer": "Mouth, throat and gullet cancer",
+    "liverCancer": "Liver cancer",
+    "stomachCancer": "Stomach cancer",
+    "melanoma": "Melanoma",
+    "otherCancer": "Other cancers",
+    "ischaemicHeart": "Heart attack and coronary disease",
+    "stroke": "Stroke",
+    "otherCirculatory": "Other heart and blood vessel disease",
+    "diabetes": "Diabetes",
+    "chronicRespiratory": "Chronic lung disease",
+    "pneumoniaInfluenza": "Pneumonia and flu",
+    "dementia": "Dementia",
+    "liverDisease": "Liver disease",
+    "kidneyDisease": "Kidney disease",
+    "transport": "Traffic accidents",
+    "otherExternal": "Injuries and other outside causes",
+    "other": "Other causes"
+  },
+  "computing": {
+    "title": "Working out your numbers",
+    "lifeTable": "Loaded {rows} ages of death rates for {country}",
+    "factors": "Applied {applied} of {total} habit factors",
+    "simulations": "Ran {total} simulations",
+    "levers": "Tested {done} of {total} changes",
+    "waiting": "Waiting",
+    "counter": "{count} of {total} runs",
+    "dots": "Each dot is the age at death in one run.",
+    "continue": "See my results"
+  },
+  "results": {
+    "label": "People with your answers live to about",
+    "hero": "~{value}",
+    "range": "Likely range {low} to {high}",
+    "rangeHelp": "The range shows how certain the studies are.",
+    "spread": "8 in 10 people like this die between {low} and {high}.",
+    "national": "{country} average at age {age}: {value}",
+    "diff": "{sign}{value} years compared with that average",
+    "leversTitle": "Changes that add the most years",
+    "gain": "+{p50} years, range {p10} to {p90}",
+    "grade": "Evidence grade {grade}",
+    "unranked": "Weaker evidence, not ranked",
+    "noLevers": "Your answers already meet every target the model covers.",
+    "causesTitle": "Most likely causes of death",
+    "share": "{p50}%, range {p10} to {p90}%",
+    "tapHint": "Tap any number to see where it comes from.",
+    "disclaimer1": "These are averages for people with similar habits.",
+    "disclaimer2": "They are not a personal prediction or a diagnosis.",
+    "sources": "Sources and method",
+    "change": "Change my answers",
+    "missing": "Some answers are missing. Finish the quiz first.",
+    "toQuiz": "Back to the quiz"
+  },
+  "sources": {
+    "title": "Sources",
+    "close": "Close",
+    "methodTitle": "How the model works",
+    "method1": "It starts from your country's official death rates by age and cause.",
+    "method2": "Each habit scales those rates by its relative risk from the studies.",
+    "method3": "The model repeats this {runs} times, drawing each risk from its interval.",
+    "method4": "Ranges show the middle 80% of those runs.",
+    "lifeTableTitle": "Death rates by age",
+    "lifeTable": "Eurostat life table for {country}, {year}.",
+    "officialE0": "Official life expectancy at birth: {value}.",
+    "causesTitle": "Causes of death",
+    "causesBody": "Eurostat causes of death for {country}, {years}.",
+    "habitsTitle": "How common each habit is",
+    "habitsBody": "European Health Interview Survey 2019, {country}.",
+    "open": "Open the source",
+    "rr": "Relative risk {rr}",
+    "interval": "{ci}% interval {low} to {high}",
+    "exposure": "{level}, compared with {reference}",
+    "who": "{sex}, {cause}",
+    "where": "In the paper: {location}",
+    "grade": "Grade {grade}",
+    "sexAll": "Everyone",
+    "sexFemale": "Women",
+    "sexMale": "Men",
+    "yourLevel": "Your answer"
   }
 }

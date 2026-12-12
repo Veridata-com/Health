@@ -5,6 +5,7 @@
 import type { ConsentRecord, Store } from './types';
 
 let records: ConsentRecord[] = [];
+let saved: Record<string, number | string> | null = null;
 
 export const store: Store = {
   async recordConsent(record) {
@@ -16,7 +17,14 @@ export const store: Store = {
   async consentHistory() {
     return [...records];
   },
+  async saveAnswers(answers) {
+    saved = { ...answers };
+  },
+  async loadAnswers() {
+    return saved ? { ...saved } : null;
+  },
   async deleteEverything() {
     records = [];
+    saved = null;
   },
 };

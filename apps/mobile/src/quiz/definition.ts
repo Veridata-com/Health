@@ -1,0 +1,117 @@
+/**
+ * The quiz. A question stays only if it maps to a row the model uses:
+ * the evidence ids below point into packages/evidence/evidence.csv or to a
+ * baseline source. Chapters without model rows yet (sleep, mind and people,
+ * fitness, safety, money) are left out until their evidence and population
+ * data are in.
+ */
+import type { StringKey } from '@/i18n';
+import type { ChapterId } from '@/theme';
+import { COUNTRIES } from '@/data/registry';
+
+export type Answer = number | string | 'unsure';
+export type Answers = Record<string, Answer>;
+
+interface Base {
+  id: string;
+  chapter: ChapterId;
+  title: StringKey;
+  help?: StringKey;
+  /** Evidence rows or baseline sources this question feeds. */
+  evidence: string[];
+  allowUnsure: boolean;
+  /** Shown only when this returns true for the answers so far. */
+  showIf?: (a: Answers) => boolean;
+}
+
+export interface NumberQuestion extends Base {
+  kind: 'number';
+  min: number;
+  max: number;
+  step: number;
+  initial: number;
+  unit: StringKey;
+}
+
+export interface ChoiceQuestion extends Base {
+  kind: 'choice';
+  options: { value: string; label: StringKey }[];
+}
+
+export type Question = NumberQuestion | ChoiceQuestion;
+
+const positive = (id: string) => (a: Answers) => typeof a[id] === 'number' && (a[id] as number) > 0;
+
+export const QUESTIONS: Question[] = [
+  { id: 'age', chapter: 'you', kind: 'number', title: 'quiz.age.title', min: 18, max: 100, step: 1, initial: 40, unit: 'quiz.units.years', allowUnsure: false, evidence: ['life table'] },
+  {
+    id: 'sex',
+    chapter: 'you',
+    kind: 'choice',
+    title: 'quiz.sex.title',
+    help: 'quiz.sex.help',
+    options: [
+      { value: 'female', label: 'quiz.sex.female' },
+      { value: 'male', label: 'quiz.sex.male' },
+    ],
+    allowUnsure: false,
+    evidence: ['life table', 'causes of death'],
+  },
+  {
+    id: 'country',
+    chapter: 'you',
+    kind: 'choice',
+    title: 'quiz.country.title',
+    help: 'quiz.country.help',
+    options: COUNTRIES.map((c) => ({ value: c, label: `countries.${c}` as StringKey })),
+    allowUnsure: false,
+    evidence: ['life table', 'causes of death'],
+  },
+  { id: 'height', chapter: 'you', kind: 'number', title: 'quiz.height.title', min: 120, max: 220, step: 1, initial: 172, unit: 'quiz.units.cm', allowUnsure: true, evidence: ['bmi-eu-1'] },
+  { id: 'weight', chapter: 'you', kind: 'number', title: 'quiz.weight.title', min: 30, max: 250, step: 1, initial: 75, unit: 'quiz.units.kg', allowUnsure: true, evidence: ['bmi-eu-1'] },
+  { id: 'vigorousDays', chapter: 'movement', kind: 'number', title: 'quiz.vigorousDays.title', help: 'quiz.vigorousDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring', 'pa-ischaemicHeart-1'] },
+  { id: 'vigorousMinutes', chapter: 'movement', kind: 'number', title: 'quiz.vigorousMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('vigorousDays') },
+  { id: 'moderateDays', chapter: 'movement', kind: 'number', title: 'quiz.moderateDays.title', help: 'quiz.moderateDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
+  { id: 'moderateMinutes', chapter: 'movement', kind: 'number', title: 'quiz.moderateMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('moderateDays') },
+  { id: 'walkingDays', chapter: 'movement', kind: 'number', title: 'quiz.walkingDays.title', help: 'quiz.walkingDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
+  { id: 'walkingMinutes', chapter: 'movement', kind: 'number', title: 'quiz.walkingMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('walkingDays') },
+  {
+    id: 'fruitVeg',
+    chapter: 'food',
+    kind: 'choice',
+    title: 'quiz.fruitVeg.title',
+    help: 'quiz.fruitVeg.help',
+    options: [
+      { value: '0', label: 'quiz.fruitVeg.none' },
+      { value: '1-4', label: 'quiz.fruitVeg.some' },
+      { value: '>=5', label: 'quiz.fruitVeg.five' },
+    ],
+    allowUnsure: true,
+    evidence: ['fv-chd', 'fv-stroke', 'fv-cancer'],
+  },
+  {
+    id: 'smoking',
+    chapter: 'substances',
+    kind: 'choice',
+    title: 'quiz.smoking.title',
+    options: [
+      { value: 'never', label: 'quiz.smoking.never' },
+      { value: 'former', label: 'quiz.smoking.former' },
+      { value: 'current', label: 'quiz.smoking.current' },
+    ],
+    allowUnsure: true,
+    evidence: ['smk-thun-f-current-lungCancer', 'smk-carter-renal'],
+  },
+];
+
+/** Questions that apply given the answers so far, in order. */
+export function visibleQuestions(answers: Answers): Question[] {
+  return QUESTIONS.filter((q) => !q.showIf || q.showIf(answers));
+}
+
+/** Chapters the quiz covers, in the color sweep order. */
+export function quizChapters(): ChapterId[] {
+  const seen: ChapterId[] = [];
+  for (const q of QUESTIONS) if (!seen.includes(q.chapter)) seen.push(q.chapter);
+  return seen;
+}

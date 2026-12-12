@@ -1,0 +1,157 @@
+/**
+ * The source sheet. Opens at the section for the number that was tapped.
+ */
+import { router, useLocalSearchParams } from 'expo-router';
+import { useMemo, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, Card, Label, TextLink } from '@/components/ui';
+import { baselines, bundles } from '@/data/registry';
+import { causeText, ehisLinks, exposureText, levelText, MODEL_FACTORS, rowsFor, sexText } from '@/data/sources';
+import type { ModelFactor, SourceRow } from '@/data/sources';
+import { num, t } from '@/i18n';
+import type { StringKey } from '@/i18n';
+import { FULL_RUNS, isCountry, userLevel } from '@/model/run';
+import { useQuiz } from '@/quiz/store';
+import { chapterColors, colors, space } from '@/theme';
+import type { ChapterId } from '@/theme';
+
+function Section({ id, title, onY, children }: { id: string; title: string; onY: (id: string, y: number) => void; children: ReactNode }) {
+  return (
+    <View onLayout={(e) => onY(id, e.nativeEvent.layout.y)}>
+      <Card>
+        <Label variant="title">{title}</Label>
+        {children}
+      </Card>
+    </View>
+  );
+}
+
+const open = (url: string) => () => {
+  Linking.openURL(url);
+};
+
+const digits = (v: number) => (v >= 10 ? 1 : 2);
+
+function RowCard({ row, mine, color }: { row: SourceRow; mine: boolean; color: string }) {
+  const rr = row.rr as number;
+  return (
+    <View style={[styles.row, mine && { borderColor: color }]}>
+      {mine ? (
+        <Label variant="caption" color={color}>
+          {t('sources.yourLevel')}
+        </Label>
+      ) : null}
+      <Label variant="body">{exposureText(row)}</Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.who', { sex: sexText(row.sex), cause: causeText(row.cause) })}
+      </Label>
+      <Label variant="headline">{t('sources.rr', { rr: num(rr, digits(rr)) })}</Label>
+      {row.low !== null && row.high !== null && row.ciLevel !== null ? (
+        <Label variant="caption" color={colors.textSecondary}>
+          {t('sources.interval', { ci: row.ciLevel, low: num(row.low, digits(row.low)), high: num(row.high, digits(row.high)) })}
+        </Label>
+      ) : null}
+      <Label variant="caption" color={colors.textSecondary}>
+        {`${row.citation}. ${t('sources.grade', { grade: row.grade })}`}
+      </Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.where', { location: row.location })}
+      </Label>
+      <TextLink label={t('sources.open')} onPress={open(row.link)} />
+    </View>
+  );
+}
+
+export default function Sources() {
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const { answers } = useQuiz();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const jumped = useRef(false);
+
+  const country = isCountry(answers.country) ? answers.country : null;
+  const sex = answers.sex === 'female' ? 'female' : 'male';
+  const baseline = useMemo(() => (country ? baselines[country][sex]() : null), [country, sex]);
+  const bundle = useMemo(() => (country ? bundles[country]() : null), [country]);
+
+  const onY = (id: string, y: number) => {
+    if (jumped.current || id !== focus) return;
+    jumped.current = true;
+    scroll.current?.scrollTo({ y: Math.max(0, y - space(2)), animated: false });
+  };
+
+  const countryName = country ? t(`countries.${country}` as StringKey) : '';
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <View style={styles.header}>
+        <Label variant="title">{t('sources.title')}</Label>
+      </View>
+      <ScrollView ref={scroll} contentContainerStyle={styles.content}>
+        <Section id="method" title={t('sources.methodTitle')} onY={onY}>
+          <Label variant="body">{t('sources.method1')}</Label>
+          <Label variant="body">{t('sources.method2')}</Label>
+          <Label variant="body">{t('sources.method3', { runs: num(FULL_RUNS) })}</Label>
+          <Label variant="body">{t('sources.method4')}</Label>
+        </Section>
+
+        {baseline ? (
+          <Section id="lifeTable" title={t('sources.lifeTableTitle')} onY={onY}>
+            <Label variant="body">{t('sources.lifeTable', { country: countryName, year: baseline.lifeTable.year })}</Label>
+            <Label variant="body">{t('sources.officialE0', { value: num(baseline.lifeTable.officialE0, 1) })}</Label>
+            <TextLink label={t('sources.open')} onPress={open(baseline.lifeTable.url)} />
+          </Section>
+        ) : null}
+
+        {baseline ? (
+          <Section id="causes" title={t('sources.causesTitle')} onY={onY}>
+            <Label variant="body">{t('sources.causesBody', { country: countryName, years: baseline.causeShares.years.join(', ') })}</Label>
+            <TextLink label={t('sources.open')} onPress={open(baseline.causeShares.url)} />
+          </Section>
+        ) : null}
+
+        {bundle ? (
+          <Section id="habits" title={t('sources.habitsTitle')} onY={onY}>
+            <Label variant="body">{t('sources.habitsBody', { country: countryName })}</Label>
+            {ehisLinks(bundle.factors.flatMap((f) => f.prevalence.map((p) => p.sourceId))).map((url) => (
+              <TextLink key={url} label={url.split('/view/')[1]?.split('/')[0] ?? url} onPress={open(url)} />
+            ))}
+          </Section>
+        ) : null}
+
+        {MODEL_FACTORS.map((factor: ModelFactor) => {
+          const chapter = (bundle?.factors.find((f) => f.id === factor)?.chapter ?? 'you') as ChapterId;
+          const color = chapterColors[chapter];
+          const mine = userLevel(answers, factor);
+          const rows = rowsFor(factor, sex);
+          const sorted = [...rows.filter((r) => r.exposure === mine), ...rows.filter((r) => r.exposure !== mine)];
+          return (
+            <Section key={factor} id={factor} title={t(`factors.${factor}.name` as StringKey)} onY={onY}>
+              {mine ? (
+                <Label variant="body" color={color}>
+                  {`${t('sources.yourLevel')}: ${levelText(factor, mine)}`}
+                </Label>
+              ) : null}
+              {sorted.map((r) => (
+                <RowCard key={r.id} row={r} mine={r.exposure === mine} color={color} />
+              ))}
+            </Section>
+          );
+        })}
+      </ScrollView>
+      <View style={styles.footer}>
+        <Button label={t('sources.close')} onPress={() => router.back()} />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.base },
+  header: { paddingHorizontal: space(3), paddingTop: space(2) },
+  content: { padding: space(3), gap: space(3) },
+  footer: { paddingHorizontal: space(3), paddingBottom: space(2) },
+  row: { gap: space(0.5), padding: space(2), borderRadius: 12, borderWidth: 1, borderColor: colors.hairline },
+});
