@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import type { Percentiles } from '@vitalic/engine';
-import { t } from '@/i18n';
+import { num, t } from '@/i18n';
 import { bandOpacity, colors, motion, radius, space } from '@/theme';
 import { Label } from './ui';
 
@@ -60,7 +60,7 @@ export function EstimateBar({ estimate, color }: { estimate: Percentiles | null;
     <View
       style={styles.wrap}
       accessible
-      accessibilityLabel={`${t('quiz.estimateLabel')} ${rounded}. ${t('quiz.estimateRange', { low: Math.round(estimate.p10), high: Math.round(estimate.p90) })}`}
+      accessibilityLabel={`${t('quiz.estimateLabel')} ${rounded}. ${t('quiz.estimateRange', { low: num(estimate.p10, 1), high: num(estimate.p90, 1) })}`}
     >
       <View style={styles.row}>
         <Label variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
@@ -69,7 +69,7 @@ export function EstimateBar({ estimate, color }: { estimate: Percentiles | null;
         <Animated.View style={chipStyle}>
           {delta !== null ? (
             <Label variant="caption" color={color}>
-              {t('quiz.change', { sign: delta > 0 ? '+' : '−', value: Math.abs(delta).toFixed(1) })}
+              {t('quiz.change', { sign: delta > 0 ? '+' : '−', value: num(Math.abs(delta), 1) })}
             </Label>
           ) : null}
         </Animated.View>

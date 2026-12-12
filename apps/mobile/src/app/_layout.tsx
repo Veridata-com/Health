@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { QuizProvider } from '@/quiz/store';
+import { useSkiaReady } from '@/skia/ready';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -14,6 +15,8 @@ const theme = {
 };
 
 export default function RootLayout() {
+  const skiaReady = useSkiaReady();
+  if (!skiaReady) return null;
   return (
     <ThemeProvider value={theme}>
       <LanguageProvider>

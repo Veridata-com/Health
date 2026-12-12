@@ -76,7 +76,7 @@ export default function Results() {
   const accent = chapterColors.you;
   const chartWidth = width - space(10);
   const countryName = t(`countries.${country}` as StringKey);
-  const range = t('results.range', { low: num(le.p10), high: num(le.p90) });
+  const range = t('results.range', { low: num(le.p10, 1), high: num(le.p90, 1) });
   const nationalText = t('results.national', { country: countryName, age, value: num(national, 1) });
 
   return (

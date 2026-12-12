@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EstimateBar } from '@/components/EstimateBar';
@@ -72,7 +72,7 @@ export default function QuizScreen() {
             <EstimateBar estimate={estimate?.lifeExpectancy ?? null} color={color} />
           </View>
         </View>
-        <View style={styles.body}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.body}>
           <Label variant="caption" color={color}>
             {`${t(`quiz.chapters.${q.chapter}` as StringKey)} · ${t('quiz.progress', { step: position + 1, total: visible.length })}`}
           </Label>
@@ -102,7 +102,7 @@ export default function QuizScreen() {
               }}
             />
           ) : null}
-        </View>
+        </ScrollView>
         <View style={styles.footer}>
           {position > 0 ? (
             <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.back')} onPress={() => setIndex(position - 1)} style={styles.back}>
@@ -121,7 +121,7 @@ export default function QuizScreen() {
 const styles = StyleSheet.create({
   glow: { height: '45%', opacity: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingTop: space(1) },
-  body: { flex: 1, paddingHorizontal: space(3), paddingTop: space(4), gap: space(2) },
+  body: { paddingHorizontal: space(3), paddingTop: space(4), paddingBottom: space(3), gap: space(2) },
   footer: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingBottom: space(2) },
   back: { paddingVertical: space(2), paddingHorizontal: space(1) },
 });

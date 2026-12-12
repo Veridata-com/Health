@@ -78,7 +78,7 @@ export default function WhatIf() {
             <Label variant="display" color={accent}>
               {t('results.hero', { value: num(le.p50) })}
             </Label>
-            <Label variant="body">{t('results.range', { low: num(le.p10), high: num(le.p90) })}</Label>
+            <Label variant="body">{t('results.range', { low: num(le.p10, 1), high: num(le.p90, 1) })}</Label>
             <Label variant="headline" color={accent}>
               {t('whatIf.diff', { sign: diff >= 0 ? '+' : '−', value: num(Math.abs(diff), 1) })}
             </Label>
