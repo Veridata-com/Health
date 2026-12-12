@@ -45,7 +45,8 @@
       "kg": "kg",
       "days": "days a week",
       "minutes": "minutes a day",
-      "yearsAgo": "years ago"
+      "yearsAgo": "years ago",
+      "drinks": "drinks a week"
     },
     "notSure": "Not sure",
     "next": "Next",
@@ -112,6 +113,16 @@
     "quitYears": {
       "title": "How many years ago did you stop smoking?",
       "help": "The extra risk falls over the years after stopping."
+    },
+    "alcohol": {
+      "title": "Do you drink alcohol?",
+      "never": "I have never drunk alcohol",
+      "former": "I used to drink, but stopped",
+      "current": "I drink now, even rarely"
+    },
+    "drinksPerWeek": {
+      "title": "How many drinks do you have in a usual week?",
+      "help": "One drink is a small glass of wine, a small beer or a shot. That is about 10 g of alcohol."
     }
   },
   "countries": {
@@ -175,6 +186,14 @@
       "lever": "Eat 5 portions of fruit and vegetables a day",
       "unit": "portions a day",
       "per200g": "Per 200 g a day more"
+    },
+    "alcohol": {
+      "name": "Alcohol",
+      "lever": "Drink less than 25 g a day",
+      "unit": "g alcohol a day",
+      "never": "Never drank",
+      "former": "Former drinker",
+      "occasional": "Under 1.3 g a day"
     }
   },
   "causes": {
@@ -296,7 +315,8 @@
     "weight": "{kg} kg, BMI {bmi}",
     "minutes": "{minutes} minutes of moderate exercise a week",
     "minutesHelp": "One minute of hard exercise counts as two.",
-    "unsureNote": "Habits you answered with Not sure stay at the population mix."
+    "unsureNote": "Habits you answered with Not sure stay at the population mix.",
+    "drinks": "{drinks} drinks a week"
   },
   "settings": {
     "title": "Settings",

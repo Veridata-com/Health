@@ -138,7 +138,7 @@ export interface Factor {
    */
   cutpoints?: number[];
   /** Lever target from the evidence table. Absent for factors that are not levers. */
-  leverTarget?: { level: string; sourceId: SourceId };
+  leverTarget?: { level: string; sourceId: SourceId; /** Only users at one of these levels get the lever. */ fromLevels?: string[] };
 }
 
 export interface EvidenceBundle {

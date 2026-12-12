@@ -81,6 +81,8 @@ export const MAPPING_NOTES = {
   bmi: 'EHIS BMI groups are split into the nine groups of the risk rows in proportion to the participants in each group in the source paper (Global BMI Mortality Collaboration 2016, Table 3, Europe).',
   physicalActivity:
     'EHIS minutes of leisure aerobic activity a week times 4 METs, the same leisure-time measure as the risk rows (Arem 2015). Each survey group is split over the paper groups it overlaps, in proportion to the participants in each paper group (Table 1).',
+  alcohol:
+    'EHIS drinking frequency: never = lifetime nondrinker, not in the last 12 months = former drinker, monthly or less = occasional, weekly = low volume, daily = half low and half medium volume. The survey has no amounts, so nobody is placed in the high groups.',
   fruitVeg:
     'Portions a day are converted at 80 g a portion: 0 portions as 0 g, 1 to 4 as 200 g, 5 or more as 440 g. The risk per 200 g a day is applied on the log scale from 0 g.',
 };
@@ -195,6 +197,48 @@ function activityFactor(ehis) {
   };
 }
 
+const ALC_LEVELS = ['never', 'former', 'occasional', '1.3-<25', '25-<45', '45-<65', '>=65'];
+/** Exposure text in the evidence table to level code. */
+const ALC_CODE = {
+  'former drinker': 'former',
+  'occasional (<1.3 g/day)': 'occasional',
+  'low volume (1.3 to <25 g/day)': '1.3-<25',
+  'medium volume (25 to <45 g/day)': '25-<45',
+  'high volume (45 to <65 g/day)': '45-<65',
+  'higher volume (>=65 g/day)': '>=65',
+};
+
+/**
+ * Alcohol from Zhao 2023 (all-cause, by sex, reference lifetime nondrinkers).
+ * Survey frequencies map to levels: never = lifetime nondrinker, not in the
+ * last 12 months = former, monthly or less = occasional, weekly = low volume,
+ * daily = half low and half medium volume. The survey has no amounts, so
+ * nobody is placed in the high groups and the population average is a little low.
+ */
+function alcoholFactor(ehis) {
+  const r = rows.filter((x) => x.factor === 'alcohol' && used(x));
+  const risks = r.map((x) => {
+    const level = ALC_CODE[x.exposure_level];
+    if (!level) throw new Error(`Unknown alcohol level ${x.exposure_level}`);
+    return { level, cause: '*', sex: sexOf(x), risk: risk(x) };
+  });
+  const prevalence = ehis.factors.hlth_ehis_al1e.map((b) => {
+    const p = b.percents;
+    const total = p.DAY + p.WEEK + p.MTH + p.LT1M + p.NM12 + p.NVR;
+    const shares = { never: p.NVR / total, former: p.NM12 / total, occasional: (p.MTH + p.LT1M) / total, '1.3-<25': (p.WEEK + p.DAY / 2) / total, '25-<45': p.DAY / 2 / total, '45-<65': 0, '>=65': 0 };
+    return { ages: b.ages, sex: b.sex, shares, sourceId: `ehis:al1e:${ehis.country}` };
+  });
+  return {
+    id: 'alcohol',
+    chapter: 'substances',
+    grade: 'B',
+    levels: ALC_LEVELS,
+    risks,
+    prevalence,
+    leverTarget: { level: '1.3-<25', fromLevels: ['25-<45', '45-<65', '>=65'], sourceId: 'alc-zhao-m-3' },
+  };
+}
+
 const FV_LEVELS = { '0': 0, '1-4': 200, '>=5': 440 };
 function fruitVegFactor(ehis) {
   const r = rows.filter((x) => x.factor === 'fruitVeg' && used(x));
@@ -230,7 +274,7 @@ function coverAllAges(factor) {
 
 export function buildCountry(code) {
   const ehis = JSON.parse(readFileSync(join(EHIS, `${code}.json`), 'utf8'));
-  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis)].map(coverAllAges);
+  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis), alcoholFactor(ehis)].map(coverAllAges);
   const body = { causes: CAUSES.map((id) => (id === 'otherExternal' ? { id, displayGroup: 'otherExternal' } : { id })), factors };
   const version = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
   return { version, country: code, mappingNotes: MAPPING_NOTES, ...body };

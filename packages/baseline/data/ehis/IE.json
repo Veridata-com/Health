@@ -6,7 +6,8 @@
   "hlth_ehis_sk2e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_sk2e?geo=IE&time=2019",
   "hlth_ehis_bm1e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_bm1e?geo=IE&time=2019",
   "hlth_ehis_fv3e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_fv3e?geo=IE&time=2019",
-  "hlth_ehis_pe2e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_pe2e?geo=IE&time=2019"
+  "hlth_ehis_pe2e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_pe2e?geo=IE&time=2019",
+  "hlth_ehis_al1e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_al1e?geo=IE&time=2019"
  },
  "factors": {
   "hlth_ehis_sk1e": [
@@ -872,6 +873,218 @@
      "MN1-149": 7,
      "MN150-299": 6,
      "MN_GE300": 14.5
+    }
+   }
+  ],
+  "hlth_ehis_al1e": [
+   {
+    "sex": "female",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "DAY": 0,
+     "WEEK": 31,
+     "MTH": 39.8,
+     "LT1M": 14.7,
+     "NM12": 2.8,
+     "NVR": 11.7
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "DAY": 0.7,
+     "WEEK": 34.1,
+     "MTH": 32.7,
+     "LT1M": 15.5,
+     "NM12": 6.1,
+     "NVR": 10.9
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "DAY": 0.4,
+     "WEEK": 39.8,
+     "MTH": 26.7,
+     "LT1M": 16,
+     "NM12": 6.3,
+     "NVR": 10.8
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "DAY": 1.7,
+     "WEEK": 44.1,
+     "MTH": 18.9,
+     "LT1M": 13.8,
+     "NM12": 6.7,
+     "NVR": 14.8
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "DAY": 2.1,
+     "WEEK": 39.2,
+     "MTH": 22,
+     "LT1M": 13.8,
+     "NM12": 7.2,
+     "NVR": 15.6
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "DAY": 3.4,
+     "WEEK": 29.8,
+     "MTH": 13.6,
+     "LT1M": 14.5,
+     "NM12": 11.1,
+     "NVR": 27.7
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "DAY": 3.2,
+     "WEEK": 14.6,
+     "MTH": 13.2,
+     "LT1M": 11.3,
+     "NM12": 14.5,
+     "NVR": 43.3
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "DAY": 1.1,
+     "WEEK": 45,
+     "MTH": 29.1,
+     "LT1M": 11.6,
+     "NM12": 2.8,
+     "NVR": 10.3
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "DAY": 1.4,
+     "WEEK": 43.1,
+     "MTH": 28.4,
+     "LT1M": 11.3,
+     "NM12": 5.9,
+     "NVR": 9.8
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "DAY": 2.4,
+     "WEEK": 48,
+     "MTH": 23.4,
+     "LT1M": 12.5,
+     "NM12": 5.5,
+     "NVR": 8.1
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "DAY": 2.7,
+     "WEEK": 48,
+     "MTH": 19.5,
+     "LT1M": 10.3,
+     "NM12": 7.2,
+     "NVR": 12.3
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "DAY": 4.5,
+     "WEEK": 53.9,
+     "MTH": 15.9,
+     "LT1M": 7.5,
+     "NM12": 7.7,
+     "NVR": 10.6
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "DAY": 8.5,
+     "WEEK": 45.7,
+     "MTH": 10.7,
+     "LT1M": 7.2,
+     "NM12": 14.4,
+     "NVR": 13.6
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "DAY": 12.2,
+     "WEEK": 30.5,
+     "MTH": 9.5,
+     "LT1M": 12.4,
+     "NM12": 17.1,
+     "NVR": 18.3
     }
    }
   ]

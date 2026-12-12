@@ -44,6 +44,7 @@ export function toProfile(a: Answers): Profile {
   inputs.physicalActivity = met === null ? { kind: 'unsure' } : { kind: 'measured', value: met, sd: 0 };
   inputs.fruitVeg = typeof a.fruitVeg === 'string' && a.fruitVeg !== 'unsure' ? { kind: 'level', level: a.fruitVeg } : { kind: 'unsure' };
   inputs.smoking = smokingInput(a);
+  inputs.alcohol = alcoholInput(a);
   return { age: a.age as number, sex: a.sex as Sex, country: a.country as string, inputs };
 }
 
@@ -56,5 +57,25 @@ export function smokingInput(a: Answers): FactorInput {
     return { kind: 'former', level: 'never', formerLevel: 'current', yearsSince: a.quitYears };
   }
   if (typeof a.smoking === 'string' && a.smoking !== 'unsure') return { kind: 'level', level: a.smoking };
+  return { kind: 'unsure' };
+}
+
+/** One standard drink in the EU is about 10 g of alcohol (evidence row notes, Zhao 2023). */
+export const GRAMS_PER_DRINK = 10;
+
+/** Zhao 2023 level for grams of alcohol a day. */
+export function alcoholLevel(gramsPerDay: number): string {
+  if (gramsPerDay < 1.3) return 'occasional';
+  if (gramsPerDay < 25) return '1.3-<25';
+  if (gramsPerDay < 45) return '25-<45';
+  if (gramsPerDay < 65) return '45-<65';
+  return '>=65';
+}
+
+export function alcoholInput(a: Answers): FactorInput {
+  if (a.alcohol === 'never' || a.alcohol === 'former') return { kind: 'level', level: a.alcohol };
+  if (a.alcohol === 'current' && typeof a.drinksPerWeek === 'number') {
+    return { kind: 'level', level: alcoholLevel((a.drinksPerWeek * GRAMS_PER_DRINK) / 7) };
+  }
   return { kind: 'unsure' };
 }

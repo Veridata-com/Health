@@ -45,7 +45,8 @@
       "kg": "kg",
       "days": "dagen per week",
       "minutes": "minuten per dag",
-      "yearsAgo": "jaar geleden"
+      "yearsAgo": "jaar geleden",
+      "drinks": "glazen per week"
     },
     "notSure": "Weet ik niet",
     "next": "Volgende",
@@ -112,6 +113,16 @@
     "quitYears": {
       "title": "Hoeveel jaar geleden ben je gestopt met roken?",
       "help": "Het extra risico daalt in de jaren na het stoppen."
+    },
+    "alcohol": {
+      "title": "Drink je alcohol?",
+      "never": "Ik heb nooit alcohol gedronken",
+      "former": "Ik dronk vroeger, maar ben gestopt",
+      "current": "Ik drink nu, ook als het weinig is"
+    },
+    "drinksPerWeek": {
+      "title": "Hoeveel glazen drink je in een gewone week?",
+      "help": "Eén glas is een klein glas wijn, een klein biertje of een borrel. Dat is ongeveer 10 g alcohol."
     }
   },
   "countries": {
@@ -175,6 +186,14 @@
       "lever": "Eet 5 porties groente en fruit per dag",
       "unit": "porties per dag",
       "per200g": "Per 200 g per dag meer"
+    },
+    "alcohol": {
+      "name": "Alcohol",
+      "lever": "Drink minder dan 25 g per dag",
+      "unit": "g alcohol per dag",
+      "never": "Nooit gedronken",
+      "former": "Vroeger gedronken",
+      "occasional": "Minder dan 1,3 g per dag"
     }
   },
   "causes": {
@@ -296,7 +315,8 @@
     "weight": "{kg} kg, BMI {bmi}",
     "minutes": "{minutes} minuten matig intensief bewegen per week",
     "minutesHelp": "Eén minuut zwaar inspannen telt als twee.",
-    "unsureNote": "Gewoonten waarop je Weet ik niet antwoordde, blijven op het bevolkingsgemiddelde."
+    "unsureNote": "Gewoonten waarop je Weet ik niet antwoordde, blijven op het bevolkingsgemiddelde.",
+    "drinks": "{drinks} glazen per week"
   },
   "settings": {
     "title": "Instellingen",

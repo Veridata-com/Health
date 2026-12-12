@@ -16,7 +16,7 @@
  *
  * Run with: NODE_USE_ENV_PROXY=1 node packages/baseline/scripts/fetch-ehis.mjs
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EU_COUNTRIES } from './fetch-eurostat.mjs';
@@ -40,6 +40,7 @@ const DATASETS = [
   { id: 'hlth_ehis_bm1e', dim: 'bmi', cats: ['BMI_LT18P5', 'BMI18P5-24', 'BMI25-29', 'BMI_GE30'] },
   { id: 'hlth_ehis_fv3e', dim: 'n_portion', cats: ['0', '1-4', 'GE5'] },
   { id: 'hlth_ehis_pe2e', dim: 'duration', cats: ['MN0', 'MN1-149', 'MN150-299', 'MN_GE300'] },
+  { id: 'hlth_ehis_al1e', dim: 'frequenc', cats: ['DAY', 'WEEK', 'MTH', 'LT1M', 'NM12', 'NVR'] },
 ];
 
 async function getJson(url) {
@@ -66,12 +67,17 @@ function reader(ds) {
 }
 
 async function main() {
-  const only = process.argv.slice(2);
+  // Optional: --datasets=a,b fetches only those and keeps the rest of each existing file.
+  const args = process.argv.slice(2);
+  const pick = args.find((a) => a.startsWith('--datasets='))?.slice(11).split(',');
+  const only = args.filter((a) => !a.startsWith('--'));
   const geos = only.length ? only : EU_COUNTRIES;
   mkdirSync(OUT, { recursive: true });
   for (const geo of geos) {
-    const out = { country: geo, year: 2019, sources: {}, factors: {}, retrieved: new Date().toISOString().slice(0, 10) };
-    for (const d of DATASETS) {
+    const file = join(OUT, `${geo}.json`);
+    const previous = pick && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+    const out = previous ?? { country: geo, year: 2019, sources: {}, factors: {}, retrieved: new Date().toISOString().slice(0, 10) };
+    for (const d of DATASETS.filter((x) => !pick || pick.includes(x.id))) {
       const fetchGeo = async (g) => reader(await getJson(`${API}/${d.id}?format=JSON&geo=${g}&unit=PC&isced11=TOTAL&time=2019`));
       const read = await fetchGeo(geo);
       const readEu = await fetchGeo('EU27_2020');
@@ -110,7 +116,7 @@ async function main() {
       out.factors[d.id] = bands;
       out.sources[d.id] = `${API}/${d.id}?geo=${geo}&time=2019`;
     }
-    writeFileSync(join(OUT, `${geo}.json`), JSON.stringify(out, null, 1));
+    writeFileSync(file, JSON.stringify(out, null, 1));
     const filled = Object.values(out.factors).flat().filter((b) => b.fallback).length;
     console.log(`${geo}: written${filled ? `, ${filled} bands filled from a wider group` : ''}`);
   }

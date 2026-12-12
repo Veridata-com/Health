@@ -117,6 +117,34 @@ export const QUESTIONS: Question[] = [
     evidence: ['smk-pirie-all-stop39', 'smk-pirie-lung-stop39'],
     showIf: (a: Answers) => a.smoking === 'former',
   },
+  {
+    id: 'alcohol',
+    chapter: 'substances',
+    kind: 'choice',
+    title: 'quiz.alcohol.title',
+    options: [
+      { value: 'never', label: 'quiz.alcohol.never' },
+      { value: 'former', label: 'quiz.alcohol.former' },
+      { value: 'current', label: 'quiz.alcohol.current' },
+    ],
+    allowUnsure: true,
+    evidence: ['alc-zhao-m-1', 'alc-zhao-f-1'],
+  },
+  {
+    id: 'drinksPerWeek',
+    chapter: 'substances',
+    kind: 'number',
+    title: 'quiz.drinksPerWeek.title',
+    help: 'quiz.drinksPerWeek.help',
+    min: 0,
+    max: 100,
+    step: 1,
+    initial: 3,
+    unit: 'quiz.units.drinks',
+    allowUnsure: true,
+    evidence: ['alc-zhao-m-3', 'alc-zhao-f-3'],
+    showIf: (a: Answers) => a.alcohol === 'current',
+  },
 ];
 
 /** Questions that apply given the answers so far, in order. */

@@ -13,7 +13,7 @@ import { factorColor, Legend, Sourced } from '@/components/parts';
 import { Button, Card, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { FULL_RUNS, isCountry, LIVE_RUNS, resultsFor, whatIf } from '@/model/run';
-import { bmiOf, IPAQ, metMinutesOf } from '@/quiz/profile';
+import { alcoholLevel, bmiOf, GRAMS_PER_DRINK, IPAQ, metMinutesOf } from '@/quiz/profile';
 import type { Answers } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, space } from '@/theme';
@@ -23,6 +23,7 @@ interface Draft {
   weight: number | null;
   moderateMinutes: number | null;
   fruitVeg: string | null;
+  drinks: number | null;
 }
 
 function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Record<string, FactorInput> {
@@ -32,6 +33,7 @@ function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Recor
     o.smoking = d.smoking === 'former' ? { kind: 'former', level: 'never', formerLevel: 'current', yearsSince: 0 } : { kind: 'level', level: d.smoking };
   }
   if (d.fruitVeg) o.fruitVeg = { kind: 'level', level: d.fruitVeg };
+  if (d.drinks !== null) o.alcohol = { kind: 'level', level: alcoholLevel((d.drinks * GRAMS_PER_DRINK) / 7) };
   if (d.weight !== null && heightCm) o.bmi = { kind: 'measured', value: d.weight / (heightCm / 100) ** 2, sd: 0 };
   if (d.moderateMinutes !== null) o.physicalActivity = { kind: 'measured', value: d.moderateMinutes * IPAQ.moderate, sd: 0 };
   return o;
@@ -48,6 +50,7 @@ export default function WhatIf() {
     weight: typeof answers.weight === 'number' ? answers.weight : null,
     moderateMinutes: met === null ? null : Math.round(met / IPAQ.moderate / 10) * 10,
     fruitVeg: typeof answers.fruitVeg === 'string' && answers.fruitVeg !== 'unsure' ? answers.fruitVeg : null,
+    drinks: answers.alcohol === 'current' && typeof answers.drinksPerWeek === 'number' ? answers.drinksPerWeek : null,
   }));
   const [runs, setRuns] = useState(FULL_RUNS);
   const result: ModelResult | null = useMemo(() => whatIf(answers, overridesOf(draft, height, answers), runs), [answers, draft, height, runs]);
@@ -154,6 +157,23 @@ export default function WhatIf() {
               { value: '1-4', label: t('quiz.fruitVeg.some') },
               { value: '>=5', label: t('quiz.fruitVeg.five') },
             ]}
+          />
+        </ChartCard>
+      ) : null}
+
+      {draft.drinks !== null ? (
+        <ChartCard title={t('factors.alcohol.name')} focus="alcohol">
+          <Label variant="body">{t('whatIf.drinks', { drinks: num(draft.drinks) })}</Label>
+          <Slider
+            value={draft.drinks}
+            min={0}
+            max={70}
+            step={1}
+            color={factorColor(country, 'alcohol')}
+            label={t('factors.alcohol.name')}
+            valueText={t('whatIf.drinks', { drinks: num(draft.drinks) })}
+            onChange={(v) => update({ drinks: v }, true)}
+            onRelease={(v) => update({ drinks: v }, false)}
           />
         </ChartCard>
       ) : null}

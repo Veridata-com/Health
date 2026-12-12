@@ -33,6 +33,8 @@ export function leverInput(prepared: Prepared, factorId: string): FactorInput | 
     }
   }
   if (current === target) return null;
+  const from = pf.factor.leverTarget.fromLevels;
+  if (from && !from.includes(current)) return null;
   const decay = pf.factor.decay;
   if (decay && decay.fromLevel === current) {
     return { kind: 'former', level: target, formerLevel: current, yearsSince: 0 };
