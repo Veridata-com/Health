@@ -58,4 +58,19 @@ describe('Netherlands, real evidence', () => {
     expect(shareSum).toBeGreaterThan(0.95);
     expect(ms).toBeLessThan(5000);
   });
+
+  it('gives an inactive person years from reaching the activity guideline', () => {
+    const u = { kind: 'unsure' as const };
+    const profile: Profile = {
+      age: 40,
+      sex: 'female',
+      country: 'NL',
+      inputs: { smoking: u, bmi: u, fruitVeg: u, physicalActivity: { kind: 'measured', value: 0, sd: 0 } },
+    };
+    const e = estimate(bundle, baseline('female'), profile, opts);
+    const pa = e.levers.ranked.find((l) => l.factor === 'physicalActivity');
+    expect(pa?.toLevel).toBe('450-<900');
+    expect(pa!.yearsGained.p50).toBeGreaterThan(2);
+    expect(pa!.yearsGained.p10).toBeGreaterThan(0);
+  });
 });

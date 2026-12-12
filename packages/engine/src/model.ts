@@ -272,6 +272,14 @@ export function drawRun(prepared: Prepared, run: number): { normals: Float64Arra
   return { normals, uniforms };
 }
 
+/** A uniform number for one age band, derived from the run's draw so every cause sees the same band level. */
+function bandUniform(u: number, fromAge: number): number {
+  let h = (Math.floor(u * 4294967296) ^ Math.imul(fromAge + 1, 0x9e3779b1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
 /** The level the user is at in this run, given the run's draws. */
 function sampleLevel(pf: PreparedFactor, input: FactorInput, normals: Float64Array, uniforms: Float64Array, nCauses: number): string {
   const { factor } = pf;
@@ -337,7 +345,10 @@ export function runOnce(
           logBar = Math.log(sum);
           barCache[seg.barId] = logBar;
         }
-        const userLog = logOf(seg.logs.get(level));
+        // "Not sure" redraws the level in each age band from that band's own population mix,
+        // so the person tracks the population as it ages instead of keeping one guess for life.
+        const segLevel = input.kind === 'unsure' ? pickWeighted(seg.prevalence, bandUniform(uniforms[pf.drawBase + nCauses + 2] as number, seg.from)) : level;
+        const userLog = logOf(seg.logs.get(segLevel));
         if (!decaying) {
           const v = userLog - logBar;
           for (let x = seg.from; x <= seg.to; x++) {

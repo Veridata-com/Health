@@ -38,7 +38,7 @@ export function isModelFactor(id: string): id is ModelFactor {
 const REFERENCE: Record<ModelFactor, string | null> = {
   smoking: 'never',
   bmi: '22.5-<25.0',
-  physicalActivity: '<600',
+  physicalActivity: '0',
   fruitVeg: null,
 };
 

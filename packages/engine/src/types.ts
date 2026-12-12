@@ -150,7 +150,7 @@ export interface EvidenceBundle {
  *   neighbouring level (measurement error on a categorical input).
  * - 'measured': a value on the factor's continuous scale with its
  *   measurement error (one standard deviation), mapped to a level per run.
- * - 'unsure': the model samples the level from the population distribution.
+ * - 'unsure': the model samples the level from the population mix of each age band.
  * - 'former': a level that the user left some years ago, for factors with decay.
  */
 export type FactorInput =

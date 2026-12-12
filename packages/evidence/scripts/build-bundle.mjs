@@ -79,7 +79,7 @@ export const MAPPING_NOTES = {
     'Current = daily plus occasional smokers (EHIS hlth_ehis_sk1e). Former = former daily smokers (hlth_ehis_sk2e). Never = non-smokers minus former daily smokers. No published decay curve is in the evidence table yet, so former smokers carry the former-smoker risk from the first year.',
   bmi: 'EHIS BMI groups are split into the nine groups of the risk rows in proportion to the participants in each group in the source paper (Global BMI Mortality Collaboration 2016, Table 3, Europe).',
   physicalActivity:
-    'EHIS minutes of leisure aerobic activity a week times 4 METs. 0 to 149 minutes counts as under 600 MET-minutes; 150 minutes or more as 600 to 3999. The survey leaves out work and household activity, so the population is placed lower than the risk rows measure.',
+    'EHIS minutes of leisure aerobic activity a week times 4 METs, the same leisure-time measure as the risk rows (Arem 2015). Each survey group is split over the paper groups it overlaps, in proportion to the participants in each paper group (Table 1).',
   fruitVeg:
     'Portions a day are converted at 80 g a portion: 0 portions as 0 g, 1 to 4 as 200 g, 5 or more as 440 g. The risk per 200 g a day is applied on the log scale from 0 g.',
 };
@@ -136,29 +136,39 @@ function bmiFactor(ehis, region) {
   };
 }
 
-const PA_LEVELS = ['<600', '600-3999', '4000-7999', '>=8000'];
+const PA_LEVELS = ['0', '6-<450', '450-<900', '900-<1350', '1350-<2400', '2400-<4500', '>=4500'];
+/** Participants per group in the source paper (Arem 2015, Table 1), used to split survey groups. */
+const PA_PARTICIPANTS = { '0': 52848, '6-<450': 172203, '450-<900': 170563, '900-<1350': 118169, '1350-<2400': 124446, '2400-<4500': 18831, '>=4500': 4077 };
+/** Survey minute groups (at 4 METs) and the paper groups they overlap. */
+const PA_SPLIT = {
+  MN0: ['0'],
+  'MN1-149': ['6-<450', '450-<900'],
+  'MN150-299': ['450-<900', '900-<1350'],
+  MN_GE300: ['900-<1350', '1350-<2400', '2400-<4500', '>=4500'],
+};
+
 function activityFactor(ehis) {
-  const r = rows.filter((x) => x.factor === 'physicalActivity' && used(x));
-  const risks = r.map((x) => ({ level: x.exposure_level, cause: x.cause, risk: risk(x) }));
+  const r = rows.filter((x) => x.factor === 'physicalActivity' && used(x) && x.cause !== 'None');
+  const risks = r.map((x) => ({ level: x.exposure_level, cause: '*', sex: sexOf(x), risk: risk(x) }));
   const prevalence = ehis.factors.hlth_ehis_pe2e.map((b) => {
     const p = b.percents;
     const total = p.MN0 + p['MN1-149'] + p['MN150-299'] + p.MN_GE300;
-    return {
-      ages: b.ages,
-      sex: b.sex,
-      shares: { '<600': (p.MN0 + p['MN1-149']) / total, '600-3999': (p['MN150-299'] + p.MN_GE300) / total, '4000-7999': 0, '>=8000': 0 },
-      sourceId: `ehis:pe2e:${ehis.country}`,
-    };
+    const shares = Object.fromEntries(PA_LEVELS.map((l) => [l, 0]));
+    for (const [group, levels] of Object.entries(PA_SPLIT)) {
+      const weight = levels.reduce((s, l) => s + PA_PARTICIPANTS[l], 0);
+      for (const l of levels) shares[l] += (p[group] / total) * (PA_PARTICIPANTS[l] / weight);
+    }
+    return { ages: b.ages, sex: b.sex, shares, sourceId: `ehis:pe2e:${ehis.country}` };
   });
   return {
     id: 'physicalActivity',
     chapter: 'movement',
     grade: 'B',
     levels: PA_LEVELS,
-    cutpoints: [600, 4000, 8000],
+    cutpoints: [6, 450, 900, 1350, 2400, 4500],
     risks,
     prevalence,
-    leverTarget: { level: '600-3999', sourceId: 'pa-ischaemicHeart-1' },
+    leverTarget: { level: '450-<900', sourceId: 'pa-arem-f-2' },
   };
 }
 
@@ -208,6 +218,7 @@ export function buildCountry(code) {
 const CITATIONS = {
   'https://doi.org/10.1016/S0140-6736(16)30175-1': 'Global BMI Mortality Collaboration. Lancet, 2016',
   'https://doi.org/10.1136/bmj.i3857': 'Kyu et al. BMJ, 2016',
+  'https://doi.org/10.1001/jamainternmed.2015.0533': 'Arem et al. JAMA Intern Med, 2015',
   'https://doi.org/10.1093/ije/dyw319': 'Aune et al. Int J Epidemiol, 2017',
   'https://doi.org/10.1016/S0140-6736(18)30134-X': 'Wood et al. Lancet, 2018',
   'https://doi.org/10.1056/NEJMsa1211128': 'Jha et al. N Engl J Med, 2013',
