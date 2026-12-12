@@ -1,0 +1,233 @@
+{
+"saved_id": [
+""
+],
+"dataset_code": [
+"D158"
+],
+"dataset_label": [
+"Underlying Cause of Death, 2018-2024, Single Race"
+],
+"dataset_vintage": [
+"2024"
+],
+"stage": [
+"request"
+],
+"O_javascript": [
+"off"
+],
+"M_1": [
+"D158.M1",
+"D158.M1"
+],
+"M_2": [
+"D158.M2",
+"D158.M2"
+],
+"M_3": [
+"D158.M3",
+"D158.M3"
+],
+"O_aar": [
+"aar_none"
+],
+"O_title": [
+""
+],
+"O_oc-sect1-request": [
+""
+],
+"O_location": [
+"D158.V9"
+],
+"finder-stage-D158.V9": [
+"codeset"
+],
+"O_V9_fmode": [
+"freg"
+],
+"finder-stage-D158.V10": [
+"codeset"
+],
+"O_V10_fmode": [
+"freg"
+],
+"finder-stage-D158.V27": [
+"codeset"
+],
+"O_V27_fmode": [
+"freg"
+],
+"finder-stage-D158.V30": [
+"codeset"
+],
+"O_V30_fmode": [
+"freg"
+],
+"finder-stage-D158.V31": [
+"codeset"
+],
+"O_V31_fmode": [
+"freg"
+],
+"O_urban": [
+"D158.V19"
+],
+"O_age": [
+"D158.V5"
+],
+"O_race": [
+"D158.V42"
+],
+"finder-stage-D158.V1": [
+"codeset"
+],
+"O_V1_fmode": [
+"freg"
+],
+"O_ucd": [
+"D158.V2"
+],
+"finder-stage-D158.V2": [
+"codeset"
+],
+"O_V2_fmode": [
+"freg"
+],
+"finder-stage-D158.V25": [
+"codeset"
+],
+"O_V25_fmode": [
+"freg"
+],
+"O_show_totals": [
+"true"
+],
+"B_1": [
+"D158.V10-level1"
+],
+"B_2": [
+"*None*"
+],
+"B_3": [
+"*None*"
+],
+"B_4": [
+"*None*"
+],
+"B_5": [
+"*None*"
+],
+"O_rate_per": [
+"100000"
+],
+"O_aar_pop": [
+"0000"
+],
+"VM_D158.M6_D158.V1_S": [
+"*All*"
+],
+"VM_D158.M6_D158.V7": [
+"*All*"
+],
+"VM_D158.M6_D158.V17": [
+"*All*"
+],
+"VM_D158.M6_D158.V42": [
+"*All*"
+],
+"F_D158.V9": [
+"*All*"
+],
+"F_D158.V10": [
+"*All*"
+],
+"F_D158.V27": [
+"*All*"
+],
+"F_D158.V30": [
+"*All*"
+],
+"F_D158.V31": [
+"*All*"
+],
+"V_D158.V19": [
+"*All*"
+],
+"V_D158.V11": [
+"*All*"
+],
+"V_D158.V18": [
+"*All*"
+],
+"V_D158.V5": [
+"*All*"
+],
+"V_D158.V51": [
+"*All*"
+],
+"V_D158.V52": [
+"*All*"
+],
+"V_D158.V6": [
+"00"
+],
+"V_D158.V7": [
+"*All*"
+],
+"V_D158.V17": [
+"*All*"
+],
+"V_D158.V42": [
+"*All*"
+],
+"V_D158.V43": [
+"*All*"
+],
+"V_D158.V44": [
+"*All*"
+],
+"V_D158.V45": [
+"*All*"
+],
+"F_D158.V1": [
+"*All*"
+],
+"V_D158.V24": [
+"*All*"
+],
+"V_D158.V20": [
+"*All*"
+],
+"V_D158.V21": [
+"*All*"
+],
+"F_D158.V2": [
+"*All*"
+],
+"V_D158.V4": [
+"*All*"
+],
+"V_D158.V12": [
+"*All*"
+],
+"V_D158.V22": [
+"*All*"
+],
+"V_D158.V23": [
+"*All*"
+],
+"F_D158.V25": [
+"*All*"
+],
+"O_export-format": [
+"xls"
+],
+"O_precision": [
+"1"
+],
+"O_timeout": [
+"600"
+]
+}
