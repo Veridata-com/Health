@@ -1,0 +1,19 @@
+{
+  "name": "longevity-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p packages/engine",
+    "test": "vitest run",
+    "check:palette": "node scripts/palette-check.mjs",
+    "check:text": "node scripts/text-check.mjs",
+    "check": "npm run typecheck && npm run test && npm run check:palette && npm run check:text"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
