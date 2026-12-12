@@ -1,0 +1,3 @@
+id,source_class,bias_ml_kg_min,loa_low,loa_high,sd_ml_kg_min,derivation,population,study_type,doi,location_in_paper,checked_by,checked_on
+vo2-watch-exercise,"watch, exercise-based algorithm",-0.09,-9.92,9.74,5.02,SD = (upper - lower limit of agreement) / (2 x 1.96),14 validation studies,Systematic review and meta-analysis,https://doi.org/10.1007/s40279-021-01639-y,"Abstract, results","Claude, pass 1 (abstract)",2026-12-12
+vo2-watch-resting,"watch, resting-condition algorithm",2.17,-13.07,17.41,7.78,SD = (upper - lower limit of agreement) / (2 x 1.96); bias subtracted before use,14 validation studies,Systematic review and meta-analysis,https://doi.org/10.1007/s40279-021-01639-y,"Abstract, results","Claude, pass 1 (abstract)",2026-12-12
