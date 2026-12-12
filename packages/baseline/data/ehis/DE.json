@@ -1,0 +1,877 @@
+{
+ "country": "DE",
+ "year": 2019,
+ "sources": {
+  "hlth_ehis_sk1e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_sk1e?geo=DE&time=2019",
+  "hlth_ehis_sk2e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_sk2e?geo=DE&time=2019",
+  "hlth_ehis_bm1e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_bm1e?geo=DE&time=2019",
+  "hlth_ehis_fv3e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_fv3e?geo=DE&time=2019",
+  "hlth_ehis_pe2e": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_ehis_pe2e?geo=DE&time=2019"
+ },
+ "factors": {
+  "hlth_ehis_sk1e": [
+   {
+    "sex": "female",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "SM_DAY": 21.9,
+     "SM_OCC": 12.3,
+     "NSM": 65.8
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "SM_DAY": 23.1,
+     "SM_OCC": 5.7,
+     "NSM": 71.2
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "SM_DAY": 22.7,
+     "SM_OCC": 5.7,
+     "NSM": 71.7
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "SM_DAY": 24.8,
+     "SM_OCC": 3.3,
+     "NSM": 71.9
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "SM_DAY": 24.7,
+     "SM_OCC": 3.4,
+     "NSM": 71.9
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "SM_DAY": 15,
+     "SM_OCC": 3.7,
+     "NSM": 81.3
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "SM_DAY": 5.3,
+     "SM_OCC": 0.3,
+     "NSM": 94.4
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "SM_DAY": 25.1,
+     "SM_OCC": 13.1,
+     "NSM": 61.8
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "SM_DAY": 34.2,
+     "SM_OCC": 9.5,
+     "NSM": 56.3
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "SM_DAY": 36.5,
+     "SM_OCC": 9.2,
+     "NSM": 54.3
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "SM_DAY": 33.4,
+     "SM_OCC": 5.6,
+     "NSM": 61.1
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "SM_DAY": 30.7,
+     "SM_OCC": 4.5,
+     "NSM": 64.9
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "SM_DAY": 18.4,
+     "SM_OCC": 2.6,
+     "NSM": 79
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "SM_DAY": 5.2,
+     "SM_OCC": 0.7,
+     "NSM": 94.1
+    }
+   }
+  ],
+  "hlth_ehis_sk2e": [
+   {
+    "sex": "female",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "formerDaily": 9.9
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "formerDaily": 22.6
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "formerDaily": 26.9
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "formerDaily": 27.7
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "formerDaily": 33.1
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "formerDaily": 28.4
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "formerDaily": 16.2
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "formerDaily": 12.6
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "formerDaily": 26.5
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "formerDaily": 34.3
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "formerDaily": 39.6
+    },
+    "fallback": "EU27 same age band"
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "formerDaily": 84.2
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "formerDaily": 90.1
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "formerDaily": 84.7
+    }
+   }
+  ],
+  "hlth_ehis_bm1e": [
+   {
+    "sex": "female",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "BMI_LT18P5": 7.6,
+     "BMI18P5-24": 66.7,
+     "BMI25-29": 15.7,
+     "BMI_GE30": 9.9
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "BMI_LT18P5": 7.3,
+     "BMI18P5-24": 62.1,
+     "BMI25-29": 19.9,
+     "BMI_GE30": 10.7
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "BMI_LT18P5": 2.5,
+     "BMI18P5-24": 53.4,
+     "BMI25-29": 28.1,
+     "BMI_GE30": 16
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "BMI_LT18P5": 1.9,
+     "BMI18P5-24": 51.9,
+     "BMI25-29": 26.6,
+     "BMI_GE30": 19.6
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "BMI_LT18P5": 2.1,
+     "BMI18P5-24": 42,
+     "BMI25-29": 29.4,
+     "BMI_GE30": 26.5
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "BMI_LT18P5": 1.4,
+     "BMI18P5-24": 38.6,
+     "BMI25-29": 33.6,
+     "BMI_GE30": 26.4
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "BMI_LT18P5": 3.4,
+     "BMI18P5-24": 43.3,
+     "BMI25-29": 34.1,
+     "BMI_GE30": 19.3
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "BMI_LT18P5": 4.4,
+     "BMI18P5-24": 65.1,
+     "BMI25-29": 25,
+     "BMI_GE30": 5.6
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "BMI_LT18P5": 1,
+     "BMI18P5-24": 48.8,
+     "BMI25-29": 34.8,
+     "BMI_GE30": 15.4
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "BMI_LT18P5": 0.9,
+     "BMI18P5-24": 38.9,
+     "BMI25-29": 40.1,
+     "BMI_GE30": 20
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "BMI_LT18P5": 0.7,
+     "BMI18P5-24": 30.8,
+     "BMI25-29": 45.1,
+     "BMI_GE30": 23.4
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "BMI_LT18P5": 1.3,
+     "BMI18P5-24": 30,
+     "BMI25-29": 45.1,
+     "BMI_GE30": 23.7
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "BMI_LT18P5": 0.4,
+     "BMI18P5-24": 26.7,
+     "BMI25-29": 48.4,
+     "BMI_GE30": 24.5
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "BMI_LT18P5": 0.6,
+     "BMI18P5-24": 36.3,
+     "BMI25-29": 48.8,
+     "BMI_GE30": 14.3
+    }
+   }
+  ],
+  "hlth_ehis_fv3e": [
+   {
+    "sex": "female",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "0": 30.5,
+     "1-4": 50,
+     "GE5": 19.5
+    },
+    "fallback": "DE ages 15 to 24"
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "0": 26.3,
+     "1-4": 55.2,
+     "GE5": 18.5
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "0": 24.9,
+     "1-4": 57.5,
+     "GE5": 17.6
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "0": 24.4,
+     "1-4": 60.4,
+     "GE5": 15.1
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "0": 25.2,
+     "1-4": 63.9,
+     "GE5": 10.8
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "0": 19,
+     "1-4": 69.2,
+     "GE5": 11.8
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "0": 15.6,
+     "1-4": 72.8,
+     "GE5": 11.6
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "0": 43.1,
+     "1-4": 46.4,
+     "GE5": 10.5
+    },
+    "fallback": "DE ages 15 to 24"
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "0": 50.8,
+     "1-4": 42,
+     "GE5": 7.2
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "0": 46.6,
+     "1-4": 45.2,
+     "GE5": 8.1
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "0": 47.9,
+     "1-4": 45.5,
+     "GE5": 6.6
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "0": 43.3,
+     "1-4": 51.4,
+     "GE5": 5.3
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "0": 36.5,
+     "1-4": 57.7,
+     "GE5": 5.7
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "0": 27.2,
+     "1-4": 67.3,
+     "GE5": 5.5
+    }
+   }
+  ],
+  "hlth_ehis_pe2e": [
+   {
+    "sex": "female",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "MN0": 17.1,
+     "MN1-149": 22.1,
+     "MN150-299": 27.1,
+     "MN_GE300": 33.7
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "MN0": 23.1,
+     "MN1-149": 24,
+     "MN150-299": 24.9,
+     "MN_GE300": 27.9
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "MN0": 25.1,
+     "MN1-149": 30.7,
+     "MN150-299": 23.6,
+     "MN_GE300": 20.6
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "MN0": 24.4,
+     "MN1-149": 27.8,
+     "MN150-299": 23.8,
+     "MN_GE300": 24
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "MN0": 26.9,
+     "MN1-149": 27,
+     "MN150-299": 21.1,
+     "MN_GE300": 25.1
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "MN0": 32.6,
+     "MN1-149": 23.4,
+     "MN150-299": 18.2,
+     "MN_GE300": 25.7
+    }
+   },
+   {
+    "sex": "female",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "MN0": 48.6,
+     "MN1-149": 26.1,
+     "MN150-299": 11.1,
+     "MN_GE300": 14.3
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 18,
+     "max": 24
+    },
+    "percents": {
+     "MN0": 10.2,
+     "MN1-149": 16.6,
+     "MN150-299": 21.2,
+     "MN_GE300": 51.9
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 25,
+     "max": 34
+    },
+    "percents": {
+     "MN0": 18.5,
+     "MN1-149": 19.9,
+     "MN150-299": 21,
+     "MN_GE300": 40.7
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 35,
+     "max": 44
+    },
+    "percents": {
+     "MN0": 25.5,
+     "MN1-149": 23.4,
+     "MN150-299": 21.1,
+     "MN_GE300": 30
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 45,
+     "max": 54
+    },
+    "percents": {
+     "MN0": 28.7,
+     "MN1-149": 20.8,
+     "MN150-299": 20.9,
+     "MN_GE300": 29.6
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 55,
+     "max": 64
+    },
+    "percents": {
+     "MN0": 33.2,
+     "MN1-149": 24.1,
+     "MN150-299": 17.9,
+     "MN_GE300": 24.8
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 65,
+     "max": 74
+    },
+    "percents": {
+     "MN0": 33.5,
+     "MN1-149": 20,
+     "MN150-299": 14.1,
+     "MN_GE300": 32.4
+    }
+   },
+   {
+    "sex": "male",
+    "ages": {
+     "min": 75,
+     "max": 110
+    },
+    "percents": {
+     "MN0": 40.7,
+     "MN1-149": 21.6,
+     "MN150-299": 14.4,
+     "MN_GE300": 23.4
+    }
+   }
+  ]
+ },
+ "retrieved": "2026-12-12"
+}
