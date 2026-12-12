@@ -348,7 +348,8 @@
       "eurostat": "Overlevingstafels, doodsoorzaken en gezondheidsenquête: Eurostat. Hergebruikt volgens de auteursrechtverklaring van Eurostat.",
       "ons": "Britse overlevingstafels: Office for National Statistics. Bevat overheidsinformatie onder de Open Government Licence v3.0.",
       "cdc": "Amerikaanse sterfte naar oorzaak: CDC WONDER, National Center for Health Statistics. Gebruikt volgens de gebruiksvoorwaarden van CDC WONDER.",
-      "nchs": "Amerikaanse overlevingstafels: National Center for Health Statistics, United States Life Tables 2024."
+      "nchs": "Amerikaanse overlevingstafels: National Center for Health Statistics, United States Life Tables 2024.",
+      "ipaq": "Vragen over bewegen zijn aangepast uit de International Physical Activity Questionnaire (IPAQ), licentie CC BY 4.0. Wijzigingen: andere volgorde en een optie Weet ik niet."
     },
     "studies": "Elke studie staat met link in de bronnenbibliotheek.",
     "openSource": "Opensourcesoftware ({count} pakketten)"

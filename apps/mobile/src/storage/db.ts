@@ -6,6 +6,7 @@
 import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import * as SQLite from 'expo-sqlite';
+import { excludeFromBackup } from '../../modules/backup-exclusion';
 import { MIGRATIONS } from './schema';
 import type { Store } from './types';
 
@@ -28,6 +29,10 @@ let opening: Promise<SQLite.SQLiteDatabase> | null = null;
 
 function open(): Promise<SQLite.SQLiteDatabase> {
   opening ??= (async () => {
+    // The folder holding the database is kept out of iCloud and device backups before
+    // anything is written. If that cannot be done, the app refuses to store health data.
+    const dir = String(SQLite.defaultDatabaseDirectory).replace(/^file:\/\//, '');
+    if (!excludeFromBackup(decodeURIComponent(dir))) throw new Error('Could not exclude the database folder from backups');
     const db = await SQLite.openDatabaseAsync(DB_NAME);
     const key = await databaseKey();
     await db.execAsync(`PRAGMA key = "x'${key}'";`);

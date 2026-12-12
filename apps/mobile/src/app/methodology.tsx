@@ -22,6 +22,7 @@ const DATA = [
   { key: 'ons', url: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/' },
   { key: 'cdc', url: 'https://wonder.cdc.gov/datause.html' },
   { key: 'nchs', url: 'https://www.cdc.gov/nchs/products/life_tables.htm' },
+  { key: 'ipaq', url: 'https://creativecommons.org/licenses/by/4.0/' },
 ] as const;
 
 export default function Methodology() {

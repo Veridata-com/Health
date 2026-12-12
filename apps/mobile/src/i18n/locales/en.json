@@ -348,7 +348,8 @@
       "eurostat": "Life tables, causes of death and health survey data: Eurostat. Reused under the Eurostat copyright notice.",
       "ons": "UK life tables: Office for National Statistics. Contains public sector information licensed under the Open Government Licence v3.0.",
       "cdc": "US deaths by cause: CDC WONDER, National Center for Health Statistics. Used under the CDC WONDER data use terms.",
-      "nchs": "US life tables: National Center for Health Statistics, United States Life Tables 2024."
+      "nchs": "US life tables: National Center for Health Statistics, United States Life Tables 2024.",
+      "ipaq": "Movement questions adapted from the International Physical Activity Questionnaire (IPAQ), licensed CC BY 4.0. Changes: items reordered and a Not sure option added."
     },
     "studies": "Each study is credited with its link in the sources library.",
     "openSource": "Open source software ({count} packages)"
