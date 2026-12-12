@@ -15,7 +15,10 @@ import type { ModelFactor, SourceRow } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { FULL_RUNS, isCountry, userLevel } from '@/model/run';
+import { fitnessNorm, relativeMets, WATCH_LINK, WATCH_SD } from '@/quiz/fitness';
+import { fitnessSourceOf } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
+import type { Answers } from '@/quiz/definition';
 import { chapterColors, colors, space } from '@/theme';
 import type { ChapterId } from '@/theme';
 
@@ -138,6 +141,7 @@ export default function Sources() {
             {baseline ? <TextLink label={t('sources.open')} onPress={open(baseline.causeShares.url)} /> : null}
             <Label variant="headline">{t('sources.causeFactors')}</Label>
             {MODEL_FACTORS.flatMap((f) => rowsFor(f, sex))
+              .filter((r) => r.role !== 'mediation')
               .filter((r) => r.cause === focusCause || r.cause === 'all' || (r.cause === 'allCancer' && focusCause.toLowerCase().includes('cancer')) || (r.cause === 'allCancer' && focusCause === 'melanoma'))
               .map((r) => (
                 <RowCard key={r.id} row={r} mine={rowLevel(r) === userLevel(answers, r.factor)} color={chapterColors.you} />
@@ -188,6 +192,8 @@ export default function Sources() {
             ))}
             <Label variant="body">{t('sources.sleepMix')}</Label>
             <TextLink label="NCHS Health E-Stat" onPress={open('https://www.cdc.gov/nchs/data/hestat/sleep04-06/sleep04-06.htm')} />
+            <Label variant="body">{t('sources.fitnessMix')}</Label>
+            <TextLink label={HUNT_CITATION} onPress={open(HUNT_LINK)} />
           </Section>
         ) : null}
 
@@ -207,6 +213,7 @@ export default function Sources() {
               {sorted.map((r) => (
                 <RowCard key={r.id} row={r} mine={rowLevel(r) === mine} color={color} />
               ))}
+              {factor === 'fitness' ? <FitnessCard answers={answers} color={color} /> : null}
               {(factor === 'carTravel' || factor === 'motorbike') && bundle ? (
                 <RoadCard kind={factor === 'carTravel' ? 'car' : 'moto'} road={(bundle as unknown as { road: RoadStats }).road} country={countryName} color={color} />
               ) : null}
@@ -230,6 +237,54 @@ export default function Sources() {
         <Button label={t('sources.close')} onPress={() => router.back()} />
       </View>
     </SafeAreaView>
+  );
+}
+
+/** "+1.2" or "−1.2", with a true minus sign. */
+const signed = (v: number) => `${v >= 0 ? '+' : '\u2212'}${num(Math.abs(v), 1)}`;
+
+const HUNT_ROW = SOURCE_ROWS.find((r) => r.id === 'fit-norm-hunt');
+const HUNT_LINK = HUNT_ROW?.link ?? '';
+const HUNT_CITATION = HUNT_ROW?.citation ?? '';
+
+/**
+ * How a VO2max is placed: the average for the same age and sex (HUNT 3),
+ * the distance from it in METs, and the watch error when it came from a watch.
+ */
+function FitnessCard({ answers, color }: { answers: Answers; color: string }) {
+  const source = fitnessSourceOf(answers);
+  const age = typeof answers.age === 'number' ? answers.age : null;
+  const sex = answers.sex === 'female' ? 'female' : 'male';
+  const norm = age !== null ? fitnessNorm(age, sex) : null;
+  const vo2 = typeof answers.vo2max === 'number' ? answers.vo2max : null;
+  return (
+    <View style={[styles.row, { borderColor: color }]}>
+      {norm && age !== null ? (
+        <Label variant="body">{t('sources.fitness.average', { age, sex: t(sex === 'female' ? 'sources.fitness.women' : 'sources.fitness.men'), mean: num(norm.mean, 1), sd: num(norm.sd, 1) })}</Label>
+      ) : null}
+      {source && vo2 !== null && age !== null ? (
+        <Label variant="headline" color={color}>
+          {t('sources.fitness.yours', { value: num(vo2), mets: signed(relativeMets(vo2, age, sex)) })}
+        </Label>
+      ) : null}
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.fitness.how1')}
+      </Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.fitness.how2')}
+      </Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.fitness.healthy')}
+      </Label>
+      <TextLink label={HUNT_CITATION} onPress={open(HUNT_LINK)} />
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.fitness.watch', { sd: num(WATCH_SD, 1) })}
+      </Label>
+      <TextLink label={t('sources.fitness.watchSource')} onPress={open(WATCH_LINK)} />
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.fitness.overlap')}
+      </Label>
+    </View>
   );
 }
 

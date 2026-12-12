@@ -33,6 +33,14 @@ export function leverInput(prepared: Prepared, factorId: string): FactorInput | 
     }
   }
   if (current === target) return null;
+  const shift = pf.factor.leverTarget.shift;
+  if (shift !== undefined) {
+    // A step from where the user is: the measured value moves up and keeps its error,
+    // so each run pairs the same measurement draw before and after.
+    if (input.kind === 'measured') return { kind: 'measured', value: input.value + shift, sd: input.sd };
+    const i = pf.factor.levels.indexOf(current);
+    return { kind: 'level', level: pf.factor.levels[Math.min(i + 1, pf.factor.levels.indexOf(target))] ?? target };
+  }
   const from = pf.factor.leverTarget.fromLevels;
   if (from && !from.includes(current)) return null;
   const decay = pf.factor.decay;
@@ -72,7 +80,7 @@ export function runLever(prepared: Prepared, runs: number, factorId: string, bef
   return {
     factor: factorId,
     fromLevel: currentLevel(pf.input, prepared, factorId),
-    toLevel: pf.factor.leverTarget!.level,
+    toLevel: currentLevel(change, prepared, factorId),
     grade: pf.factor.grade,
     yearsGained: summarize(gains),
     causeChanges,

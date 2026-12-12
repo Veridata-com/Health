@@ -111,6 +111,9 @@ export function userLevel(answers: Answers, factorId: string): string | null {
   return null;
 }
 
+/** Factors left out when unknown, so the habits they overlap with keep their own risks. */
+export const OPTIONAL_FACTORS = ['fitness'];
+
 const averageCache = new Map<string, ModelResult>();
 
 /**
@@ -122,7 +125,8 @@ export function averageFor(country: Country, sex: Sex, age: number): ModelResult
   const hit = averageCache.get(key);
   if (hit) return hit;
   const bundle = bundles[country]();
-  const inputs = Object.fromEntries(bundle.factors.map((f) => [f.id, { kind: 'unsure' as const }]));
+  // Optional factors stay out, as they do for users who skip them.
+  const inputs = Object.fromEntries(bundle.factors.filter((f) => !OPTIONAL_FACTORS.includes(f.id)).map((f) => [f.id, { kind: 'unsure' as const }]));
   const prepared = prepare(bundle, baselineFor(country, sex), { age, sex, country, inputs }, { runs: FULL_RUNS, maxAge: MAX_AGE });
   const out = simulate(prepared, FULL_RUNS);
   averageCache.set(key, out);

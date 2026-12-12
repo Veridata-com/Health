@@ -90,6 +90,8 @@ export const MAPPING_NOTES = {
     'Kilometres a week on a motorcycle or moped. Risk per vehicle-kilometre from Eurostat road deaths (tran_sf_roadve) and motorcycle and moped vehicle-kilometres (road_tf_veh), 2022 and 2023. Countries without kilometre data use the pooled rate of those with it.',
   sleepDuration:
     'Hours of sleep a night, rounded to the nearest hour from 3 to 11. Population mix from the US National Health Interview Survey 2004-2006 (no European official source): under 6 hours as 5, 6 hours as 6, 7 to 8 hours split evenly over 7 and 8, 9 or more as 9.',
+  fitness:
+    'VO2max is turned into METs (1 MET = 3.5 ml/kg/min, Kodama 2009) and compared with the average for your age and sex. The average and its spread come from the HUNT 3 Fitness Study (Loe 2013, Table 2), healthy Norwegian adults, used for every country because no official survey measures fitness; it is interpolated between the middles of its 10-year age groups and kept flat below 25 and above 75. You keep the same distance from the average as you age. The risk per 1 MET (Kodama 2009) is applied on the log scale in 1 MET steps, up to 4 METs above or below the average. When you give a fitness value, exercise counts through fitness only, because exercise added little once fitness was known (Lee 2011).',
   fruitVeg:
     'Portions a day are converted at 80 g a portion: 0 portions as 0 g, 1 to 4 as 200 g, 5 or more as 440 g. The risk per 200 g a day is applied on the log scale from 0 g.',
 };
@@ -201,6 +203,8 @@ function activityFactor(ehis) {
     risks,
     prevalence,
     leverTarget: { level: '450-<900', sourceId: 'pa-arem-f-2' },
+    // Once fitness is known, exercise adds little (Lee 2011), so it counts through fitness only.
+    mediation: [{ through: 'fitness', share: 1, sourceId: 'pa-fit-lee-m' }],
   };
 }
 
@@ -306,6 +310,104 @@ function sleepFactor(ehis) {
 }
 
 /**
+ * Fitness (VO2max), relative to the average for the person's age and sex,
+ * in METs (1 MET = 3.5 ml/kg/min). The risk is Kodama 2009: 0.87 per 1 MET
+ * higher, applied on the log scale from the lowest group, like fruit and
+ * vegetables, so every level shares one draw of the slope. Groups are 1 MET
+ * wide and stop at 4 METs either side of the average, so the model does not
+ * stretch the slope to extremes. The person keeps the same distance from the
+ * average as they age. No official survey measures fitness, so the average
+ * and spread come from the HUNT 3 Fitness Study (Loe 2013, Table 2), the
+ * same for every country; the app labels it.
+ */
+export const MET_ML = 3.5;
+const FIT_CUTS = [-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5];
+const FIT_LEVELS = [`<${FIT_CUTS[0]}`, ...FIT_CUTS.slice(0, -1).map((c, i) => `${c}-<${FIT_CUTS[i + 1]}`), `>=${FIT_CUTS[FIT_CUTS.length - 1]}`];
+/** Middle of each group in METs from the average; the open ends sit 0.5 MET past their bound. */
+const FIT_MIDS = FIT_LEVELS.map((_, i) => (i === 0 ? FIT_CUTS[0] - 0.5 : i === FIT_LEVELS.length - 1 ? FIT_CUTS[FIT_CUTS.length - 1] + 0.5 : (FIT_CUTS[i - 1] + FIT_CUTS[i]) / 2));
+
+/** HUNT 3 means and standard deviations by sex and age group, read from the evidence row notes. */
+function huntNorms() {
+  const row = rows.find((r) => r.id === 'fit-norm-hunt') ?? fail('Evidence row fit-norm-hunt is missing');
+  const part = (label) => {
+    const m = row.notes.match(new RegExp(`${label}: (.*?)\\. (?:Women|Used)`));
+    if (!m) fail(`No ${label} values in fit-norm-hunt notes`);
+    return [...m[1].matchAll(/(\d+)(?:-(\d+)|\+) ([\d.]+) \(([\d.]+)\)/g)].map((x) => ({
+      mid: x[2] ? (Number(x[1]) + Number(x[2]) + 1) / 2 : Number(x[1]) + 5,
+      mean: Number(x[3]),
+      sd: Number(x[4]),
+    }));
+  };
+  const out = { male: part('Men'), female: part('Women') };
+  for (const s of ['male', 'female']) if (out[s].length !== 6) fail(`Expected 6 HUNT age groups for ${s}`);
+  return out;
+}
+
+/** Mean and SD at one age: straight lines between group middles, flat past the first and last. */
+function normAt(groups, age) {
+  if (age <= groups[0].mid) return { mean: groups[0].mean, sd: groups[0].sd };
+  const last = groups[groups.length - 1];
+  if (age >= last.mid) return { mean: last.mean, sd: last.sd };
+  const i = groups.findIndex((g) => g.mid > age);
+  const a = groups[i - 1];
+  const b = groups[i];
+  const w = (age - a.mid) / (b.mid - a.mid);
+  return { mean: a.mean + w * (b.mean - a.mean), sd: a.sd + w * (b.sd - a.sd) };
+}
+
+/** Average and spread for every age from 18 to 110, for the app to place a VO2max. */
+export function fitnessNorms() {
+  const groups = huntNorms();
+  const round = (v) => Math.round(v * 100) / 100;
+  const bySex = (s) => Array.from({ length: 93 }, (_, k) => {
+    const n = normAt(groups[s], 18 + k);
+    return { age: 18 + k, mean: round(n.mean), sd: round(n.sd) };
+  });
+  // Watch readings carry the error of exercise-based watch algorithms (Molina-Garcia 2022).
+  const acc = parseCsv(readFileSync(join(ROOT, 'vo2max-accuracy.csv'), 'utf8')).find((r) => r.id === 'vo2-watch-exercise') ?? fail('No watch accuracy row');
+  const watch = { sd: Number(acc.sd_ml_kg_min), bias: Number(acc.bias_ml_kg_min), sourceId: acc.id, link: acc.doi };
+  return { sourceId: 'fit-norm-hunt', metMl: MET_ML, cuts: FIT_CUTS, watch, female: bySex('female'), male: bySex('male') };
+}
+
+const phi = (z) => {
+  // Abramowitz and Stegun 7.1.26, error under 1.5e-7.
+  const t = 1 / (1 + 0.3275911 * (Math.abs(z) / Math.SQRT2));
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2);
+  return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+};
+
+function fitnessFactor(ehis) {
+  const r = rows.find((x) => x.factor === 'fitness' && used(x) && x.cause === 'all') ?? fail('No per-MET fitness row in use');
+  if (!r.exposure_level.startsWith('per 1 MET')) fail('The fitness row must be per 1 MET');
+  const risks = FIT_LEVELS.map((level, i) => ({ level, cause: '*', risk: risk(r, FIT_MIDS[i] - FIT_MIDS[0]) })).slice(1);
+  const norms = fitnessNorms();
+  const prevalence = ehis.factors.hlth_ehis_sk1e.map((b) => {
+    const shares = Object.fromEntries(FIT_LEVELS.map((l) => [l, 0]));
+    const ages = [];
+    for (let a = Math.max(18, b.ages.min); a <= Math.min(110, b.ages.max); a++) ages.push(a);
+    for (const a of ages) {
+      const sd = norms[b.sex].find((n) => n.age === a).sd / MET_ML;
+      FIT_LEVELS.forEach((l, i) => {
+        const lo = i === 0 ? 0 : phi(FIT_CUTS[i - 1] / sd);
+        const hi = i === FIT_LEVELS.length - 1 ? 1 : phi(FIT_CUTS[i] / sd);
+        shares[l] += (hi - lo) / ages.length;
+      });
+    }
+    return { ages: b.ages, sex: b.sex, shares, sourceId: 'fit-norm-hunt' };
+  });
+  return {
+    id: 'fitness',
+    chapter: 'fitness',
+    grade: 'B',
+    levels: FIT_LEVELS,
+    cutpoints: FIT_CUTS,
+    risks,
+    prevalence,
+    leverTarget: { level: FIT_LEVELS[FIT_LEVELS.length - 1], shift: 1, sourceId: r.id },
+  };
+}
+
+/**
  * Road travel: deaths per kilometre from Eurostat counts (2022 and 2023),
  * applied to transport deaths only. A level's risk is the country's road
  * death rate with the user's own kilometres in place of the average
@@ -393,7 +495,7 @@ function coverAllAges(factor) {
 
 export function buildCountry(code) {
   const ehis = JSON.parse(readFileSync(join(EHIS, `${code}.json`), 'utf8'));
-  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis), alcoholFactor(ehis), sleepFactor(ehis), roadFactor(ehis, 'car'), roadFactor(ehis, 'moto')].map(coverAllAges);
+  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis), alcoholFactor(ehis), sleepFactor(ehis), roadFactor(ehis, 'car'), roadFactor(ehis, 'moto'), fitnessFactor(ehis)].map(coverAllAges);
   const body = { causes: CAUSES.map((id) => (id === 'otherExternal' ? { id, displayGroup: 'otherExternal' } : { id })), factors };
   const version = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
   return { version, country: code, mappingNotes: MAPPING_NOTES, road: roadStats(code), ...body };
@@ -424,11 +526,16 @@ const CITATIONS = {
   'https://doi.org/10.1002/hsr2.71212': 'Alimoradi et al. Health Sci Rep, 2025',
   'https://doi.org/10.1097/01.MLR.0000093487.78664.3C': 'Kroenke et al. Med Care, 2003',
   'https://doi.org/10.1002/14651858.CD015455': 'Cochrane Database Syst Rev, 2025 (GAD-7 and GAD-2)',
+  'https://doi.org/10.1371/journal.pone.0064319': 'Loe et al. PLoS One, 2013 (HUNT 3 Fitness Study)',
+  'https://doi.org/10.1136/bjsm.2009.066209': 'Lee et al. Br J Sports Med, 2011',
 };
 
 function fail(message) {
   throw new Error(message);
 }
+
+/** What a row does in the model, for rows that are not a plain relative risk. */
+const ROLES = { 'yes: decay curve': 'decay', 'yes: mediation': 'mediation', 'yes: population mix': 'mix' };
 
 function writeSources() {
   const sources = rows.map((r) => ({
@@ -451,7 +558,7 @@ function writeSources() {
     location: r.location_in_paper,
     notes: r.notes,
     usedInModel: r.used_in_model.startsWith('yes'),
-    role: r.used_in_model === 'yes: decay curve' ? 'decay' : 'risk',
+    role: ROLES[r.used_in_model] ?? 'risk',
   }));
   writeFileSync(join(OUT, 'sources.json'), JSON.stringify(sources));
 }
@@ -459,6 +566,7 @@ function writeSources() {
 function main() {
   mkdirSync(OUT, { recursive: true });
   writeSources();
+  writeFileSync(join(OUT, 'fitness-norms.json'), JSON.stringify(fitnessNorms()));
   for (const f of readdirSync(EHIS).filter((f) => f.endsWith('.json'))) {
     const code = f.replace('.json', '');
     const bundle = buildCountry(code);

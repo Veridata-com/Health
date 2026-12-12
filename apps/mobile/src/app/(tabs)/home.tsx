@@ -309,7 +309,7 @@ function statusText(h: Habit, s: HabitStatus): string {
   if (s.counts) return t('home.counts');
   if (h.id === 'smokeFree') return t('home.smokeNeeds', { days: s.streak ?? 0, min: 30 });
   if (h.daily) return t('home.needs', { days: s.days, min: 7 });
-  return t('home.weightNeeds');
+  return h.id === 'fitness' ? t('home.fitnessNeeds') : t('home.weightNeeds');
 }
 
 const styles = StyleSheet.create({

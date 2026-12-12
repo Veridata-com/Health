@@ -56,7 +56,8 @@
       "feetInches": "{feet} ft {inches} in",
       "hoursNight": "hours a night",
       "kmWeek": "km a week",
-      "milesWeek": "miles a week"
+      "milesWeek": "miles a week",
+      "vo2": "ml/kg/min"
     },
     "notSure": "Not sure",
     "next": "Next",
@@ -197,6 +198,17 @@
     },
     "motoKm": {
       "title": "How many km do you ride in a usual week?"
+    },
+    "fitnessSource": {
+      "title": "Do you know your VO2max?",
+      "help": "Many sports watches show it as VO2 max or cardio fitness. A lab test measures it on a treadmill or bike.",
+      "watch": "Yes, from a watch",
+      "lab": "Yes, from a lab test",
+      "no": "No"
+    },
+    "vo2max": {
+      "title": "What is your VO2max?",
+      "help": "In ml/kg/min. The ruler starts at the average for your age and sex."
     }
   },
   "countries": {
@@ -255,7 +267,8 @@
     "physicalActivity": {
       "name": "Physical activity",
       "lever": "Do 150 minutes of moderate exercise a week",
-      "unit": "MET-minutes a week"
+      "unit": "MET-minutes a week",
+      "fitOverlap": "Active but unfit, compared with inactive and unfit"
     },
     "fruitVeg": {
       "name": "Fruit and vegetables",
@@ -285,6 +298,17 @@
       "name": "Motorbike riding",
       "lever": "Stop riding a motorbike",
       "unit": "km a week"
+    },
+    "fitness": {
+      "name": "Fitness (VO2max)",
+      "lever": "Raise your VO2max by 3.5 ml/kg/min",
+      "unit": "METs",
+      "perMet": "Per 1 MET more fitness (3.5 ml/kg/min)",
+      "below": "{low} to {high} METs below average",
+      "above": "{low} to {high} METs above average",
+      "around": "Within {value} METs of average",
+      "farBelow": "More than {value} METs below average",
+      "farAbove": "{value} METs or more above average"
     }
   },
   "causes": {
@@ -410,7 +434,20 @@
     "tracking7": "Daily targets come from each habit's lever target in the studies.",
     "tracking8": "In one study, new habits took a median of 66 days to become automatic.",
     "tracking9": "The range ran from 18 to 254 days.",
-    "tracking10": "Missing one day did not change how the habit formed. Lally and others, 2010."
+    "tracking10": "Missing one day did not change how the habit formed. Lally and others, 2010.",
+    "fitnessMix": "Fitness: no official survey measures it. The average comes from the HUNT 3 Fitness Study in Norway.",
+    "fitness": {
+      "average": "Average VO2max for {sex} aged {age}: {mean} ml/kg/min (standard deviation {sd}).",
+      "men": "men",
+      "women": "women",
+      "yours": "Your VO2max: {value}, which is {mets} METs from that average.",
+      "how1": "1 MET is 3.5 ml/kg/min. The model counts steps of 1 MET, up to 4 either side.",
+      "how2": "As you age, you keep the same distance from the average.",
+      "healthy": "The study group was healthy, so likely fitter than average. Your estimate may be a little low.",
+      "watch": "Watch readings are off by about {sd} ml/kg/min. Your range includes that error.",
+      "watchSource": "Molina-Garcia et al. Sports Med, 2022",
+      "overlap": "With a fitness value, exercise counts through fitness only. Physical activity shows the study."
+    }
   },
   "charts": {
     "survivalLabel": "Chance of being alive at each age. Tap an age to read it.",
@@ -439,7 +476,9 @@
     "minutesHelp": "One minute of hard exercise counts as two.",
     "unsureNote": "Habits you answered with Not sure stay at the population mix.",
     "drinks": "{drinks} drinks a week",
-    "weightLb": "{lb} lb, BMI {bmi}"
+    "weightLb": "{lb} lb, BMI {bmi}",
+    "vo2": "VO2max {value} ml/kg/min",
+    "vo2Help": "With a fitness value, exercise counts through fitness."
   },
   "settings": {
     "title": "Settings",
@@ -578,6 +617,11 @@
       "prompt": "Weigh yourself when you like",
       "kg": "kg",
       "lb": "lb"
+    },
+    "fitness": {
+      "name": "Fitness",
+      "prompt": "Log your VO2max when your watch or a test shows a new one",
+      "unit": "ml/kg/min"
     }
   },
   "home": {
@@ -613,7 +657,8 @@
     "checkinContinue": "Continue check-in",
     "checkinEdit": "Change today's answers",
     "notLogged": "Not logged",
-    "optional": "Optional"
+    "optional": "Optional",
+    "fitnessNeeds": "Counts from your first reading"
   },
   "checkin": {
     "today": "Today",
@@ -631,7 +676,8 @@
       "fruitVeg": "How many portions of fruit and vegetables today?",
       "alcohol": "How many drinks did you have today?",
       "smokeFree": "Did you stay smoke-free today?",
-      "weight": "What do you weigh today?"
+      "weight": "What do you weigh today?",
+      "fitness": "What is your VO2max now?"
     },
     "qPast": {
       "sleep": "How long did you sleep the night before?",
@@ -639,7 +685,8 @@
       "fruitVeg": "How many portions of fruit and vegetables that day?",
       "alcohol": "How many drinks did you have that day?",
       "smokeFree": "Did you stay smoke-free that day?",
-      "weight": "What did you weigh that day?"
+      "weight": "What did you weigh that day?",
+      "fitness": "What was your VO2max that day?"
     },
     "help": {
       "sleep": "Drag the ruler sideways. It moves in half hours.",
@@ -647,7 +694,8 @@
       "fruitVeg": "A portion is about a handful. Tap a square to set the count.",
       "alcohol": "One drink holds 10 grams of alcohol. Tap a square to set the count.",
       "smokeFree": "Answer for the whole day.",
-      "weight": "Optional. Skip it if you did not weigh yourself."
+      "weight": "Optional. Skip it if you did not weigh yourself.",
+      "fitness": "Optional. Log it when your watch or a test shows a new one."
     },
     "savedTitle": "Check-in saved",
     "savedToday": "Today is logged on this phone.",
@@ -669,7 +717,9 @@
     "unsureTitle": "Answered not sure",
     "unsureBody": "Answer these to see what a change is worth.",
     "outsideTitle": "Asked, but not in your estimate",
-    "outsideBody": "Mood, vaping and cannabis. See why the evidence is not strong enough."
+    "outsideBody": "Mood, vaping and cannabis. See why the evidence is not strong enough.",
+    "throughFitness": "Counted through your fitness. Studies find exercise adds little once fitness is known.",
+    "addFitness": "Not in your estimate yet. Add a VO2max from a watch or test to count it."
   },
   "progress": {
     "title": "Progress",
@@ -693,7 +743,8 @@
     "legendMet": "On target",
     "legendLogged": "Logged",
     "legendNone": "Not logged",
-    "tapDay": "Tap a day to fill it in or change it."
+    "tapDay": "Tap a day to fill it in or change it.",
+    "readings": "{count} readings"
   },
   "reminders": {
     "title": "Reminders",
@@ -766,6 +817,9 @@
     "you": "Your answer: {exposure}.",
     "shareNote": "A share can rise when a habit improves. Living longer leaves more years for other causes.",
     "otherNote1": "Every cause not listed above, added together.",
-    "otherNote2": "For example infections, Parkinson's disease, other lung and gut diseases, and frailty."
+    "otherNote2": "For example infections, Parkinson's disease, other lung and gut diseases, and frailty.",
+    "fitnessYou": "Your fitness: {level} for your age.",
+    "fitnessMissing": "Not in your estimate. Add a VO2max in the quiz to count it.",
+    "throughFitness": "Counted through your fitness, so it is not added twice."
   }
 }

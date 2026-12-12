@@ -108,4 +108,29 @@ describe('Netherlands, real evidence', () => {
     expect(sevenHours - unsure).toBeLessThan(1);
     expect(noBike - rider).toBeGreaterThan(0.3);
   });
+
+  it('places fitness against the average for age and sex, lets it replace exercise, and steps the lever 1 MET', () => {
+    const b = baseline('male');
+    const u = { kind: 'unsure' as const };
+    const inactive = { kind: 'measured' as const, value: 0, sd: 0 };
+    const profile = (extra: Profile['inputs']): Profile => ({ age: 40, sex: 'male', country: 'NL', inputs: { smoking: u, bmi: u, fruitVeg: u, physicalActivity: inactive, ...extra } });
+    const le = (p: Profile) => simulate(prepare(bundle, b, p, opts), opts.runs).lifeExpectancy.p50;
+    const average = le(profile({ fitness: { kind: 'measured', value: 0, sd: 0 } }));
+    const fit = le(profile({ fitness: { kind: 'measured', value: 2, sd: 0 } }));
+    const unfit = le(profile({ fitness: { kind: 'measured', value: -3, sd: 0 } }));
+    expect(fit).toBeGreaterThan(average + 1);
+    expect(unfit).toBeLessThan(average - 1);
+    // Inactive but of average fitness: exercise counts through fitness, so no penalty for inactivity.
+    const noFitness = le(profile({}));
+    expect(average).toBeGreaterThan(noFitness + 0.5);
+    const e = estimate(bundle, b, profile({ fitness: { kind: 'measured', value: 0.2, sd: 5.02 / 3.5 } }), opts);
+    expect(e.levers.ranked.find((l) => l.factor === 'physicalActivity')).toBeUndefined();
+    const lever = e.levers.ranked.find((l) => l.factor === 'fitness');
+    expect(lever?.fromLevel).toBe('-0.5-<0.5');
+    expect(lever?.toLevel).toBe('0.5-<1.5');
+    expect(lever!.yearsGained.p10).toBeGreaterThan(0);
+    // At the top group there is no step left.
+    const top = estimate(bundle, b, profile({ fitness: { kind: 'measured', value: 4, sd: 0 } }), opts);
+    expect(top.levers.ranked.find((l) => l.factor === 'fitness')).toBeUndefined();
+  });
 });

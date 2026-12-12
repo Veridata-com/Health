@@ -9,6 +9,7 @@
 import type { StringKey } from '@/i18n';
 import type { ChapterId } from '@/theme';
 import { COUNTRIES } from '@/data/registry';
+import { fitnessNorm, VO2_MAX, VO2_MIN } from './fitness';
 
 export type Answer = number | string | 'unsure';
 export type Answers = Record<string, Answer>;
@@ -150,6 +151,35 @@ export const QUESTIONS: Question[] = [
   { id: 'moderateMinutes', chapter: 'movement', kind: 'number', title: 'quiz.moderateMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('moderateDays') },
   { id: 'walkingDays', chapter: 'movement', kind: 'number', input: 'days', title: 'quiz.walkingDays.title', help: 'quiz.walkingDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
   { id: 'walkingMinutes', chapter: 'movement', kind: 'number', title: 'quiz.walkingMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('walkingDays') },
+  {
+    id: 'fitnessSource',
+    chapter: 'movement',
+    kind: 'choice',
+    title: 'quiz.fitnessSource.title',
+    help: 'quiz.fitnessSource.help',
+    options: [
+      { value: 'watch', label: 'quiz.fitnessSource.watch' },
+      { value: 'lab', label: 'quiz.fitnessSource.lab' },
+      { value: 'no', label: 'quiz.fitnessSource.no' },
+    ],
+    allowUnsure: false,
+    evidence: ['fit-all', 'fit-norm-hunt'],
+  },
+  {
+    id: 'vo2max',
+    chapter: 'movement',
+    kind: 'number',
+    title: 'quiz.vo2max.title',
+    help: 'quiz.vo2max.help',
+    min: VO2_MIN,
+    max: VO2_MAX,
+    step: 1,
+    initial: 40,
+    unit: 'quiz.units.vo2',
+    allowUnsure: true,
+    evidence: ['fit-all', 'fit-norm-hunt', 'pa-fit-lee-m', 'vo2-watch-exercise'],
+    showIf: (a: Answers) => a.fitnessSource === 'watch' || a.fitnessSource === 'lab',
+  },
   {
     id: 'fruitVeg',
     chapter: 'food',
@@ -304,6 +334,12 @@ export const OUTSIDE_ESTIMATE: Record<string, { note: StringKey; focus: string }
   vaping: { note: 'quiz.outside.vaping', focus: 'outside' },
   cannabis: { note: 'quiz.outside.cannabis', focus: 'outside' },
 };
+
+/** Where a number question starts: VO2max starts at the average for the user's age and sex. */
+export function initialValue(q: NumberQuestion, a: Answers): number {
+  if (q.id === 'vo2max' && typeof a.age === 'number' && (a.sex === 'female' || a.sex === 'male')) return Math.round(fitnessNorm(a.age, a.sex).mean);
+  return q.initial;
+}
 
 /** Questions that apply given the answers so far, in order. */
 export function visibleQuestions(answers: Answers): Question[] {

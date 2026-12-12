@@ -151,7 +151,7 @@ export default function Causes() {
                         </Label>
                       </View>
                     ) : null}
-                    <Drivers drivers={driversFor(bundle, c.cause, sex, levelOf)} cause={c.cause} country={country} />
+                    <Drivers drivers={driversFor(bundle, c.cause, sex, levelOf)} cause={c.cause} country={country} fitness={levelOf('fitness')} />
                     {lowers.length > 0 ? (
                       <View style={{ gap: space(1) }}>
                         <Label variant="caption" color={colors.textSecondary}>
@@ -211,7 +211,7 @@ function driverExposure(factor: ModelFactor, risk: DriverRisk): string {
  * how far apart the habit's levels are in the model; the text gives the
  * largest difference the paper reports and where your answer sits.
  */
-function Drivers({ drivers, cause, country }: { drivers: Driver[]; cause: string; country: string }) {
+function Drivers({ drivers, cause, country, fitness }: { drivers: Driver[]; cause: string; country: string; fitness: string | null }) {
   const top = Math.max(...drivers.map((d) => d.spread), 0.0001);
   const anySpecific = drivers.some((d) => d.specific);
   const rr = (v: number) => num(v, rrDigits(v));
@@ -260,6 +260,16 @@ function Drivers({ drivers, cause, country }: { drivers: Driver[]; cause: string
                     ? t('causesPage.times', { rr: rr(d.mine.rr), low: rr(d.mine.low), high: rr(d.mine.high) })
                     : t('causesPage.timesOnly', { rr: rr(d.mine.rr) })
                 }.`}
+              </Label>
+            ) : null}
+            {d.factor === 'fitness' ? (
+              <Label variant="caption" color={colors.text}>
+                {fitness ? t('causesPage.fitnessYou', { level: lowerFirst(levelText('fitness', fitness)) }) : t('causesPage.fitnessMissing')}
+              </Label>
+            ) : null}
+            {d.factor === 'physicalActivity' && fitness ? (
+              <Label variant="caption" color={colors.textSecondary}>
+                {t('causesPage.throughFitness')}
               </Label>
             ) : null}
           </Pressable>

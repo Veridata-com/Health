@@ -138,7 +138,18 @@ export interface Factor {
    */
   cutpoints?: number[];
   /** Lever target from the evidence table. Absent for factors that are not levers. */
-  leverTarget?: { level: string; sourceId: SourceId; /** Only users at one of these levels get the lever. */ fromLevels?: string[] };
+  leverTarget?: {
+    level: string;
+    sourceId: SourceId;
+    /** Only users at one of these levels get the lever. */
+    fromLevels?: string[];
+    /**
+     * A step up from where the user is, on the factor's measured scale,
+     * instead of a fixed level, such as 1 MET more fitness. The lever stops
+     * at `level`.
+     */
+    shift?: number;
+  };
 }
 
 export interface EvidenceBundle {

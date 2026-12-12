@@ -19,7 +19,7 @@ import { Button, Eyebrow, Label, MAX_CONTENT } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
-import { OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
+import { initialValue, OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
 import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, chapterGradient, colors, radius, space, springs } from '@/theme';
@@ -50,7 +50,7 @@ export default function QuizScreen() {
   const q = visible[Math.min(index ?? 0, visible.length - 1)];
   const [draft, setDraft] = useState<number | null>(null);
   useEffect(() => {
-    if (q?.kind === 'number') setDraft(typeof answers[q.id] === 'number' ? (answers[q.id] as number) : q.initial);
+    if (q?.kind === 'number') setDraft(typeof answers[q.id] === 'number' ? (answers[q.id] as number) : initialValue(q, answers));
   }, [q, answers]);
 
   const estimate = useMemo(() => liveEstimate(answers), [answers]);

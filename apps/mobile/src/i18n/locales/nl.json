@@ -56,7 +56,8 @@
       "feetInches": "{feet} ft {inches} in",
       "hoursNight": "uur per nacht",
       "kmWeek": "km per week",
-      "milesWeek": "mijl per week"
+      "milesWeek": "mijl per week",
+      "vo2": "ml/kg/min"
     },
     "notSure": "Weet ik niet",
     "next": "Volgende",
@@ -197,6 +198,17 @@
     },
     "motoKm": {
       "title": "Hoeveel km rijd je in een gewone week?"
+    },
+    "fitnessSource": {
+      "title": "Weet je je VO2max?",
+      "help": "Veel sporthorloges tonen het als VO2 max of cardiofitheid. Een labtest meet het op een loopband of fiets.",
+      "watch": "Ja, van een horloge",
+      "lab": "Ja, van een labtest",
+      "no": "Nee"
+    },
+    "vo2max": {
+      "title": "Wat is je VO2max?",
+      "help": "In ml/kg/min. De liniaal begint bij het gemiddelde voor jouw leeftijd en geslacht."
     }
   },
   "countries": {
@@ -255,7 +267,8 @@
     "physicalActivity": {
       "name": "Lichamelijke activiteit",
       "lever": "Beweeg 150 minuten per week matig intensief",
-      "unit": "MET-minuten per week"
+      "unit": "MET-minuten per week",
+      "fitOverlap": "Actief maar niet fit, vergeleken met inactief en niet fit"
     },
     "fruitVeg": {
       "name": "Groente en fruit",
@@ -285,6 +298,17 @@
       "name": "Motorrijden",
       "lever": "Stop met motorrijden",
       "unit": "km per week"
+    },
+    "fitness": {
+      "name": "Fitheid (VO2max)",
+      "lever": "Verhoog je VO2max met 3,5 ml/kg/min",
+      "unit": "MET",
+      "perMet": "Per 1 MET meer fitheid (3,5 ml/kg/min)",
+      "below": "{low} tot {high} MET onder gemiddeld",
+      "above": "{low} tot {high} MET boven gemiddeld",
+      "around": "Binnen {value} MET van gemiddeld",
+      "farBelow": "Meer dan {value} MET onder gemiddeld",
+      "farAbove": "{value} MET of meer boven gemiddeld"
     }
   },
   "causes": {
@@ -410,7 +434,20 @@
     "tracking7": "Dagdoelen komen uit het doel dat de studies per gewoonte steunen.",
     "tracking8": "In één studie was de mediaan 66 dagen tot een nieuwe gewoonte automatisch ging.",
     "tracking9": "De spreiding liep van 18 tot 254 dagen.",
-    "tracking10": "Eén dag missen veranderde niets aan hoe de gewoonte ontstond. Lally en anderen, 2010."
+    "tracking10": "Eén dag missen veranderde niets aan hoe de gewoonte ontstond. Lally en anderen, 2010.",
+    "fitnessMix": "Fitheid: geen officiële enquête meet het. Het gemiddelde komt uit de HUNT 3 Fitness Study in Noorwegen.",
+    "fitness": {
+      "average": "Gemiddelde VO2max voor {sex} van {age}: {mean} ml/kg/min (standaardafwijking {sd}).",
+      "men": "mannen",
+      "women": "vrouwen",
+      "yours": "Jouw VO2max: {value}, dat is {mets} MET van dat gemiddelde.",
+      "how1": "1 MET is 3,5 ml/kg/min. Het model telt stappen van 1 MET, tot 4 aan elke kant.",
+      "how2": "Als je ouder wordt, blijf je even ver van het gemiddelde.",
+      "healthy": "De studiegroep was gezond en dus waarschijnlijk fitter dan gemiddeld. Je schatting is mogelijk iets laag.",
+      "watch": "Horlogemetingen wijken ongeveer {sd} ml/kg/min af. Je bandbreedte neemt die fout mee.",
+      "watchSource": "Molina-Garcia et al. Sports Med, 2022",
+      "overlap": "Met een fitheidswaarde telt beweging alleen mee via fitheid. Lichamelijke activiteit toont de studie."
+    }
   },
   "charts": {
     "survivalLabel": "Kans om in leven te zijn per leeftijd. Tik op een leeftijd om af te lezen.",
@@ -439,7 +476,9 @@
     "minutesHelp": "Eén minuut zwaar inspannen telt als twee.",
     "unsureNote": "Gewoonten waarop je Weet ik niet antwoordde, blijven op het bevolkingsgemiddelde.",
     "drinks": "{drinks} glazen per week",
-    "weightLb": "{lb} lb, BMI {bmi}"
+    "weightLb": "{lb} lb, BMI {bmi}",
+    "vo2": "VO2max {value} ml/kg/min",
+    "vo2Help": "Met een fitheidswaarde telt beweging mee via fitheid."
   },
   "settings": {
     "title": "Instellingen",
@@ -578,6 +617,11 @@
       "prompt": "Weeg jezelf wanneer je wilt",
       "kg": "kg",
       "lb": "lb"
+    },
+    "fitness": {
+      "name": "Fitheid",
+      "prompt": "Log je VO2max als je horloge of een test een nieuwe toont",
+      "unit": "ml/kg/min"
     }
   },
   "home": {
@@ -613,7 +657,8 @@
     "checkinContinue": "Ga verder met de check-in",
     "checkinEdit": "Wijzig de antwoorden van vandaag",
     "notLogged": "Niet ingevuld",
-    "optional": "Optioneel"
+    "optional": "Optioneel",
+    "fitnessNeeds": "Telt vanaf je eerste meting"
   },
   "checkin": {
     "today": "Vandaag",
@@ -631,7 +676,8 @@
       "fruitVeg": "Hoeveel porties groente en fruit vandaag?",
       "alcohol": "Hoeveel glazen alcohol heb je vandaag gedronken?",
       "smokeFree": "Ben je vandaag rookvrij gebleven?",
-      "weight": "Wat weeg je vandaag?"
+      "weight": "Wat weeg je vandaag?",
+      "fitness": "Wat is je VO2max nu?"
     },
     "qPast": {
       "sleep": "Hoe lang heb je de nacht ervoor geslapen?",
@@ -639,7 +685,8 @@
       "fruitVeg": "Hoeveel porties groente en fruit die dag?",
       "alcohol": "Hoeveel glazen alcohol heb je die dag gedronken?",
       "smokeFree": "Ben je die dag rookvrij gebleven?",
-      "weight": "Wat woog je die dag?"
+      "weight": "Wat woog je die dag?",
+      "fitness": "Wat was je VO2max die dag?"
     },
     "help": {
       "sleep": "Sleep de liniaal opzij. Hij gaat per half uur.",
@@ -647,7 +694,8 @@
       "fruitVeg": "Een portie is ongeveer een handvol. Tik op een vakje om te tellen.",
       "alcohol": "Eén glas bevat 10 gram alcohol. Tik op een vakje om te tellen.",
       "smokeFree": "Antwoord voor de hele dag.",
-      "weight": "Optioneel. Sla het over als je je niet hebt gewogen."
+      "weight": "Optioneel. Sla het over als je je niet hebt gewogen.",
+      "fitness": "Optioneel. Log het als je horloge of een test een nieuwe toont."
     },
     "savedTitle": "Check-in opgeslagen",
     "savedToday": "Vandaag is opgeslagen op deze telefoon.",
@@ -669,7 +717,9 @@
     "unsureTitle": "Beantwoord met weet ik niet",
     "unsureBody": "Beantwoord deze om te zien wat een verandering oplevert.",
     "outsideTitle": "Gevraagd, maar niet in je schatting",
-    "outsideBody": "Stemming, vapen en cannabis. Lees waarom het bewijs te zwak is."
+    "outsideBody": "Stemming, vapen en cannabis. Lees waarom het bewijs te zwak is.",
+    "throughFitness": "Telt mee via je fitheid. Studies vinden dat beweging weinig toevoegt als je fitheid bekend is.",
+    "addFitness": "Nog niet in je schatting. Voeg een VO2max van een horloge of test toe."
   },
   "progress": {
     "title": "Voortgang",
@@ -693,7 +743,8 @@
     "legendMet": "Op doel",
     "legendLogged": "Ingevuld",
     "legendNone": "Niet ingevuld",
-    "tapDay": "Tik op een dag om die in te vullen of te wijzigen."
+    "tapDay": "Tik op een dag om die in te vullen of te wijzigen.",
+    "readings": "{count} metingen"
   },
   "reminders": {
     "title": "Herinneringen",
@@ -766,6 +817,9 @@
     "you": "Jouw antwoord: {exposure}.",
     "shareNote": "Een aandeel kan stijgen als een gewoonte beter wordt. Langer leven laat meer jaren over voor andere oorzaken.",
     "otherNote1": "Alle oorzaken die hierboven niet staan, bij elkaar opgeteld.",
-    "otherNote2": "Bijvoorbeeld infecties, de ziekte van Parkinson, andere long- en darmziekten en ouderdomszwakte."
+    "otherNote2": "Bijvoorbeeld infecties, de ziekte van Parkinson, andere long- en darmziekten en ouderdomszwakte.",
+    "fitnessYou": "Jouw fitheid: {level} voor je leeftijd.",
+    "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe in de quiz om het mee te tellen.",
+    "throughFitness": "Telt mee via je fitheid, dus niet dubbel."
   }
 }

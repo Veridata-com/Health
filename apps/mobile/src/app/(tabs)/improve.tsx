@@ -91,7 +91,9 @@ export default function Improve() {
   const max = Math.max(0.5, ...[...ranked, ...unranked].map((l) => l.yearsGained.p90));
   const top = ranked[0];
   const leverIds = new Set([...ranked, ...unranked].map((l) => l.factor));
-  const others = MODEL_FACTORS.filter((f) => !leverIds.has(f));
+  // With a fitness value, exercise counts through fitness; without one, fitness is left out.
+  const fitnessKnown = userLevel(answers, 'fitness') !== null;
+  const others = MODEL_FACTORS.filter((f) => !leverIds.has(f) && f !== 'fitness' && !(fitnessKnown && f === 'physicalActivity'));
   // Factors with a lever target but no change to suggest: on target, or the studies do not back a change.
   const onTarget = others.filter((f) => factorOf(country, f)?.leverTarget !== undefined && userLevel(answers, f) !== null);
   const unsure = others.filter((f) => factorOf(country, f)?.leverTarget && userLevel(answers, f) === null);
@@ -171,6 +173,39 @@ export default function Improve() {
                 </Label>
               </Pressable>
             ))}
+          </Card>
+        </Reveal>
+      ) : null}
+
+      {fitnessKnown && !leverIds.has('physicalActivity') ? (
+        <Reveal index={4 + ranked.length}>
+          <Pressable accessibilityRole="button" onPress={() => openSources('physicalActivity')}>
+            <Card>
+              <Label variant="headline">{t('factors.physicalActivity.name')}</Label>
+              <Label variant="caption" color={colors.textSecondary}>
+                {t('improve.throughFitness')}
+              </Label>
+            </Card>
+          </Pressable>
+        </Reveal>
+      ) : null}
+
+      {!fitnessKnown ? (
+        <Reveal index={4 + ranked.length}>
+          <Card>
+            <View style={styles.listRow}>
+              <View style={[styles.dot, { backgroundColor: factorColor(country, 'fitness') }]} />
+              <Label variant="headline" style={{ flex: 1 }}>
+                {t('factors.fitness.name')}
+              </Label>
+            </View>
+            <Label variant="caption" color={colors.textSecondary}>
+              {t('improve.addFitness')}
+            </Label>
+            <View style={styles.actions}>
+              <TextLink label={t('results.change')} onPress={() => router.push('/quiz')} />
+              <TextLink label={t('common.sources')} onPress={() => openSources('fitness')} />
+            </View>
           </Card>
         </Reveal>
       ) : null}

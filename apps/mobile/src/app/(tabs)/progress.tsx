@@ -198,7 +198,7 @@ export default function Progress() {
               </View>
               <DayGrid days={padded} color={color} labels={weekLabels} onPress={(day) => !day.startsWith('pad') && router.push({ pathname: '/checkin', params: { date: day } } as Href)} />
               <Label variant="caption" color={colors.textSecondary}>
-                {h.daily ? t('progress.onTarget', { met, total: logged }) : t('progress.weighIns', { count: logged })}
+                {h.daily ? t('progress.onTarget', { met, total: logged }) : h.id === 'fitness' ? t('progress.readings', { count: logged }) : t('progress.weighIns', { count: logged })}
               </Label>
               {status && status.mean !== null ? (
                 <Label variant="caption" color={color}>

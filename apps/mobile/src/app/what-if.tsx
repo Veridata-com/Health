@@ -13,7 +13,8 @@ import { factorColor, Legend, Sourced } from '@/components/parts';
 import { Button, Card, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { FULL_RUNS, isCountry, LIVE_RUNS, resultsFor, whatIf } from '@/model/run';
-import { alcoholLevel, bmiOf, GRAMS_PER_DRINK, IPAQ, metMinutesOf } from '@/quiz/profile';
+import { VO2_MAX, VO2_MIN } from '@/quiz/fitness';
+import { alcoholLevel, bmiOf, fitnessInput, fitnessSourceOf, GRAMS_PER_DRINK, IPAQ, metMinutesOf } from '@/quiz/profile';
 import type { Answers } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, space } from '@/theme';
@@ -26,6 +27,7 @@ interface Draft {
   moderateMinutes: number | null;
   fruitVeg: string | null;
   drinks: number | null;
+  vo2max: number | null;
 }
 
 function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Record<string, FactorInput> {
@@ -38,6 +40,8 @@ function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Recor
   if (d.drinks !== null) o.alcohol = { kind: 'level', level: alcoholLevel((d.drinks * GRAMS_PER_DRINK) / 7) };
   if (d.weight !== null && heightCm) o.bmi = { kind: 'measured', value: d.weight / (heightCm / 100) ** 2, sd: 0 };
   if (d.moderateMinutes !== null) o.physicalActivity = { kind: 'measured', value: d.moderateMinutes * IPAQ.moderate, sd: 0 };
+  const fitness = d.vo2max !== null ? fitnessInput(answers, d.vo2max) : null;
+  if (fitness) o.fitness = fitness;
   return o;
 }
 
@@ -48,12 +52,15 @@ export default function WhatIf() {
   const base = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const height = typeof answers.height === 'number' ? answers.height : null;
   const met = metMinutesOf(answers);
+  // With a fitness value, exercise counts through fitness, so fitness is the one to move.
+  const fitnessKnown = fitnessSourceOf(answers) !== null;
   const [draft, setDraft] = useState<Draft>(() => ({
     smoking: typeof answers.smoking === 'string' && answers.smoking !== 'unsure' ? answers.smoking : null,
     weight: typeof answers.weight === 'number' ? answers.weight : null,
     moderateMinutes: met === null ? null : Math.round(met / IPAQ.moderate / 10) * 10,
     fruitVeg: typeof answers.fruitVeg === 'string' && answers.fruitVeg !== 'unsure' ? answers.fruitVeg : null,
     drinks: answers.alcohol === 'current' && typeof answers.drinksPerWeek === 'number' ? answers.drinksPerWeek : null,
+    vo2max: fitnessKnown ? (answers.vo2max as number) : null,
   }));
   const [runs, setRuns] = useState(FULL_RUNS);
   const result: ModelResult | null = useMemo(() => whatIf(answers, overridesOf(draft, height, answers), runs), [answers, draft, height, runs]);
@@ -133,7 +140,27 @@ export default function WhatIf() {
         </ChartCard>
       ) : null}
 
-      {draft.moderateMinutes !== null ? (
+      {draft.vo2max !== null ? (
+        <ChartCard title={t('factors.fitness.name')} focus="fitness">
+          <Label variant="body">{t('whatIf.vo2', { value: num(draft.vo2max) })}</Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('whatIf.vo2Help')}
+          </Label>
+          <Slider
+            value={draft.vo2max}
+            min={VO2_MIN}
+            max={VO2_MAX}
+            step={1}
+            color={factorColor(country, 'fitness')}
+            label={t('factors.fitness.name')}
+            valueText={t('whatIf.vo2', { value: num(draft.vo2max) })}
+            onChange={(v) => update({ vo2max: v }, true)}
+            onRelease={(v) => update({ vo2max: v }, false)}
+          />
+        </ChartCard>
+      ) : null}
+
+      {draft.moderateMinutes !== null && !fitnessKnown ? (
         <ChartCard title={t('factors.physicalActivity.name')} focus="physicalActivity">
           <Label variant="body">{t('whatIf.minutes', { minutes: num(draft.moderateMinutes) })}</Label>
           <Label variant="caption" color={colors.textSecondary}>

@@ -27,6 +27,7 @@ export function rowsFor(factor: ModelFactor, sex: 'female' | 'male'): SourceRow[
 /** Readable text for a level code such as "22.5-<25.0", ">=8000" or "former". */
 export function levelText(factor: ModelFactor, level: string): string {
   if (factor === 'smoking') return t(`factors.smoking.${level}` as StringKey);
+  if (factor === 'fitness') return fitnessLevelText(level);
   if (level === 'average') return t('format.average');
   if (factor === 'alcohol' && /^[a-z]+$/.test(level)) return t(`factors.alcohol.${level}` as StringKey);
   const unit = t(`factors.${factor}.unit` as StringKey);
@@ -42,6 +43,25 @@ export function levelText(factor: ModelFactor, level: string): string {
   else if ((m = level.match(/^<([\d.]+)$/))) text = t('format.under', { value: n(m[1]!) });
   else text = n(level);
   return unit ? `${text} ${unit}` : text;
+}
+
+/**
+ * Fitness groups are METs from the average for your age and sex:
+ * "-1.5-<-0.5" reads "0.5 to 1.5 METs below average".
+ */
+function fitnessLevelText(level: string): string {
+  const n = (v: number) => num(Math.abs(v), 1);
+  let m: RegExpMatchArray | null;
+  if ((m = level.match(/^<(-?[\d.]+)$/))) return t('factors.fitness.farBelow', { value: n(Number(m[1])) });
+  if ((m = level.match(/^>=(-?[\d.]+)$/))) return t('factors.fitness.farAbove', { value: n(Number(m[1])) });
+  if ((m = level.match(/^(-?[\d.]+)-<(-?[\d.]+)$/))) {
+    const low = Number(m[1]);
+    const high = Number(m[2]);
+    if (low < 0 && high > 0) return t('factors.fitness.around', { value: n(high) });
+    if (high <= 0) return t('factors.fitness.below', { low: n(high), high: n(low) });
+    return t('factors.fitness.above', { low: n(low), high: n(high) });
+  }
+  return level;
 }
 
 /**
@@ -67,9 +87,10 @@ export function lowerFirst(text: string): string {
   return text.charAt(0).toLocaleLowerCase() + text.slice(1);
 }
 
-/** "Former smoker, compared with never smoked", or the per-amount wording for fruit and vegetables. */
+/** "Former smoker, compared with never smoked", or the per-amount wording for fruit and vegetables and fitness. */
 export function exposureText(row: SourceRow): string {
   const factor = row.factor as ModelFactor;
+  if (row.role === 'mediation') return t('factors.physicalActivity.fitOverlap');
   if (row.role === 'decay') {
     const m = row.exposure.match(/^stopped (<?)(\d+)(?:-(\d+))? \(mean (\d+)\)$/);
     if (!m) return t('factors.smoking.stillSmoking');
@@ -77,7 +98,7 @@ export function exposureText(row: SourceRow): string {
     return t('factors.smoking.stoppedAt', { ages, mean: m[4]! });
   }
   const reference = REFERENCE[factor];
-  if (reference === null) return t('factors.fruitVeg.per200g');
+  if (reference === null) return factor === 'fitness' ? t('factors.fitness.perMet') : t('factors.fruitVeg.per200g');
   return t('sources.exposure', { level: levelText(factor, rowLevel(row)), reference: lowerFirst(levelText(factor, reference)) });
 }
 

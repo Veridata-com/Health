@@ -4,6 +4,8 @@
  */
 import type { FactorInput, Profile, Sex } from '@vitalic/engine';
 import type { Answers } from './definition';
+import { fitnessSd, relativeMets } from './fitness';
+import type { FitnessSource } from './fitness';
 
 /** IPAQ short form scoring (evidence row ipaq-scoring), sections 5.2 and 7.4. */
 export const IPAQ = { vigorous: 8.0, moderate: 4.0, walking: 3.3, maxMinutesPerDay: 180 };
@@ -50,6 +52,9 @@ export function toProfile(a: Answers): Profile {
   inputs.motorbike = motorbikeInput(a);
   const sleep = num(a, 'sleepHours');
   inputs.sleepDuration = sleep === null ? { kind: 'unsure' } : { kind: 'measured', value: sleep, sd: 0 };
+  const fitness = fitnessInput(a);
+  // Unknown fitness is left out, so exercise keeps its own risks.
+  if (fitness) inputs.fitness = fitness;
   return { age: a.age as number, sex: a.sex as Sex, country: a.country as string, inputs };
 }
 
@@ -90,4 +95,21 @@ export function motorbikeInput(a: Answers): FactorInput {
   if (a.motorbike === 'no') return { kind: 'measured', value: 0, sd: 0 };
   if (a.motorbike === 'yes' && typeof a.motoKm === 'number') return { kind: 'measured', value: a.motoKm, sd: 0 };
   return { kind: 'unsure' };
+}
+
+/** Where the VO2max came from, or null when the quiz has none. */
+export function fitnessSourceOf(a: Answers): FitnessSource | null {
+  if ((a.fitnessSource === 'watch' || a.fitnessSource === 'lab') && typeof a.vo2max === 'number') return a.fitnessSource;
+  return null;
+}
+
+/**
+ * VO2max as METs from the average for the user's age and sex, with the
+ * watch error when it came from a watch. Null without a value.
+ */
+export function fitnessInput(a: Answers, vo2?: number): FactorInput | null {
+  const source = fitnessSourceOf(a);
+  if (!source || !hasCore(a)) return null;
+  const value = vo2 ?? (a.vo2max as number);
+  return { kind: 'measured', value: relativeMets(value, a.age as number, a.sex as Sex), sd: fitnessSd(source) };
 }

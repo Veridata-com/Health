@@ -6,9 +6,10 @@
 import type { Factor, FactorInput } from '@vitalic/engine';
 import { levelForValue } from '@vitalic/engine';
 import type { Answers } from '../quiz/definition';
-import { alcoholLevel, bmiOf, GRAMS_PER_DRINK, IPAQ, metMinutesOf } from '../quiz/profile';
+import { MET_ML, VO2_MAX, VO2_MIN } from '../quiz/fitness';
+import { alcoholLevel, bmiOf, fitnessInput, fitnessSourceOf, GRAMS_PER_DRINK, IPAQ, metMinutesOf } from '../quiz/profile';
 
-export type HabitId = 'sleep' | 'activity' | 'fruitVeg' | 'alcohol' | 'smokeFree' | 'weight';
+export type HabitId = 'sleep' | 'activity' | 'fruitVeg' | 'alcohol' | 'smokeFree' | 'weight' | 'fitness';
 
 export interface CheckIn {
   /** Local calendar day, YYYY-MM-DD. */
@@ -32,7 +33,7 @@ export interface Habit {
   id: HabitId;
   /** The model factor the habit feeds. */
   factor: string;
-  chapter: 'sleep' | 'movement' | 'food' | 'substances' | 'you';
+  chapter: 'sleep' | 'movement' | 'fitness' | 'food' | 'substances' | 'you';
   /** Daily habits count toward today's ring and the streak; weight is logged when you like. */
   daily: boolean;
   kind: 'amount' | 'yesNo';
@@ -48,6 +49,8 @@ export const HABITS: Habit[] = [
   { id: 'alcohol', factor: 'alcohol', chapter: 'substances', daily: true, kind: 'amount', min: 0, max: 20, step: 1 },
   { id: 'smokeFree', factor: 'smoking', chapter: 'substances', daily: true, kind: 'yesNo', min: 0, max: 1, step: 1 },
   { id: 'weight', factor: 'bmi', chapter: 'you', daily: false, kind: 'amount', min: 30, max: 250, step: 0.5 },
+  // VO2max from a watch or test, logged when it changes. With it, exercise counts through fitness.
+  { id: 'fitness', factor: 'fitness', chapter: 'fitness', daily: false, kind: 'amount', min: VO2_MIN, max: VO2_MAX, step: 1 },
 ];
 
 export function habit(id: HabitId): Habit {
@@ -64,6 +67,11 @@ export function habitsFor(a: Answers): Habit[] {
         return a.smoking === 'current';
       case 'weight':
         return typeof a.height === 'number';
+      // Once fitness is known, exercise minutes no longer change the estimate, so fitness replaces them.
+      case 'activity':
+        return fitnessSourceOf(a) === null;
+      case 'fitness':
+        return fitnessSourceOf(a) !== null;
       default:
         return true;
     }
@@ -87,6 +95,8 @@ export function startValue(id: HabitId, a: Answers): number {
       return 1;
     case 'weight':
       return typeof a.weight === 'number' ? a.weight : 70;
+    case 'fitness':
+      return typeof a.vo2max === 'number' ? a.vo2max : 40;
   }
 }
 
@@ -121,6 +131,9 @@ export function meetsTarget(id: HabitId, value: number, factor: Factor | undefin
       if (!h || !factor || !target) return false;
       return levelForValue(factor, value / (h / 100) ** 2) === target;
     }
+    case 'fitness':
+      // The lever is 1 MET (3.5 ml/kg/min) above the quiz answer.
+      return typeof a.vo2max === 'number' && value >= a.vo2max + MET_ML;
   }
 }
 
@@ -219,6 +232,13 @@ export function trackedInputs(a: Answers, checkIns: CheckIn[], today: string): T
         const height = typeof a.height === 'number' ? a.height : null;
         if (counts && height) overrides.bmi = { kind: 'measured', value: (mean as number) / (height / 100) ** 2, sd: 0 };
         else counts = false;
+        break;
+      }
+      case 'fitness': {
+        // Like weight, any reading in the window counts.
+        const input = mean !== null ? fitnessInput(a, mean) : null;
+        counts = input !== null;
+        if (input) overrides.fitness = input;
         break;
       }
     }
