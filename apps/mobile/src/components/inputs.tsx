@@ -100,6 +100,7 @@ export function ChoiceList({
             key={o.value}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
+            aria-checked={on}
             accessibilityLabel={o.label}
             onPress={() => {
               Haptics.selectionAsync();
@@ -218,6 +219,24 @@ export function Slider({
         onRelease?.(v);
       }}
       onLayout={(e) => (width.current = Math.max(1, e.nativeEvent.layout.width))}
+      focusable
+      tabIndex={0}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      aria-valuetext={valueText}
+      {...({
+        // Arrow keys on web, where the view is focusable.
+        onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+          const delta = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? step : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -step : 0;
+          if (!delta) return;
+          e.preventDefault();
+          const v = Math.max(min, Math.min(max, value + delta));
+          last.current = v;
+          onChange(v);
+          onRelease?.(v);
+        },
+      } as object)}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderGrant={(e) => move(e.nativeEvent.locationX)}

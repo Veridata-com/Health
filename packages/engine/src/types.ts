@@ -102,7 +102,10 @@ export interface RiskRow {
 export interface DecayCurve {
   /** The level whose excess risk decays, such as 'current'. */
   fromLevel: string;
+  /** Share of the log excess risk left, by years since the change. Used for causes without their own curve. */
   points: { years: number; remaining: number }[];
+  /** Curves for single causes that decay at their own pace, such as lung cancer. */
+  byCause?: Record<string, { years: number; remaining: number }[]>;
   sourceId: SourceId;
 }
 

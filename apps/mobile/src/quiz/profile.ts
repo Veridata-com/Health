@@ -43,6 +43,18 @@ export function toProfile(a: Answers): Profile {
   const met = metMinutesOf(a);
   inputs.physicalActivity = met === null ? { kind: 'unsure' } : { kind: 'measured', value: met, sd: 0 };
   inputs.fruitVeg = typeof a.fruitVeg === 'string' && a.fruitVeg !== 'unsure' ? { kind: 'level', level: a.fruitVeg } : { kind: 'unsure' };
-  inputs.smoking = typeof a.smoking === 'string' && a.smoking !== 'unsure' ? { kind: 'level', level: a.smoking } : { kind: 'unsure' };
+  inputs.smoking = smokingInput(a);
   return { age: a.age as number, sex: a.sex as Sex, country: a.country as string, inputs };
+}
+
+/**
+ * Former smokers who give a quit time follow the decay curve from current to
+ * never (Pirie 2013). Without a quit time they get the former-smoker risks.
+ */
+export function smokingInput(a: Answers): FactorInput {
+  if (a.smoking === 'former' && typeof a.quitYears === 'number') {
+    return { kind: 'former', level: 'never', formerLevel: 'current', yearsSince: a.quitYears };
+  }
+  if (typeof a.smoking === 'string' && a.smoking !== 'unsure') return { kind: 'level', level: a.smoking };
+  return { kind: 'unsure' };
 }

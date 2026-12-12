@@ -73,4 +73,18 @@ describe('Netherlands, real evidence', () => {
     expect(pa!.yearsGained.p50).toBeGreaterThan(2);
     expect(pa!.yearsGained.p10).toBeGreaterThan(0);
   });
+
+  it('brings a long-ago quitter close to a never-smoker, and a recent quitter less so', () => {
+    const u = { kind: 'unsure' as const };
+    const run = (smoking: Profile['inputs'][string]) =>
+      simulate(prepare(bundle, baseline('male'), { age: 60, sex: 'male', country: 'NL', inputs: { bmi: u, physicalActivity: u, fruitVeg: u, smoking } }, opts), opts.runs)
+        .lifeExpectancy.p50;
+    const never = run({ kind: 'level', level: 'never' });
+    const current = run({ kind: 'level', level: 'current' });
+    const long = run({ kind: 'former', level: 'never', formerLevel: 'current', yearsSince: 35 });
+    const recent = run({ kind: 'former', level: 'never', formerLevel: 'current', yearsSince: 2 });
+    expect(never - long).toBeLessThan(0.6);
+    expect(recent).toBeLessThan(long);
+    expect(recent).toBeGreaterThan(current);
+  });
 });

@@ -44,7 +44,8 @@
       "cm": "cm",
       "kg": "kg",
       "days": "days a week",
-      "minutes": "minutes a day"
+      "minutes": "minutes a day",
+      "yearsAgo": "years ago"
     },
     "notSure": "Not sure",
     "next": "Next",
@@ -107,6 +108,10 @@
       "never": "I have never smoked",
       "former": "I used to smoke",
       "current": "I smoke now, daily or now and then"
+    },
+    "quitYears": {
+      "title": "How many years ago did you stop smoking?",
+      "help": "The extra risk falls over the years after stopping."
     }
   },
   "countries": {
@@ -151,7 +156,9 @@
       "unit": "",
       "never": "Never smoked",
       "former": "Former smoker",
-      "current": "Current smoker"
+      "current": "Current smoker",
+      "stoppedAt": "Stopped at age {ages}, on average {mean}",
+      "stillSmoking": "Still smoking"
     },
     "bmi": {
       "name": "Body mass index",
@@ -276,11 +283,12 @@
     "average": "Average person"
   },
   "lever": {
-    "fromTo": "From {from} to {to}",
     "curveTitle": "Before and after the change",
     "causesTitle": "Causes this change moves",
     "noCauses": "No cause shifts by more than 0.1%.",
-    "causeChange": "{before}% now, {after}% after"
+    "causeChange": "{before}% now, {after}% after",
+    "stopSmoking": "Stop now. The extra risk falls over the following decades.",
+    "nowTarget": "Now: {from}. Target: {to}."
   },
   "whatIf": {
     "title": "What if",

@@ -66,6 +66,7 @@ export function parseCsv(text) {
 
 const rows = parseCsv(readFileSync(join(ROOT, 'evidence.csv'), 'utf8'));
 const used = (r) => r.used_in_model === 'yes';
+
 const risk = (r, scale = 1) => {
   const rr = Number(r.relative_risk) ** scale;
   const a = Number(r.interval_low) ** scale;
@@ -102,8 +103,30 @@ function smokingFactor(ehis) {
     levels: ['never', 'former', 'current'],
     risks,
     prevalence,
-    leverTarget: { level: 'former', sourceId: 'smk-thun-f-former-lungCancer' },
+    decay: smokingDecay(),
+    leverTarget: { level: 'never', sourceId: 'smk-pirie-all-stop29' },
   };
+}
+
+/**
+ * How fast the excess risk of smoking falls after stopping, from Pirie 2013:
+ * the share of the log excess risk left = ln(RR stopped) / ln(RR continuing),
+ * at years since stopping = 62 (mean age during follow-up) minus mean stopping age.
+ */
+function smokingDecay() {
+  const FOLLOW_UP_AGE = 62;
+  const STOP_AGE = { stop22: 22, stop29: 29, stop39: 39, stop49: 49 };
+  const curve = (prefix) => {
+    const cont = rows.find((r) => r.id === `smk-pirie-${prefix}-continuing`);
+    const points = [{ years: 0, remaining: 1 }];
+    for (const [key, age] of Object.entries(STOP_AGE).reverse()) {
+      const r = rows.find((x) => x.id === `smk-pirie-${prefix}-${key}`);
+      if (!r) continue;
+      points.push({ years: FOLLOW_UP_AGE - age, remaining: Math.max(0, Math.log(Number(r.relative_risk)) / Math.log(Number(cont.relative_risk))) });
+    }
+    return points;
+  };
+  return { fromLevel: 'current', points: curve('all'), byCause: { lungCancer: curve('lung') }, sourceId: 'smk-pirie-all-stop39' };
 }
 
 const BMI_LEVELS = ['15.0-<18.5', '18.5-<20.0', '20.0-<22.5', '22.5-<25.0', '25.0-<27.5', '27.5-<30.0', '30.0-<35.0', '35.0-<40.0', '40.0-<60.0'];
@@ -229,6 +252,7 @@ const CITATIONS = {
   'https://doi.org/10.3945/ajcn.117.153148': 'Schwingshackl et al. Am J Clin Nutr, 2017',
   'https://doi.org/10.1038/s41562-023-01617-6': 'Wang et al. Nat Hum Behav, 2023',
   'https://doi.org/10.1056/NEJMsa1407211': 'Carter et al. N Engl J Med, 2015',
+  'https://doi.org/10.1016/S0140-6736(12)61720-6': 'Pirie et al. Lancet, 2013',
   'https://biobank.ctsu.ox.ac.uk/ukb/ukb/docs/ipaq_analysis.pdf': 'IPAQ scoring protocol, UK Biobank',
 };
 
@@ -257,6 +281,7 @@ function writeSources() {
     location: r.location_in_paper,
     notes: r.notes,
     usedInModel: r.used_in_model.startsWith('yes'),
+    role: r.used_in_model === 'yes: decay curve' ? 'decay' : 'risk',
   }));
   writeFileSync(join(OUT, 'sources.json'), JSON.stringify(sources));
 }

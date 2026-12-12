@@ -22,6 +22,7 @@ export interface SourceRow {
   grade: string;
   location: string;
   usedInModel: boolean;
+  role: 'risk' | 'decay';
 }
 
 export const SOURCE_ROWS = rows as SourceRow[];
@@ -68,6 +69,12 @@ export function levelText(factor: ModelFactor, level: string): string {
 /** "Former smoker, compared with never smoked", or the per-amount wording for fruit and vegetables. */
 export function exposureText(row: SourceRow): string {
   const factor = row.factor as ModelFactor;
+  if (row.role === 'decay') {
+    const m = row.exposure.match(/^stopped (<?)(\d+)(?:-(\d+))? \(mean (\d+)\)$/);
+    if (!m) return t('factors.smoking.stillSmoking');
+    const ages = m[1] ? t('format.under', { value: m[2]! }) : t('format.span', { low: m[2]!, high: m[3]! });
+    return t('factors.smoking.stoppedAt', { ages, mean: m[4]! });
+  }
   const reference = REFERENCE[factor];
   if (reference === null) return t('factors.fruitVeg.per200g');
   return t('sources.exposure', { level: levelText(factor, row.exposure), reference: levelText(factor, reference) });

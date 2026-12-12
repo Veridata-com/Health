@@ -53,7 +53,9 @@ export default function LeverDetail() {
           </Label>
           <Label variant="headline">{gainText}</Label>
           <Label variant="caption" color={colors.textSecondary}>
-            {t('lever.fromTo', { from: levelText(lever.factor, lever.fromLevel), to: levelText(lever.factor, lever.toLevel) })}
+            {lever.factor === 'smoking' && lever.fromLevel === 'current'
+              ? t('lever.stopSmoking')
+              : t('lever.nowTarget', { from: levelText(lever.factor, lever.fromLevel), to: levelText(lever.factor, lever.toLevel) })}
           </Label>
           <Label variant="caption" color={colors.textSecondary}>
             {t('results.grade', { grade: lever.grade })}

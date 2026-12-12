@@ -14,6 +14,7 @@ import { Button, Card, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { FULL_RUNS, isCountry, LIVE_RUNS, resultsFor, whatIf } from '@/model/run';
 import { bmiOf, IPAQ, metMinutesOf } from '@/quiz/profile';
+import type { Answers } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, space } from '@/theme';
 
@@ -24,9 +25,12 @@ interface Draft {
   fruitVeg: string | null;
 }
 
-function overridesOf(d: Draft, heightCm: number | null): Record<string, FactorInput> {
+function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Record<string, FactorInput> {
   const o: Record<string, FactorInput> = {};
-  if (d.smoking) o.smoking = { kind: 'level', level: d.smoking };
+  if (d.smoking && d.smoking !== answers.smoking) {
+    // Stopping now follows the same decay curve as the lever.
+    o.smoking = d.smoking === 'former' ? { kind: 'former', level: 'never', formerLevel: 'current', yearsSince: 0 } : { kind: 'level', level: d.smoking };
+  }
   if (d.fruitVeg) o.fruitVeg = { kind: 'level', level: d.fruitVeg };
   if (d.weight !== null && heightCm) o.bmi = { kind: 'measured', value: d.weight / (heightCm / 100) ** 2, sd: 0 };
   if (d.moderateMinutes !== null) o.physicalActivity = { kind: 'measured', value: d.moderateMinutes * IPAQ.moderate, sd: 0 };
@@ -46,7 +50,7 @@ export default function WhatIf() {
     fruitVeg: typeof answers.fruitVeg === 'string' && answers.fruitVeg !== 'unsure' ? answers.fruitVeg : null,
   }));
   const [runs, setRuns] = useState(FULL_RUNS);
-  const result: ModelResult | null = useMemo(() => whatIf(answers, overridesOf(draft, height), runs), [answers, draft, height, runs]);
+  const result: ModelResult | null = useMemo(() => whatIf(answers, overridesOf(draft, height, answers), runs), [answers, draft, height, runs]);
 
   if (!base || !result || !isCountry(answers.country)) {
     return (

@@ -330,8 +330,13 @@ export function runOnce(
     const decay = pf.factor.decay;
     const decaying = input.kind === 'former' && decay !== undefined && decay.fromLevel === input.formerLevel;
     const decayPoints = decaying ? decay.points.map((p) => ({ x: p.years, y: p.remaining })) : [];
+    const causePoints = (cause: string) => {
+      const own = decaying ? decay.byCause?.[cause] : undefined;
+      return own ? own.map((p) => ({ x: p.years, y: p.remaining })) : decayPoints;
+    };
 
     for (const fc of pf.causes) {
+      const points = decaying ? causePoints(causeIds[fc.causeIndex] as string) : decayPoints;
       const z = normals[fc.drawIndex] as number;
       const scale = pf.mediationScale;
       const logOf = (l: { mu: number; sd: number } | undefined): number => (l ? (l.mu + z * l.sd) * scale : 0);
@@ -359,7 +364,7 @@ export function runOnce(
           const formerLog = logOf(seg.logs.get((input as { formerLevel: string }).formerLevel));
           const yearsSince = (input as { yearsSince: number }).yearsSince;
           for (let x = seg.from; x <= seg.to; x++) {
-            const remaining = interpolate(decayPoints, yearsSince + (x - age));
+            const remaining = interpolate(points, yearsSince + (x - age));
             const v = userLog + remaining * (formerLog - userLog) - logBar;
             const k = (x - age) * nCauses + fc.causeIndex;
             logMult[k] = (logMult[k] as number) + v;

@@ -1,8 +1,9 @@
 /**
  * Lists every open source package the mobile app ships, with its license,
  * for the Sources and licenses screen. Walks production dependencies only.
+ * Usage: node scripts/gen-licenses.mjs <folder with the web export source maps>
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,7 +39,33 @@ function walk(pkgJsonPath) {
 }
 
 walk(join(ROOT, 'apps/mobile/package.json'));
-const list = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+/**
+ * Keep only what ships: packages whose JavaScript is in the web bundle (from
+ * its source maps, when a map folder is given) and packages with native code.
+ */
+const mapDir = process.argv[2];
+const shipped = new Set();
+if (mapDir) {
+  for (const f of readdirSync(mapDir).filter((f) => f.endsWith('.map'))) {
+    const map = JSON.parse(readFileSync(join(mapDir, f), 'utf8'));
+    const sources = [...(map.sources ?? []), ...(map.sections ?? []).flatMap((sec) => sec.map?.sources ?? [])];
+    for (const src of sources) {
+      const m = src.match(/node_modules\/((?:@[^/]+\/)?[^/]+)\//g);
+      const last = m?.[m.length - 1]?.match(/node_modules\/((?:@[^/]+\/)?[^/]+)\//);
+      if (last) shipped.add(last[1]);
+    }
+  }
+}
+const hasNative = (name) => {
+  const pj = findPackage(name, join(ROOT, 'apps/mobile'));
+  if (!pj) return false;
+  const dir = dirname(pj);
+  return ['expo-module.config.json', 'android', 'ios', 'react-native.config.js'].some((x) => existsSync(join(dir, x)));
+};
+const list = [...seen.values()]
+  .filter((p) => !mapDir || shipped.has(p.name) || hasNative(p.name))
+  .sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync(OUT, JSON.stringify(list));
 const byLicense = {};
 for (const p of list) byLicense[p.license] = (byLicense[p.license] ?? 0) + 1;

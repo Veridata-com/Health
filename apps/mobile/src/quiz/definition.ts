@@ -102,6 +102,21 @@ export const QUESTIONS: Question[] = [
     allowUnsure: true,
     evidence: ['smk-thun-f-current-lungCancer', 'smk-carter-renal'],
   },
+  {
+    id: 'quitYears',
+    chapter: 'substances',
+    kind: 'number',
+    title: 'quiz.quitYears.title',
+    help: 'quiz.quitYears.help',
+    min: 0,
+    max: 80,
+    step: 1,
+    initial: 5,
+    unit: 'quiz.units.yearsAgo',
+    allowUnsure: true,
+    evidence: ['smk-pirie-all-stop39', 'smk-pirie-lung-stop39'],
+    showIf: (a: Answers) => a.smoking === 'former',
+  },
 ];
 
 /** Questions that apply given the answers so far, in order. */

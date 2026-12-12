@@ -44,7 +44,8 @@
       "cm": "cm",
       "kg": "kg",
       "days": "dagen per week",
-      "minutes": "minuten per dag"
+      "minutes": "minuten per dag",
+      "yearsAgo": "jaar geleden"
     },
     "notSure": "Weet ik niet",
     "next": "Volgende",
@@ -107,6 +108,10 @@
       "never": "Ik heb nooit gerookt",
       "former": "Ik rookte vroeger",
       "current": "Ik rook nu, dagelijks of af en toe"
+    },
+    "quitYears": {
+      "title": "Hoeveel jaar geleden ben je gestopt met roken?",
+      "help": "Het extra risico daalt in de jaren na het stoppen."
     }
   },
   "countries": {
@@ -151,7 +156,9 @@
       "unit": "",
       "never": "Nooit gerookt",
       "former": "Vroeger gerookt",
-      "current": "Rookt nu"
+      "current": "Rookt nu",
+      "stoppedAt": "Gestopt op leeftijd {ages}, gemiddeld {mean}",
+      "stillSmoking": "Rookt nog"
     },
     "bmi": {
       "name": "Body mass index",
@@ -276,11 +283,12 @@
     "average": "Gemiddeld persoon"
   },
   "lever": {
-    "fromTo": "Van {from} naar {to}",
     "curveTitle": "Voor en na de verandering",
     "causesTitle": "Doodsoorzaken die deze verandering raakt",
     "noCauses": "Geen oorzaak verschuift meer dan 0,1%.",
-    "causeChange": "{before}% nu, {after}% daarna"
+    "causeChange": "{before}% nu, {after}% daarna",
+    "stopSmoking": "Stop nu. Het extra risico daalt in de decennia daarna.",
+    "nowTarget": "Nu: {from}. Doel: {to}."
   },
   "whatIf": {
     "title": "Wat als",

@@ -71,7 +71,7 @@ export default function Results() {
   const national = nationalAtAge(country, sex, age);
   const diff = le.p50 - national;
   const averageShare = new Map(average.causes.map((c) => [c.cause, c.share.p50]));
-  const causes = [...result.causes].filter((c) => c.share.p50 > 0).sort((a, b) => b.share.p50 - a.share.p50);
+  const causes = [...result.causes].filter((c) => c.share.p50 >= 0.0005 || (averageShare.get(c.cause) ?? 0) >= 0.0005).sort((a, b) => b.share.p50 - a.share.p50);
   const causeMax = Math.max(...causes.map((c) => Math.max(c.share.p90, averageShare.get(c.cause) ?? 0)));
   const accent = chapterColors.you;
   const chartWidth = width - space(10);

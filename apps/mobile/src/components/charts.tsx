@@ -80,7 +80,12 @@ export function SurvivalChart({
       <Pressable
         accessibilityRole="adjustable"
         accessibilityLabel={t('charts.survivalLabel')}
-        onPress={(e) => setPicked(Math.max(0, Math.min(width, e.nativeEvent.locationX)))}
+        onPress={(e) => {
+          // Web reports the tap position as offsetX instead of locationX.
+          const ev = e.nativeEvent as { locationX?: number; offsetX?: number };
+          const x = ev.locationX ?? ev.offsetX;
+          if (typeof x === 'number' && Number.isFinite(x)) setPicked(Math.max(0, Math.min(width, x)));
+        }}
       >
         <Canvas style={{ width, height }}>
           <Path path={paths.band} color={color} opacity={bandOpacity} />
