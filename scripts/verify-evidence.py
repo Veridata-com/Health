@@ -1,5 +1,17 @@
+"""
+Checks each relative risk in evidence.csv against the open full text of its
+paper (PubMed Central, BioC JSON). Prints one line per row: id, PMC id and
+found, found in table cells, NOT FOUND or not checked.
+
+Usage: python3 scripts/verify-evidence.py [cache-dir]
+Full texts are cached in cache-dir (default .cache/verify-evidence).
+Behind a proxy, Python reads HTTPS_PROXY from the environment.
+"""
 import csv,json,re,urllib.request,urllib.error,urllib.parse,sys,os,time
-rows=list(csv.DictReader(open('/home/user/longevity/packages/evidence/evidence.csv')))
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CACHE=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'.cache','verify-evidence')
+os.makedirs(CACHE,exist_ok=True)
+rows=list(csv.DictReader(open(os.path.join(ROOT,'packages','evidence','evidence.csv'))))
 def get(url):
     for i in range(5):
         try:
@@ -16,7 +28,7 @@ def pmc_for(doi):
     l=[x['links'] for ls in d['linksets'] for x in ls.get('linksetdbs',[])]
     return l[0][0] if l else None
 def text_for(pmc):
-    f=f'PMC{pmc}.txt'
+    f=os.path.join(CACHE,f'PMC{pmc}.txt')
     if os.path.exists(f): return open(f).read()
     d=json.loads(get(f'https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC{pmc}/unicode'))
     t='\n'.join(p.get('text','') for p in d[0]['documents'][0]['passages'])
