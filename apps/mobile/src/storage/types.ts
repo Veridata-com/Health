@@ -9,7 +9,7 @@ export interface ConsentRecord {
   at: string;
 }
 
-export type SettingKey = 'language';
+export type SettingKey = 'language' | 'units';
 
 export interface Store {
   recordConsent(record: ConsentRecord): Promise<void>;

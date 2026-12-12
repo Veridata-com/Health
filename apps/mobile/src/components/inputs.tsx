@@ -18,6 +18,7 @@ export function NumberStepper({
   color,
   onChange,
   label,
+  display,
 }: {
   value: number;
   min: number;
@@ -27,6 +28,8 @@ export function NumberStepper({
   color: string;
   onChange: (v: number) => void;
   label: string;
+  /** Overrides the shown value, such as 5 ft 8 in. */
+  display?: string;
 }) {
   const repeat = useRef<ReturnType<typeof setInterval> | null>(null);
   const clamp = (v: number) => Math.max(min, Math.min(max, v));
@@ -64,16 +67,18 @@ export function NumberStepper({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      accessibilityValue={{ min, max, now: value, text: `${value} ${unit}` }}
+      accessibilityValue={{ min, max, now: value, text: display ?? `${value} ${unit}` }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
     >
       {button(-1)}
       <View style={styles.valueBox}>
-        <Label variant="display">{String(value)}</Label>
-        <Label variant="caption" color={colors.textSecondary}>
-          {unit}
-        </Label>
+        <Label variant="display">{display ?? String(value)}</Label>
+        {display ? null : (
+          <Label variant="caption" color={colors.textSecondary}>
+            {unit}
+          </Label>
+        )}
       </View>
       {button(1)}
     </View>

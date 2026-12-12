@@ -17,6 +17,8 @@ import { alcoholLevel, bmiOf, GRAMS_PER_DRINK, IPAQ, metMinutesOf } from '@/quiz
 import type { Answers } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, space } from '@/theme';
+import { kgToPounds } from '@/units';
+import { useUnits } from '@/units/UnitsProvider';
 
 interface Draft {
   smoking: string | null;
@@ -41,6 +43,7 @@ function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Recor
 
 export default function WhatIf() {
   const { answers, loaded } = useQuiz();
+  const { units } = useUnits();
   const { width } = useWindowDimensions();
   const base = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const height = typeof answers.height === 'number' ? answers.height : null;
@@ -72,6 +75,10 @@ export default function WhatIf() {
     setDraft((d) => ({ ...d, ...patch }));
   };
   const bmi = draft.weight !== null && height ? draft.weight / (height / 100) ** 2 : bmiOf(answers);
+  const weightText = (kg: number) =>
+    units === 'imperial'
+      ? t('whatIf.weightLb', { lb: num(kgToPounds(kg)), bmi: num(bmi ?? 0, 1) })
+      : t('whatIf.weight', { kg: num(kg), bmi: num(bmi ?? 0, 1) });
 
   return (
     <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
@@ -111,7 +118,7 @@ export default function WhatIf() {
 
       {draft.weight !== null && height ? (
         <ChartCard title={t('factors.bmi.name')} focus="bmi">
-          <Label variant="body">{t('whatIf.weight', { kg: num(draft.weight), bmi: num(bmi ?? 0, 1) })}</Label>
+          <Label variant="body">{weightText(draft.weight)}</Label>
           <Slider
             value={draft.weight}
             min={40}
@@ -119,7 +126,7 @@ export default function WhatIf() {
             step={1}
             color={factorColor(country, 'bmi')}
             label={t('factors.bmi.name')}
-            valueText={t('whatIf.weight', { kg: num(draft.weight), bmi: num(bmi ?? 0, 1) })}
+            valueText={weightText(draft.weight)}
             onChange={(v) => update({ weight: v }, true)}
             onRelease={(v) => update({ weight: v }, false)}
           />

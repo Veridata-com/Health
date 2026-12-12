@@ -47,7 +47,10 @@
       "days": "dagen per week",
       "minutes": "minuten per dag",
       "yearsAgo": "jaar geleden",
-      "drinks": "glazen per week"
+      "drinks": "glazen per week",
+      "in": "inch",
+      "lb": "pond (lb)",
+      "feetInches": "{feet} ft {inches} in"
     },
     "notSure": "Weet ik niet",
     "next": "Volgende",
@@ -328,11 +331,15 @@
     "minutes": "{minutes} minuten matig intensief bewegen per week",
     "minutesHelp": "Eén minuut zwaar inspannen telt als twee.",
     "unsureNote": "Gewoonten waarop je Weet ik niet antwoordde, blijven op het bevolkingsgemiddelde.",
-    "drinks": "{drinks} glazen per week"
+    "drinks": "{drinks} glazen per week",
+    "weightLb": "{lb} lb, BMI {bmi}"
   },
   "settings": {
     "title": "Instellingen",
     "language": "Taal",
+    "units": "Eenheden",
+    "metric": "Metrisch (cm, kg)",
+    "imperial": "Imperiaal (ft, in, lb)",
     "country": "Land",
     "noCountry": "Nog niet gekozen",
     "changeCountry": "Wijzig land",

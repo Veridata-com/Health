@@ -11,6 +11,7 @@ import { COUNTRIES } from '@/data/registry';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { useUnits } from '@/units/UnitsProvider';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
 import type { ConsentRecord } from '@/storage/types';
@@ -18,6 +19,7 @@ import { chapterColors, colors, space } from '@/theme';
 
 export default function Settings() {
   const { language, choose } = useLanguage();
+  const { units, chooseUnits } = useUnits();
   const { answers, setAnswer, reset, forget } = useQuiz();
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [confirming, setConfirming] = useState(false);
@@ -54,6 +56,19 @@ export default function Settings() {
           options={[
             { value: 'en', label: 'English' },
             { value: 'nl', label: 'Nederlands' },
+          ]}
+        />
+      </Card>
+
+      <Card>
+        <Label variant="headline">{t('settings.units')}</Label>
+        <ChoiceList
+          color={accent}
+          selected={units}
+          onSelect={(v) => chooseUnits(v === 'imperial' ? 'imperial' : 'metric')}
+          options={[
+            { value: 'metric', label: t('settings.metric') },
+            { value: 'imperial', label: t('settings.imperial') },
           ]}
         />
       </Card>

@@ -47,7 +47,10 @@
       "days": "days a week",
       "minutes": "minutes a day",
       "yearsAgo": "years ago",
-      "drinks": "drinks a week"
+      "drinks": "drinks a week",
+      "in": "inches",
+      "lb": "pounds",
+      "feetInches": "{feet} ft {inches} in"
     },
     "notSure": "Not sure",
     "next": "Next",
@@ -328,11 +331,15 @@
     "minutes": "{minutes} minutes of moderate exercise a week",
     "minutesHelp": "One minute of hard exercise counts as two.",
     "unsureNote": "Habits you answered with Not sure stay at the population mix.",
-    "drinks": "{drinks} drinks a week"
+    "drinks": "{drinks} drinks a week",
+    "weightLb": "{lb} lb, BMI {bmi}"
   },
   "settings": {
     "title": "Settings",
     "language": "Language",
+    "units": "Units",
+    "metric": "Metric (cm, kg)",
+    "imperial": "Imperial (ft, in, lb)",
     "country": "Country",
     "noCountry": "Not chosen yet",
     "changeCountry": "Change country",

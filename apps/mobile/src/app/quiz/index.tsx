@@ -12,10 +12,13 @@ import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
 import { positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
+import { cmToInches, feetInches, inchesToCm, kgToPounds, poundsToKg } from '@/units';
+import { useUnits } from '@/units/UnitsProvider';
 import { chapterColors, colors, mixIntoBase, motion, space } from '@/theme';
 
 export default function QuizScreen() {
   const { answers, loaded, setAnswer } = useQuiz();
+  const { units } = useUnits();
   const visible = useMemo(() => visibleQuestions(answers), [answers]);
   const [index, setIndex] = useState<number | null>(null);
 
@@ -83,7 +86,32 @@ export default function QuizScreen() {
             </Label>
           ) : null}
           {q.kind === 'number' && draft !== null ? (
-            <NumberStepper value={draft} min={q.min} max={q.max} step={q.step} unit={t(q.unit)} color={color} onChange={setDraft} label={t(q.title)} />
+            units === 'imperial' && q.id === 'height' ? (
+              <NumberStepper
+                value={cmToInches(draft)}
+                min={cmToInches(q.min)}
+                max={cmToInches(q.max)}
+                step={1}
+                unit={t('quiz.units.in')}
+                display={t('quiz.units.feetInches', feetInches(cmToInches(draft)))}
+                color={color}
+                onChange={(v) => setDraft(inchesToCm(v))}
+                label={t(q.title)}
+              />
+            ) : units === 'imperial' && q.id === 'weight' ? (
+              <NumberStepper
+                value={kgToPounds(draft)}
+                min={kgToPounds(q.min)}
+                max={kgToPounds(q.max)}
+                step={1}
+                unit={t('quiz.units.lb')}
+                color={color}
+                onChange={(v) => setDraft(poundsToKg(v))}
+                label={t(q.title)}
+              />
+            ) : (
+              <NumberStepper value={draft} min={q.min} max={q.max} step={q.step} unit={t(q.unit)} color={color} onChange={setDraft} label={t(q.title)} />
+            )
           ) : null}
           {q.kind === 'choice' ? (
             <ChoiceList

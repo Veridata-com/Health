@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { QuizProvider } from '@/quiz/store';
 import { useSkiaReady } from '@/skia/ready';
+import { UnitsProvider } from '@/units/UnitsProvider';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -21,6 +22,7 @@ export default function RootLayout() {
     <ThemeProvider value={theme}>
       <LanguageProvider>
         {(language) => (
+          <UnitsProvider>
           <QuizProvider>
             <StatusBar style="light" />
             {/* Keyed by language so every screen redraws in the new language. */}
@@ -28,6 +30,7 @@ export default function RootLayout() {
               <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             </Stack>
           </QuizProvider>
+          </UnitsProvider>
         )}
       </LanguageProvider>
     </ThemeProvider>
