@@ -202,6 +202,8 @@ export interface ModelResult {
   /** One sampled age at death per run, for the computing screen. */
   sampledDeaths: number[];
   causes: CauseResult[];
+  /** Remaining years in each run, in run order, so levers can pair runs. */
+  perRun: Float64Array;
   runs: number;
   seed: number;
 }

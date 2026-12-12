@@ -1,0 +1,61 @@
+/**
+ * The engine on real data: the Netherlands bundle and baseline.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { estimate, prepare, simulate, tableLifeExpectancy } from '../src';
+import type { BaselineTable, EvidenceBundle, Profile, Sex } from '../src';
+
+const ROOT = join(__dirname, '../..');
+const bundle = JSON.parse(readFileSync(join(ROOT, 'evidence/bundles/NL.json'), 'utf8')) as EvidenceBundle;
+
+function baseline(sex: Sex): BaselineTable {
+  const d = JSON.parse(readFileSync(join(ROOT, `baseline/data/eurostat/NL-${sex}.json`), 'utf8'));
+  return {
+    lifeTable: { country: 'NL', sex, year: d.lifeTable.year, mx: d.lifeTable.mx, officialE0: d.lifeTable.officialE0, sourceId: d.lifeTable.sourceId },
+    causeShares: { country: 'NL', sex, bands: d.causeShares.bands, sourceId: d.causeShares.sourceId },
+  };
+}
+
+const opts = { runs: 2000, maxAge: 110 };
+
+describe('Netherlands, real evidence', () => {
+  it('keeps people who answer "not sure" to everything near the national figure', () => {
+    const b = baseline('female');
+    const profile: Profile = {
+      age: 40,
+      sex: 'female',
+      country: 'NL',
+      inputs: { smoking: { kind: 'unsure' }, bmi: { kind: 'unsure' }, physicalActivity: { kind: 'unsure' }, fruitVeg: { kind: 'unsure' } },
+    };
+    const r = simulate(prepare(bundle, b, profile, opts), opts.runs);
+    const national = tableLifeExpectancy(b.lifeTable.mx, 40);
+    const mean = r.survival.reduce((s, p, i, a) => (i < a.length - 1 ? s + (p.mean + (a[i + 1]?.mean ?? 0)) / 2 : s), 0) + 40;
+    expect(Math.abs(mean - national)).toBeLessThan(0.5);
+    expect(r.lifeExpectancy.p90 - r.lifeExpectancy.p10).toBeGreaterThan(1);
+  });
+
+  it('ranks quitting first for a heavy smoker and finishes inside the time budget', () => {
+    const profile: Profile = {
+      age: 45,
+      sex: 'male',
+      country: 'NL',
+      inputs: {
+        smoking: { kind: 'level', level: 'current' },
+        bmi: { kind: 'measured', value: 27, sd: 0.5 },
+        physicalActivity: { kind: 'measured', value: 300, sd: 150 },
+        fruitVeg: { kind: 'level', level: '1-4' },
+      },
+    };
+    const t0 = performance.now();
+    const e = estimate(bundle, baseline('male'), profile, opts);
+    const ms = performance.now() - t0;
+    expect(e.levers.ranked[0]?.factor).toBe('smoking');
+    expect(e.levers.ranked[0]!.yearsGained.p50).toBeGreaterThan(2);
+    expect(e.result.lifeExpectancy.p50).toBeLessThan(tableLifeExpectancy(baseline('male').lifeTable.mx, 45));
+    const shareSum = e.result.causes.reduce((s, c) => s + c.share.p50, 0);
+    expect(shareSum).toBeGreaterThan(0.95);
+    expect(ms).toBeLessThan(5000);
+  });
+});

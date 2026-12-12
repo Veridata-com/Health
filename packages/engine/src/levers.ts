@@ -4,7 +4,7 @@
  * range of the gain is correct.
  */
 
-import { drawRun, runOnce, simulate, summarize } from './model';
+import { simulate, summarize } from './model';
 import type { Prepared } from './model';
 import type { FactorInput, Grade, LeverResult, ModelResult } from './types';
 
@@ -58,15 +58,10 @@ export function runLever(prepared: Prepared, runs: number, factorId: string, bef
   const pf = prepared.factors.find((f) => f.factor.id === factorId);
   if (!change || !pf) return null;
   const overrides = new Map<string, FactorInput>([[factorId, change]]);
-  const none = new Map<string, FactorInput>();
-  const gains = new Float64Array(runs);
-  for (let r = 0; r < runs; r++) {
-    const { normals, uniforms } = drawRun(prepared, r);
-    const a = runOnce(prepared, none, normals, uniforms);
-    const b = runOnce(prepared, overrides, normals, uniforms);
-    gains[r] = b.remaining - a.remaining;
-  }
+  // Same seed and run order as the base result, so run r of each is a pair.
   const after = simulate(prepared, runs, overrides);
+  const gains = new Float64Array(runs);
+  for (let r = 0; r < runs; r++) gains[r] = (after.perRun[r] as number) - (before.perRun[r] as number);
   const beforeShares = new Map(before.causes.map((c) => [c.cause, c.share.p50]));
   const causeChanges = after.causes
     .map((c) => ({ cause: c.cause, before: beforeShares.get(c.cause) ?? 0, after: c.share.p50 }))

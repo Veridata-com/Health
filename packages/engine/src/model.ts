@@ -80,6 +80,16 @@ interface Segment {
   /** Risk row per level in this segment; levels without a row have RR 1. */
   rows: Map<string, RiskRow>;
   prevalence: Record<string, number>;
+  /** Identifies the rows and prevalence, so equal segments share one computation per run. */
+  key: string;
+  /** ln RR and its standard deviation per level, precomputed. */
+  logs: Map<string, { mu: number; sd: number }>;
+  /** Prevalence as parallel arrays for the inner loop: share, ln RR, sd of ln RR. */
+  prevShares: Float64Array;
+  prevMu: Float64Array;
+  prevSd: Float64Array;
+  /** Slot in the per-run cache of ln RRbar. */
+  barId: number;
 }
 
 interface FactorCause {
@@ -108,6 +118,8 @@ export interface Prepared {
   baseRates: Float64Array[];
   factors: PreparedFactor[];
   drawsPerRun: number;
+  /** Number of distinct ln RRbar values a run computes. */
+  barCount: number;
   seed: number;
 }
 
@@ -172,6 +184,7 @@ export function prepare(
   );
 
   const factors: PreparedFactor[] = [];
+  const barIds = new Map<string, number>();
   let drawBase = 0;
   for (const factor of bundle.factors) {
     const input = profile.inputs[factor.id];
@@ -194,11 +207,39 @@ export function prepare(
         if (last && key === lastKey) {
           last.to = x;
         } else {
-          segments.push({ from: x, to: x, rows, prevalence: prev.shares });
+          const entries = Object.entries(prev.shares);
+          const logs = new Map<string, { mu: number; sd: number }>();
+          for (const [lvl, row] of rows) {
+            logs.set(lvl, { mu: Math.log(row.risk.rr), sd: logSd(row.risk.low, row.risk.high, row.risk.ciLevel) });
+          }
+          segments.push({
+            from: x,
+            to: x,
+            rows,
+            prevalence: prev.shares,
+            key,
+            logs,
+            prevShares: Float64Array.from(entries.map(([, share]) => share)),
+            prevMu: Float64Array.from(entries.map(([lvl]) => logs.get(lvl)?.mu ?? 0)),
+            prevSd: Float64Array.from(entries.map(([lvl]) => logs.get(lvl)?.sd ?? 0)),
+            barId: -1,
+          });
           lastKey = key;
         }
       }
-      causes.push({ causeIndex, segments, drawIndex: drawBase + causeIndex });
+      // An all-cause relative risk is one estimate, so every cause shares one draw for it.
+      const allCause = factor.risks.every((r) => r.cause === '*');
+      const drawIndex = allCause ? drawBase : drawBase + causeIndex;
+      for (const seg of segments) {
+        const id = `${drawIndex}|${seg.key}`;
+        let n = barIds.get(id);
+        if (n === undefined) {
+          n = barIds.size;
+          barIds.set(id, n);
+        }
+        seg.barId = n;
+      }
+      causes.push({ causeIndex, segments, drawIndex });
     });
     let mediationScale = 1;
     for (const m of factor.mediation ?? []) {
@@ -216,7 +257,7 @@ export function prepare(
   }
 
   const seed = options.seed ?? (hashString(stableStringify(profile)) ^ hashString(bundle.version)) >>> 0;
-  return { age, maxAge, causeIds, baseRates, factors, drawsPerRun: drawBase, seed };
+  return { age, maxAge, causeIds, baseRates, factors, drawsPerRun: drawBase, barCount: barIds.size, seed };
 }
 
 /** Draw every random number one run needs, in a fixed order, so lever reruns pair exactly. */
@@ -273,6 +314,7 @@ export function runOnce(
   const nAges = maxAge - age + 1;
   const nCauses = causeIds.length;
   const logMult = new Float64Array(nAges * nCauses);
+  const barCache = new Float64Array(prepared.barCount).fill(Number.NaN);
 
   for (const pf of prepared.factors) {
     const input = inputs.get(pf.factor.id) ?? pf.input;
@@ -283,16 +325,19 @@ export function runOnce(
 
     for (const fc of pf.causes) {
       const z = normals[fc.drawIndex] as number;
-      const logRR = (row: RiskRow | undefined): number =>
-        row ? (Math.log(row.risk.rr) + z * logSd(row.risk.low, row.risk.high, row.risk.ciLevel)) * pf.mediationScale : 0;
+      const scale = pf.mediationScale;
+      const logOf = (l: { mu: number; sd: number } | undefined): number => (l ? (l.mu + z * l.sd) * scale : 0);
       for (const seg of fc.segments) {
-        let logBar = 0;
-        let sum = 0;
-        for (const [lvl, share] of Object.entries(seg.prevalence)) {
-          sum += share * Math.exp(logRR(seg.rows.get(lvl)));
+        let logBar = barCache[seg.barId] as number;
+        if (Number.isNaN(logBar)) {
+          let sum = 0;
+          for (let k = 0; k < seg.prevShares.length; k++) {
+            sum += (seg.prevShares[k] as number) * Math.exp(((seg.prevMu[k] as number) + z * (seg.prevSd[k] as number)) * scale);
+          }
+          logBar = Math.log(sum);
+          barCache[seg.barId] = logBar;
         }
-        logBar = Math.log(sum);
-        const userLog = logRR(seg.rows.get(level));
+        const userLog = logOf(seg.logs.get(level));
         if (!decaying) {
           const v = userLog - logBar;
           for (let x = seg.from; x <= seg.to; x++) {
@@ -300,7 +345,7 @@ export function runOnce(
             logMult[k] = (logMult[k] as number) + v;
           }
         } else {
-          const formerLog = logRR(seg.rows.get((input as { formerLevel: string }).formerLevel));
+          const formerLog = logOf(seg.logs.get((input as { formerLevel: string }).formerLevel));
           const yearsSince = (input as { yearsSince: number }).yearsSince;
           for (let x = seg.from; x <= seg.to; x++) {
             const remaining = interpolate(decayPoints, yearsSince + (x - age));
@@ -316,20 +361,25 @@ export function runOnce(
   const survival = new Float64Array(nAges + 1);
   const deaths = new Float64Array(nAges);
   const causeDeaths = new Float64Array(nCauses);
+  const causeRates = new Float64Array(nCauses);
   survival[0] = 1;
   let remaining = 0;
   for (let i = 0; i < nAges; i++) {
     const rates = baseRates[i] as Float64Array;
     let mu = 0;
     const off = i * nCauses;
-    for (let c = 0; c < nCauses; c++) mu += (rates[c] as number) * Math.exp(logMult[off + c] as number);
+    for (let c = 0; c < nCauses; c++) {
+      const rate = (rates[c] as number) * Math.exp(logMult[off + c] as number);
+      causeRates[c] = rate;
+      mu += rate;
+    }
     const s = survival[i] as number;
     const q = i === nAges - 1 ? 1 : 1 - Math.exp(-mu);
     const d = s * q;
     deaths[i] = d;
     if (mu > 0) {
       for (let c = 0; c < nCauses; c++) {
-        causeDeaths[c] = (causeDeaths[c] as number) + (d * (rates[c] as number) * Math.exp(logMult[off + c] as number)) / mu;
+        causeDeaths[c] = (causeDeaths[c] as number) + (d * (causeRates[c] as number)) / mu;
       }
     }
     survival[i + 1] = s - d;
@@ -418,6 +468,7 @@ export function simulate(prepared: Prepared, runs: number, overrides: Map<string
     ageAtDeathMiddle80: { low, high },
     sampledDeaths,
     causes,
+    perRun: remaining,
     runs,
     seed: prepared.seed,
   };

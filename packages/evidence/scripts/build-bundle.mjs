@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+/**
+ * Builds the evidence bundle the engine runs on, one file per country:
+ * factors, their levels, relative risks (from evidence.csv rows marked as
+ * used in the model) and population shares per level (from the survey data
+ * in packages/baseline/data/ehis).
+ *
+ * Every number keeps the id of the row or dataset it came from. Every
+ * conversion between survey groups and risk levels is written in
+ * MAPPING_NOTES and copied into the bundle, so the source sheets can show it.
+ *
+ * Countries without survey exposure data (UK, US) get no bundle yet.
+ *
+ * Usage: node packages/evidence/scripts/build-bundle.mjs
+ */
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const EHIS = join(ROOT, '..', 'baseline', 'data', 'ehis');
+const OUT = join(ROOT, 'bundles');
+
+export const CAUSES = [
+  'lungCancer', 'colorectalCancer', 'breastCancer', 'prostateCancer', 'pancreasCancer', 'upperAerodigestiveCancer',
+  'liverCancer', 'stomachCancer', 'melanoma', 'otherCancer', 'ischaemicHeart', 'stroke', 'otherCirculatory', 'diabetes',
+  'chronicRespiratory', 'pneumoniaInfluenza', 'dementia', 'liverDisease', 'kidneyDisease', 'transport', 'otherExternal', 'other',
+];
+const CANCERS = CAUSES.filter((c) => c.endsWith('Cancer') || c === 'melanoma');
+
+/** Minimal CSV reader for the evidence sheet (quoted fields, commas inside quotes). */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else field += ch;
+  }
+  if (field || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  const [head, ...body] = rows.filter((r) => r.length > 1);
+  return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+
+const rows = parseCsv(readFileSync(join(ROOT, 'evidence.csv'), 'utf8'));
+const used = (r) => r.used_in_model === 'yes';
+const risk = (r, scale = 1) => {
+  const rr = Number(r.relative_risk) ** scale;
+  const a = Number(r.interval_low) ** scale;
+  const b = Number(r.interval_high) ** scale;
+  return { rr, low: Math.min(a, b), high: Math.max(a, b), ciLevel: Number(r.ci_level), sourceId: r.id };
+};
+const sexOf = (r) => (r.sex === 'female' || r.sex === 'male' ? r.sex : undefined);
+
+export const MAPPING_NOTES = {
+  smoking:
+    'Current = daily plus occasional smokers (EHIS hlth_ehis_sk1e). Former = former daily smokers (hlth_ehis_sk2e). Never = non-smokers minus former daily smokers. No published decay curve is in the evidence table yet, so former smokers carry the former-smoker risk from the first year.',
+  bmi: 'EHIS BMI groups are split into the nine groups of the risk rows in proportion to the participants in each group in the source paper (Global BMI Mortality Collaboration 2016, Table 3, Europe).',
+  physicalActivity:
+    'EHIS minutes of leisure aerobic activity a week times 4 METs. 0 to 149 minutes counts as under 600 MET-minutes; 150 minutes or more as 600 to 3999. The survey leaves out work and household activity, so the population is placed lower than the risk rows measure.',
+  fruitVeg:
+    'Portions a day are converted at 80 g a portion: 0 portions as 0 g, 1 to 4 as 200 g, 5 or more as 440 g. The risk per 200 g a day is applied on the log scale from 0 g.',
+};
+
+function smokingFactor(ehis) {
+  const s = rows.filter((r) => r.factor === 'smoking' && used(r));
+  const risks = s.map((r) => ({ level: r.exposure_level, cause: r.cause, sex: sexOf(r), risk: risk(r) }));
+  const cur = ehis.factors.hlth_ehis_sk1e;
+  const former = ehis.factors.hlth_ehis_sk2e;
+  const prevalence = cur.map((b, i) => {
+    const current = (b.percents.SM_DAY + b.percents.SM_OCC) / 100;
+    const formerShare = Math.min(former[i].percents.formerDaily / 100, b.percents.NSM / 100);
+    const never = Math.max(0, b.percents.NSM / 100 - formerShare);
+    return { ages: b.ages, sex: b.sex, shares: { never, former: formerShare, current }, sourceId: `ehis:sk1e+sk2e:${ehis.country}` };
+  });
+  return {
+    id: 'smoking',
+    chapter: 'substances',
+    grade: 'A',
+    levels: ['never', 'former', 'current'],
+    risks,
+    prevalence,
+    leverTarget: { level: 'former', sourceId: 'smk-thun-f-former-lungCancer' },
+  };
+}
+
+const BMI_LEVELS = ['15.0-<18.5', '18.5-<20.0', '20.0-<22.5', '22.5-<25.0', '25.0-<27.5', '27.5-<30.0', '30.0-<35.0', '35.0-<40.0', '40.0-<60.0'];
+/** Participants per group in the source paper (Table 3, Europe), used to split survey groups. */
+const BMI_PARTICIPANTS = [13398, 42584, 199369, 306566, 249929, 153147, 127536, 32749, 10322];
+const BMI_SURVEY = { 'BMI_LT18P5': [0], 'BMI18P5-24': [1, 2, 3], 'BMI25-29': [4, 5], 'BMI_GE30': [6, 7, 8] };
+
+function bmiFactor(ehis, region) {
+  const tag = region === 'Europe' ? 'eu' : 'na';
+  const r = rows.filter((x) => x.factor === 'bmi' && x.id.startsWith(`bmi-${tag}`) && used(x));
+  const risks = r.filter((x) => x.exposure_level !== '22.5-<25.0').map((x) => ({ level: x.exposure_level, cause: '*', risk: risk(x) }));
+  const prevalence = ehis.factors.hlth_ehis_bm1e.map((b) => {
+    const shares = Object.fromEntries(BMI_LEVELS.map((l) => [l, 0]));
+    const total = Object.values(b.percents).reduce((s, v) => s + v, 0);
+    for (const [cat, idx] of Object.entries(BMI_SURVEY)) {
+      const n = idx.reduce((s, i) => s + BMI_PARTICIPANTS[i], 0);
+      for (const i of idx) shares[BMI_LEVELS[i]] = (b.percents[cat] / total) * (BMI_PARTICIPANTS[i] / n);
+    }
+    return { ages: b.ages, sex: b.sex, shares, sourceId: `ehis:bm1e:${ehis.country}` };
+  });
+  return {
+    id: 'bmi',
+    chapter: 'you',
+    grade: 'A',
+    levels: BMI_LEVELS,
+    cutpoints: [18.5, 20, 22.5, 25, 27.5, 30, 35, 40],
+    risks,
+    prevalence,
+    leverTarget: { level: '22.5-<25.0', sourceId: `bmi-${tag}-4` },
+  };
+}
+
+const PA_LEVELS = ['<600', '600-3999', '4000-7999', '>=8000'];
+function activityFactor(ehis) {
+  const r = rows.filter((x) => x.factor === 'physicalActivity' && used(x));
+  const risks = r.map((x) => ({ level: x.exposure_level, cause: x.cause, risk: risk(x) }));
+  const prevalence = ehis.factors.hlth_ehis_pe2e.map((b) => {
+    const p = b.percents;
+    const total = p.MN0 + p['MN1-149'] + p['MN150-299'] + p.MN_GE300;
+    return {
+      ages: b.ages,
+      sex: b.sex,
+      shares: { '<600': (p.MN0 + p['MN1-149']) / total, '600-3999': (p['MN150-299'] + p.MN_GE300) / total, '4000-7999': 0, '>=8000': 0 },
+      sourceId: `ehis:pe2e:${ehis.country}`,
+    };
+  });
+  return {
+    id: 'physicalActivity',
+    chapter: 'movement',
+    grade: 'B',
+    levels: PA_LEVELS,
+    cutpoints: [600, 4000, 8000],
+    risks,
+    prevalence,
+    leverTarget: { level: '600-3999', sourceId: 'pa-ischaemicHeart-1' },
+  };
+}
+
+const FV_LEVELS = { '0': 0, '1-4': 200, '>=5': 440 };
+function fruitVegFactor(ehis) {
+  const r = rows.filter((x) => x.factor === 'fruitVeg' && used(x));
+  const risks = [];
+  for (const x of r) {
+    const causes = x.cause === 'allCancer' ? CANCERS : [x.cause];
+    for (const [level, grams] of Object.entries(FV_LEVELS)) {
+      if (grams === 0) continue;
+      for (const cause of causes) risks.push({ level, cause, risk: risk(x, grams / 200) });
+    }
+  }
+  const prevalence = ehis.factors.hlth_ehis_fv3e.map((b) => {
+    const p = b.percents;
+    const total = p['0'] + p['1-4'] + p.GE5;
+    return { ages: b.ages, sex: b.sex, shares: { '0': p['0'] / total, '1-4': p['1-4'] / total, '>=5': p.GE5 / total }, sourceId: `ehis:fv3e:${ehis.country}` };
+  });
+  return {
+    id: 'fruitVeg',
+    chapter: 'food',
+    grade: 'B',
+    levels: Object.keys(FV_LEVELS),
+    risks,
+    prevalence,
+    leverTarget: { level: '>=5', sourceId: 'fv-chd' },
+  };
+}
+
+/** Survey age bands start at 18; the youngest band also covers ages 0 to 17 so every age has shares. */
+function coverAllAges(factor) {
+  for (const p of factor.prevalence) if (p.ages.min === 18) p.ages = { min: 0, max: p.ages.max };
+  return factor;
+}
+
+export function buildCountry(code) {
+  const ehis = JSON.parse(readFileSync(join(EHIS, `${code}.json`), 'utf8'));
+  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis)].map(coverAllAges);
+  const body = { causes: CAUSES.map((id) => (id === 'otherExternal' ? { id, displayGroup: 'otherExternal' } : { id })), factors };
+  const version = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
+  return { version, country: code, mappingNotes: MAPPING_NOTES, ...body };
+}
+
+function main() {
+  mkdirSync(OUT, { recursive: true });
+  for (const f of readdirSync(EHIS).filter((f) => f.endsWith('.json'))) {
+    const code = f.replace('.json', '');
+    const bundle = buildCountry(code);
+    writeFileSync(join(OUT, `${code}.json`), JSON.stringify(bundle));
+    console.log(`${code}: ${bundle.factors.length} factors, version ${bundle.version}`);
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();
