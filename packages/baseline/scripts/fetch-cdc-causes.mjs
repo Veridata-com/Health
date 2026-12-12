@@ -12,9 +12,11 @@
  * the two latest years, then merged into the US life table file.
  * WONDER asks for at least 15 seconds between API requests.
  *
- * Run with: NODE_USE_ENV_PROXY=1 node packages/baseline/scripts/fetch-cdc-causes.mjs
+ * Needs curl. Run with: node packages/baseline/scripts/fetch-cdc-causes.mjs
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AGE_BANDS } from './cause-groups.mjs';
@@ -24,6 +26,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const DATA = join(HERE, '..', 'data', 'cdc');
 const URL = 'https://wonder.cdc.gov/controller/datarequest/D158';
 const YEARS = ['2023', '2024'];
+const CACHE = mkdtempSync(join(tmpdir(), 'wonder-cache-'));
 
 const range = (letter, from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => `${letter}${String(from + i).padStart(2, '0')}`);
@@ -49,9 +52,9 @@ export const US_GROUPS = {
   pneumoniaInfluenza: ['J09-J18'],
   dementia: ['F01', 'F03', 'G30'],
   liverDisease: ['K70', 'K73', 'K74'],
-  kidneyDisease: ['N00-N07', 'N10-N16', 'N17-N19', 'N20-N23', 'N25-N29'],
+  kidneyDisease: ['N00-N07', 'N10-N15', 'N17-N19', 'N20-N23', 'N25-N28'],
   transport: ['V01-V99', 'Y85'],
-  external: ['V01-Y89', '*U01-*U03'],
+  external: ['V01-Y89'],
 };
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -81,16 +84,23 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Deaths by [sex][ageCode] for one filter. */
 async function deaths(codes) {
-  const form = new URLSearchParams({ request_xml: requestXml(codes), accept_datause_restrictions: 'true' });
-  const res = await fetch(URL, { method: 'POST', body: form });
-  const xml = await res.text();
+  // Sent with curl: WONDER's edge refuses Node's built-in client.
+  const dir = mkdtempSync(join(tmpdir(), 'wonder-'));
+  const req = join(dir, 'request.xml');
+  writeFileSync(req, requestXml(codes));
+  const xml = execFileSync(
+    'curl',
+    ['-s', '-m', '300', '-X', 'POST', URL, '--data-urlencode', `request_xml@${req}`, '--data-urlencode', 'accept_datause_restrictions=true'],
+    { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  );
   const table = xml.slice(xml.indexOf('<data-table'), xml.indexOf('</data-table>'));
+  writeFileSync(join(CACHE, `${codes ? codes.join('_').replace(/[^\w-]/g, '') : 'total'}.xml`), xml);
   if (!table) throw new Error(`No data table: ${xml.slice(0, 400)}`);
   const out = { female: {}, male: {} };
   let age = null;
   for (const row of table.split('<r>').slice(1)) {
-    const ageCell = row.match(/<c l="[^"]*" cd="([^"]*)"[^>]*r="\d+"\/>/);
-    if (ageCell) age = ageCell[1];
+    const ageCell = row.match(/<c l="([^"]*?) years?"(?: r="\d+")?\/>/);
+    if (ageCell) age = ageCell[1] === '< 1' ? '1' : ageCell[1];
     const sex = row.match(/<c l="(Female|Male)"\/>\s*<c v="([^"]*)"/);
     if (age && sex) {
       const n = Number(sex[2].replace(/,/g, ''));
