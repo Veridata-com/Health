@@ -408,5 +408,16 @@
     "emergency": "In danger right now? Call 112.",
     "checked": "Numbers checked on {date}.",
     "continue": "Continue to my estimate"
+  },
+  "share": {
+    "title": "Share your top change",
+    "myLever": "My top change",
+    "average": "An average for people with habits like mine.",
+    "showNumber": "Show the number of years",
+    "preview": "Card preview. Tap for the sources.",
+    "share": "Share image",
+    "download": "Download image",
+    "noLever": "Finish the quiz to get a card.",
+    "open": "Share my top change"
   }
 }

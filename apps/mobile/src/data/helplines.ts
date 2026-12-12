@@ -1,8 +1,8 @@
 /**
  * Free support lines shown on the support screen after a positive mood
- * screen. Each number was checked at the operator's own website (or a
- * national government page) on CHECKED_ON. Countries with no checked line
- * get 112 and the advice to talk to a doctor.
+ * screen. Each number was checked on CHECKED_ON at the operator's website,
+ * a government page or the operator's Find A Helpline entry (source). Countries
+ * with no checked line get 112 and the advice to talk to a doctor.
  */
 import type { Country } from '@/data/registry';
 

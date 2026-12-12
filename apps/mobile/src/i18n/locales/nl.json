@@ -408,5 +408,16 @@
     "emergency": "Nu in gevaar? Bel 112.",
     "checked": "Nummers gecontroleerd op {date}.",
     "continue": "Door naar mijn schatting"
+  },
+  "share": {
+    "title": "Deel je belangrijkste verandering",
+    "myLever": "Mijn belangrijkste verandering",
+    "average": "Een gemiddelde voor mensen met gewoontes zoals de mijne.",
+    "showNumber": "Toon het aantal jaren",
+    "preview": "Voorbeeld van de kaart. Tik voor de bronnen.",
+    "share": "Afbeelding delen",
+    "download": "Afbeelding downloaden",
+    "noLever": "Maak de quiz af om een kaart te krijgen.",
+    "open": "Deel mijn belangrijkste verandering"
   }
 }

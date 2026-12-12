@@ -167,6 +167,7 @@ export default function Results() {
         </Label>
       </View>
       <View style={styles.links}>
+        <TextLink label={t('share.open')} onPress={() => router.push('/share' as Href)} />
         <TextLink label={t('results.whatIf')} onPress={() => router.push('/what-if' as Href)} />
         <TextLink label={t('results.sources')} onPress={() => router.push('/library' as Href)} />
         <TextLink label={t('results.methodology')} onPress={() => router.push('/methodology' as Href)} />
