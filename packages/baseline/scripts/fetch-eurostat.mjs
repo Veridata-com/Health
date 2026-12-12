@@ -69,8 +69,8 @@ async function lifeTable(geo, sex) {
   throw new Error(`No complete life table for ${geo} ${sex}`);
 }
 
-async function causeShares(geo, sex, preferYear) {
-  const ds = await getJson(`${API}/hlth_cd_aro?format=JSON&geo=${geo}&sex=${sex}&resid=TOT_IN&unit=NR&sinceTimePeriod=2019`);
+export async function causeShares(geo, sex, preferYear, sinceYear = 2019) {
+  const ds = await getJson(`${API}/hlth_cd_aro?format=JSON&geo=${geo}&sex=${sex}&resid=TOT_IN&unit=NR&sinceTimePeriod=${sinceYear}`);
   const read = reader(ds);
   const years = Object.keys(ds.dimension.time.category.index).sort().reverse();
   const complete = years.filter((time) =>
@@ -104,7 +104,7 @@ async function causeShares(geo, sex, preferYear) {
 }
 
 /** Bands with few deaths borrow the counts of their neighbours until they reach a minimum. */
-function toShares(bands, minDeaths = 50) {
+export function toShares(bands, minDeaths = 50) {
   return bands.map((band, i) => {
     const counts = { ...band.counts };
     let total = band.deaths;

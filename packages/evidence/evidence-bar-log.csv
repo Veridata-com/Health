@@ -1,0 +1,5 @@
+topic,candidate source,decision,reason
+Seatbelt use,"Seatbelt use and major injuries, BMC Public Health 2018 (doi 10.1186/s12889-018-6280-1)",Out,"Outcome is injury given a crash, not death in the population; the question needs a different source or is dropped."
+Sunburns,"Dennis 2008, Ann Epidemiol (doi 10.1016/j.annepidem.2008.04.006)",Out,Pooled odds ratios mostly from case-control studies; the evidence bar needs prospective cohorts. Looking for a cohort source.
+"Smoking, all-cause",Jha 2013 NEJM,Cross-check only,Cause-specific rows from Thun 2013 drive the model.
+"Alcohol, cardiovascular subtypes",Wood 2018 Lancet,Lever detail only,All-cause rows from Zhao 2023 drive the model to avoid double counting.
