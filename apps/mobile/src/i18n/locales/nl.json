@@ -1,0 +1,34 @@
+{
+  "common": {
+    "continue": "Verder",
+    "back": "Terug",
+    "appName": "Vitalic"
+  },
+  "onboarding": {
+    "progress": "Stap {step} van {total}",
+    "what": {
+      "title": "Hoe lang leven mensen met gewoontes zoals de jouwe?",
+      "body1": "Beantwoord ongeveer 50 vragen over slaap, bewegen, eten en meer. Dat duurt 8 tot 12 minuten.",
+      "body2": "Je ziet een bandbreedte voor je levensverwachting en de waarschijnlijke doodsoorzaken. Ook zie je welke verandering de meeste jaren oplevert.",
+      "body3": "Elk getal komt uit gepubliceerd onderzoek. Tik op een getal om de bron te zien.",
+      "note": "Uitkomsten gelden voor mensen met vergelijkbare gewoontes. Het is geen persoonlijke voorspelling of diagnose."
+    },
+    "privacy": {
+      "title": "Je antwoorden blijven op deze telefoon",
+      "item1": "Geen account. Je hoeft je nergens voor aan te melden.",
+      "item2": "Je antwoorden verlaten de telefoon niet, tenzij je ze zelf exporteert of deelt.",
+      "item3": "De gegevens zijn versleuteld en staan niet in cloudback-ups.",
+      "item4": "Je kunt alles op elk moment wissen via Instellingen."
+    },
+    "consent": {
+      "title": "Twee vragen voordat je begint",
+      "ageLabel": "Ik ben 18 jaar of ouder.",
+      "ageHelp": "De quiz vraagt naar alcohol en gaat over doodsoorzaken.",
+      "consentLabel": "Ik geef Vitalic toestemming om mijn gezondheidsantwoorden op deze telefoon te verwerken.",
+      "consentHelp": "Je kunt dit intrekken in Instellingen. Dan worden je antwoorden gewist.",
+      "start": "Start de quiz",
+      "privacyLink": "Privacybeleid",
+      "termsLink": "Gebruiksvoorwaarden"
+    }
+  }
+}

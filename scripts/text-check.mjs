@@ -92,6 +92,26 @@ for (const file of files) {
   }
 }
 
+// Every string exists in English and Dutch.
+const localeDirs = [...new Set(files.filter((f) => f.split(sep).includes('locales')).map((f) => dirname(f)))];
+for (const dir of localeDirs) {
+  const read = (lang) => {
+    try {
+      return new Map(flatten(JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8'))));
+    } catch {
+      return null;
+    }
+  };
+  const en = read('en');
+  const nl = read('nl');
+  if (!en || !nl) {
+    failures.push(`${relative(root, dir)}: needs both en.json and nl.json`);
+    continue;
+  }
+  for (const k of en.keys()) if (!nl.has(k)) failures.push(`${relative(root, dir)}: "${k}" missing in nl.json`);
+  for (const k of nl.keys()) if (!en.has(k)) failures.push(`${relative(root, dir)}: "${k}" missing in en.json`);
+}
+
 if (failures.length) {
   console.error(`Text check failed:\n${failures.map((f) => `  ${f}`).join('\n')}`);
   process.exit(1);

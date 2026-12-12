@@ -1,0 +1,34 @@
+{
+  "common": {
+    "continue": "Continue",
+    "back": "Back",
+    "appName": "Vitalic"
+  },
+  "onboarding": {
+    "progress": "Step {step} of {total}",
+    "what": {
+      "title": "How long do habits like yours let people live?",
+      "body1": "Answer about 50 questions on sleep, movement, food and more. It takes 8 to 12 minutes.",
+      "body2": "You see a life expectancy range and the likely causes of death. You also see the one change that adds the most years.",
+      "body3": "Every number comes from published studies. Tap any number to see its source.",
+      "note": "Results describe people with similar habits. They are not a personal prediction or a diagnosis."
+    },
+    "privacy": {
+      "title": "Your answers stay on this phone",
+      "item1": "No account. Nothing to sign up for.",
+      "item2": "Your answers never leave the phone unless you export or share them.",
+      "item3": "The data is encrypted on the phone and kept out of cloud backups.",
+      "item4": "You can delete everything from Settings at any time."
+    },
+    "consent": {
+      "title": "Two checks before you start",
+      "ageLabel": "I am 18 or older.",
+      "ageHelp": "The quiz asks about alcohol and talks about causes of death.",
+      "consentLabel": "I agree that Vitalic processes my health answers on this phone.",
+      "consentHelp": "You can withdraw this in Settings. Withdrawing deletes your answers.",
+      "start": "Start the quiz",
+      "privacyLink": "Privacy Policy",
+      "termsLink": "Terms of Use"
+    }
+  }
+}

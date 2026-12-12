@@ -1,0 +1,79 @@
+/**
+ * On-device storage: SQLite encrypted with SQLCipher. The key is random,
+ * made on first launch and kept in the secure keystore with
+ * this-device-only access, so a restored backup cannot open the database.
+ */
+import * as Crypto from 'expo-crypto';
+import * as SecureStore from 'expo-secure-store';
+import * as SQLite from 'expo-sqlite';
+import { MIGRATIONS } from './schema';
+import type { Store } from './types';
+
+const DB_NAME = 'vitalic.db';
+const KEY_NAME = 'vitalic.db.key';
+const KEY_OPTIONS: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+};
+
+async function databaseKey(): Promise<string> {
+  const existing = await SecureStore.getItemAsync(KEY_NAME, KEY_OPTIONS);
+  if (existing) return existing;
+  const bytes = await Crypto.getRandomBytesAsync(32);
+  const key = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  await SecureStore.setItemAsync(KEY_NAME, key, KEY_OPTIONS);
+  return key;
+}
+
+let opening: Promise<SQLite.SQLiteDatabase> | null = null;
+
+function open(): Promise<SQLite.SQLiteDatabase> {
+  opening ??= (async () => {
+    const db = await SQLite.openDatabaseAsync(DB_NAME);
+    const key = await databaseKey();
+    await db.execAsync(`PRAGMA key = "x'${key}'";`);
+    await db.execAsync('PRAGMA journal_mode = WAL;');
+    const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version;');
+    for (let v = row?.user_version ?? 0; v < MIGRATIONS.length; v++) {
+      await db.withTransactionAsync(async () => {
+        await db.execAsync(MIGRATIONS[v] as string);
+        await db.execAsync(`PRAGMA user_version = ${v + 1};`);
+      });
+    }
+    return db;
+  })();
+  return opening;
+}
+
+export const store: Store = {
+  async recordConsent(record) {
+    const db = await open();
+    await db.runAsync('INSERT INTO consent (kind, version, granted, at) VALUES (?, ?, ?, ?)', [
+      record.kind,
+      record.version,
+      record.granted ? 1 : 0,
+      record.at,
+    ]);
+  },
+  async latestConsent(kind) {
+    const db = await open();
+    const row = await db.getFirstAsync<{ kind: string; version: string; granted: number; at: string }>(
+      'SELECT kind, version, granted, at FROM consent WHERE kind = ? ORDER BY id DESC LIMIT 1',
+      [kind],
+    );
+    return row ? { kind: row.kind as typeof kind, version: row.version, granted: row.granted === 1, at: row.at } : null;
+  },
+  async consentHistory() {
+    const db = await open();
+    const rows = await db.getAllAsync<{ kind: string; version: string; granted: number; at: string }>(
+      'SELECT kind, version, granted, at FROM consent ORDER BY id',
+    );
+    return rows.map((r) => ({ kind: r.kind as 'healthProcessing' | 'age18', version: r.version, granted: r.granted === 1, at: r.at }));
+  },
+  async deleteEverything() {
+    const db = await open();
+    await db.closeAsync();
+    opening = null;
+    await SQLite.deleteDatabaseAsync(DB_NAME);
+    await SecureStore.deleteItemAsync(KEY_NAME, KEY_OPTIONS);
+  },
+};

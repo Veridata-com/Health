@@ -1,0 +1,18 @@
+export type ConsentKind = 'healthProcessing' | 'age18';
+
+export interface ConsentRecord {
+  kind: ConsentKind;
+  /** Version of the consent text the user agreed to. */
+  version: string;
+  granted: boolean;
+  /** ISO 8601 time of the answer. */
+  at: string;
+}
+
+export interface Store {
+  recordConsent(record: ConsentRecord): Promise<void>;
+  latestConsent(kind: ConsentKind): Promise<ConsentRecord | null>;
+  consentHistory(): Promise<ConsentRecord[]>;
+  /** Removes the database file and its key. Nothing is left on the device. */
+  deleteEverything(): Promise<void>;
+}

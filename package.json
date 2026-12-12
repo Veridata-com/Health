@@ -1,11 +1,12 @@
 {
-  "name": "longevity-monorepo",
+  "name": "vitalic",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
-    "typecheck": "tsc -p packages/engine",
+    "typecheck": "tsc -p packages/engine && tsc -p apps/mobile --noEmit",
     "test": "vitest run",
     "check:palette": "node scripts/palette-check.mjs",
     "check:text": "node scripts/text-check.mjs",
