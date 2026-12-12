@@ -136,10 +136,10 @@ function RoadCanvas({
 
   return (
     <Canvas style={{ width, height }} pointerEvents="none">
-      <Path path={road.path} style="stroke" strokeWidth={stroke * 0.6} strokeCap="round" color={colors.textTertiary} opacity={0.55}>
+      <Path path={road.path} style="stroke" strokeWidth={stroke * 0.6} strokeCap="butt" color={colors.textTertiary} opacity={0.55}>
         <DashPathEffect intervals={[stroke * 0.6, stroke * 1.6]} />
       </Path>
-      <Path path={road.path} style="stroke" strokeWidth={stroke} strokeCap="round" start={0} end={end}>
+      <Path path={road.path} style="stroke" strokeWidth={stroke} strokeCap="butt" start={0} end={end}>
         <LinearGradient start={vec(first.x, first.y)} end={vec(last.x, last.y)} colors={stopColors} positions={road.stops.slice(0, n)} />
       </Path>
       {chapters.map((c, i) => {

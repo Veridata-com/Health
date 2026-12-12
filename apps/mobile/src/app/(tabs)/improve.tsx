@@ -11,7 +11,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { openSources } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
 import { factorColor } from '@/components/parts';
-import { Button, Card, GlowCard, Label, Pill, Reveal, Screen, TextLink } from '@/components/ui';
+import { Button, Card, GlowCard, Eyebrow, Label, Reveal, Screen, TextLink } from '@/components/ui';
 import { isModelFactor, levelText, MODEL_FACTORS } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -66,7 +66,7 @@ function LeverCard({ lever, rank, max, country }: { lever: LeverResult; rank: nu
           <Label variant="body" color={color} style={{ flex: 1 }}>
             {gainText(lever)}
           </Label>
-          <Pill label={t('results.grade', { grade: lever.grade })} color={color} />
+          <Eyebrow label={t('results.grade', { grade: lever.grade })} color={colors.textSecondary} marker={false} />
         </View>
         <Label variant="caption" color={colors.textSecondary}>
           {lever.factor === 'smoking' && lever.fromLevel === 'current' ? t('lever.stopSmoking') : t('lever.nowTarget', { from, to })}
@@ -221,12 +221,12 @@ export default function Improve() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
-  rank: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  rank: { width: 32, height: 32, borderRadius: radius.control, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
-  band: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.pill },
-  fill: { position: 'absolute', top: 2, bottom: 2, left: 0, borderRadius: radius.pill },
+  track: { height: 10, borderRadius: radius.control, backgroundColor: colors.surface2, overflow: 'hidden' },
+  band: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.control },
+  fill: { position: 'absolute', top: 2, bottom: 2, left: 0, borderRadius: radius.control },
   actions: { flexDirection: 'row', gap: space(3) },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), minHeight: 36 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: 8, height: 8, borderRadius: 1 },
 });

@@ -1,6 +1,8 @@
 /**
- * Today: the years gained since tracking started, today's one-tap check-ins,
- * the estimate as it stands, the biggest change, reminders and backup.
+ * Today. Until the day is logged, the daily check-in comes first, with one
+ * clear button. Then the years gained since tracking started, how many of
+ * the last 30 days are logged, the estimate, the biggest change, reminders
+ * and backup.
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
@@ -10,8 +12,8 @@ import { openSources } from '@/components/ChartCard';
 import { useCountUp } from '@/components/CountUp';
 import { Icon } from '@/components/icons';
 import { factorColor } from '@/components/parts';
-import { HabitCard, signed, TodayRing } from '@/components/tracking';
-import { Card, GlowCard, Label, Pill, Reveal, Screen } from '@/components/ui';
+import { signed, StepBar } from '@/components/tracking';
+import { Button, Card, Eyebrow, GlowCard, Label, Reveal, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
@@ -19,9 +21,11 @@ import { useQuiz } from '@/quiz/store';
 import { fireTime, loadReminders, REMINDER_IDS } from '@/reminders/settings';
 import type { ReminderSettings } from '@/reminders/settings';
 import { store } from '@/storage/db';
-import { chapterColors, chapterGradient, colors, space } from '@/theme';
-import { dayKey, dayStreak, startValue } from '@/tracking/habits';
-import { dateText, timeText } from '@/tracking/format';
+import { chapterColors, chapterGradient, colors, space, withAlpha } from '@/theme';
+import { addDays, dayKey, dayStreak, meetsTarget, WINDOW_DAYS } from '@/tracking/habits';
+import type { Habit, HabitStatus } from '@/tracking/habits';
+import { dateText, habitName, timeText, unitText, valueText } from '@/tracking/format';
+import type { Units } from '@/units';
 import { useTracking, useTrackedEstimate } from '@/tracking/TrackingProvider';
 import { useUnits } from '@/units/UnitsProvider';
 
@@ -45,7 +49,7 @@ function nextReminder(s: ReminderSettings): string | null {
 export default function Today() {
   const { answers } = useQuiz();
   const { units } = useUnits();
-  const { today, checkIns, habits, tracked, log, clear } = useTracking();
+  const { today, checkIns, habits, tracked } = useTracking();
   const estimate = useTrackedEstimate();
   const base = useMemo(() => resultsFor(answers), [answers]);
   const [reminders, setReminders] = useState<ReminderSettings | null>(null);
@@ -70,13 +74,66 @@ export default function Today() {
   const todays = new Map(checkIns.filter((c) => c.day === today).map((c) => [c.habit, c.value]));
   const daily = habits.filter((h) => h.daily);
   const doneCount = daily.filter((h) => todays.has(h.id)).length;
+  const dayDone = daily.length > 0 && doneCount === daily.length;
   const streak = dayStreak(checkIns, daily.map((h) => h.id), today);
-  const lastValue = (id: (typeof habits)[number]['id']) => [...checkIns].reverse().find((c) => c.habit === id)?.value;
+  const from = addDays(today, -(WINDOW_DAYS - 1));
+  const daysLogged = new Set(checkIns.filter((c) => c.day >= from && c.day <= today).map((c) => c.day)).size;
   const top = base.levers.ranked[0];
   const le = estimate.result.lifeExpectancy;
   const sinceQuiz = le.p50 - base.result.lifeExpectancy.p50;
   const next = reminders ? nextReminder(reminders) : null;
   const anyCounts = tracked.status.some((s) => s.counts);
+
+  const checkin = (
+    <CheckInCard
+      habits={habits}
+      todays={todays}
+      status={tracked.status}
+      doneCount={doneCount}
+      dailyCount={daily.length}
+      dayDone={dayDone}
+      units={units}
+      metFor={(h, v) => meetsTarget(h.id, v, factorOf(country, h.factor), answers)}
+    />
+  );
+  const hero = (
+    <GlowCard gradient={chapterGradient('you')}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('home.gained')} ${signed(gain.p50)}. ${t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) })}`}
+        onPress={() => openSources('tracking')}
+        style={{ gap: space(1) }}
+      >
+        <Eyebrow label={t('home.gained')} color={chapterColors.you} />
+        <View style={styles.heroRow}>
+          <Label variant="hero" color={colors.text}>
+            {signed(counted)}
+          </Label>
+          <Label variant="headline" color={colors.textSecondary} style={{ marginBottom: space(1.5) }}>
+            {t('home.years')}
+          </Label>
+        </View>
+        <Label variant="caption" color={colors.textSecondary}>
+          {anyCounts ? t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) }) : t('home.noGainYet')}
+        </Label>
+      </Pressable>
+      <View style={styles.stats}>
+        <View style={styles.stat}>
+          <Label variant="title">{num(daysLogged)}</Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('home.daysLogged', { total: WINDOW_DAYS })}
+          </Label>
+        </View>
+        <View style={styles.statRule} />
+        <View style={styles.stat}>
+          <Label variant="title">{num(streak)}</Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('home.inARow')}
+          </Label>
+        </View>
+      </View>
+    </GlowCard>
+  );
 
   return (
     <Screen tabs chapter="you" corner="movement">
@@ -94,61 +151,11 @@ export default function Today() {
         </View>
       </Reveal>
 
-      <Reveal index={1}>
-        <GlowCard gradient={chapterGradient('you')} style={{ alignItems: 'center' }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${t('home.gained')} ${signed(gain.p50)}. ${t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) })}`}
-            onPress={() => openSources('tracking')}
-            style={{ alignItems: 'center', gap: space(2) }}
-          >
-            <TodayRing segments={daily.map((h) => ({ key: h.id, color: chapterColors[h.chapter], done: todays.has(h.id) }))}>
-              <Label variant="display" color={chapterColors.you}>
-                {signed(counted)}
-              </Label>
-              <Label variant="caption" color={colors.textSecondary}>
-                {t('home.years')}
-              </Label>
-            </TodayRing>
-            <View style={{ alignItems: 'center', gap: space(0.5) }}>
-              <Label variant="headline">{t('home.gained')}</Label>
-              <Label variant="caption" color={colors.textSecondary}>
-                {anyCounts ? t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) }) : t('home.noGainYet')}
-              </Label>
-            </View>
-          </Pressable>
-          <View style={styles.pills}>
-            <Pill label={t('home.checked', { done: doneCount, total: daily.length })} color={chapterColors.you} filled={doneCount === daily.length && daily.length > 0} />
-            <View style={styles.streak}>
-              <Icon name="flame" color={streak > 0 ? chapterColors.substances : colors.textTertiary} size={16} stroke={1.8} />
-              <Label variant="caption" color={streak > 0 ? chapterColors.substances : colors.textTertiary}>
-                {streak > 0 ? t('home.streak', { count: streak }) : t('home.streakNone')}
-              </Label>
-            </View>
-          </View>
-        </GlowCard>
-      </Reveal>
+      {/* An open day puts the check-in first; a finished one puts the result first. */}
+      <Reveal index={1}>{dayDone ? hero : checkin}</Reveal>
+      <Reveal index={2}>{dayDone ? checkin : hero}</Reveal>
 
-      <Reveal index={2}>
-        <Label variant="title">{t('home.todayTitle')}</Label>
-      </Reveal>
-      {habits.map((h, i) => (
-        <Reveal key={h.id} index={3 + i}>
-          <HabitCard
-            habit={h}
-            logged={todays.get(h.id) ?? null}
-            suggested={lastValue(h.id) ?? startValue(h.id, answers)}
-            status={tracked.status.find((s) => s.habit === h.id)}
-            factor={factorOf(country, h.factor)}
-            answers={answers}
-            units={units}
-            onLog={(v) => log(h.id, v)}
-            onClear={() => clear(h.id, today)}
-          />
-        </Reveal>
-      ))}
-
-      <Reveal index={4 + habits.length}>
+      <Reveal index={3}>
         <Pressable accessibilityRole="button" onPress={() => router.navigate('/results' as Href)}>
           <Card>
             <View style={styles.rowHead}>
@@ -173,7 +180,7 @@ export default function Today() {
       </Reveal>
 
       {top ? (
-        <Reveal index={5 + habits.length}>
+        <Reveal index={4}>
           <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/lever/[id]', params: { id: top.factor } } as Href)}>
             <Card>
               <View style={styles.rowHead}>
@@ -191,7 +198,7 @@ export default function Today() {
         </Reveal>
       ) : null}
 
-      <Reveal index={6 + habits.length}>
+      <Reveal index={5}>
         <View style={styles.twoUp}>
           <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push('/reminders' as Href)}>
             <Card style={styles.small}>
@@ -221,11 +228,100 @@ export default function Today() {
   );
 }
 
+/**
+ * The daily check-in on Today: what is logged, what is left, and one button
+ * that starts or continues the check-in. Each row opens that one question.
+ */
+function CheckInCard({
+  habits,
+  todays,
+  status,
+  doneCount,
+  dailyCount,
+  dayDone,
+  units,
+  metFor,
+}: {
+  habits: Habit[];
+  todays: Map<string, number>;
+  status: HabitStatus[];
+  doneCount: number;
+  dailyCount: number;
+  dayDone: boolean;
+  units: Units;
+  metFor: (h: Habit, value: number) => boolean;
+}) {
+  const open = (habit?: string) => router.push((habit ? { pathname: '/checkin', params: { habit } } : '/checkin') as Href);
+  const title = dayDone ? t('home.checkinDone') : doneCount === 0 ? t('home.checkinStart', { count: habits.length }) : t('home.checkinPart', { done: doneCount, total: dailyCount });
+  return (
+    <View style={[styles.checkin, !dayDone && { borderColor: withAlpha(chapterColors.you, 0.55) }]}>
+      <View style={{ gap: space(1) }}>
+        <Eyebrow label={t('home.checkinEyebrow')} color={chapterColors.you} />
+        <Label variant="title">{title}</Label>
+        {!dayDone ? (
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('home.checkinWhy')}
+          </Label>
+        ) : null}
+      </View>
+      <StepBar segments={habits.filter((h) => h.daily).map((h) => ({ key: h.id, color: chapterColors[h.chapter], done: todays.has(h.id) }))} />
+      <View>
+        {habits.map((h) => {
+          const v = todays.get(h.id);
+          const st = status.find((x) => x.habit === h.id);
+          const met = v !== undefined && metFor(h, v);
+          return (
+            <Pressable
+              key={h.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${habitName(h.id)}: ${v !== undefined ? valueText(h, v, units) : t('home.notLogged')}`}
+              onPress={() => open(h.id)}
+              style={styles.habitRow}
+            >
+              <View style={[styles.habitMark, { backgroundColor: v !== undefined ? chapterColors[h.chapter] : 'transparent', borderColor: chapterColors[h.chapter] }]} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Label variant="body">{habitName(h.id)}</Label>
+                {st ? (
+                  <Label variant="micro" color={st.counts ? chapterColors[h.chapter] : colors.textTertiary}>
+                    {statusText(h, st)}
+                  </Label>
+                ) : null}
+              </View>
+              <Label variant="body" color={v !== undefined ? colors.text : colors.textTertiary}>
+                {v !== undefined ? (h.kind === 'yesNo' ? valueText(h, v, units) : `${valueText(h, v, units)} ${unitText(h, units)}`) : h.daily ? t('home.notLogged') : t('home.optional')}
+              </Label>
+              {met ? <Icon name="check" color={chapterColors[h.chapter]} size={16} stroke={2.4} /> : <Icon name="chevron" color={colors.textTertiary} size={16} />}
+            </Pressable>
+          );
+        })}
+      </View>
+      {dayDone ? (
+        <Button label={t('home.checkinEdit')} variant="outline" color={colors.text} onPress={() => open()} />
+      ) : (
+        <Button label={doneCount === 0 ? t('home.checkinGo') : t('home.checkinContinue')} gradient={chapterGradient('you')} onPress={() => open()} />
+      )}
+    </View>
+  );
+}
+
+/** Whether a habit's check-ins count in the estimate yet, and if not, what is missing. */
+function statusText(h: Habit, s: HabitStatus): string {
+  if (s.counts) return t('home.counts');
+  if (h.id === 'smokeFree') return t('home.smokeNeeds', { days: s.streak ?? 0, min: 30 });
+  if (h.daily) return t('home.needs', { days: s.days, min: 7 });
+  return t('home.weightNeeds');
+}
+
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
-  iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface1 },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5), alignItems: 'center', justifyContent: 'center' },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: space(0.5) },
+  iconButton: { width: 44, height: 44, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface1 },
+  heroRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space(1.5) },
+  stats: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.hairline, paddingTop: space(2), marginTop: space(1) },
+  stat: { flex: 1, gap: 2 },
+  statRule: { width: 1, backgroundColor: colors.hairline, marginHorizontal: space(2) },
+  checkin: { borderWidth: 1, borderColor: colors.hairline, backgroundColor: withAlpha(colors.surface1, 0.9), padding: space(3), gap: space(2.5) },
+  habitRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingVertical: space(1.5), borderTopWidth: 1, borderTopColor: withAlpha(colors.hairline, 0.7) },
+  habitMark: { width: 10, height: 10, borderWidth: 1.5 },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   twoUp: { flexDirection: 'row', gap: space(2) },
   small: { gap: space(1), minHeight: 132 },

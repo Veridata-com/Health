@@ -14,7 +14,7 @@ import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { factorColor, Legend, pct, Sourced } from '@/components/parts';
 import { useCountUp } from '@/components/CountUp';
-import { Button, Card, GlowCard, Label, Pill, Reveal, Screen } from '@/components/ui';
+import { Button, Card, GlowCard, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
 import { causeText } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -65,7 +65,7 @@ export default function Results() {
   const national = nationalAtAge(country, sex, age);
   const diff = le.p50 - national;
   const averageShare = new Map(average.causes.map((c) => [c.cause, c.share.p50]));
-  const causes = [...result.causes].filter((c) => c.share.p50 >= 0.0005 || (averageShare.get(c.cause) ?? 0) >= 0.0005).sort((a, b) => b.share.p50 - a.share.p50);
+  const causes = [...result.causes].filter((c) => c.share.p50 >= 0.0005 || (averageShare.get(c.cause) ?? 0) >= 0.0005).sort((a, b) => (a.cause === 'other' ? 1 : b.cause === 'other' ? -1 : b.share.p50 - a.share.p50));
   const causeMax = Math.max(...causes.map((c) => Math.max(c.share.p90, averageShare.get(c.cause) ?? 0)));
   const accent = chapterColors.you;
   const chartWidth = width - space(10);
@@ -101,7 +101,9 @@ export default function Results() {
           </Sourced>
           <Sourced focus="lifeTable" label={nationalText}>
             <View style={{ alignItems: 'center', gap: space(1), flex: 1 }}>
-              <Pill label={t('results.diff', { sign: diff >= 0 ? '+' : '−', value: num(Math.abs(diff), 1) })} color={diff >= 0 ? chapterColors.movement : chapterColors.money} />
+              <Label variant="title" color={diff >= 0 ? chapterColors.movement : chapterColors.money}>
+                {t('results.diff', { sign: diff >= 0 ? '+' : '−', value: num(Math.abs(diff), 1) })}
+              </Label>
               <Label variant="caption" color={colors.textSecondary}>
                 {nationalText}
               </Label>
@@ -210,7 +212,7 @@ export default function Results() {
 const styles = StyleSheet.create({
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   leverRow: { flexDirection: 'row', gap: space(1.5) },
-  leverMark: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
+  leverMark: { width: 3, alignSelf: 'stretch' },
   causeHead: { flexDirection: 'row', gap: space(1), alignItems: 'baseline' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
   chip: {
@@ -219,7 +221,7 @@ const styles = StyleSheet.create({
     gap: space(0.75),
     paddingHorizontal: space(1.5),
     paddingVertical: space(1),
-    borderRadius: radius.pill,
+    borderRadius: radius.control,
     borderWidth: 1,
     borderColor: withAlpha(colors.hairline, 0.9),
     backgroundColor: withAlpha(colors.surface1, 0.8),

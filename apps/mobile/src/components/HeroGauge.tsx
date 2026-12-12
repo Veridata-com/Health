@@ -55,10 +55,10 @@ export function HeroGauge({
   return (
     <View style={{ width: size, height: size * 0.86, alignItems: 'center' }}>
       <Canvas style={{ width: size, height: size }} pointerEvents="none">
-        <Path path={paths.track} style="stroke" strokeWidth={stroke} strokeCap="round" color={colors.surface2} />
-        <Path path={paths.band} style="stroke" strokeWidth={stroke * 2.2} strokeCap="round" color={chapterColors.sleep} opacity={bandOpacity} />
-        <Path path={paths.lived} style="stroke" strokeWidth={stroke} strokeCap="round" color={withAlpha(chapterColors.you, 0.35)} />
-        <Path path={paths.ahead} style="stroke" strokeWidth={stroke} strokeCap="round" start={0} end={end}>
+        <Path path={paths.track} style="stroke" strokeWidth={stroke} strokeCap="butt" color={colors.surface2} />
+        <Path path={paths.band} style="stroke" strokeWidth={stroke * 2.2} strokeCap="butt" color={chapterColors.sleep} opacity={bandOpacity} />
+        <Path path={paths.lived} style="stroke" strokeWidth={stroke} strokeCap="butt" color={withAlpha(chapterColors.you, 0.35)} />
+        <Path path={paths.ahead} style="stroke" strokeWidth={stroke} strokeCap="butt" start={0} end={end}>
           <SweepGradient c={vec(c, c)} colors={[chapterColors.mind, chapterColors.you, chapterColors.sleep, chapterColors.mind]} />
         </Path>
         <Circle cx={c + r * Math.cos(ageAngle)} cy={c + r * Math.sin(ageAngle)} r={stroke * 0.32} color={colors.base} />

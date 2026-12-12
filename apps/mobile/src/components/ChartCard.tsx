@@ -46,5 +46,5 @@ export function ChartCard({ title, focus, children }: { title: string; focus: st
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space(1) },
-  button: { paddingHorizontal: space(1.5), paddingVertical: space(0.5), borderRadius: radius.pill, borderWidth: 1, borderColor: colors.hairline },
+  button: { paddingHorizontal: space(1.5), paddingVertical: space(0.5), borderRadius: radius.control, borderWidth: 1, borderColor: colors.hairline },
 });

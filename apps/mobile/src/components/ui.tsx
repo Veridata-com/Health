@@ -5,6 +5,7 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
@@ -13,10 +14,16 @@ import { Backdrop } from '@/components/Backdrop';
 import { colors, radius, space, springs, type, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 
-/** Room under the content for the floating tab bar. */
+/** Room under the content for the tab bar. */
 export const TAB_BAR_HEIGHT = 64;
 
+/** Widest a column of content gets, so lines stay readable on tablets and desktop browsers. */
+export const MAX_CONTENT = 640;
+
 type TextVariant = keyof typeof type;
+
+/** Letter spacing per size, in points: tighter as type gets bigger. */
+const TRACKING_FOR: Partial<Record<TextVariant, number>> = { hero: -3, display: -1.5, title: -0.6, headline: -0.2 };
 
 export function Label({
   children,
@@ -38,6 +45,8 @@ export function Label({
           fontSize: t.size,
           lineHeight: Math.round(t.size * (t.size >= 28 ? 1.15 : 1.4)),
           fontWeight: String(t.weight) as TextStyle['fontWeight'],
+          // Big type sits tighter, as print headlines do; small type keeps its default spacing.
+          letterSpacing: TRACKING_FOR[variant] ?? 0,
           // Tabular digits keep the big animated numbers steady; other text keeps normal hyphens and spacing.
           fontVariant: variant === 'hero' || variant === 'display' ? ['tabular-nums'] : [],
         },
@@ -113,12 +122,16 @@ export function GlowCard({ children, gradient, style }: { children: ReactNode; g
   );
 }
 
-/** A small rounded tag. */
-export function Pill({ label, color, filled = false }: { label: string; color: string; filled?: boolean }) {
+/**
+ * A small label in capitals with a square marker in front: for a grade, a
+ * status or a chapter name. It replaces rounded tags.
+ */
+export function Eyebrow({ label, color, marker = true }: { label: string; color: string; marker?: boolean }) {
   return (
-    <View style={[styles.pill, { borderColor: withAlpha(color, 0.5), backgroundColor: filled ? color : withAlpha(color, 0.12) }]}>
-      <Label variant="caption" color={filled ? colors.base : color}>
-        {label}
+    <View style={styles.eyebrow}>
+      {marker ? <View style={[styles.eyebrowMark, { backgroundColor: color }]} /> : null}
+      <Label variant="micro" color={color} style={styles.eyebrowText}>
+        {label.toLocaleUpperCase()}
       </Label>
     </View>
   );
@@ -136,12 +149,15 @@ export function Button({
   disabled = false,
   color = colors.text,
   gradient,
+  variant = 'solid',
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   color?: string;
   gradient?: readonly [string, string];
+  /** Outline is the quieter second action: a frame, no fill. */
+  variant?: 'solid' | 'outline';
 }) {
   const scale = useSharedValue(1);
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -158,10 +174,10 @@ export function Button({
         Haptics.selectionAsync();
         onPress();
       }}
-      style={[styles.button, pressStyle]}
+      style={[styles.button, variant === 'outline' && { borderWidth: 1, borderColor: disabled ? colors.hairline : withAlpha(color, 0.7) }, pressStyle]}
     >
-      <LinearGradient colors={fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <Label variant="headline" color={disabled ? colors.textTertiary : colors.base}>
+      {variant === 'solid' ? <LinearGradient colors={fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+      <Label variant="headline" color={disabled ? colors.textTertiary : variant === 'outline' ? color : colors.base}>
         {label}
       </Label>
     </AnimatedPressable>
@@ -219,27 +235,53 @@ export function Checkbox({
   );
 }
 
+/** An on and off switch with square corners; the block slides to the side that is set. */
+export function Toggle({ value, onChange, label, color, disabled = false }: { value: boolean; onChange: (next: boolean) => void; label: string; color: string; disabled?: boolean }) {
+  const x = useSharedValue(value ? 1 : 0);
+  useEffect(() => {
+    x.value = withSpring(value ? 1 : 0, springs.move);
+  }, [value, x]);
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * 22 }] }));
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value, disabled }}
+      aria-checked={value}
+      disabled={disabled}
+      hitSlop={8}
+      onPress={() => {
+        Haptics.selectionAsync();
+        onChange(!value);
+      }}
+      style={[styles.toggle, { borderColor: value ? color : colors.hairline, backgroundColor: value ? withAlpha(color, 0.22) : colors.surface2, opacity: disabled ? 0.5 : 1 }]}
+    >
+      <Animated.View style={[styles.toggleKnob, { backgroundColor: value ? color : colors.textTertiary }, knob]} />
+    </Pressable>
+  );
+}
+
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: space(3), gap: space(3), flexGrow: 1 },
-  footer: { paddingHorizontal: space(3), paddingBottom: space(2), gap: space(2) },
-  button: { minHeight: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
+  content: { padding: space(3), gap: space(3), flexGrow: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
+  footer: { paddingHorizontal: space(3), paddingBottom: space(2), gap: space(2), width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
+  button: { minHeight: 56, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
   checkRow: { flexDirection: 'row', gap: space(2), alignItems: 'flex-start', paddingVertical: space(1) },
   box: {
     width: 28,
     height: 28,
-    borderRadius: 8,
+    borderRadius: 2,
     borderWidth: 2,
     borderColor: colors.textTertiary,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  tick: { width: 12, height: 12, borderRadius: 3, backgroundColor: colors.base },
+  tick: { width: 12, height: 12, borderRadius: 1, backgroundColor: colors.base },
   checkText: { flex: 1, gap: space(0.5) },
   card: {
     backgroundColor: withAlpha(colors.surface1, 0.82),
@@ -251,5 +293,9 @@ const styles = StyleSheet.create({
   },
   glowEdge: { borderRadius: radius.card, padding: 1.5 },
   glowInner: { backgroundColor: colors.surface1, borderRadius: radius.card - 1.5, padding: space(3), gap: space(2), overflow: 'hidden' },
-  pill: { alignSelf: 'flex-start', borderRadius: radius.pill, borderWidth: 1, paddingHorizontal: space(1.25), paddingVertical: space(0.25) },
+  toggle: { width: 50, height: 28, borderWidth: 1, padding: 3, justifyContent: 'center' },
+  toggleKnob: { width: 20, height: 20 },
+  eyebrow: { flexDirection: 'row', alignItems: 'center', gap: space(0.75) },
+  eyebrowMark: { width: 6, height: 6 },
+  eyebrowText: { letterSpacing: 1.4, fontWeight: '600' },
 });

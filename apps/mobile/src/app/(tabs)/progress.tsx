@@ -11,7 +11,7 @@ import { SourcesButton } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
 import { DayGrid, Segmented, signed, TrendChart } from '@/components/tracking';
 import type { DayState } from '@/components/tracking';
-import { Card, Label, Pill, Reveal, Screen } from '@/components/ui';
+import { Card, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { factorOf, isCountry } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
@@ -194,9 +194,9 @@ export default function Progress() {
                 <Label variant="headline" style={{ flex: 1 }}>
                   {habitName(h.id)}
                 </Label>
-                {status?.counts ? <Pill label={t('home.counts')} color={color} /> : null}
+                {status?.counts ? <Eyebrow label={t('home.counts')} color={color} /> : null}
               </View>
-              <DayGrid days={padded} color={color} labels={weekLabels} onPress={(day) => !day.startsWith('pad') && router.push({ pathname: '/day/[date]', params: { date: day } } as Href)} />
+              <DayGrid days={padded} color={color} labels={weekLabels} onPress={(day) => !day.startsWith('pad') && router.push({ pathname: '/checkin', params: { date: day } } as Href)} />
               <Label variant="caption" color={colors.textSecondary}>
                 {h.daily ? t('progress.onTarget', { met, total: logged }) : t('progress.weighIns', { count: logged })}
               </Label>
@@ -244,10 +244,10 @@ export default function Progress() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  dot: { width: 8, height: 8, borderRadius: 1 },
   twoUp: { flexDirection: 'row', gap: space(2) },
   stat: { flex: 1, gap: space(0.5) },
   legend: { flexDirection: 'row', gap: space(2), flexWrap: 'wrap', marginBottom: space(1) },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: space(0.75) },
-  legendCell: { width: 14, height: 14, borderRadius: 4 },
+  legendCell: { width: 14, height: 14, borderRadius: 2 },
 });

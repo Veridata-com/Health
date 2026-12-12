@@ -167,7 +167,26 @@ export function deltaE2000([L1, a1, b1], [L2, a2, b2]) {
 // ---------- checks ----------
 const failures = [];
 const base = tokens.neutrals.base.hex;
+const shareTokens = Object.entries(tokens.share ?? {}).map(([id, t]) => ({ id, ...t }));
 const all = [...Object.entries(tokens.neutrals).map(([id, t]) => ({ id, ...t })), ...tokens.chapters];
+
+// Share card themes: paper with ink text, and ink text on each chapter color for the vivid theme.
+for (const t of shareTokens) {
+  const fromOklch = oklchToHex(t.oklch);
+  const a = hexToRgb(fromOklch), b = hexToRgb(t.hex);
+  const off = Math.max(...a.map((v, i) => Math.abs(v - b[i]) * 255));
+  if (off > 1) failures.push(`share.${t.id}: hex ${t.hex} does not match OKLCH ${t.oklch.join(' ')} (computes ${fromOklch})`);
+}
+if (tokens.share) {
+  for (const id of ['ink', 'inkSecondary']) {
+    const c = contrast(tokens.share[id].hex, tokens.share.paper.hex);
+    if (c < tokens.rules.minTextContrast) failures.push(`share.${id}: contrast ${c.toFixed(2)} on paper is below ${tokens.rules.minTextContrast}`);
+  }
+  for (const ch of tokens.chapters) {
+    const c = contrast(tokens.share.ink.hex, ch.hex);
+    if (c < tokens.rules.minTextContrast) failures.push(`share.ink: contrast ${c.toFixed(2)} on ${ch.id} is below ${tokens.rules.minTextContrast}`);
+  }
+}
 
 for (const t of all) {
   const fromOklch = oklchToHex(t.oklch);

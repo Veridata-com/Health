@@ -14,7 +14,7 @@ export type Answer = number | string | 'unsure';
 export type Answers = Record<string, Answer>;
 
 /** How the question is answered on screen. */
-export type InputStyle = 'slider' | 'days' | 'dial' | 'counter' | 'cards' | 'grid' | 'scale';
+export type InputStyle = 'slider' | 'days' | 'dial' | 'cards' | 'grid' | 'scale';
 
 interface Base {
   id: string;
@@ -265,7 +265,6 @@ export const QUESTIONS: Question[] = [
     id: 'drinksPerWeek',
     chapter: 'substances',
     kind: 'number',
-    input: 'counter',
     title: 'quiz.drinksPerWeek.title',
     help: 'quiz.drinksPerWeek.help',
     min: 0,

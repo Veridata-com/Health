@@ -30,6 +30,7 @@ export default function RootLayout() {
             {/* Keyed by language so every screen redraws in the new language. */}
             <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
               <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="checkin" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
             </Stack>
           </TrackingProvider>
           </QuizProvider>

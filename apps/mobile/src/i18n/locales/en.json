@@ -311,7 +311,7 @@
     "kidneyDisease": "Kidney disease",
     "transport": "Traffic accidents",
     "otherExternal": "Injuries and other outside causes",
-    "other": "Other causes"
+    "other": "All other causes combined"
   },
   "computing": {
     "title": "Working out your numbers",
@@ -407,7 +407,10 @@
     "tracking4": "Weight counts from your first weigh-in in the last 30 days.",
     "tracking5": "Exercise minutes count as moderate effort, 4 MET each, as IPAQ scores them.",
     "tracking6": "Years gained compare check-ins with quiz answers on the same {runs} runs.",
-    "tracking7": "Daily targets come from each habit's lever target in the studies."
+    "tracking7": "Daily targets come from each habit's lever target in the studies.",
+    "tracking8": "In one study, new habits took a median of 66 days to become automatic.",
+    "tracking9": "The range ran from 18 to 254 days.",
+    "tracking10": "Missing one day did not change how the habit formed. Lally and others, 2010."
   },
   "charts": {
     "survivalLabel": "Chance of being alive at each age. Tap an age to read it.",
@@ -526,7 +529,15 @@
     "share": "Share image",
     "download": "Download image",
     "noLever": "Finish the quiz to get a card.",
-    "open": "Share my top change"
+    "open": "Share my top change",
+    "style": "Style",
+    "size": "Size",
+    "theme": {
+      "ink": "Ink",
+      "paper": "Paper",
+      "vivid": "Color"
+    },
+    "years": "years, range {low} to {high}"
   },
   "tabs": {
     "home": "Today",
@@ -578,16 +589,10 @@
     "gained": "Years gained since you started",
     "gainedRange": "Range {low} to {high}",
     "noGainYet": "Your check-ins move this number after 7 days.",
-    "checked": "{done} of {total} done today",
-    "streak": "{count} day streak",
-    "streakNone": "Start a streak today",
-    "todayTitle": "Today's check-ins",
     "counts": "Counts in your estimate",
-    "needs": "{days} of {min} days logged before it counts",
+    "needs": "{days} of {min} days logged",
     "smokeNeeds": "{days} of {min} smoke-free days in a row",
     "weightNeeds": "Counts from your first weigh-in",
-    "log": "Log {value}",
-    "undo": "Remove this check-in",
     "estimateTitle": "Your estimate now",
     "vsQuiz": "{value} years since the quiz",
     "topTitle": "Your biggest change",
@@ -596,7 +601,62 @@
     "remindersOn": "Next at {time}",
     "backupTitle": "Backup",
     "backupNever": "No backup yet",
-    "backupLast": "Last one {date}"
+    "backupLast": "Last one {date}",
+    "daysLogged": "Days logged, last {total}",
+    "inARow": "Full days in a row",
+    "checkinEyebrow": "Daily check-in",
+    "checkinStart": "{count} quick questions about today",
+    "checkinPart": "{done} of {total} logged today",
+    "checkinDone": "Today is logged",
+    "checkinWhy": "After 7 days, your check-ins replace your quiz answers.",
+    "checkinGo": "Start check-in",
+    "checkinContinue": "Continue check-in",
+    "checkinEdit": "Change today's answers",
+    "notLogged": "Not logged",
+    "optional": "Optional"
+  },
+  "checkin": {
+    "today": "Today",
+    "close": "Close",
+    "previous": "Previous question",
+    "next": "Next",
+    "save": "Save",
+    "skip": "Skip",
+    "none": "None",
+    "remove": "Remove this answer",
+    "onTarget": "On target",
+    "q": {
+      "sleep": "How long did you sleep last night?",
+      "activity": "How many minutes did you exercise today?",
+      "fruitVeg": "How many portions of fruit and vegetables today?",
+      "alcohol": "How many drinks did you have today?",
+      "smokeFree": "Did you stay smoke-free today?",
+      "weight": "What do you weigh today?"
+    },
+    "qPast": {
+      "sleep": "How long did you sleep the night before?",
+      "activity": "How many minutes did you exercise that day?",
+      "fruitVeg": "How many portions of fruit and vegetables that day?",
+      "alcohol": "How many drinks did you have that day?",
+      "smokeFree": "Did you stay smoke-free that day?",
+      "weight": "What did you weigh that day?"
+    },
+    "help": {
+      "sleep": "Drag the ruler sideways. It moves in half hours.",
+      "activity": "Anything that makes you breathe harder than normal. Count hard exercise twice.",
+      "fruitVeg": "A portion is about a handful. Tap a square to set the count.",
+      "alcohol": "One drink holds 10 grams of alcohol. Tap a square to set the count.",
+      "smokeFree": "Answer for the whole day.",
+      "weight": "Optional. Skip it if you did not weigh yourself."
+    },
+    "savedTitle": "Check-in saved",
+    "savedToday": "Today is logged on this phone.",
+    "savedDay": "{date} is logged on this phone.",
+    "skipped": "Skipped",
+    "consistency": "of the last {total} days logged",
+    "missOk": "Missing a day does not undo a habit you are building.",
+    "why": "Why one missed day does not matter",
+    "done": "Done"
   },
   "improve": {
     "title": "Things to improve",
@@ -634,11 +694,6 @@
     "legendLogged": "Logged",
     "legendNone": "Not logged",
     "tapDay": "Tap a day to fill it in or change it."
-  },
-  "day": {
-    "today": "Today",
-    "past": "Fill in a past day",
-    "invalid": "Days in the future cannot be logged."
   },
   "reminders": {
     "title": "Reminders",
@@ -698,7 +753,19 @@
     "sub": "Lifetime chance for people with your answers.",
     "mixTitle": "How deaths split by cause",
     "lowers": "Changes that lower it",
-    "noLevers": "None of your changes move this cause much.",
-    "whereFrom": "Where this number comes from"
+    "whereFrom": "Where this number comes from",
+    "drivers": "What changes this risk",
+    "driversHelp": "Habits ranked by how far apart their levels are in the studies.",
+    "noSpecific": "No study in the table measured this cause alone. These all-cause risks apply to it.",
+    "specific": "For this cause",
+    "allCause": "For all causes",
+    "biggest": "Biggest difference:",
+    "times": "{rr} times the risk, range {low} to {high}",
+    "timesOnly": "{rr} times the risk",
+    "youReference": "Your answer is the comparison level.",
+    "you": "Your answer: {exposure}.",
+    "shareNote": "A share can rise when a habit improves. Living longer leaves more years for other causes.",
+    "otherNote1": "Every cause not listed above, added together.",
+    "otherNote2": "For example infections, Parkinson's disease, other lung and gut diseases, and frailty."
   }
 }

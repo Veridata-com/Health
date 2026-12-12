@@ -39,12 +39,12 @@ export function Backdrop({ chapter, corner }: { chapter: ChapterId; corner?: Cha
   const topColors = useDerivedValue(() => {
     const m = mix.value;
     const c = [0, 1, 2].map((i) => Math.round((fromTop.value[i] as number) * (1 - m) + (toTop.value[i] as number) * m));
-    return [`rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.30)`, `rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.08)`, 'rgba(0, 0, 0, 0)'];
+    return [`rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.20)`, `rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.05)`, 'rgba(0, 0, 0, 0)'];
   });
   const cornerColors = useDerivedValue(() => {
     const m = mix.value;
     const c = [0, 1, 2].map((i) => Math.round((fromCorner.value[i] as number) * (1 - m) + (toCorner.value[i] as number) * m));
-    return [`rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.14)`, 'rgba(0, 0, 0, 0)'];
+    return [`rgba(${c[0]}, ${c[1]}, ${c[2]}, 0.08)`, 'rgba(0, 0, 0, 0)'];
   });
 
   return (

@@ -1,0 +1,361 @@
+/**
+ * The daily check-in, one question at a time, shaped like the quiz. Each
+ * answer is saved when you move on. Amounts use a ruler you drag, counts use
+ * squares you tap, smoke-free is two large choices. The last screen confirms
+ * what was saved and how many of the last 30 days are logged.
+ */
+import { router, useLocalSearchParams } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, FadeInLeft, FadeInRight, FadeOut, FadeOutLeft, FadeOutRight, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Backdrop } from '@/components/Backdrop';
+import { openSources } from '@/components/ChartCard';
+import { Icon } from '@/components/icons';
+import { CountGrid } from '@/components/pickers';
+import { BigSlider, BigValue } from '@/components/quizInputs';
+import { StepBar } from '@/components/tracking';
+import { Button, Eyebrow, Label, MAX_CONTENT, TextLink } from '@/components/ui';
+import { num, t } from '@/i18n';
+import type { StringKey } from '@/i18n';
+import { factorOf, isCountry } from '@/model/run';
+import { useQuiz } from '@/quiz/store';
+import { chapterColors, chapterGradient, colors, space, springs, withAlpha } from '@/theme';
+import { addDays, meetsTarget, startValue, WINDOW_DAYS } from '@/tracking/habits';
+import type { Habit, HabitId } from '@/tracking/habits';
+import { dateText, habitName, shownStep, shownValue, storedValue, unitText, valueText } from '@/tracking/format';
+import { useTracking } from '@/tracking/TrackingProvider';
+import { useUnits } from '@/units/UnitsProvider';
+
+/** Counts above this many squares are rare; the grid still goes to the habit's maximum. */
+const PER_ROW = 10;
+
+type Direction = 'forward' | 'back';
+
+export default function CheckIn() {
+  const params = useLocalSearchParams<{ date?: string; habit?: string }>();
+  const { answers } = useQuiz();
+  const { units } = useUnits();
+  const { today, checkIns, habits, log, clear } = useTracking();
+  const reduce = useReducedMotion();
+
+  const day = typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date) && params.date <= today ? params.date : today;
+  const isToday = day === today;
+  const single = habits.find((h) => h.id === params.habit);
+  const steps: Habit[] = single ? [single] : habits;
+
+  const logged = useMemo(() => new Map(checkIns.filter((c) => c.day === day).map((c) => [c.habit, c.value])), [checkIns, day]);
+  const prefill = (h: Habit): number | null => {
+    const own = logged.get(h.id);
+    if (own !== undefined) return own;
+    // Smoke-free is never assumed: you pick an answer each day.
+    if (h.kind === 'yesNo') return null;
+    const before = [...checkIns].reverse().find((c) => c.habit === h.id && c.day <= day)?.value;
+    return before ?? startValue(h.id, answers);
+  };
+
+  const [index, setIndex] = useState<number | null>(null);
+  const [direction, setDirection] = useState<Direction>('forward');
+  const [values, setValues] = useState<Partial<Record<HabitId, number | null>>>({});
+  const [done, setDone] = useState(false);
+
+  // Start at the first habit not logged yet, or at the start when all are.
+  useEffect(() => {
+    if (index !== null || steps.length === 0) return;
+    const first = steps.findIndex((h) => !logged.has(h.id));
+    setIndex(single || first === -1 ? 0 : first);
+    setValues(Object.fromEntries(steps.map((h) => [h.id, prefill(h)])));
+  });
+
+  if (!isCountry(answers.country) || steps.length === 0 || index === null) {
+    return <View style={{ flex: 1, backgroundColor: colors.base }} />;
+  }
+  const country = answers.country;
+
+  if (done) {
+    return <Saved day={day} isToday={isToday} steps={steps} />;
+  }
+
+  const h = steps[index] as Habit;
+  const color = chapterColors[h.chapter];
+  const gradient = chapterGradient(h.chapter);
+  const value = values[h.id] ?? null;
+  const isLast = index === steps.length - 1;
+  const setValue = (v: number | null) => setValues((cur) => ({ ...cur, [h.id]: v }));
+
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  const advance = () => {
+    if (isLast) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setDone(true);
+      return;
+    }
+    setDirection('forward');
+    setIndex(index + 1);
+  };
+  const save = () => {
+    if (value !== null) log(h.id, value, day);
+    advance();
+  };
+  const back = () => {
+    setDirection('back');
+    setIndex(index - 1);
+  };
+  const question = t(`checkin.${isToday ? 'q' : 'qPast'}.${h.id}` as StringKey);
+  const help = t(`checkin.help.${h.id}` as StringKey);
+  const met = value !== null && meetsTarget(h.id, value, factorOf(country, h.factor), answers);
+
+  const entering = reduce ? FadeIn.duration(120) : (direction === 'forward' ? FadeInRight : FadeInLeft).springify().damping(springs.move.damping).stiffness(springs.move.stiffness);
+  const exiting = reduce ? FadeOut.duration(120) : (direction === 'forward' ? FadeOutLeft : FadeOutRight).duration(160);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.base }}>
+      <Backdrop chapter={h.chapter} />
+      <SafeAreaView style={styles.column}>
+        <View style={styles.header}>
+          <View style={styles.headRow}>
+            <Label variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
+              {isToday ? t('checkin.today') : dateText(day)}
+            </Label>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('checkin.close')} onPress={close} hitSlop={8} style={styles.close}>
+              <Icon name="close" color={colors.text} size={18} stroke={2} />
+            </Pressable>
+          </View>
+          <StepBar segments={steps.map((s, i) => ({ key: s.id, color: chapterColors[s.chapter], done: i < index, current: i === index }))} />
+        </View>
+
+        <View style={{ flex: 1 }}>
+          <Animated.View key={h.id} entering={entering} exiting={exiting} style={StyleSheet.absoluteFill}>
+            <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+              <Eyebrow label={`${habitName(h.id)}  ${num(index + 1)}/${num(steps.length)}`} color={color} />
+              <Label variant="title">{question}</Label>
+              <Label variant="body" color={colors.textSecondary}>
+                {help}
+              </Label>
+              <View style={styles.input}>
+                <HabitInput habit={h} value={value} onChange={setValue} gradient={gradient} />
+              </View>
+              {met ? (
+                <Animated.View entering={reduce ? undefined : FadeInDown.springify().damping(springs.move.damping)} style={styles.met}>
+                  <View style={[styles.metMark, { backgroundColor: color }]}>
+                    <Icon name="check" color={colors.base} size={12} stroke={3} />
+                  </View>
+                  <Label variant="caption" color={color}>
+                    {t('checkin.onTarget')}
+                  </Label>
+                </Animated.View>
+              ) : null}
+              {logged.has(h.id) ? (
+                <TextLink
+                  label={t('checkin.remove')}
+                  onPress={() => {
+                    clear(h.id, day);
+                    if (h.kind === 'yesNo') setValue(null);
+                  }}
+                />
+              ) : null}
+            </ScrollView>
+          </Animated.View>
+        </View>
+
+        <View style={styles.footer}>
+          {index > 0 ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t('checkin.previous')} onPress={back} style={styles.back}>
+              <View style={styles.chevron} />
+            </Pressable>
+          ) : null}
+          <View style={{ flex: 1 }}>
+            <Button label={t('checkin.skip')} variant="outline" color={colors.textSecondary} onPress={advance} />
+          </View>
+          <View style={{ flex: 1.6 }}>
+            <Button label={isLast ? t('checkin.save') : t('checkin.next')} gradient={gradient} disabled={value === null} onPress={save} />
+          </View>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+/** The input for one habit: two choices, a grid of squares or a ruler. */
+function HabitInput({ habit, value, onChange, gradient }: { habit: Habit; value: number | null; onChange: (v: number | null) => void; gradient: readonly [string, string] }) {
+  const { answers } = useQuiz();
+  const { units } = useUnits();
+  const name = habitName(habit.id);
+  if (habit.kind === 'yesNo') {
+    return (
+      <View style={styles.choices} accessibilityRole="radiogroup">
+        {[1, 0].map((v) => {
+          const chosen = value === v;
+          const c = v === 1 ? gradient[0] : colors.risk;
+          return (
+            <Pressable
+              key={v}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: chosen }}
+              accessibilityLabel={valueText(habit, v, units)}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                onChange(v);
+              }}
+              style={[styles.choice, { borderColor: chosen ? c : colors.hairline, backgroundColor: chosen ? withAlpha(c, 0.16) : withAlpha(colors.surface1, 0.8) }]}
+            >
+              <View style={[styles.choiceMark, { borderColor: chosen ? c : colors.textTertiary, backgroundColor: chosen ? c : 'transparent' }]} />
+              <Label variant="headline" color={chosen ? colors.text : colors.textSecondary}>
+                {valueText(habit, v, units)}
+              </Label>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  }
+  const v = value ?? startValue(habit.id, answers);
+  const text = valueText(habit, v, units);
+  const unit = unitText(habit, units);
+  if (habit.id === 'fruitVeg' || habit.id === 'alcohol') {
+    return (
+      <View style={{ gap: space(3) }}>
+        <BigValue text={text} unit={unit} color={gradient[0]} />
+        <CountGrid
+          value={v}
+          max={habit.max}
+          perRow={PER_ROW}
+          label={name}
+          valueText={`${text} ${unit}`}
+          noneLabel={t('checkin.none')}
+          gradient={gradient}
+          onChange={onChange}
+        />
+      </View>
+    );
+  }
+  const step = shownStep(habit, units);
+  return (
+    <BigSlider
+      value={shownValue(habit, v, units)}
+      min={shownValue(habit, habit.min, units)}
+      max={shownValue(habit, habit.max, units)}
+      step={step}
+      display={text}
+      unit={unit}
+      gradient={gradient}
+      label={name}
+      onChange={(shown) => onChange(storedValue(habit, shown, units))}
+    />
+  );
+}
+
+/**
+ * The end of the check-in: what was saved, and how many of the last 30 days
+ * have a check-in. Missing a day is shown as normal, because it is.
+ */
+function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: Habit[] }) {
+  const { answers } = useQuiz();
+  const { units } = useUnits();
+  const { today, checkIns } = useTracking();
+  const reduce = useReducedMotion();
+  const scale = useSharedValue(reduce ? 1 : 0.4);
+  const opacity = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) return;
+    scale.value = withSpring(1, { damping: 11, stiffness: 260 });
+    opacity.value = withDelay(40, withSpring(1, springs.move));
+  }, [reduce, scale, opacity]);
+  const markStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }], opacity: opacity.value }));
+
+  const from = addDays(today, -(WINDOW_DAYS - 1));
+  const daysLogged = new Set(checkIns.filter((c) => c.day >= from && c.day <= today).map((c) => c.day)).size;
+  const saved = checkIns.filter((c) => c.day === day);
+  const country = isCountry(answers.country) ? answers.country : null;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.base }}>
+      <Backdrop chapter="you" corner="movement" />
+      <SafeAreaView style={styles.column}>
+        <ScrollView contentContainerStyle={styles.savedBody}>
+          <Animated.View style={[styles.savedMark, markStyle]}>
+            <Icon name="check" color={colors.base} size={34} stroke={3} />
+          </Animated.View>
+          <Animated.View entering={reduce ? undefined : FadeInDown.delay(120).springify().damping(springs.move.damping)} style={{ gap: space(1) }}>
+            <Label variant="title" style={{ fontSize: 36, lineHeight: 42 }}>
+              {t('checkin.savedTitle')}
+            </Label>
+            <Label variant="body" color={colors.textSecondary}>
+              {isToday ? t('checkin.savedToday') : t('checkin.savedDay', { date: dateText(day) })}
+            </Label>
+          </Animated.View>
+
+          <Animated.View entering={reduce ? undefined : FadeInDown.delay(200).springify().damping(springs.move.damping)} style={styles.savedList}>
+            {steps.map((h) => {
+              const c = saved.find((x) => x.habit === h.id);
+              const color = chapterColors[h.chapter];
+              const met = c && country ? meetsTarget(h.id, c.value, factorOf(country, h.factor), answers) : false;
+              return (
+                <View key={h.id} style={styles.savedRow}>
+                  <View style={[styles.savedDot, { backgroundColor: c ? color : colors.surface2 }]} />
+                  <Label variant="body" style={{ flex: 1 }}>
+                    {habitName(h.id)}
+                  </Label>
+                  <Label variant="body" color={c ? colors.text : colors.textTertiary}>
+                    {c ? (h.kind === 'yesNo' ? valueText(h, c.value, units) : `${valueText(h, c.value, units)} ${unitText(h, units)}`) : t('checkin.skipped')}
+                  </Label>
+                  {met ? <Icon name="check" color={color} size={16} stroke={2.4} /> : <View style={{ width: 16 }} />}
+                </View>
+              );
+            })}
+          </Animated.View>
+
+          <Animated.View entering={reduce ? undefined : FadeInDown.delay(280).springify().damping(springs.move.damping)} style={styles.consistency}>
+            <Label variant="display" color={chapterColors.you}>
+              {num(daysLogged)}
+            </Label>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Label variant="body">{t('checkin.consistency', { total: WINDOW_DAYS })}</Label>
+              <Label variant="caption" color={colors.textSecondary}>
+                {t('checkin.missOk')}
+              </Label>
+              <TextLink label={t('checkin.why')} onPress={() => openSources('tracking')} />
+            </View>
+          </Animated.View>
+        </ScrollView>
+        <View style={styles.footer}>
+          <View style={{ flex: 1 }}>
+            <Button label={t('checkin.done')} gradient={chapterGradient('you')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+          </View>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
+  header: { gap: space(1.5), paddingHorizontal: space(3), paddingTop: space(1.5) },
+  headRow: { flexDirection: 'row', alignItems: 'center' },
+  close: { width: 40, height: 40, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(colors.surface1, 0.8) },
+  body: { paddingHorizontal: space(3), paddingTop: space(4), paddingBottom: space(3), gap: space(2) },
+  input: { paddingTop: space(3), paddingBottom: space(1) },
+  met: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
+  metMark: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
+  choices: { gap: space(1.5) },
+  choice: { minHeight: 72, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(2.5) },
+  choiceMark: { width: 18, height: 18, borderWidth: 2 },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingHorizontal: space(3), paddingBottom: space(2), paddingTop: space(1) },
+  back: { width: 56, height: 56, borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.surface1, alignItems: 'center', justifyContent: 'center' },
+  chevron: {
+    width: 12,
+    height: 12,
+    borderLeftWidth: 2.5,
+    borderBottomWidth: 2.5,
+    borderColor: colors.textSecondary,
+    transform: [{ rotate: '45deg' }],
+    marginLeft: 4,
+  },
+  savedBody: { padding: space(3), paddingTop: space(8), gap: space(4) },
+  savedMark: { width: 72, height: 72, backgroundColor: chapterColors.movement, alignItems: 'center', justifyContent: 'center' },
+  savedList: { borderTopWidth: 1, borderTopColor: colors.hairline },
+  savedRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingVertical: space(1.5), borderBottomWidth: 1, borderBottomColor: colors.hairline },
+  savedDot: { width: 8, height: 8 },
+  consistency: { flexDirection: 'row', alignItems: 'flex-start', gap: space(2) },
+});

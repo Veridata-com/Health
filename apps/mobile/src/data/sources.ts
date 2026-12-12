@@ -6,47 +6,18 @@ import rows from '@vitalic/evidence/bundles/sources.json';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 
-export interface SourceRow {
-  id: string;
-  citation: string;
-  factor: string;
-  exposure: string;
-  sex: string;
-  cause: string;
-  rr: number | null;
-  low: number | null;
-  high: number | null;
-  ciLevel: number | null;
-  year: number | null;
-  link: string;
-  grade: string;
-  location: string;
-  usedInModel: boolean;
-  role: 'risk' | 'decay';
-  notes: string;
-}
+export type { SourceRow } from './factors';
+import type { SourceRow } from './factors';
 
 export const SOURCE_ROWS = rows as SourceRow[];
 
-/** Factors the model uses, in the order the sheet lists them. */
-export const MODEL_FACTORS = ['smoking', 'alcohol', 'bmi', 'physicalActivity', 'fruitVeg', 'sleepDuration', 'carTravel', 'motorbike'] as const;
-export type ModelFactor = (typeof MODEL_FACTORS)[number];
+export { isModelFactor, MODEL_FACTORS, REFERENCE } from './factors';
+export type { ModelFactor } from './factors';
+import { REFERENCE } from './factors';
+import type { ModelFactor } from './factors';
 
-export function isModelFactor(id: string): id is ModelFactor {
-  return (MODEL_FACTORS as readonly string[]).includes(id);
-}
-
-/** The level each factor's risks are compared with, as the papers define it. */
-const REFERENCE: Record<ModelFactor, string | null> = {
-  smoking: 'never',
-  bmi: '22.5-<25.0',
-  physicalActivity: '0',
-  fruitVeg: null,
-  alcohol: 'never',
-  sleepDuration: '7',
-  carTravel: 'average',
-  motorbike: 'average',
-};
+/** Decimals for a relative risk: two below 10, one above. */
+export const rrDigits = (v: number) => (v >= 10 ? 1 : 2);
 
 /** Rows used by the model for one factor and one sex. */
 export function rowsFor(factor: ModelFactor, sex: 'female' | 'male'): SourceRow[] {
@@ -73,6 +44,29 @@ export function levelText(factor: ModelFactor, level: string): string {
   return unit ? `${text} ${unit}` : text;
 }
 
+/**
+ * The model's level code for a source row. Most rows use the code already;
+ * sleep rows say "7 hours a day" and alcohol rows name the volume group.
+ */
+export function rowLevel(row: SourceRow): string {
+  const sleep = row.exposure.match(/^(\d+) hours a day$/);
+  if (sleep) return sleep[1] as string;
+  if (row.factor === 'alcohol') {
+    if (row.exposure.startsWith('former')) return 'former';
+    if (row.exposure.startsWith('occasional')) return 'occasional';
+    const span = row.exposure.match(/\(([\d.]+) to <([\d.]+) g\/day\)/);
+    if (span) return `${span[1]}-<${span[2]}`;
+    const top = row.exposure.match(/\(>=([\d.]+) g\/day\)/);
+    if (top) return `>=${top[1]}`;
+  }
+  return row.exposure;
+}
+
+/** Mid-sentence form of a level name: "Never smoked" becomes "never smoked". */
+export function lowerFirst(text: string): string {
+  return text.charAt(0).toLocaleLowerCase() + text.slice(1);
+}
+
 /** "Former smoker, compared with never smoked", or the per-amount wording for fruit and vegetables. */
 export function exposureText(row: SourceRow): string {
   const factor = row.factor as ModelFactor;
@@ -84,7 +78,7 @@ export function exposureText(row: SourceRow): string {
   }
   const reference = REFERENCE[factor];
   if (reference === null) return t('factors.fruitVeg.per200g');
-  return t('sources.exposure', { level: levelText(factor, row.exposure), reference: levelText(factor, reference) });
+  return t('sources.exposure', { level: levelText(factor, rowLevel(row)), reference: lowerFirst(levelText(factor, reference)) });
 }
 
 export function sexText(sex: string): string {

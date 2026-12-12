@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, Label, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
 import { baselines, bundles } from '@/data/registry';
-import { causeText, ehisLinks, exposureText, levelText, MODEL_FACTORS, rowsFor, sexText, SOURCE_ROWS } from '@/data/sources';
+import { causeText, ehisLinks, exposureText, levelText, MODEL_FACTORS, rowLevel, rowsFor, rrDigits, sexText, SOURCE_ROWS } from '@/data/sources';
 import type { ModelFactor, SourceRow } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -34,7 +34,7 @@ const open = (url: string) => () => {
   Linking.openURL(url);
 };
 
-const digits = (v: number) => (v >= 10 ? 1 : 2);
+const digits = rrDigits;
 
 function RowCard({ row, mine, color }: { row: SourceRow; mine: boolean; color: string }) {
   const rr = row.rr as number;
@@ -140,7 +140,7 @@ export default function Sources() {
             {MODEL_FACTORS.flatMap((f) => rowsFor(f, sex))
               .filter((r) => r.cause === focusCause || r.cause === 'all' || (r.cause === 'allCancer' && focusCause.toLowerCase().includes('cancer')) || (r.cause === 'allCancer' && focusCause === 'melanoma'))
               .map((r) => (
-                <RowCard key={r.id} row={r} mine={r.exposure === userLevel(answers, r.factor)} color={chapterColors.you} />
+                <RowCard key={r.id} row={r} mine={rowLevel(r) === userLevel(answers, r.factor)} color={chapterColors.you} />
               ))}
           </Section>
         ) : null}
@@ -157,7 +157,7 @@ export default function Sources() {
 
         {TRACKING ? (
           <Section id="tracking" title={t('sources.trackingTitle')} onY={onY}>
-            {(['tracking1', 'tracking2', 'tracking3', 'tracking4', 'tracking5', 'tracking6', 'tracking7'] as const).map((k) => (
+            {(['tracking1', 'tracking2', 'tracking3', 'tracking4', 'tracking5', 'tracking6', 'tracking7', 'tracking8', 'tracking9', 'tracking10'] as const).map((k) => (
               <Label key={k} variant="body">
                 {t(`sources.${k}`, { runs: num(FULL_RUNS) })}
               </Label>
@@ -196,7 +196,7 @@ export default function Sources() {
           const color = chapterColors[chapter];
           const mine = userLevel(answers, factor);
           const rows = rowsFor(factor, sex);
-          const sorted = [...rows.filter((r) => r.exposure === mine), ...rows.filter((r) => r.exposure !== mine)];
+          const sorted = [...rows.filter((r) => rowLevel(r) === mine), ...rows.filter((r) => rowLevel(r) !== mine)];
           return (
             <Section key={factor} id={factor} title={t(`factors.${factor}.name` as StringKey)} onY={onY}>
               {mine ? (
@@ -205,7 +205,7 @@ export default function Sources() {
                 </Label>
               ) : null}
               {sorted.map((r) => (
-                <RowCard key={r.id} row={r} mine={r.exposure === mine} color={color} />
+                <RowCard key={r.id} row={r} mine={rowLevel(r) === mine} color={color} />
               ))}
               {(factor === 'carTravel' || factor === 'motorbike') && bundle ? (
                 <RoadCard kind={factor === 'carTravel' ? 'car' : 'moto'} road={(bundle as unknown as { road: RoadStats }).road} country={countryName} color={color} />
@@ -241,5 +241,5 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: space(3), paddingTop: space(2) },
   content: { padding: space(3), gap: space(3) },
   footer: { paddingHorizontal: space(3), paddingBottom: space(2) },
-  row: { gap: space(0.5), padding: space(2), borderRadius: 12, borderWidth: 1, borderColor: colors.hairline },
+  row: { gap: space(0.5), padding: space(2), borderRadius: 2, borderWidth: 1, borderColor: colors.hairline },
 });

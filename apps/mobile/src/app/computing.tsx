@@ -132,7 +132,7 @@ export default function Computing() {
 const styles = StyleSheet.create({
   steps: { gap: space(1.5) },
   step: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  dot: { width: 8, height: 8, borderRadius: 1 },
   chart: { gap: space(1) },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
 });

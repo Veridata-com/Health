@@ -86,7 +86,7 @@ export function EstimateBar({ estimate, color }: { estimate: Percentiles | null;
 const styles = StyleSheet.create({
   wrap: { gap: space(1), paddingVertical: space(1) },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
-  band: { position: 'absolute', top: 0, bottom: 0, opacity: bandOpacity, borderRadius: radius.pill },
+  track: { height: 8, borderRadius: radius.control, backgroundColor: colors.surface2, overflow: 'hidden' },
+  band: { position: 'absolute', top: 0, bottom: 0, opacity: bandOpacity, borderRadius: radius.control },
   mid: { position: 'absolute', top: 0, bottom: 0, width: 2, marginLeft: -1 },
 });

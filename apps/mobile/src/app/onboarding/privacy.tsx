@@ -17,7 +17,7 @@ export default function PrivacyScreen() {
       <Card>
         {ITEMS.map((key) => (
           <View key={key} style={{ flexDirection: 'row', gap: space(1.5) }}>
-            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: chapterColors.you, marginTop: 10 }} />
+            <View style={{ width: 6, height: 6, borderRadius: 1, backgroundColor: chapterColors.you, marginTop: 10 }} />
             <Label style={{ flex: 1 }}>{t(key)}</Label>
           </View>
         ))}

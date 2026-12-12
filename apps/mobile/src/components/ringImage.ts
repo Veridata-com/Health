@@ -7,7 +7,8 @@ import { chapterColors, chapterOrder } from '@/theme';
 
 const GAP_DEG = 6;
 
-export function ringImage(size: number, stroke: number): string | null {
+/** The ring in the chapter colors, or in one color when `mono` is given. */
+export function ringImage(size: number, stroke: number, mono?: string): string | null {
   const surface = Skia.Surface.Make(size, size);
   if (!surface) return null;
   const canvas = surface.getCanvas();
@@ -19,9 +20,9 @@ export function ringImage(size: number, stroke: number): string | null {
     const paint = Skia.Paint();
     paint.setStyle(PaintStyle.Stroke);
     paint.setStrokeWidth(stroke);
-    paint.setStrokeCap(StrokeCap.Round);
+    paint.setStrokeCap(StrokeCap.Butt);
     paint.setAntiAlias(true);
-    paint.setColor(Skia.Color(chapterColors[id]));
+    paint.setColor(Skia.Color(mono ?? chapterColors[id]));
     const path = Skia.PathBuilder.Make().addArc(oval, -90 + i * step + GAP_DEG / 2, step - GAP_DEG).build();
     canvas.drawPath(path, paint);
   });

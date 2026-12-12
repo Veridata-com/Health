@@ -17,6 +17,13 @@ export const colors = {
   risk: tokens.neutrals.signalRed.hex,
 } as const;
 
+/** Share card colors: warm paper with ink text, and ink for text on a chapter color. */
+export const shareColors = {
+  paper: tokens.share.paper.hex,
+  ink: tokens.share.ink.hex,
+  inkSecondary: tokens.share.inkSecondary.hex,
+} as const;
+
 export const chapterColors = Object.fromEntries(tokens.chapters.map((c) => [c.id, c.hex])) as Record<ChapterId, string>;
 export const chapterOrder = tokens.chapters.map((c) => c.id) as ChapterId[];
 export type { ChapterId };

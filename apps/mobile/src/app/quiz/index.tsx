@@ -13,16 +13,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Backdrop';
 import { EstimateBar } from '@/components/EstimateBar';
 import { ChoiceList, NotSure } from '@/components/inputs';
-import { BigSlider, Counter, DayStrip, HourDial } from '@/components/quizInputs';
+import { BigSlider, DayStrip, HourDial } from '@/components/quizInputs';
 import { Roadmap, RoadmapFull, travelled } from '@/components/Roadmap';
-import { Button, Label } from '@/components/ui';
+import { Button, Eyebrow, Label, MAX_CONTENT } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
 import { OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
 import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, chapterGradient, colors, mixIntoBase, radius, space, springs } from '@/theme';
+import { chapterColors, chapterGradient, colors, radius, space, springs } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { cmToInches, feetInches, inchesToCm, kgToPounds, kmToMiles, milesToKm, poundsToKg } from '@/units';
 import type { Units } from '@/units';
@@ -101,7 +101,7 @@ export default function QuizScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.base }}>
       <Backdrop chapter={q.chapter} />
-      <SafeAreaView style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' }}>
         <View style={styles.header}>
           <Roadmap chapters={chapters} progress={progress} onPress={() => setMapOpen(true)} />
           <EstimateBar estimate={estimate?.lifeExpectancy ?? null} color={color} />
@@ -109,12 +109,7 @@ export default function QuizScreen() {
         <View style={{ flex: 1 }}>
           <Animated.View key={q.id} entering={entering} exiting={exiting} style={StyleSheet.absoluteFill}>
             <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-              <View style={[styles.chip, { backgroundColor: mixIntoBase(color, 0.18), borderColor: mixIntoBase(color, 0.45) }]}>
-                <View style={[styles.chipDot, { backgroundColor: color }]} />
-                <Label variant="caption" color={color}>
-                  {`${t(`quiz.chapters.${q.chapter}` as StringKey)} · ${chapterPos}/${inChapter.length}`}
-                </Label>
-              </View>
+              <Eyebrow label={`${t(`quiz.chapters.${q.chapter}` as StringKey)}  ${chapterPos}/${inChapter.length}`} color={color} />
               <Label variant="title">{t(q.title)}</Label>
               {q.help ? (
                 <Label variant="body" color={colors.textSecondary}>
@@ -226,9 +221,6 @@ function NumberInput({
   if (q.input === 'dial') {
     return <HourDial value={value} min={q.min} max={q.max} step={q.step} display={num(value, value % 1 ? 1 : 0)} unit={unit} gradient={gradient} label={label} onChange={onChange} />;
   }
-  if (q.input === 'counter') {
-    return <Counter value={value} min={q.min} max={q.max} step={q.step} display={num(value)} unit={unit} gradient={gradient} label={label} onChange={onChange} />;
-  }
   if (units === 'imperial' && q.id === 'height') {
     const inches = cmToInches(value);
     return (
@@ -241,7 +233,8 @@ function NumberInput({
         unit={t('quiz.units.in')}
         gradient={gradient}
         label={label}
-        ends={[t('quiz.units.feetInches', feetInches(cmToInches(q.min))), t('quiz.units.feetInches', feetInches(cmToInches(q.max)))]}
+        format={(v) => t('quiz.units.feetInches', feetInches(v))}
+        major={12}
         onChange={(v) => onChange(inchesToCm(v))}
       />
     );
@@ -258,7 +251,6 @@ function NumberInput({
         unit={t('quiz.units.milesWeek')}
         gradient={gradient}
         label={label}
-        ends={[num(kmToMiles(q.min)), num(kmToMiles(q.max))]}
         onChange={(v) => onChange(milesToKm(v))}
       />
     );
@@ -275,7 +267,6 @@ function NumberInput({
         unit={t('quiz.units.lb')}
         gradient={gradient}
         label={label}
-        ends={[num(kgToPounds(q.min)), num(kgToPounds(q.max))]}
         onChange={(v) => onChange(poundsToKg(v))}
       />
     );
@@ -290,7 +281,6 @@ function NumberInput({
       unit={unit}
       gradient={gradient}
       label={label}
-      ends={[num(q.min), num(q.max)]}
       onChange={onChange}
     />
   );
@@ -390,24 +380,13 @@ function MapSheet({
 const styles = StyleSheet.create({
   header: { gap: space(1), paddingHorizontal: space(3), paddingTop: space(1) },
   body: { paddingHorizontal: space(3), paddingTop: space(3), paddingBottom: space(3), gap: space(2) },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: space(1),
-    paddingHorizontal: space(1.5),
-    paddingVertical: space(0.5),
-    borderRadius: radius.pill,
-    borderWidth: 1,
-  },
-  chipDot: { width: 8, height: 8, borderRadius: 4 },
   input: { paddingTop: space(2), paddingBottom: space(1) },
   outside: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1), alignItems: 'center' },
   footer: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingBottom: space(2), paddingTop: space(1) },
   back: {
     width: 56,
     height: 56,
-    borderRadius: radius.pill,
+    borderRadius: radius.control,
     borderWidth: 1,
     borderColor: colors.hairline,
     backgroundColor: colors.surface1,

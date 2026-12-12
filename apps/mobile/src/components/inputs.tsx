@@ -1,6 +1,6 @@
 /**
- * Quiz inputs: a number stepper and a list of choice cards. Both offer
- * "Not sure" when the question allows it.
+ * Quiz inputs: a list of choice cards, the "Not sure" button and the
+ * slider used on the what-if screen.
  */
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,82 +12,6 @@ import { colors, mixIntoBase, radius, space, springs } from '@/theme';
 import { Label } from './ui';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
-export function NumberStepper({
-  value,
-  min,
-  max,
-  step,
-  unit,
-  color,
-  onChange,
-  label,
-  display,
-}: {
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  unit: string;
-  color: string;
-  onChange: (v: number) => void;
-  label: string;
-  /** Overrides the shown value, such as 5 ft 8 in. */
-  display?: string;
-}) {
-  const repeat = useRef<ReturnType<typeof setInterval> | null>(null);
-  const clamp = (v: number) => Math.max(min, Math.min(max, v));
-  const nudge = (dir: 1 | -1) => {
-    Haptics.selectionAsync();
-    onChange(clamp(value + dir * step));
-  };
-  const startRepeat = (dir: 1 | -1) => {
-    let current = value;
-    repeat.current = setInterval(() => {
-      current = clamp(current + dir * step * 5);
-      onChange(current);
-    }, 120);
-  };
-  const stopRepeat = () => {
-    if (repeat.current) clearInterval(repeat.current);
-    repeat.current = null;
-  };
-  const button = (dir: 1 | -1) => (
-    <Pressable
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-      onPress={() => nudge(dir)}
-      onLongPress={() => startRepeat(dir)}
-      onPressOut={stopRepeat}
-      style={({ pressed }) => [styles.stepButton, { borderColor: color, opacity: pressed ? 0.7 : 1 }]}
-    >
-      <View style={[styles.bar, { backgroundColor: color }]} />
-      {dir === 1 ? <View style={[styles.bar, styles.vertical, { backgroundColor: color }]} /> : null}
-    </Pressable>
-  );
-  return (
-    <View
-      style={styles.stepper}
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={label}
-      accessibilityValue={{ min, max, now: value, text: display ?? `${value} ${unit}` }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
-    >
-      {button(-1)}
-      <View style={styles.valueBox}>
-        <Label variant="display">{display ?? String(value)}</Label>
-        {display ? null : (
-          <Label variant="caption" color={colors.textSecondary}>
-            {unit}
-          </Label>
-        )}
-      </View>
-      {button(1)}
-    </View>
-  );
-}
 
 export function ChoiceList({
   options,
@@ -209,11 +133,6 @@ export function NotSure({ active, onPress }: { active: boolean; onPress: () => v
 }
 
 const styles = StyleSheet.create({
-  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space(2) },
-  stepButton: { width: 56, height: 56, borderRadius: radius.pill, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  bar: { width: 18, height: 2.5, borderRadius: 2 },
-  vertical: { position: 'absolute', width: 2.5, height: 18 },
-  valueBox: { alignItems: 'center', minWidth: 140 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 0 },
   choiceBorder: { borderRadius: radius.inner + 2, padding: 1.5 },
   choice: {
@@ -227,15 +146,15 @@ const styles = StyleSheet.create({
   },
   choiceCompact: { width: '48.5%' },
   meter: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
-  meterBar: { width: 5, borderRadius: 2 },
+  meterBar: { width: 5, borderRadius: 1 },
   choiceInnerCompact: { padding: space(1.5), gap: space(1), minHeight: 48 },
-  dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textTertiary, alignItems: 'center', justifyContent: 'center' },
-  dotFill: { width: 10, height: 10, borderRadius: 5 },
+  dot: { width: 20, height: 20, borderRadius: 2, borderWidth: 1.5, borderColor: colors.textTertiary, alignItems: 'center', justifyContent: 'center' },
+  dotFill: { width: 10, height: 10, borderRadius: 1 },
   notSure: {
     alignSelf: 'flex-start',
     paddingHorizontal: space(2),
     paddingVertical: space(1),
-    borderRadius: radius.pill,
+    borderRadius: radius.control,
     borderWidth: 1,
     borderColor: colors.hairline,
   },
@@ -331,7 +250,7 @@ export function Slider({
 
 const sliderStyles = StyleSheet.create({
   hit: { height: 44, justifyContent: 'center' },
-  track: { height: 6, borderRadius: 3, backgroundColor: colors.surface2, overflow: 'hidden' },
+  track: { height: 6, borderRadius: 1, backgroundColor: colors.surface2, overflow: 'hidden' },
   fill: { height: 6 },
-  thumb: { position: 'absolute', width: 28, height: 28, marginLeft: -14, borderRadius: 14, backgroundColor: colors.text, borderWidth: 3 },
+  thumb: { position: 'absolute', width: 12, height: 32, marginLeft: -6, borderRadius: 1, backgroundColor: colors.text, borderWidth: 2 },
 });

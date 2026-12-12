@@ -1,6 +1,9 @@
 /**
  * Causes of death: the lifetime chance of each cause for people with these
- * answers, against the average person, and which changes lower it.
+ * answers, against the average person. Each cause opens to the habits that
+ * change its risk, strongest first, with the numbers from the papers.
+ * "All other causes combined" sits last in gray: it is a remainder, not one
+ * disease.
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
@@ -11,13 +14,17 @@ import { CompareBar } from '@/components/charts';
 import { openSources, SourcesButton } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
 import { factorColor, Legend, pct } from '@/components/parts';
-import { Card, Label, Reveal, Screen } from '@/components/ui';
-import { causeText } from '@/data/sources';
-import { t } from '@/i18n';
+import { Card, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
+import { driversFor } from '@/data/drivers';
+import type { Driver, DriverRisk } from '@/data/drivers';
+import { bundles } from '@/data/registry';
+import { causeText, exposureText, levelText, lowerFirst, REFERENCE, rrDigits } from '@/data/sources';
+import type { ModelFactor } from '@/data/sources';
+import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
-import { averageFor, isCountry, resultsFor } from '@/model/run';
+import { averageFor, isCountry, resultsFor, userLevel } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, chapterOrder, colors, radius, space, springs } from '@/theme';
+import { chapterColors, chapterOrder, colors, space, springs, withAlpha } from '@/theme';
 
 /** The spectrum in sweep order, one color per cause from the most likely down. */
 const SPECTRUM = chapterOrder.map((id) => chapterColors[id]);
@@ -42,11 +49,15 @@ export default function Causes() {
   }
   const country = answers.country;
   const averageShare = new Map(average.causes.map((c) => [c.cause, c.share.p50]));
+  // The remainder group goes last whatever its size, so it never reads as the top cause.
   const causes = [...estimate.result.causes]
     .filter((c) => c.share.p50 >= 0.0005 || (averageShare.get(c.cause) ?? 0) >= 0.0005)
-    .sort((a, b) => b.share.p50 - a.share.p50);
+    .sort((a, b) => (a.cause === 'other' ? 1 : b.cause === 'other' ? -1 : b.share.p50 - a.share.p50));
   const max = Math.max(...causes.map((c) => Math.max(c.share.p90, averageShare.get(c.cause) ?? 0)));
-  const colorOf = (i: number) => (i < SPECTRUM.length ? (SPECTRUM[i] as string) : colors.textTertiary);
+  const colorOf = (i: number) => (causes[i]?.cause === 'other' ? colors.textTertiary : i < SPECTRUM.length ? (SPECTRUM[i] as string) : colors.textTertiary);
+  const bundle = bundles[country]();
+  const sex = answers.sex === 'female' ? 'female' : 'male';
+  const levelOf = (factor: string) => userLevel(answers, factor);
   const levers = [...estimate.levers.ranked, ...estimate.levers.unranked];
   const total = causes.reduce((s, c) => s + c.share.p50, 0);
 
@@ -75,7 +86,7 @@ export default function Causes() {
             ))}
           </View>
           <View style={styles.keys}>
-            {causes.slice(0, 6).map((c, i) => (
+            {causes.map((c, i) => ({ c, i })).filter(({ c, i }) => i < 6 || c.cause === 'other').map(({ c, i }) => (
               <View key={c.cause} style={styles.key}>
                 <View style={[styles.swatch, { backgroundColor: colorOf(i) }]} />
                 <Label variant="micro" color={colors.textSecondary}>
@@ -131,28 +142,43 @@ export default function Causes() {
                   </View>
                 </Pressable>
                 {expanded ? (
-                  <Animated.View entering={reduce ? undefined : FadeIn.duration(200)} style={{ gap: space(1.5) }}>
+                  <Animated.View entering={reduce ? undefined : FadeIn.duration(200)} style={{ gap: space(2) }}>
+                    {c.cause === 'other' ? (
+                      <View style={{ gap: space(0.5) }}>
+                        <Label variant="body">{t('causesPage.otherNote1')}</Label>
+                        <Label variant="caption" color={colors.textSecondary}>
+                          {t('causesPage.otherNote2')}
+                        </Label>
+                      </View>
+                    ) : null}
+                    <Drivers drivers={driversFor(bundle, c.cause, sex, levelOf)} cause={c.cause} country={country} />
+                    {lowers.length > 0 ? (
+                      <View style={{ gap: space(1) }}>
+                        <Label variant="caption" color={colors.textSecondary}>
+                          {t('causesPage.lowers')}
+                        </Label>
+                        {lowers.map(({ lever, change }) => (
+                          <Pressable
+                            key={lever.factor}
+                            accessibilityRole="button"
+                            onPress={() => router.push({ pathname: '/lever/[id]', params: { id: lever.factor } } as Href)}
+                            style={styles.leverRow}
+                          >
+                            <View style={[styles.mark, { backgroundColor: factorColor(country, lever.factor) }]} />
+                            <View style={{ flex: 1 }}>
+                              <Label variant="body">{t(`factors.${lever.factor}.lever` as StringKey)}</Label>
+                              <Label variant="caption" color={colors.textSecondary}>
+                                {t('lever.causeChange', { before: pct(change!.before), after: pct(change!.after) })}
+                              </Label>
+                            </View>
+                            <Icon name="chevron" color={colors.textTertiary} size={16} />
+                          </Pressable>
+                        ))}
+                      </View>
+                    ) : null}
                     <Label variant="caption" color={colors.textSecondary}>
-                      {t('causesPage.lowers')}
+                      {t('causesPage.shareNote')}
                     </Label>
-                    {lowers.length === 0 ? <Label variant="body">{t('causesPage.noLevers')}</Label> : null}
-                    {lowers.map(({ lever, change }) => (
-                      <Pressable
-                        key={lever.factor}
-                        accessibilityRole="button"
-                        onPress={() => router.push({ pathname: '/lever/[id]', params: { id: lever.factor } } as Href)}
-                        style={styles.leverRow}
-                      >
-                        <View style={[styles.mark, { backgroundColor: factorColor(country, lever.factor) }]} />
-                        <View style={{ flex: 1 }}>
-                          <Label variant="body">{t(`factors.${lever.factor}.lever` as StringKey)}</Label>
-                          <Label variant="caption" color={colors.textSecondary}>
-                            {t('lever.causeChange', { before: pct(change!.before), after: pct(change!.after) })}
-                          </Label>
-                        </View>
-                        <Icon name="chevron" color={colors.textTertiary} size={16} />
-                      </Pressable>
-                    ))}
                     <Pressable accessibilityRole="button" onPress={() => openSources(`cause:${c.cause}`)}>
                       <Label variant="caption" color={colors.textSecondary} style={{ textDecorationLine: 'underline' }}>
                         {t('causesPage.whereFrom')}
@@ -173,12 +199,85 @@ export default function Causes() {
   );
 }
 
+/** "Current smoker, compared with never smoked", or "Per 200 g a day more" for fruit and vegetables. */
+function driverExposure(factor: ModelFactor, risk: DriverRisk): string {
+  const reference = REFERENCE[factor];
+  if (reference === null) return risk.row ? exposureText(risk.row) : t('factors.fruitVeg.per200g');
+  return t('sources.exposure', { level: levelText(factor, risk.level), reference: lowerFirst(levelText(factor, reference)) });
+}
+
+/**
+ * The habits that change one cause's risk, strongest first. The bar shows
+ * how far apart the habit's levels are in the model; the text gives the
+ * largest difference the paper reports and where your answer sits.
+ */
+function Drivers({ drivers, cause, country }: { drivers: Driver[]; cause: string; country: string }) {
+  const top = Math.max(...drivers.map((d) => d.spread), 0.0001);
+  const anySpecific = drivers.some((d) => d.specific);
+  const rr = (v: number) => num(v, rrDigits(v));
+  return (
+    <View style={{ gap: space(1.5) }}>
+      <View style={{ gap: space(0.5) }}>
+        <Label variant="headline">{t('causesPage.drivers')}</Label>
+        <Label variant="caption" color={colors.textSecondary}>
+          {anySpecific ? t('causesPage.driversHelp') : t('causesPage.noSpecific')}
+        </Label>
+      </View>
+      {drivers.map((d) => {
+        const color = factorColor(country, d.factor);
+        const s = d.strongest;
+        return (
+          <Pressable
+            key={d.factor}
+            accessibilityRole="button"
+            accessibilityHint={t('causesPage.whereFrom')}
+            onPress={() => openSources(`cause:${cause}`)}
+            style={styles.driver}
+          >
+            <View style={styles.head}>
+              <Label variant="body" style={{ flex: 1 }}>
+                {t(`factors.${d.factor}.name` as StringKey)}
+              </Label>
+              <Eyebrow label={d.specific ? t('causesPage.specific') : t('causesPage.allCause')} color={d.specific ? color : colors.textTertiary} marker={false} />
+            </View>
+            <View style={styles.spreadTrack}>
+              <View style={[styles.spreadFill, { width: `${Math.max(4, (d.spread / top) * 100)}%`, backgroundColor: d.specific ? color : withAlpha(color, 0.55) }]} />
+            </View>
+            <Label variant="caption" color={colors.textSecondary}>
+              {`${t('causesPage.biggest')} ${driverExposure(d.factor, s)}`}
+            </Label>
+            <Label variant="body" color={color}>
+              {s.low !== null && s.high !== null && s.low !== s.high ? t('causesPage.times', { rr: rr(s.rr), low: rr(s.low), high: rr(s.high) }) : t('causesPage.timesOnly', { rr: rr(s.rr) })}
+            </Label>
+            {d.atReference ? (
+              <Label variant="caption" color={colors.text}>
+                {t('causesPage.youReference')}
+              </Label>
+            ) : d.mine ? (
+              <Label variant="caption" color={colors.text}>
+                {`${t('causesPage.you', { exposure: driverExposure(d.factor, d.mine) })} ${
+                  d.mine.low !== null && d.mine.high !== null && d.mine.low !== d.mine.high
+                    ? t('causesPage.times', { rr: rr(d.mine.rr), low: rr(d.mine.low), high: rr(d.mine.high) })
+                    : t('causesPage.timesOnly', { rr: rr(d.mine.rr) })
+                }.`}
+              </Label>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  stack: { flexDirection: 'row', height: 18, borderRadius: radius.pill, overflow: 'hidden', gap: 2 },
+  stack: { flexDirection: 'row', height: 14, overflow: 'hidden', gap: 2 },
+  driver: { gap: space(0.75), paddingTop: space(1.5), borderTopWidth: 1, borderTopColor: withAlpha(colors.hairline, 0.8) },
+  spreadTrack: { height: 4, backgroundColor: colors.surface2 },
+  spreadFill: { height: 4 },
   keys: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   key: { flexDirection: 'row', alignItems: 'center', gap: space(0.75) },
-  swatch: { width: 10, height: 10, borderRadius: 3 },
+  swatch: { width: 10, height: 10 },
   leverRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingVertical: space(0.5) },
-  mark: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
+  mark: { width: 3, alignSelf: 'stretch' },
 });

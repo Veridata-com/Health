@@ -172,8 +172,8 @@ export function CompareBar({ you, average, max, color }: { you: { p10: number; p
 
 const styles = StyleSheet.create({
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
-  track: { height: 12, borderRadius: 6, backgroundColor: colors.surface2 },
-  band: { position: 'absolute', top: 0, bottom: 0, borderRadius: 6 },
-  fill: { position: 'absolute', top: 3, bottom: 3, left: 0, borderRadius: 3 },
+  track: { height: 12, borderRadius: 1, backgroundColor: colors.surface2 },
+  band: { position: 'absolute', top: 0, bottom: 0, borderRadius: 1 },
+  fill: { position: 'absolute', top: 3, bottom: 3, left: 0 },
   tick: { position: 'absolute', top: -3, bottom: -3, width: 2, marginLeft: -1, backgroundColor: colors.text },
 });

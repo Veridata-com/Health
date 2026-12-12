@@ -3,27 +3,24 @@
  * wind-down reminder comes 60 minutes before the bedtime set here.
  */
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Linking, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icons';
-import { RoundButton } from '@/components/quizInputs';
-import { Button, Card, Label, Reveal, Screen, TextLink } from '@/components/ui';
+import { Ruler } from '@/components/pickers';
+import { Button, Card, Label, Reveal, Screen, TextLink, Toggle } from '@/components/ui';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { applyReminders, remindersSupported } from '@/reminders';
 import { DEFAULT_REMINDERS, fireTime, loadReminders, REMINDER_IDS, saveReminders, WIND_DOWN_MINUTES } from '@/reminders/settings';
 import type { ReminderId, ReminderSettings } from '@/reminders/settings';
-import { chapterColors, colors, space, withAlpha } from '@/theme';
+import { chapterColors, chapterGradient, colors, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { timeText } from '@/tracking/format';
 
 const CHAPTER: Record<ReminderId, ChapterId> = { checkIn: 'you', windDown: 'sleep', move: 'movement' };
 const STEP = 15;
-
-function shift(hour: number, minute: number, by: number) {
-  const total = (hour * 60 + minute + by + 1440) % 1440;
-  return { hour: Math.floor(total / 60), minute: total % 60 };
-}
+/** Wait this long after the last change before rescheduling, so dragging the ruler does not reschedule on every step. */
+const SAVE_DELAY_MS = 400;
 
 export default function Reminders() {
   const [settings, setSettings] = useState<ReminderSettings>(DEFAULT_REMINDERS);
@@ -33,12 +30,32 @@ export default function Reminders() {
     loadReminders().then(setSettings);
   }, []);
 
-  const update = async (id: ReminderId, patch: Partial<ReminderSettings[ReminderId]>) => {
-    const next = { ...settings, [id]: { ...settings[id], ...patch } };
-    setSettings(next);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<ReminderSettings | null>(null);
+  const flush = async () => {
+    const next = pending.current;
+    pending.current = null;
+    if (!next) return;
     await saveReminders(next);
     const result = await applyReminders(next);
     setDenied(result === 'denied');
+  };
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      flush();
+    },
+    [],
+  );
+
+  const update = (id: ReminderId, patch: Partial<ReminderSettings[ReminderId]>) => {
+    setSettings((current) => {
+      const next = { ...current, [id]: { ...current[id], ...patch } };
+      pending.current = next;
+      return next;
+    });
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(flush, SAVE_DELAY_MS);
   };
 
   return (
@@ -79,27 +96,28 @@ export default function Reminders() {
                     {t(`reminders.${id}.help` as StringKey)}
                   </Label>
                 </View>
-                <Switch
-                  accessibilityLabel={name}
-                  value={s.on}
-                  disabled={!remindersSupported}
-                  onValueChange={(on) => update(id, { on })}
-                  trackColor={{ true: color, false: colors.surface2 }}
-                  thumbColor={colors.text}
-                />
+                <Toggle label={name} value={s.on} disabled={!remindersSupported} onChange={(on) => update(id, { on })} color={color} />
               </View>
               <View style={styles.time}>
-                <RoundButton sign="−" color={color} label="−" onPress={() => update(id, shift(s.hour, s.minute, -STEP))} />
-                <Pressable accessibilityRole="text" style={{ flex: 1, alignItems: 'center' }}>
-                  <Label variant="caption" color={colors.textSecondary}>
-                    {id === 'windDown' ? t('reminders.bedtime') : t('reminders.time')}
-                  </Label>
-                  <Label variant="display" color={s.on ? colors.text : colors.textSecondary}>
-                    {timeText(s.hour, s.minute)}
-                  </Label>
-                </Pressable>
-                <RoundButton sign="+" color={color} label="+" onPress={() => update(id, shift(s.hour, s.minute, STEP))} />
+                <Label variant="caption" color={colors.textSecondary}>
+                  {id === 'windDown' ? t('reminders.bedtime') : t('reminders.time')}
+                </Label>
+                <Label variant="display" color={s.on ? colors.text : colors.textSecondary}>
+                  {timeText(s.hour, s.minute)}
+                </Label>
               </View>
+              <Ruler
+                value={s.hour * 60 + s.minute}
+                min={0}
+                max={1440 - STEP}
+                step={STEP}
+                major={8}
+                label={id === 'windDown' ? t('reminders.bedtime') : t('reminders.time')}
+                valueText={timeText(s.hour, s.minute)}
+                format={(m) => timeText(Math.floor(m / 60), m % 60)}
+                gradient={chapterGradient(CHAPTER[id])}
+                onChange={(m) => update(id, { hour: Math.floor(m / 60), minute: m % 60 })}
+              />
               {id === 'windDown' ? (
                 <Label variant="caption" color={color}>
                   {t('reminders.windDown.at', { time: timeText(fires.hour, fires.minute), minutes: WIND_DOWN_MINUTES })}
@@ -115,5 +133,5 @@ export default function Reminders() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
-  time: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  time: { alignItems: 'center' },
 });

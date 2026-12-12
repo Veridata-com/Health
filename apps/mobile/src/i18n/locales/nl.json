@@ -311,7 +311,7 @@
     "kidneyDisease": "Nierziekte",
     "transport": "Verkeersongevallen",
     "otherExternal": "Letsel en andere externe oorzaken",
-    "other": "Andere oorzaken"
+    "other": "Alle andere oorzaken samen"
   },
   "computing": {
     "title": "Je cijfers worden berekend",
@@ -407,7 +407,10 @@
     "tracking4": "Gewicht telt mee vanaf je eerste weging in de laatste 30 dagen.",
     "tracking5": "Beweegminuten tellen als matige inspanning, 4 MET per minuut, zoals IPAQ ze telt.",
     "tracking6": "Gewonnen jaren vergelijken check-ins met de vragenlijst op dezelfde {runs} runs.",
-    "tracking7": "Dagdoelen komen uit het doel dat de studies per gewoonte steunen."
+    "tracking7": "Dagdoelen komen uit het doel dat de studies per gewoonte steunen.",
+    "tracking8": "In één studie was de mediaan 66 dagen tot een nieuwe gewoonte automatisch ging.",
+    "tracking9": "De spreiding liep van 18 tot 254 dagen.",
+    "tracking10": "Eén dag missen veranderde niets aan hoe de gewoonte ontstond. Lally en anderen, 2010."
   },
   "charts": {
     "survivalLabel": "Kans om in leven te zijn per leeftijd. Tik op een leeftijd om af te lezen.",
@@ -526,7 +529,15 @@
     "share": "Afbeelding delen",
     "download": "Afbeelding downloaden",
     "noLever": "Maak de quiz af om een kaart te krijgen.",
-    "open": "Deel mijn belangrijkste verandering"
+    "open": "Deel mijn belangrijkste verandering",
+    "style": "Stijl",
+    "size": "Formaat",
+    "theme": {
+      "ink": "Inkt",
+      "paper": "Papier",
+      "vivid": "Kleur"
+    },
+    "years": "jaar, bandbreedte {low} tot {high}"
   },
   "tabs": {
     "home": "Vandaag",
@@ -578,16 +589,10 @@
     "gained": "Jaren gewonnen sinds je begon",
     "gainedRange": "Bandbreedte {low} tot {high}",
     "noGainYet": "Na 7 dagen bewegen je check-ins dit getal.",
-    "checked": "{done} van {total} gedaan vandaag",
-    "streak": "{count} dagen op rij",
-    "streakNone": "Begin vandaag een reeks",
-    "todayTitle": "Check-ins van vandaag",
     "counts": "Telt mee in je schatting",
-    "needs": "{days} van {min} dagen ingevuld voordat het meetelt",
+    "needs": "{days} van {min} dagen ingevuld",
     "smokeNeeds": "{days} van {min} rookvrije dagen op rij",
     "weightNeeds": "Telt mee vanaf je eerste weging",
-    "log": "Vul {value} in",
-    "undo": "Haal deze check-in weg",
     "estimateTitle": "Je schatting nu",
     "vsQuiz": "{value} jaar sinds de vragenlijst",
     "topTitle": "Je grootste verandering",
@@ -596,7 +601,62 @@
     "remindersOn": "Volgende om {time}",
     "backupTitle": "Back-up",
     "backupNever": "Nog geen back-up",
-    "backupLast": "Laatste op {date}"
+    "backupLast": "Laatste op {date}",
+    "daysLogged": "Dagen ingevuld, laatste {total}",
+    "inARow": "Volle dagen op rij",
+    "checkinEyebrow": "Dagelijkse check-in",
+    "checkinStart": "{count} korte vragen over vandaag",
+    "checkinPart": "{done} van {total} ingevuld vandaag",
+    "checkinDone": "Vandaag is ingevuld",
+    "checkinWhy": "Na 7 dagen vervangen je check-ins je antwoorden uit de vragenlijst.",
+    "checkinGo": "Start check-in",
+    "checkinContinue": "Ga verder met de check-in",
+    "checkinEdit": "Wijzig de antwoorden van vandaag",
+    "notLogged": "Niet ingevuld",
+    "optional": "Optioneel"
+  },
+  "checkin": {
+    "today": "Vandaag",
+    "close": "Sluiten",
+    "previous": "Vorige vraag",
+    "next": "Volgende",
+    "save": "Opslaan",
+    "skip": "Overslaan",
+    "none": "Geen",
+    "remove": "Haal dit antwoord weg",
+    "onTarget": "Op doel",
+    "q": {
+      "sleep": "Hoe lang heb je afgelopen nacht geslapen?",
+      "activity": "Hoeveel minuten heb je vandaag bewogen?",
+      "fruitVeg": "Hoeveel porties groente en fruit vandaag?",
+      "alcohol": "Hoeveel glazen alcohol heb je vandaag gedronken?",
+      "smokeFree": "Ben je vandaag rookvrij gebleven?",
+      "weight": "Wat weeg je vandaag?"
+    },
+    "qPast": {
+      "sleep": "Hoe lang heb je de nacht ervoor geslapen?",
+      "activity": "Hoeveel minuten heb je die dag bewogen?",
+      "fruitVeg": "Hoeveel porties groente en fruit die dag?",
+      "alcohol": "Hoeveel glazen alcohol heb je die dag gedronken?",
+      "smokeFree": "Ben je die dag rookvrij gebleven?",
+      "weight": "Wat woog je die dag?"
+    },
+    "help": {
+      "sleep": "Sleep de liniaal opzij. Hij gaat per half uur.",
+      "activity": "Alles waarbij je harder ademt dan normaal. Tel zware inspanning dubbel.",
+      "fruitVeg": "Een portie is ongeveer een handvol. Tik op een vakje om te tellen.",
+      "alcohol": "Eén glas bevat 10 gram alcohol. Tik op een vakje om te tellen.",
+      "smokeFree": "Antwoord voor de hele dag.",
+      "weight": "Optioneel. Sla het over als je je niet hebt gewogen."
+    },
+    "savedTitle": "Check-in opgeslagen",
+    "savedToday": "Vandaag is opgeslagen op deze telefoon.",
+    "savedDay": "{date} is opgeslagen op deze telefoon.",
+    "skipped": "Overgeslagen",
+    "consistency": "van de laatste {total} dagen ingevuld",
+    "missOk": "Een dag missen maakt een gewoonte in opbouw niet ongedaan.",
+    "why": "Waarom één gemiste dag niet uitmaakt",
+    "done": "Klaar"
   },
   "improve": {
     "title": "Wat je kunt verbeteren",
@@ -634,11 +694,6 @@
     "legendLogged": "Ingevuld",
     "legendNone": "Niet ingevuld",
     "tapDay": "Tik op een dag om die in te vullen of te wijzigen."
-  },
-  "day": {
-    "today": "Vandaag",
-    "past": "Vul een eerdere dag in",
-    "invalid": "Dagen in de toekomst kun je niet invullen."
   },
   "reminders": {
     "title": "Herinneringen",
@@ -698,7 +753,19 @@
     "sub": "Levenslange kans voor mensen met jouw antwoorden.",
     "mixTitle": "Hoe sterfgevallen verdeeld zijn",
     "lowers": "Veranderingen die het verlagen",
-    "noLevers": "Geen van je veranderingen beweegt deze oorzaak veel.",
-    "whereFrom": "Waar dit getal vandaan komt"
+    "whereFrom": "Waar dit getal vandaan komt",
+    "drivers": "Wat dit risico verandert",
+    "driversHelp": "Gewoontes op volgorde van hoe ver hun niveaus uiteenliggen in de studies.",
+    "noSpecific": "Geen studie in de tabel mat deze oorzaak apart. Deze risico’s voor alle oorzaken gelden ervoor.",
+    "specific": "Voor deze oorzaak",
+    "allCause": "Voor alle oorzaken",
+    "biggest": "Grootste verschil:",
+    "times": "{rr} keer het risico, bandbreedte {low} tot {high}",
+    "timesOnly": "{rr} keer het risico",
+    "youReference": "Jouw antwoord is het vergelijkingsniveau.",
+    "you": "Jouw antwoord: {exposure}.",
+    "shareNote": "Een aandeel kan stijgen als een gewoonte beter wordt. Langer leven laat meer jaren over voor andere oorzaken.",
+    "otherNote1": "Alle oorzaken die hierboven niet staan, bij elkaar opgeteld.",
+    "otherNote2": "Bijvoorbeeld infecties, de ziekte van Parkinson, andere long- en darmziekten en ouderdomszwakte."
   }
 }
