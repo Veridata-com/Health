@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { tableLifeExpectancy } from '../src';
 
 const DATA = join(__dirname, '../../baseline/data');
-const files = readdirSync(DATA).flatMap((dir) =>
+const LIFE_TABLE_DIRS = ['eurostat', 'ons', 'cdc'];
+const files = LIFE_TABLE_DIRS.flatMap((dir) =>
   readdirSync(join(DATA, dir))
     .filter((f) => f.endsWith('.json'))
     .map((f) => join(DATA, dir, f)),
