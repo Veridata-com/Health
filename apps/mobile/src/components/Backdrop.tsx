@@ -46,7 +46,7 @@ export function Backdrop({ chapter }: { chapter: ChapterId }) {
   });
 
   return (
-    <Canvas style={{ ...StyleSheet.absoluteFillObject, backgroundColor: colors.base }} pointerEvents="none">
+    <Canvas style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.base }} pointerEvents="none">
       <Rect x={0} y={0} width={width} height={height}>
         <RadialGradient c={vec(width * 0.5, -height * 0.08)} r={height * 0.62} colors={topColors} positions={[0, 0.55, 1]} />
       </Rect>
