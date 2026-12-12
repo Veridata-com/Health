@@ -1,26 +1,44 @@
+/**
+ * The quiz. A roadmap at the top fills chapter by chapter, each question
+ * slides in with an input shaped to it, and the background light follows
+ * the chapter color. Between chapters a checkpoint shows the road so far.
+ */
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import type { Href } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, FadeInLeft, FadeInRight, FadeOut, FadeOutDown, FadeOutLeft, FadeOutRight, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Backdrop } from '@/components/Backdrop';
 import { EstimateBar } from '@/components/EstimateBar';
-import { ChoiceList, NotSure, NumberStepper } from '@/components/inputs';
-import { ProgressRing } from '@/components/ProgressRing';
+import { ChoiceList, NotSure } from '@/components/inputs';
+import { BigSlider, Counter, DayStrip, HourDial } from '@/components/quizInputs';
+import { Roadmap, RoadmapFull, travelled } from '@/components/Roadmap';
 import { Button, Label } from '@/components/ui';
-import { t } from '@/i18n';
+import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
-import { positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
+import { OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
+import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
+import { chapterColors, chapterGradient, colors, mixIntoBase, radius, space, springs } from '@/theme';
+import type { ChapterId } from '@/theme';
 import { cmToInches, feetInches, inchesToCm, kgToPounds, poundsToKg } from '@/units';
+import type { Units } from '@/units';
 import { useUnits } from '@/units/UnitsProvider';
-import { chapterColors, colors, mixIntoBase, motion, space } from '@/theme';
+
+type Direction = 'forward' | 'back';
 
 export default function QuizScreen() {
   const { answers, loaded, setAnswer } = useQuiz();
   const { units } = useUnits();
+  const reduce = useReducedMotion();
   const visible = useMemo(() => visibleQuestions(answers), [answers]);
   const [index, setIndex] = useState<number | null>(null);
+  const [direction, setDirection] = useState<Direction>('forward');
+  const [checkpoint, setCheckpoint] = useState<{ chapter: number } | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
 
   // Start at the first unanswered question once saved answers are loaded.
   useEffect(() => {
@@ -37,119 +55,360 @@ export default function QuizScreen() {
 
   const estimate = useMemo(() => liveEstimate(answers), [answers]);
   const chapters = quizChapters();
-  const progress = chapters.map((c) => {
+  const counts = chapters.map((c) => {
     const qs = visible.filter((x) => x.chapter === c);
-    return qs.filter((x) => answers[x.id] !== undefined).length / qs.length;
+    return { answered: qs.filter((x) => answers[x.id] !== undefined).length, total: qs.length };
   });
-
-  const reduce = useReducedMotion();
-  const color = q ? chapterColors[q.chapter] : colors.text;
-  const glow = useSharedValue(mixIntoBase(color));
-  useEffect(() => {
-    glow.value = withTiming(mixIntoBase(color), { duration: reduce ? 0 : motion.sceneMs });
-  }, [color, reduce, glow]);
-  const glowStyle = useAnimatedStyle(() => ({ backgroundColor: glow.value }));
+  const progress = counts.map((c) => (c.total ? c.answered / c.total : 1));
 
   if (!loaded || index === null || !q) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
 
   const position = Math.min(index, visible.length - 1);
   const isLast = position === visible.length - 1;
+  const gradient = chapterGradient(q.chapter);
+  const color = chapterColors[q.chapter];
+  const inChapter = visible.filter((x) => x.chapter === q.chapter);
+  const chapterPos = inChapter.findIndex((x) => x.id === q.id) + 1;
+
   const advance = () => {
-    if (isLast) router.replace(positiveMoodScreen(answers) ? '/support' : '/computing');
-    else setIndex(position + 1);
+    if (isLast) {
+      router.replace(positiveMoodScreen(answers) ? '/support' : '/computing');
+      return;
+    }
+    const next = visible[position + 1] as Question;
+    setDirection('forward');
+    if (next.chapter !== q.chapter) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setCheckpoint({ chapter: chapters.indexOf(next.chapter) });
+    }
+    setIndex(position + 1);
   };
   const commit = () => {
     if (q.kind === 'number' && draft !== null) setAnswer(q.id, draft);
     advance();
   };
+  const back = () => {
+    setDirection('back');
+    setIndex(position - 1);
+  };
   const answered = answers[q.id] !== undefined && answers[q.id] !== 'unsure';
   const canContinue = q.kind === 'number' ? draft !== null : answered;
+  const outside = OUTSIDE_ESTIMATE[q.id];
+
+  const entering = reduce ? FadeIn.duration(120) : (direction === 'forward' ? FadeInRight : FadeInLeft).springify().damping(springs.move.damping).stiffness(springs.move.stiffness);
+  const exiting = reduce ? FadeOut.duration(120) : (direction === 'forward' ? FadeOutLeft : FadeOutRight).duration(180);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.base }}>
-      <Animated.View style={[StyleSheet.absoluteFill, styles.glow, glowStyle]} />
+      <Backdrop chapter={q.chapter} />
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.header}>
-          <ProgressRing chapters={chapters} progress={progress} label={t('quiz.progress', { step: position + 1, total: visible.length })} />
-          <View style={{ flex: 1 }}>
-            <EstimateBar estimate={estimate?.lifeExpectancy ?? null} color={color} />
-          </View>
+          <Roadmap chapters={chapters} progress={progress} onPress={() => setMapOpen(true)} />
+          <EstimateBar estimate={estimate?.lifeExpectancy ?? null} color={color} />
         </View>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.body}>
-          <Label variant="caption" color={color}>
-            {`${t(`quiz.chapters.${q.chapter}` as StringKey)} · ${t('quiz.progress', { step: position + 1, total: visible.length })}`}
-          </Label>
-          <Label variant="title">{t(q.title)}</Label>
-          {q.help ? (
-            <Label variant="body" color={colors.textSecondary}>
-              {t(q.help)}
-            </Label>
-          ) : null}
-          {q.kind === 'number' && draft !== null ? (
-            units === 'imperial' && q.id === 'height' ? (
-              <NumberStepper
-                value={cmToInches(draft)}
-                min={cmToInches(q.min)}
-                max={cmToInches(q.max)}
-                step={1}
-                unit={t('quiz.units.in')}
-                display={t('quiz.units.feetInches', feetInches(cmToInches(draft)))}
-                color={color}
-                onChange={(v) => setDraft(inchesToCm(v))}
-                label={t(q.title)}
-              />
-            ) : units === 'imperial' && q.id === 'weight' ? (
-              <NumberStepper
-                value={kgToPounds(draft)}
-                min={kgToPounds(q.min)}
-                max={kgToPounds(q.max)}
-                step={1}
-                unit={t('quiz.units.lb')}
-                color={color}
-                onChange={(v) => setDraft(poundsToKg(v))}
-                label={t(q.title)}
-              />
-            ) : (
-              <NumberStepper value={draft} min={q.min} max={q.max} step={q.step} unit={t(q.unit)} color={color} onChange={setDraft} label={t(q.title)} />
-            )
-          ) : null}
-          {q.kind === 'choice' ? (
-            <ChoiceList
-              options={q.options.map((o) => ({ value: o.value, label: t(o.label) }))}
-              selected={typeof answers[q.id] === 'string' ? (answers[q.id] as string) : undefined}
-              color={color}
-              onSelect={(v) => setAnswer(q.id, v)}
-            />
-          ) : null}
-          {q.allowUnsure ? (
-            <NotSure
-              active={answers[q.id] === 'unsure'}
-              onPress={() => {
-                setAnswer(q.id, 'unsure');
-                advance();
-              }}
-            />
-          ) : null}
-        </ScrollView>
+        <View style={{ flex: 1 }}>
+          <Animated.View key={q.id} entering={entering} exiting={exiting} style={StyleSheet.absoluteFill}>
+            <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+              <View style={[styles.chip, { backgroundColor: mixIntoBase(color, 0.18), borderColor: mixIntoBase(color, 0.45) }]}>
+                <View style={[styles.chipDot, { backgroundColor: color }]} />
+                <Label variant="caption" color={color}>
+                  {`${t(`quiz.chapters.${q.chapter}` as StringKey)} · ${chapterPos}/${inChapter.length}`}
+                </Label>
+              </View>
+              <Label variant="title">{t(q.title)}</Label>
+              {q.help ? (
+                <Label variant="body" color={colors.textSecondary}>
+                  {t(q.help)}
+                </Label>
+              ) : null}
+              <View style={styles.input}>
+                {q.kind === 'number' && draft !== null ? (
+                  <NumberInput q={q} value={draft} units={units} gradient={gradient} onChange={setDraft} />
+                ) : null}
+                {q.kind === 'choice' ? (
+                  <ChoiceList
+                    options={q.options.map((o) => ({
+                      value: o.value,
+                      label: t(o.label),
+                      meter: q.input === 'scale' ? Number(o.value) : undefined,
+                    }))}
+                    selected={typeof answers[q.id] === 'string' ? (answers[q.id] as string) : undefined}
+                    color={color}
+                    gradient={gradient}
+                    columns={q.input === 'grid' ? 2 : 1}
+                    onSelect={(v) => setAnswer(q.id, v)}
+                  />
+                ) : null}
+              </View>
+              {outside ? (
+                <Pressable
+                  accessibilityRole="link"
+                  accessibilityLabel={`${t(outside.note)} ${t('quiz.outside.why')}`}
+                  onPress={() => router.push({ pathname: '/sources', params: { focus: outside.focus } } as Href)}
+                  style={styles.outside}
+                >
+                  <Label variant="caption" color={colors.textSecondary}>
+                    {t(outside.note)}
+                  </Label>
+                  <Label variant="caption" color={color} style={{ textDecorationLine: 'underline' }}>
+                    {t('quiz.outside.why')}
+                  </Label>
+                </Pressable>
+              ) : null}
+              {q.allowUnsure ? (
+                <NotSure
+                  active={answers[q.id] === 'unsure'}
+                  onPress={() => {
+                    setAnswer(q.id, 'unsure');
+                    advance();
+                  }}
+                />
+              ) : null}
+            </ScrollView>
+          </Animated.View>
+        </View>
         <View style={styles.footer}>
           {position > 0 ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.back')} onPress={() => setIndex(position - 1)} style={styles.back}>
-              <Label color={colors.textSecondary}>{t('quiz.back')}</Label>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.back')} onPress={back} style={styles.back}>
+              <View style={styles.chevron} />
             </Pressable>
           ) : null}
           <View style={{ flex: 1 }}>
-            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} color={color} disabled={!canContinue} onPress={commit} />
+            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} gradient={gradient} disabled={!canContinue} onPress={commit} />
           </View>
         </View>
       </SafeAreaView>
+      {checkpoint ? (
+        <Checkpoint
+          chapters={chapters}
+          progress={progress}
+          counts={counts}
+          chapter={checkpoint.chapter}
+          onDone={() => setCheckpoint(null)}
+        />
+      ) : null}
+      {mapOpen ? <MapSheet chapters={chapters} progress={progress} counts={counts} onClose={() => setMapOpen(false)} /> : null}
     </View>
   );
 }
 
+/** Picks the number input that fits the question. */
+function NumberInput({
+  q,
+  value,
+  units,
+  gradient,
+  onChange,
+}: {
+  q: NumberQuestion;
+  value: number;
+  units: Units;
+  gradient: readonly [string, string];
+  onChange: (v: number) => void;
+}) {
+  const label = t(q.title);
+  const unit = t(q.unit);
+  const decimals = q.step < 1 ? 1 : 0;
+  if (q.input === 'days') {
+    return (
+      <DayStrip
+        value={value}
+        days={t('quiz.days.letters').split(' ')}
+        noneLabel={t('quiz.days.none')}
+        display={num(value)}
+        unit={unit}
+        gradient={gradient}
+        label={label}
+        onChange={onChange}
+      />
+    );
+  }
+  if (q.input === 'dial') {
+    return <HourDial value={value} min={q.min} max={q.max} step={q.step} display={num(value, value % 1 ? 1 : 0)} unit={unit} gradient={gradient} label={label} onChange={onChange} />;
+  }
+  if (q.input === 'counter') {
+    return <Counter value={value} min={q.min} max={q.max} step={q.step} display={num(value)} unit={unit} gradient={gradient} label={label} onChange={onChange} />;
+  }
+  if (units === 'imperial' && q.id === 'height') {
+    const inches = cmToInches(value);
+    return (
+      <BigSlider
+        value={inches}
+        min={cmToInches(q.min)}
+        max={cmToInches(q.max)}
+        step={1}
+        display={t('quiz.units.feetInches', feetInches(inches))}
+        unit={t('quiz.units.in')}
+        gradient={gradient}
+        label={label}
+        ends={[t('quiz.units.feetInches', feetInches(cmToInches(q.min))), t('quiz.units.feetInches', feetInches(cmToInches(q.max)))]}
+        onChange={(v) => onChange(inchesToCm(v))}
+      />
+    );
+  }
+  if (units === 'imperial' && q.id === 'weight') {
+    const lb = kgToPounds(value);
+    return (
+      <BigSlider
+        value={lb}
+        min={kgToPounds(q.min)}
+        max={kgToPounds(q.max)}
+        step={1}
+        display={num(lb)}
+        unit={t('quiz.units.lb')}
+        gradient={gradient}
+        label={label}
+        ends={[num(kgToPounds(q.min)), num(kgToPounds(q.max))]}
+        onChange={(v) => onChange(poundsToKg(v))}
+      />
+    );
+  }
+  return (
+    <BigSlider
+      value={value}
+      min={q.min}
+      max={q.max}
+      step={q.step}
+      display={num(value, decimals)}
+      unit={unit}
+      gradient={gradient}
+      label={label}
+      ends={[num(q.min), num(q.max)]}
+      onChange={onChange}
+    />
+  );
+}
+
+/**
+ * Between chapters: the road so far, with the finished chapter filling in,
+ * and the next chapter's name. It moves on by itself; a tap skips it.
+ */
+function Checkpoint({
+  chapters,
+  progress,
+  counts,
+  chapter,
+  onDone,
+}: {
+  chapters: ChapterId[];
+  progress: number[];
+  counts: { answered: number; total: number }[];
+  chapter: number;
+  onDone: () => void;
+}) {
+  const reduce = useReducedMotion();
+  const { width } = useWindowDimensions();
+  const next = chapters[chapter] as ChapterId;
+  const done = useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    onDone();
+  };
+  useEffect(() => {
+    const id = setTimeout(finish, reduce ? 1400 : 2600);
+    return () => clearTimeout(id);
+  });
+  // The finished chapters are complete on the map even if the last answer is still saving.
+  const shown = progress.map((p, i) => (i < chapter ? 1 : p));
+  const total = counts[chapter]?.total ?? 0;
+  return (
+    <Animated.View entering={FadeIn.duration(reduce ? 0 : 220)} exiting={FadeOut.duration(reduce ? 0 : 260)} style={StyleSheet.absoluteFill}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.next')} onPress={finish} style={{ flex: 1 }}>
+        <Backdrop chapter={next} />
+        <SafeAreaView style={styles.checkpoint}>
+          <Animated.View entering={reduce ? undefined : FadeInDown.delay(120).springify().damping(springs.move.damping)} style={{ gap: space(1) }}>
+            <Label variant="caption" color={colors.textSecondary}>
+              {t('quiz.roadmap.next')}
+            </Label>
+            <Label variant="display" color={chapterColors[next]}>
+              {t(`quiz.chapters.${next}` as StringKey)}
+            </Label>
+            <Label variant="body" color={colors.textSecondary}>
+              {`${t('quiz.roadmap.chapterOf', { n: chapter + 1, total: chapters.length })} · ${total === 1 ? t('quiz.roadmap.question') : t('quiz.roadmap.questions', { count: total })}`}
+            </Label>
+          </Animated.View>
+          <RoadmapFull chapters={chapters} progress={shown} counts={counts} width={Math.min(width, 480) - space(6)} from={travelled(shown) - 1} delayMs={reduce ? 0 : 250} />
+        </SafeAreaView>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+/** The full map, opened from the roadmap at the top. */
+function MapSheet({
+  chapters,
+  progress,
+  counts,
+  onClose,
+}: {
+  chapters: ChapterId[];
+  progress: number[];
+  counts: { answered: number; total: number }[];
+  onClose: () => void;
+}) {
+  const reduce = useReducedMotion();
+  const { width } = useWindowDimensions();
+  return (
+    <Animated.View
+      entering={reduce ? FadeIn.duration(120) : FadeInDown.springify().damping(springs.move.damping)}
+      exiting={reduce ? FadeOut.duration(120) : FadeOutDown.duration(200)}
+      style={[StyleSheet.absoluteFill, styles.sheet]}
+    >
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.sheetBody}>
+          <Label variant="title">{t('quiz.roadmap.title')}</Label>
+          <RoadmapFull chapters={chapters} progress={progress} counts={counts} width={Math.min(width, 480) - space(6)} />
+        </ScrollView>
+        <View style={styles.footer}>
+          <View style={{ flex: 1 }}>
+            <Button label={t('quiz.roadmap.close')} onPress={onClose} />
+          </View>
+        </View>
+      </SafeAreaView>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  glow: { height: '45%', opacity: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingTop: space(1) },
-  body: { paddingHorizontal: space(3), paddingTop: space(4), paddingBottom: space(3), gap: space(2) },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingBottom: space(2) },
-  back: { paddingVertical: space(2), paddingHorizontal: space(1) },
+  header: { gap: space(1), paddingHorizontal: space(3), paddingTop: space(1) },
+  body: { paddingHorizontal: space(3), paddingTop: space(3), paddingBottom: space(3), gap: space(2) },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space(1),
+    paddingHorizontal: space(1.5),
+    paddingVertical: space(0.5),
+    borderRadius: radius.pill,
+    borderWidth: 1,
+  },
+  chipDot: { width: 8, height: 8, borderRadius: 4 },
+  input: { paddingTop: space(2), paddingBottom: space(1) },
+  outside: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1), alignItems: 'center' },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: space(2), paddingHorizontal: space(3), paddingBottom: space(2), paddingTop: space(1) },
+  back: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    backgroundColor: colors.surface1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chevron: {
+    width: 12,
+    height: 12,
+    borderLeftWidth: 2.5,
+    borderBottomWidth: 2.5,
+    borderColor: colors.textSecondary,
+    transform: [{ rotate: '45deg' }],
+    marginLeft: 4,
+  },
+  checkpoint: { flex: 1, paddingHorizontal: space(3), paddingTop: space(8), gap: space(5) },
+  sheet: { backgroundColor: colors.base },
+  sheetBody: { padding: space(3), gap: space(3) },
 });
+
+export type { Answers };

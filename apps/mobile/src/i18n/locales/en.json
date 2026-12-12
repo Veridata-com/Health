@@ -35,10 +35,12 @@
   "quiz": {
     "chapters": {
       "you": "You",
+      "sleep": "Sleep",
+      "mind": "Mind",
       "movement": "Movement",
       "food": "Food",
-      "substances": "Substances",
-      "mind": "Mind"
+      "safety": "Safety",
+      "substances": "Substances"
     },
     "units": {
       "years": "years",
@@ -50,7 +52,10 @@
       "drinks": "drinks a week",
       "in": "inches",
       "lb": "pounds",
-      "feetInches": "{feet} ft {inches} in"
+      "feetInches": "{feet} ft {inches} in",
+      "hoursNight": "hours a night",
+      "kmWeek": "km a week",
+      "milesWeek": "miles a week"
     },
     "notSure": "Not sure",
     "next": "Next",
@@ -138,6 +143,46 @@
       "f1": "Several days",
       "f2": "More than half the days",
       "f3": "Nearly every day"
+    },
+    "roadmap": {
+      "label": "Your roadmap: {done} of {total} chapters done",
+      "hint": "Opens the full map",
+      "done": "Done",
+      "count": "{answered} of {total} answered",
+      "title": "Your roadmap",
+      "close": "Back to the question",
+      "chapterOf": "Chapter {n} of {total}",
+      "questions": "{count} questions",
+      "question": "1 question",
+      "next": "Up next"
+    },
+    "days": {
+      "letters": "M T W T F S S",
+      "none": "No days"
+    },
+    "sleepHours": {
+      "title": "How long do you usually sleep on a weeknight?",
+      "help": "Count the hours you are asleep, not the time in bed."
+    },
+    "vaping": {
+      "title": "Do you use e-cigarettes or vapes?",
+      "never": "I have never vaped",
+      "former": "I used to, but stopped",
+      "sometimes": "Now and then",
+      "daily": "Every day"
+    },
+    "cannabis": {
+      "title": "How often did you use cannabis in the past year?",
+      "none": "Not in the past year",
+      "monthly": "Less than once a week",
+      "weekly": "Weekly, but not daily",
+      "daily": "Every day or nearly"
+    },
+    "outside": {
+      "mind": "Not in your estimate. These answers only decide if we show support lines.",
+      "vaping": "Not in your estimate yet. Long-term studies on vaping and death are lacking.",
+      "cannabis": "Not in your estimate yet. Studies so far cannot separate cannabis from other habits.",
+      "why": "Why?"
     }
   },
   "countries": {
@@ -209,6 +254,11 @@
       "never": "Never drank",
       "former": "Former drinker",
       "occasional": "Under 1.3 g a day"
+    },
+    "sleepDuration": {
+      "name": "Sleep",
+      "lever": "Sleep 7 hours a night",
+      "unit": "hours"
     }
   },
   "causes": {
@@ -303,7 +353,16 @@
     "sexMale": "Men",
     "yourLevel": "Your answer",
     "causeFactors": "Habits that change this cause",
-    "disclaimer": "Estimates from population studies, not medical advice."
+    "disclaimer": "Estimates from population studies, not medical advice.",
+    "outsideTitle": "Asked, but not in your estimate",
+    "outsideBody": "These questions have no studies that meet our bar, or they only guide support.",
+    "sleepMix": "Sleep: no European official survey reports sleep hours. The population mix comes from the US National Health Interview Survey 2004 to 2006.",
+    "outside": {
+      "phq2-instrument": "PHQ-2 asks about low mood. A score of 3 or more shows support lines.",
+      "gad2-instrument": "GAD-2 asks about anxiety. A score of 3 or more shows support lines.",
+      "vape-banks-2023": "A review of 400 publications. Evidence on heart disease and cancer is insufficient or missing.",
+      "cannabis-mortality-2025": "14 cohorts: risk ratio 1.53 (1.09 to 2.14). The results were not adjusted and certainty is low."
+    }
   },
   "charts": {
     "survivalLabel": "Chance of being alive at each age. Tap an age to read it.",

@@ -9,7 +9,7 @@ import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Card, Label, TextLink } from '@/components/ui';
 import { baselines, bundles } from '@/data/registry';
-import { causeText, ehisLinks, exposureText, levelText, MODEL_FACTORS, rowsFor, sexText } from '@/data/sources';
+import { causeText, ehisLinks, exposureText, levelText, MODEL_FACTORS, rowsFor, sexText, SOURCE_ROWS } from '@/data/sources';
 import type { ModelFactor, SourceRow } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -136,6 +136,8 @@ export default function Sources() {
             {ehisLinks(bundle.factors.flatMap((f) => f.prevalence.map((p) => p.sourceId))).map((url) => (
               <TextLink key={url} label={url.split('/view/')[1]?.split('/')[0] ?? url} onPress={open(url)} />
             ))}
+            <Label variant="body">{t('sources.sleepMix')}</Label>
+            <TextLink label="NCHS Health E-Stat" onPress={open('https://www.cdc.gov/nchs/data/hestat/sleep04-06/sleep04-06.htm')} />
           </Section>
         ) : null}
 
@@ -158,6 +160,18 @@ export default function Sources() {
             </Section>
           );
         })}
+        <Section id="outside" title={t('sources.outsideTitle')} onY={onY}>
+          <Label variant="body">{t('sources.outsideBody')}</Label>
+          {OUTSIDE_ROWS.map((r) => (
+            <View key={r.id} style={styles.row}>
+              <Label variant="headline">{r.citation}</Label>
+              <Label variant="body" color={colors.textSecondary}>
+                {t(`sources.outside.${r.id}` as StringKey)}
+              </Label>
+              <TextLink label={t('sources.open')} onPress={open(r.link)} />
+            </View>
+          ))}
+        </Section>
       </ScrollView>
       <View style={styles.footer}>
         <Button label={t('sources.close')} onPress={() => router.back()} />
@@ -165,6 +179,9 @@ export default function Sources() {
     </SafeAreaView>
   );
 }
+
+/** Evidence behind questions that are asked but feed no number. */
+const OUTSIDE_ROWS = SOURCE_ROWS.filter((r) => ['mind', 'vaping', 'cannabis'].includes(r.factor));
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.base },

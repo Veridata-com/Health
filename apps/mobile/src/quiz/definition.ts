@@ -1,10 +1,10 @@
 /**
- * The quiz. A question stays only if it maps to a row the model uses:
+ * The quiz. A question stays only if it maps to a row in the evidence table:
  * the evidence ids below point into packages/evidence/evidence.csv or to a
- * baseline source. The mind questions (PHQ-2 and GAD-2) feed no number: a
- * positive screen leads to the support screen. Chapters without model rows
- * yet (sleep, fitness, safety, money) are left out until their evidence and
- * population data are in.
+ * baseline source. Questions in OUTSIDE_ESTIMATE are asked but feed no
+ * number: the mind questions only decide whether the support screen shows,
+ * and vaping and cannabis have no studies that meet the evidence bar. The
+ * app says so next to each of them.
  */
 import type { StringKey } from '@/i18n';
 import type { ChapterId } from '@/theme';
@@ -13,9 +13,14 @@ import { COUNTRIES } from '@/data/registry';
 export type Answer = number | string | 'unsure';
 export type Answers = Record<string, Answer>;
 
+/** How the question is answered on screen. */
+export type InputStyle = 'slider' | 'days' | 'dial' | 'counter' | 'cards' | 'grid' | 'scale';
+
 interface Base {
   id: string;
   chapter: ChapterId;
+  /** Defaults: slider for numbers, cards for choices. */
+  input?: InputStyle;
   title: StringKey;
   help?: StringKey;
   /** Evidence rows or baseline sources this question feeds. */
@@ -59,6 +64,7 @@ export const QUESTIONS: Question[] = [
     kind: 'choice',
     title: 'quiz.sex.title',
     help: 'quiz.sex.help',
+    input: 'grid',
     options: [
       { value: 'female', label: 'quiz.sex.female' },
       { value: 'male', label: 'quiz.sex.male' },
@@ -72,6 +78,7 @@ export const QUESTIONS: Question[] = [
     kind: 'choice',
     title: 'quiz.country.title',
     help: 'quiz.country.help',
+    input: 'grid',
     options: COUNTRIES.map((c) => ({ value: c, label: `countries.${c}` as StringKey })),
     allowUnsure: false,
     evidence: ['life table', 'causes of death'],
@@ -79,11 +86,27 @@ export const QUESTIONS: Question[] = [
   { id: 'height', chapter: 'you', kind: 'number', title: 'quiz.height.title', min: 120, max: 220, step: 1, initial: 172, unit: 'quiz.units.cm', allowUnsure: true, evidence: ['bmi-eu-1'] },
   { id: 'weight', chapter: 'you', kind: 'number', title: 'quiz.weight.title', min: 30, max: 250, step: 1, initial: 75, unit: 'quiz.units.kg', allowUnsure: true, evidence: ['bmi-eu-1'] },
   {
+    id: 'sleepHours',
+    chapter: 'sleep',
+    kind: 'number',
+    input: 'dial',
+    title: 'quiz.sleepHours.title',
+    help: 'quiz.sleepHours.help',
+    min: 3,
+    max: 12,
+    step: 0.5,
+    initial: 7,
+    unit: 'quiz.units.hoursNight',
+    allowUnsure: true,
+    evidence: ['sleep-yin-7', 'sleep-yin-5', 'sleep-yin-9'],
+  },
+  {
     id: 'phq1',
     chapter: 'mind',
     kind: 'choice',
     title: 'quiz.mind.phq1',
     help: 'quiz.mind.help',
+    input: 'scale',
     options: FREQUENCY,
     allowUnsure: true,
     evidence: ['phq2-instrument'],
@@ -94,6 +117,7 @@ export const QUESTIONS: Question[] = [
     kind: 'choice',
     title: 'quiz.mind.phq2',
     help: 'quiz.mind.help',
+    input: 'scale',
     options: FREQUENCY,
     allowUnsure: true,
     evidence: ['phq2-instrument'],
@@ -104,6 +128,7 @@ export const QUESTIONS: Question[] = [
     kind: 'choice',
     title: 'quiz.mind.gad1',
     help: 'quiz.mind.help',
+    input: 'scale',
     options: FREQUENCY,
     allowUnsure: true,
     evidence: ['gad2-instrument'],
@@ -114,15 +139,16 @@ export const QUESTIONS: Question[] = [
     kind: 'choice',
     title: 'quiz.mind.gad2',
     help: 'quiz.mind.help',
+    input: 'scale',
     options: FREQUENCY,
     allowUnsure: true,
     evidence: ['gad2-instrument'],
   },
-  { id: 'vigorousDays', chapter: 'movement', kind: 'number', title: 'quiz.vigorousDays.title', help: 'quiz.vigorousDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring', 'pa-ischaemicHeart-1'] },
+  { id: 'vigorousDays', chapter: 'movement', kind: 'number', input: 'days', title: 'quiz.vigorousDays.title', help: 'quiz.vigorousDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring', 'pa-ischaemicHeart-1'] },
   { id: 'vigorousMinutes', chapter: 'movement', kind: 'number', title: 'quiz.vigorousMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('vigorousDays') },
-  { id: 'moderateDays', chapter: 'movement', kind: 'number', title: 'quiz.moderateDays.title', help: 'quiz.moderateDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
+  { id: 'moderateDays', chapter: 'movement', kind: 'number', input: 'days', title: 'quiz.moderateDays.title', help: 'quiz.moderateDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
   { id: 'moderateMinutes', chapter: 'movement', kind: 'number', title: 'quiz.moderateMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('moderateDays') },
-  { id: 'walkingDays', chapter: 'movement', kind: 'number', title: 'quiz.walkingDays.title', help: 'quiz.walkingDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
+  { id: 'walkingDays', chapter: 'movement', kind: 'number', input: 'days', title: 'quiz.walkingDays.title', help: 'quiz.walkingDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
   { id: 'walkingMinutes', chapter: 'movement', kind: 'number', title: 'quiz.walkingMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('walkingDays') },
   {
     id: 'fruitVeg',
@@ -167,6 +193,20 @@ export const QUESTIONS: Question[] = [
     showIf: (a: Answers) => a.smoking === 'former',
   },
   {
+    id: 'vaping',
+    chapter: 'substances',
+    kind: 'choice',
+    title: 'quiz.vaping.title',
+    options: [
+      { value: 'never', label: 'quiz.vaping.never' },
+      { value: 'former', label: 'quiz.vaping.former' },
+      { value: 'sometimes', label: 'quiz.vaping.sometimes' },
+      { value: 'daily', label: 'quiz.vaping.daily' },
+    ],
+    allowUnsure: true,
+    evidence: ['vape-banks-2023'],
+  },
+  {
     id: 'alcohol',
     chapter: 'substances',
     kind: 'choice',
@@ -183,6 +223,7 @@ export const QUESTIONS: Question[] = [
     id: 'drinksPerWeek',
     chapter: 'substances',
     kind: 'number',
+    input: 'counter',
     title: 'quiz.drinksPerWeek.title',
     help: 'quiz.drinksPerWeek.help',
     min: 0,
@@ -194,7 +235,34 @@ export const QUESTIONS: Question[] = [
     evidence: ['alc-zhao-m-3', 'alc-zhao-f-3'],
     showIf: (a: Answers) => a.alcohol === 'current',
   },
+  {
+    id: 'cannabis',
+    chapter: 'substances',
+    kind: 'choice',
+    title: 'quiz.cannabis.title',
+    options: [
+      { value: 'none', label: 'quiz.cannabis.none' },
+      { value: 'monthly', label: 'quiz.cannabis.monthly' },
+      { value: 'weekly', label: 'quiz.cannabis.weekly' },
+      { value: 'daily', label: 'quiz.cannabis.daily' },
+    ],
+    allowUnsure: true,
+    evidence: ['cannabis-mortality-2025'],
+  },
 ];
+
+/**
+ * Questions that are asked but feed no number, with the note shown beside
+ * them and the evidence section the note opens.
+ */
+export const OUTSIDE_ESTIMATE: Record<string, { note: StringKey; focus: string }> = {
+  phq1: { note: 'quiz.outside.mind', focus: 'outside' },
+  phq2: { note: 'quiz.outside.mind', focus: 'outside' },
+  gad1: { note: 'quiz.outside.mind', focus: 'outside' },
+  gad2: { note: 'quiz.outside.mind', focus: 'outside' },
+  vaping: { note: 'quiz.outside.vaping', focus: 'outside' },
+  cannabis: { note: 'quiz.outside.cannabis', focus: 'outside' },
+};
 
 /** Questions that apply given the answers so far, in order. */
 export function visibleQuestions(answers: Answers): Question[] {

@@ -45,6 +45,8 @@ export function toProfile(a: Answers): Profile {
   inputs.fruitVeg = typeof a.fruitVeg === 'string' && a.fruitVeg !== 'unsure' ? { kind: 'level', level: a.fruitVeg } : { kind: 'unsure' };
   inputs.smoking = smokingInput(a);
   inputs.alcohol = alcoholInput(a);
+  const sleep = num(a, 'sleepHours');
+  inputs.sleepDuration = sleep === null ? { kind: 'unsure' } : { kind: 'measured', value: sleep, sd: 0 };
   return { age: a.age as number, sex: a.sex as Sex, country: a.country as string, inputs };
 }
 

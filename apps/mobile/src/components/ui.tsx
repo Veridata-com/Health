@@ -3,11 +3,13 @@
  * components hold no text of their own.
  */
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radius, space, type } from '@/theme';
+import { colors, radius, space, springs, type } from '@/theme';
 
 type TextVariant = keyof typeof type;
 
@@ -31,7 +33,8 @@ export function Label({
           fontSize: t.size,
           lineHeight: Math.round(t.size * (t.size >= 28 ? 1.15 : 1.4)),
           fontWeight: String(t.weight) as TextStyle['fontWeight'],
-          fontVariant: ['tabular-nums'],
+          // Tabular digits keep animated numbers steady; reading text keeps normal hyphens and spacing.
+          fontVariant: variant === 'hero' || variant === 'display' || variant === 'headline' ? ['tabular-nums'] : [],
         },
         style,
       ]}
@@ -51,36 +54,47 @@ export function Screen({ children, footer, background = colors.base }: { childre
   );
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/**
+ * The main action. With a gradient it runs from the chapter color to the
+ * next chapter's color, the direction the quiz is heading.
+ */
 export function Button({
   label,
   onPress,
   disabled = false,
   color = colors.text,
+  gradient,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   color?: string;
+  gradient?: readonly [string, string];
 }) {
+  const scale = useSharedValue(1);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const fill = disabled ? ([colors.surface2, colors.surface2] as const) : (gradient ?? ([color, color] as const));
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
+      onPressIn={() => (scale.value = withSpring(0.97, springs.move))}
+      onPressOut={() => (scale.value = withSpring(1, springs.move))}
       onPress={() => {
         Haptics.selectionAsync();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: disabled ? colors.surface2 : color, opacity: pressed ? 0.85 : 1 },
-      ]}
+      style={[styles.button, pressStyle]}
     >
+      <LinearGradient colors={fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <Label variant="headline" color={disabled ? colors.textTertiary : colors.base}>
         {label}
       </Label>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -143,7 +157,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: space(3), gap: space(3), flexGrow: 1 },
   footer: { paddingHorizontal: space(3), paddingBottom: space(2), gap: space(2) },
-  button: { minHeight: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3) },
+  button: { minHeight: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
   checkRow: { flexDirection: 'row', gap: space(2), alignItems: 'flex-start', paddingVertical: space(1) },
   box: {
     width: 28,

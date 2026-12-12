@@ -38,3 +38,26 @@ export function mixIntoBase(hex: string, amount = tokens.rules.glowMix): string 
 
 /** Range bands: the series color at this opacity (spec: 18%). */
 export const bandOpacity = tokens.rules.bandOpacity;
+
+/** Spring settings from the motion tokens, ready for withSpring. */
+export const springs = {
+  move: { damping: tokens.motion.moveSpring.damping, stiffness: tokens.motion.moveSpring.stiffness },
+  data: { damping: tokens.motion.dataSpring.damping, stiffness: tokens.motion.dataSpring.stiffness },
+} as const;
+
+/** The chapter after this one in the color sweep (the last wraps to itself). */
+export function nextChapter(id: ChapterId): ChapterId {
+  const i = chapterOrder.indexOf(id);
+  return chapterOrder[Math.min(chapterOrder.length - 1, i + 1)] as ChapterId;
+}
+
+/** Gradient from a chapter's color toward the next chapter's color. */
+export function chapterGradient(id: ChapterId): readonly [string, string] {
+  return [chapterColors[id], chapterColors[nextChapter(id)]] as const;
+}
+
+/** A hex color with an alpha from 0 to 1, as rgba(). */
+export function withAlpha(hex: string, alpha: number): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}

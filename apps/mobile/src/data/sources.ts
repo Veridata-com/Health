@@ -23,12 +23,13 @@ export interface SourceRow {
   location: string;
   usedInModel: boolean;
   role: 'risk' | 'decay';
+  notes: string;
 }
 
 export const SOURCE_ROWS = rows as SourceRow[];
 
 /** Factors the model uses, in the order the sheet lists them. */
-export const MODEL_FACTORS = ['smoking', 'alcohol', 'bmi', 'physicalActivity', 'fruitVeg'] as const;
+export const MODEL_FACTORS = ['smoking', 'alcohol', 'bmi', 'physicalActivity', 'fruitVeg', 'sleepDuration'] as const;
 export type ModelFactor = (typeof MODEL_FACTORS)[number];
 
 export function isModelFactor(id: string): id is ModelFactor {
@@ -42,6 +43,7 @@ const REFERENCE: Record<ModelFactor, string | null> = {
   physicalActivity: '0',
   fruitVeg: null,
   alcohol: 'never',
+  sleepDuration: '7',
 };
 
 /** Rows used by the model for one factor and one sex. */

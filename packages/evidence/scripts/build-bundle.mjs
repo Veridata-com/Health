@@ -83,6 +83,8 @@ export const MAPPING_NOTES = {
     'EHIS minutes of leisure aerobic activity a week times 4 METs, the same leisure-time measure as the risk rows (Arem 2015). Each survey group is split over the paper groups it overlaps, in proportion to the participants in each paper group (Table 1).',
   alcohol:
     'EHIS drinking frequency: never = lifetime nondrinker, not in the last 12 months = former drinker, monthly or less = occasional, weekly = low volume, daily = half low and half medium volume. The survey has no amounts, so nobody is placed in the high groups.',
+  sleepDuration:
+    'Hours of sleep a night, rounded to the nearest hour from 3 to 11. Population mix from the US National Health Interview Survey 2004-2006 (no European official source): under 6 hours as 5, 6 hours as 6, 7 to 8 hours split evenly over 7 and 8, 9 or more as 9.',
   fruitVeg:
     'Portions a day are converted at 80 g a portion: 0 portions as 0 g, 1 to 4 as 200 g, 5 or more as 440 g. The risk per 200 g a day is applied on the log scale from 0 g.',
 };
@@ -266,6 +268,38 @@ function fruitVegFactor(ehis) {
   };
 }
 
+/**
+ * Sleep duration: one level per hour from 3 to 11, relative to 7 hours
+ * (Yin 2017, Table 2). No European official survey reports sleep duration,
+ * so the population mix is the US National Health Interview Survey
+ * 2004-2006, the same for every country, age and sex; the app labels it.
+ */
+const SLEEP_LEVELS = ['3', '4', '5', '6', '7', '8', '9', '10', '11'];
+const SLEEP_MIX = { '3': 0, '4': 0, '5': 0.08, '6': 0.21, '7': 0.315, '8': 0.315, '9': 0.09, '10': 0, '11': 0 };
+function sleepFactor(ehis) {
+  const r = rows.filter((x) => x.factor === 'sleepDuration' && used(x) && x.relative_risk !== '');
+  const risks = r
+    .filter((x) => x.interval_low !== '')
+    .map((x) => {
+      const level = x.exposure_level.split(' ')[0];
+      if (!SLEEP_LEVELS.includes(level)) throw new Error(`Unknown sleep level ${x.exposure_level}`);
+      return { level, cause: '*', risk: risk(x) };
+    });
+  const total = Object.values(SLEEP_MIX).reduce((a, b) => a + b, 0);
+  const shares = Object.fromEntries(Object.entries(SLEEP_MIX).map(([k, v]) => [k, v / total]));
+  const prevalence = ehis.factors.hlth_ehis_sk1e.map((b) => ({ ages: b.ages, sex: b.sex, shares, sourceId: 'sleep-nhis-2004-2006' }));
+  return {
+    id: 'sleepDuration',
+    chapter: 'sleep',
+    grade: 'B',
+    levels: SLEEP_LEVELS,
+    cutpoints: [3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5],
+    risks,
+    prevalence,
+    leverTarget: { level: '7', fromLevels: ['3', '4', '5', '6'], sourceId: 'sleep-yin-7' },
+  };
+}
+
 /** Survey age bands start at 18; the youngest band also covers ages 0 to 17 so every age has shares. */
 function coverAllAges(factor) {
   for (const p of factor.prevalence) if (p.ages.min === 18) p.ages = { min: 0, max: p.ages.max };
@@ -274,7 +308,7 @@ function coverAllAges(factor) {
 
 export function buildCountry(code) {
   const ehis = JSON.parse(readFileSync(join(EHIS, `${code}.json`), 'utf8'));
-  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis), alcoholFactor(ehis)].map(coverAllAges);
+  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis), alcoholFactor(ehis), sleepFactor(ehis)].map(coverAllAges);
   const body = { causes: CAUSES.map((id) => (id === 'otherExternal' ? { id, displayGroup: 'otherExternal' } : { id })), factors };
   const version = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
   return { version, country: code, mappingNotes: MAPPING_NOTES, ...body };
@@ -298,6 +332,10 @@ const CITATIONS = {
   'https://doi.org/10.1056/NEJMsa1407211': 'Carter et al. N Engl J Med, 2015',
   'https://doi.org/10.1016/S0140-6736(12)61720-6': 'Pirie et al. Lancet, 2013',
   'https://biobank.ctsu.ox.ac.uk/ukb/ukb/docs/ipaq_analysis.pdf': 'IPAQ scoring protocol, UK Biobank',
+  'https://doi.org/10.1161/JAHA.117.005947': 'Yin et al. J Am Heart Assoc, 2017',
+  'https://www.cdc.gov/nchs/data/hestat/sleep04-06/sleep04-06.htm': 'NCHS Health E-Stat, NHIS 2004-2006 (US official survey)',
+  'https://doi.org/10.5694/mja2.51890': 'Banks et al. Med J Aust, 2023',
+  'https://doi.org/10.1002/hsr2.71212': 'Alimoradi et al. Health Sci Rep, 2025',
   'https://doi.org/10.1097/01.MLR.0000093487.78664.3C': 'Kroenke et al. Med Care, 2003',
   'https://doi.org/10.1002/14651858.CD015455': 'Cochrane Database Syst Rev, 2025 (GAD-7 and GAD-2)',
 };

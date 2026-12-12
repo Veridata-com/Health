@@ -3,11 +3,15 @@
  * "Not sure" when the question allows it.
  */
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { t } from '@/i18n';
-import { colors, radius, space } from '@/theme';
+import { colors, mixIntoBase, radius, space, springs } from '@/theme';
 import { Label } from './ui';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export function NumberStepper({
   value,
@@ -90,35 +94,98 @@ export function ChoiceList({
   selected,
   color,
   onSelect,
+  gradient,
+  columns = 1,
 }: {
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; detail?: string; meter?: number }[];
   selected: string | undefined;
   color: string;
   onSelect: (value: string) => void;
+  gradient?: readonly [string, string];
+  /** Two columns suit short labels, such as countries. */
+  columns?: 1 | 2;
 }) {
   return (
-    <View style={{ gap: space(1) }} accessibilityRole="radiogroup">
-      {options.map((o) => {
-        const on = o.value === selected;
-        return (
-          <Pressable
-            key={o.value}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
-            aria-checked={on}
-            accessibilityLabel={o.label}
-            onPress={() => {
-              Haptics.selectionAsync();
-              onSelect(o.value);
-            }}
-            style={[styles.choice, on && { borderColor: color, backgroundColor: colors.surface2 }]}
-          >
-            <View style={[styles.dot, on && { borderColor: color }]}>{on ? <View style={[styles.dotFill, { backgroundColor: color }]} /> : null}</View>
-            <Label style={{ flex: 1 }}>{o.label}</Label>
-          </Pressable>
-        );
-      })}
+    <View style={[{ gap: space(1) }, columns === 2 && styles.grid]} accessibilityRole="radiogroup">
+      {options.map((o) => (
+        <ChoiceCard
+          key={o.value}
+          label={o.label}
+          detail={o.detail}
+          meter={o.meter}
+          on={o.value === selected}
+          color={color}
+          gradient={gradient ?? [color, color]}
+          compact={columns === 2}
+          onPress={() => onSelect(o.value)}
+        />
+      ))}
     </View>
+  );
+}
+
+function ChoiceCard({
+  label,
+  detail,
+  meter,
+  on,
+  color,
+  gradient,
+  compact,
+  onPress,
+}: {
+  label: string;
+  detail?: string;
+  /** 0 to 3 filled bars, for frequency scales. */
+  meter?: number;
+  on: boolean;
+  color: string;
+  gradient: readonly [string, string];
+  compact: boolean;
+  onPress: () => void;
+}) {
+  const scale = useSharedValue(1);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <AnimatedPressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: on }}
+      aria-checked={on}
+      accessibilityLabel={label}
+      onPressIn={() => (scale.value = withSpring(0.98, springs.move))}
+      onPressOut={() => (scale.value = withSpring(1, springs.move))}
+      onPress={() => {
+        Haptics.selectionAsync();
+        onPress();
+      }}
+      style={[compact ? styles.choiceCompact : null, pressStyle]}
+    >
+      <LinearGradient
+        colors={on ? gradient : [colors.hairline, colors.hairline]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.choiceBorder}
+      >
+        <View style={[styles.choice, compact && styles.choiceInnerCompact, on && { backgroundColor: mixIntoBase(color, 0.16) }]}>
+          <View style={[styles.dot, on && { borderColor: color }]}>{on ? <View style={[styles.dotFill, { backgroundColor: color }]} /> : null}</View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Label>{label}</Label>
+            {detail ? (
+              <Label variant="caption" color={colors.textSecondary}>
+                {detail}
+              </Label>
+            ) : null}
+          </View>
+          {meter !== undefined ? (
+            <View style={styles.meter} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              {[0, 1, 2].map((i) => (
+                <View key={i} style={[styles.meterBar, { height: 8 + i * 6, backgroundColor: i < meter ? (on ? gradient[1] : colors.textTertiary) : colors.surface2 }]} />
+              ))}
+            </View>
+          ) : null}
+        </View>
+      </LinearGradient>
+    </AnimatedPressable>
   );
 }
 
@@ -147,17 +214,21 @@ const styles = StyleSheet.create({
   bar: { width: 18, height: 2.5, borderRadius: 2 },
   vertical: { position: 'absolute', width: 2.5, height: 18 },
   valueBox: { alignItems: 'center', minWidth: 140 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 0 },
+  choiceBorder: { borderRadius: radius.inner + 2, padding: 1.5 },
   choice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space(2),
     padding: space(2),
     borderRadius: radius.inner,
-    borderWidth: 1.5,
-    borderColor: colors.hairline,
     backgroundColor: colors.surface1,
     minHeight: 56,
   },
+  choiceCompact: { width: '48.5%' },
+  meter: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  meterBar: { width: 5, borderRadius: 2 },
+  choiceInnerCompact: { padding: space(1.5), gap: space(1), minHeight: 48 },
   dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textTertiary, alignItems: 'center', justifyContent: 'center' },
   dotFill: { width: 10, height: 10, borderRadius: 5 },
   notSure: {

@@ -35,10 +35,12 @@
   "quiz": {
     "chapters": {
       "you": "Jij",
+      "sleep": "Slaap",
+      "mind": "Gemoed",
       "movement": "Bewegen",
       "food": "Eten",
-      "substances": "Middelen",
-      "mind": "Gemoed"
+      "safety": "Veiligheid",
+      "substances": "Middelen"
     },
     "units": {
       "years": "jaar",
@@ -50,7 +52,10 @@
       "drinks": "glazen per week",
       "in": "inch",
       "lb": "pond (lb)",
-      "feetInches": "{feet} ft {inches} in"
+      "feetInches": "{feet} ft {inches} in",
+      "hoursNight": "uur per nacht",
+      "kmWeek": "km per week",
+      "milesWeek": "mijl per week"
     },
     "notSure": "Weet ik niet",
     "next": "Volgende",
@@ -138,6 +143,46 @@
       "f1": "Meerdere dagen",
       "f2": "Meer dan de helft van de dagen",
       "f3": "Bijna elke dag"
+    },
+    "roadmap": {
+      "label": "Je route: {done} van {total} hoofdstukken klaar",
+      "hint": "Opent de hele kaart",
+      "done": "Klaar",
+      "count": "{answered} van {total} beantwoord",
+      "title": "Je route",
+      "close": "Terug naar de vraag",
+      "chapterOf": "Hoofdstuk {n} van {total}",
+      "questions": "{count} vragen",
+      "question": "1 vraag",
+      "next": "Hierna"
+    },
+    "days": {
+      "letters": "M D W D V Z Z",
+      "none": "Geen dagen"
+    },
+    "sleepHours": {
+      "title": "Hoe lang slaap je meestal op een doordeweekse nacht?",
+      "help": "Tel de uren dat je slaapt, niet de tijd in bed."
+    },
+    "vaping": {
+      "title": "Gebruik je e-sigaretten of vapes?",
+      "never": "Ik heb nooit gevaped",
+      "former": "Vroeger wel, nu niet meer",
+      "sometimes": "Af en toe",
+      "daily": "Elke dag"
+    },
+    "cannabis": {
+      "title": "Hoe vaak gebruikte je het afgelopen jaar cannabis?",
+      "none": "Niet in het afgelopen jaar",
+      "monthly": "Minder dan één keer per week",
+      "weekly": "Wekelijks, maar niet dagelijks",
+      "daily": "(Bijna) elke dag"
+    },
+    "outside": {
+      "mind": "Niet in je schatting. Deze antwoorden bepalen alleen of we hulplijnen tonen.",
+      "vaping": "Nog niet in je schatting. Langlopende studies naar vapen en sterfte ontbreken.",
+      "cannabis": "Nog niet in je schatting. Studies kunnen cannabis nog niet scheiden van andere gewoontes.",
+      "why": "Waarom?"
     }
   },
   "countries": {
@@ -209,6 +254,11 @@
       "never": "Nooit gedronken",
       "former": "Vroeger gedronken",
       "occasional": "Minder dan 1,3 g per dag"
+    },
+    "sleepDuration": {
+      "name": "Slaap",
+      "lever": "Slaap 7 uur per nacht",
+      "unit": "uur"
     }
   },
   "causes": {
@@ -303,7 +353,16 @@
     "sexMale": "Mannen",
     "yourLevel": "Jouw antwoord",
     "causeFactors": "Gewoonten die deze oorzaak veranderen",
-    "disclaimer": "Schattingen uit bevolkingsstudies, geen medisch advies."
+    "disclaimer": "Schattingen uit bevolkingsstudies, geen medisch advies.",
+    "outsideTitle": "Gevraagd, maar niet in je schatting",
+    "outsideBody": "Deze vragen hebben geen studies die aan onze lat voldoen, of sturen alleen hulp.",
+    "sleepMix": "Slaap: geen Europese officiële enquête meet slaapuren. De bevolkingsmix komt uit de Amerikaanse National Health Interview Survey 2004 tot 2006.",
+    "outside": {
+      "phq2-instrument": "PHQ-2 vraagt naar somberheid. Bij een score van 3 of meer tonen we hulplijnen.",
+      "gad2-instrument": "GAD-2 vraagt naar angst. Bij een score van 3 of meer tonen we hulplijnen.",
+      "vape-banks-2023": "Een overzicht van 400 publicaties. Bewijs over hartziekte en kanker ontbreekt of is onvoldoende.",
+      "cannabis-mortality-2025": "14 cohorten: risicoverhouding 1,53 (1,09 tot 2,14). De uitkomsten waren niet gecorrigeerd en de zekerheid is laag."
+    }
   },
   "charts": {
     "survivalLabel": "Kans om in leven te zijn per leeftijd. Tik op een leeftijd om af te lezen.",
