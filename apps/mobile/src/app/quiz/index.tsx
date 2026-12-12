@@ -10,7 +10,7 @@ import { Button, Label } from '@/components/ui';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
-import { quizChapters, visibleQuestions } from '@/quiz/definition';
+import { positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, mixIntoBase, motion, space } from '@/theme';
 
@@ -52,7 +52,7 @@ export default function QuizScreen() {
   const position = Math.min(index, visible.length - 1);
   const isLast = position === visible.length - 1;
   const advance = () => {
-    if (isLast) router.replace('/computing');
+    if (isLast) router.replace(positiveMoodScreen(answers) ? '/support' : '/computing');
     else setIndex(position + 1);
   };
   const commit = () => {

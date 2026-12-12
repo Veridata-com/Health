@@ -1,9 +1,10 @@
 /**
  * The quiz. A question stays only if it maps to a row the model uses:
  * the evidence ids below point into packages/evidence/evidence.csv or to a
- * baseline source. Chapters without model rows yet (sleep, mind and people,
- * fitness, safety, money) are left out until their evidence and population
- * data are in.
+ * baseline source. The mind questions (PHQ-2 and GAD-2) feed no number: a
+ * positive screen leads to the support screen. Chapters without model rows
+ * yet (sleep, fitness, safety, money) are left out until their evidence and
+ * population data are in.
  */
 import type { StringKey } from '@/i18n';
 import type { ChapterId } from '@/theme';
@@ -40,6 +41,14 @@ export interface ChoiceQuestion extends Base {
 
 export type Question = NumberQuestion | ChoiceQuestion;
 
+/** PHQ-2 and GAD-2 answer scale, scored 0 to 3. */
+const FREQUENCY: { value: string; label: StringKey }[] = [
+  { value: '0', label: 'quiz.mind.f0' },
+  { value: '1', label: 'quiz.mind.f1' },
+  { value: '2', label: 'quiz.mind.f2' },
+  { value: '3', label: 'quiz.mind.f3' },
+];
+
 const positive = (id: string) => (a: Answers) => typeof a[id] === 'number' && (a[id] as number) > 0;
 
 export const QUESTIONS: Question[] = [
@@ -69,6 +78,46 @@ export const QUESTIONS: Question[] = [
   },
   { id: 'height', chapter: 'you', kind: 'number', title: 'quiz.height.title', min: 120, max: 220, step: 1, initial: 172, unit: 'quiz.units.cm', allowUnsure: true, evidence: ['bmi-eu-1'] },
   { id: 'weight', chapter: 'you', kind: 'number', title: 'quiz.weight.title', min: 30, max: 250, step: 1, initial: 75, unit: 'quiz.units.kg', allowUnsure: true, evidence: ['bmi-eu-1'] },
+  {
+    id: 'phq1',
+    chapter: 'mind',
+    kind: 'choice',
+    title: 'quiz.mind.phq1',
+    help: 'quiz.mind.help',
+    options: FREQUENCY,
+    allowUnsure: true,
+    evidence: ['phq2-instrument'],
+  },
+  {
+    id: 'phq2',
+    chapter: 'mind',
+    kind: 'choice',
+    title: 'quiz.mind.phq2',
+    help: 'quiz.mind.help',
+    options: FREQUENCY,
+    allowUnsure: true,
+    evidence: ['phq2-instrument'],
+  },
+  {
+    id: 'gad1',
+    chapter: 'mind',
+    kind: 'choice',
+    title: 'quiz.mind.gad1',
+    help: 'quiz.mind.help',
+    options: FREQUENCY,
+    allowUnsure: true,
+    evidence: ['gad2-instrument'],
+  },
+  {
+    id: 'gad2',
+    chapter: 'mind',
+    kind: 'choice',
+    title: 'quiz.mind.gad2',
+    help: 'quiz.mind.help',
+    options: FREQUENCY,
+    allowUnsure: true,
+    evidence: ['gad2-instrument'],
+  },
   { id: 'vigorousDays', chapter: 'movement', kind: 'number', title: 'quiz.vigorousDays.title', help: 'quiz.vigorousDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring', 'pa-ischaemicHeart-1'] },
   { id: 'vigorousMinutes', chapter: 'movement', kind: 'number', title: 'quiz.vigorousMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('vigorousDays') },
   { id: 'moderateDays', chapter: 'movement', kind: 'number', title: 'quiz.moderateDays.title', help: 'quiz.moderateDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
@@ -157,4 +206,16 @@ export function quizChapters(): ChapterId[] {
   const seen: ChapterId[] = [];
   for (const q of QUESTIONS) if (!seen.includes(q.chapter)) seen.push(q.chapter);
   return seen;
+}
+
+/** Sum of two 0 to 3 items, or null when either was skipped. */
+function score(a: Answers, x: string, y: string): number | null {
+  const p = Number(a[x]);
+  const q = Number(a[y]);
+  return a[x] === undefined || a[y] === undefined || a[x] === 'unsure' || a[y] === 'unsure' ? null : p + q;
+}
+
+/** PHQ-2 or GAD-2 at 3 or more is a positive screen (Kroenke 2003; Kroenke 2007). */
+export function positiveMoodScreen(a: Answers): boolean {
+  return (score(a, 'phq1', 'phq2') ?? 0) >= 3 || (score(a, 'gad1', 'gad2') ?? 0) >= 3;
 }

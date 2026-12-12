@@ -23,6 +23,7 @@ const DATA = [
   { key: 'cdc', url: 'https://wonder.cdc.gov/datause.html' },
   { key: 'nchs', url: 'https://www.cdc.gov/nchs/products/life_tables.htm' },
   { key: 'ipaq', url: 'https://creativecommons.org/licenses/by/4.0/' },
+  { key: 'phq', url: 'https://www.ncbi.nlm.nih.gov/books/NBK92248/' },
 ] as const;
 
 export default function Methodology() {

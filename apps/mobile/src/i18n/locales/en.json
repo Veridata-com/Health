@@ -9,7 +9,7 @@
     "progress": "Step {step} of {total}",
     "what": {
       "title": "How long do habits like yours let people live?",
-      "body1": "Answer 10 to 13 questions on your body, movement, food and smoking. It takes about 3 minutes.",
+      "body1": "Answer 15 to 20 questions on your body, mood, movement, food, smoking and drinking. It takes about 4 minutes.",
       "body2": "You see a life expectancy range and the likely causes of death. You also see the one change that adds the most years.",
       "body3": "Every number comes from published studies. Tap any number to see its source.",
       "note": "Results describe people with similar habits. They are not a personal prediction or a diagnosis."
@@ -24,7 +24,7 @@
     "consent": {
       "title": "Two checks before you start",
       "ageLabel": "I am 18 or older.",
-      "ageHelp": "The quiz asks about alcohol and talks about causes of death.",
+      "ageHelp": "The quiz asks about alcohol and mood, and talks about causes of death.",
       "consentLabel": "I agree that Vitalic processes my health answers on this phone.",
       "consentHelp": "You can withdraw this in Settings. Withdrawing deletes your answers.",
       "start": "Start the quiz",
@@ -37,7 +37,8 @@
       "you": "You",
       "movement": "Movement",
       "food": "Food",
-      "substances": "Substances"
+      "substances": "Substances",
+      "mind": "Mind"
     },
     "units": {
       "years": "years",
@@ -123,6 +124,17 @@
     "drinksPerWeek": {
       "title": "How many drinks do you have in a usual week?",
       "help": "One drink is a small glass of wine, a small beer or a shot. That is about 10 g of alcohol."
+    },
+    "mind": {
+      "help": "Over the last 2 weeks, how often has this bothered you?",
+      "phq1": "Little interest or pleasure in doing things",
+      "phq2": "Feeling down, depressed, or hopeless",
+      "gad1": "Feeling nervous, anxious, or on edge",
+      "gad2": "Not being able to stop or control worrying",
+      "f0": "Not at all",
+      "f1": "Several days",
+      "f2": "More than half the days",
+      "f3": "Nearly every day"
     }
   },
   "countries": {
@@ -349,7 +361,8 @@
       "ons": "UK life tables: Office for National Statistics. Contains public sector information licensed under the Open Government Licence v3.0.",
       "cdc": "US deaths by cause: CDC WONDER, National Center for Health Statistics. Used under the CDC WONDER data use terms.",
       "nchs": "US life tables: National Center for Health Statistics, United States Life Tables 2024.",
-      "ipaq": "Movement questions adapted from the International Physical Activity Questionnaire (IPAQ), licensed CC BY 4.0. Changes: items reordered and a Not sure option added."
+      "ipaq": "Movement questions adapted from the International Physical Activity Questionnaire (IPAQ), licensed CC BY 4.0. Changes: items reordered and a Not sure option added.",
+      "phq": "Mood questions: PHQ-2 and GAD-2, developed by Drs. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission required to reproduce."
     },
     "studies": "Each study is credited with its link in the sources library.",
     "openSource": "Open source software ({count} packages)"
@@ -378,5 +391,15 @@
     "title": "Sources library",
     "search": "Search studies, habits or causes",
     "count": "{count} of {total} rows"
+  },
+  "support": {
+    "title": "Your answers suggest a hard stretch",
+    "body1": "Many people feel this way at times. Talking to someone often helps.",
+    "body2": "Vitalic does not use these answers in any estimate.",
+    "doctor": "Your doctor can help, also with feeling low or anxious.",
+    "call": "Call {number}",
+    "emergency": "In danger right now? Call 112.",
+    "checked": "Numbers checked on {date}.",
+    "continue": "Continue to my estimate"
   }
 }

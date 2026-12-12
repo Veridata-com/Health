@@ -298,6 +298,8 @@ const CITATIONS = {
   'https://doi.org/10.1056/NEJMsa1407211': 'Carter et al. N Engl J Med, 2015',
   'https://doi.org/10.1016/S0140-6736(12)61720-6': 'Pirie et al. Lancet, 2013',
   'https://biobank.ctsu.ox.ac.uk/ukb/ukb/docs/ipaq_analysis.pdf': 'IPAQ scoring protocol, UK Biobank',
+  'https://doi.org/10.1097/01.MLR.0000093487.78664.3C': 'Kroenke et al. Med Care, 2003',
+  'https://doi.org/10.1002/14651858.CD015455': 'Cochrane Database Syst Rev, 2025 (GAD-7 and GAD-2)',
 };
 
 function fail(message) {

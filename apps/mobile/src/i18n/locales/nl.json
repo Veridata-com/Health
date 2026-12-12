@@ -9,7 +9,7 @@
     "progress": "Stap {step} van {total}",
     "what": {
       "title": "Hoe lang leven mensen met gewoontes zoals de jouwe?",
-      "body1": "Beantwoord 10 tot 13 vragen over je lichaam, bewegen, eten en roken. Dat duurt ongeveer 3 minuten.",
+      "body1": "Beantwoord 15 tot 20 vragen over je lichaam, gemoed, bewegen, eten, roken en drinken. Dat duurt ongeveer 4 minuten.",
       "body2": "Je ziet een bandbreedte voor je levensverwachting en de waarschijnlijke doodsoorzaken. Ook zie je welke verandering de meeste jaren oplevert.",
       "body3": "Elk getal komt uit gepubliceerd onderzoek. Tik op een getal om de bron te zien.",
       "note": "Uitkomsten gelden voor mensen met vergelijkbare gewoontes. Het is geen persoonlijke voorspelling of diagnose."
@@ -24,7 +24,7 @@
     "consent": {
       "title": "Twee vragen voordat je begint",
       "ageLabel": "Ik ben 18 jaar of ouder.",
-      "ageHelp": "De quiz vraagt naar alcohol en gaat over doodsoorzaken.",
+      "ageHelp": "De quiz vraagt naar alcohol en je gemoed, en gaat over doodsoorzaken.",
       "consentLabel": "Ik geef Vitalic toestemming om mijn gezondheidsantwoorden op deze telefoon te verwerken.",
       "consentHelp": "Je kunt dit intrekken in Instellingen. Dan worden je antwoorden gewist.",
       "start": "Start de quiz",
@@ -37,7 +37,8 @@
       "you": "Jij",
       "movement": "Bewegen",
       "food": "Eten",
-      "substances": "Middelen"
+      "substances": "Middelen",
+      "mind": "Gemoed"
     },
     "units": {
       "years": "jaar",
@@ -123,6 +124,17 @@
     "drinksPerWeek": {
       "title": "Hoeveel glazen drink je in een gewone week?",
       "help": "Eén glas is een klein glas wijn, een klein biertje of een borrel. Dat is ongeveer 10 g alcohol."
+    },
+    "mind": {
+      "help": "Hoe vaak had je hier de afgelopen 2 weken last van?",
+      "phq1": "Weinig interesse of plezier in het doen van dingen",
+      "phq2": "Je neerslachtig, depressief of hopeloos voelen",
+      "gad1": "Je nerveus, angstig of gespannen voelen",
+      "gad2": "Niet kunnen stoppen met piekeren of het piekeren niet onder controle hebben",
+      "f0": "Helemaal niet",
+      "f1": "Meerdere dagen",
+      "f2": "Meer dan de helft van de dagen",
+      "f3": "Bijna elke dag"
     }
   },
   "countries": {
@@ -349,7 +361,8 @@
       "ons": "Britse overlevingstafels: Office for National Statistics. Bevat overheidsinformatie onder de Open Government Licence v3.0.",
       "cdc": "Amerikaanse sterfte naar oorzaak: CDC WONDER, National Center for Health Statistics. Gebruikt volgens de gebruiksvoorwaarden van CDC WONDER.",
       "nchs": "Amerikaanse overlevingstafels: National Center for Health Statistics, United States Life Tables 2024.",
-      "ipaq": "Vragen over bewegen zijn aangepast uit de International Physical Activity Questionnaire (IPAQ), licentie CC BY 4.0. Wijzigingen: andere volgorde en een optie Weet ik niet."
+      "ipaq": "Vragen over bewegen zijn aangepast uit de International Physical Activity Questionnaire (IPAQ), licentie CC BY 4.0. Wijzigingen: andere volgorde en een optie Weet ik niet.",
+      "phq": "Vragen over je gemoed: PHQ-2 en GAD-2, ontwikkeld door dr. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke en collega's, met een onderwijsbeurs van Pfizer Inc. Geen toestemming nodig voor gebruik."
     },
     "studies": "Elke studie staat met link in de bronnenbibliotheek.",
     "openSource": "Opensourcesoftware ({count} pakketten)"
@@ -378,5 +391,15 @@
     "title": "Bronnenbibliotheek",
     "search": "Zoek op studie, gewoonte of oorzaak",
     "count": "{count} van {total} rijen"
+  },
+  "support": {
+    "title": "Je antwoorden wijzen op een zware periode",
+    "body1": "Veel mensen voelen zich soms zo. Praten met iemand helpt vaak.",
+    "body2": "Vitalic gebruikt deze antwoorden in geen enkele schatting.",
+    "doctor": "Je huisarts kan helpen, ook bij somberheid of angst.",
+    "call": "Bel {number}",
+    "emergency": "Nu in gevaar? Bel 112.",
+    "checked": "Nummers gecontroleerd op {date}.",
+    "continue": "Door naar mijn schatting"
   }
 }
