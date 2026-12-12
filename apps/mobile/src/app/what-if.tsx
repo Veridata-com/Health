@@ -1,0 +1,165 @@
+/**
+ * What-if: change each habit and watch the estimate follow. While a slider
+ * moves, a shorter run keeps up; on release the full 2,000 runs settle it.
+ */
+import type { FactorInput, ModelResult } from '@vitalic/engine';
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import { SurvivalChart } from '@/components/charts';
+import { ChartCard } from '@/components/ChartCard';
+import { ChoiceList, Slider } from '@/components/inputs';
+import { factorColor, Legend, Sourced } from '@/components/parts';
+import { Button, Card, Label, Screen } from '@/components/ui';
+import { num, t } from '@/i18n';
+import { FULL_RUNS, isCountry, LIVE_RUNS, resultsFor, whatIf } from '@/model/run';
+import { bmiOf, IPAQ, metMinutesOf } from '@/quiz/profile';
+import { useQuiz } from '@/quiz/store';
+import { chapterColors, colors, space } from '@/theme';
+
+interface Draft {
+  smoking: string | null;
+  weight: number | null;
+  moderateMinutes: number | null;
+  fruitVeg: string | null;
+}
+
+function overridesOf(d: Draft, heightCm: number | null): Record<string, FactorInput> {
+  const o: Record<string, FactorInput> = {};
+  if (d.smoking) o.smoking = { kind: 'level', level: d.smoking };
+  if (d.fruitVeg) o.fruitVeg = { kind: 'level', level: d.fruitVeg };
+  if (d.weight !== null && heightCm) o.bmi = { kind: 'measured', value: d.weight / (heightCm / 100) ** 2, sd: 0 };
+  if (d.moderateMinutes !== null) o.physicalActivity = { kind: 'measured', value: d.moderateMinutes * IPAQ.moderate, sd: 0 };
+  return o;
+}
+
+export default function WhatIf() {
+  const { answers, loaded } = useQuiz();
+  const { width } = useWindowDimensions();
+  const base = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
+  const height = typeof answers.height === 'number' ? answers.height : null;
+  const met = metMinutesOf(answers);
+  const [draft, setDraft] = useState<Draft>(() => ({
+    smoking: typeof answers.smoking === 'string' && answers.smoking !== 'unsure' ? answers.smoking : null,
+    weight: typeof answers.weight === 'number' ? answers.weight : null,
+    moderateMinutes: met === null ? null : Math.round(met / IPAQ.moderate / 10) * 10,
+    fruitVeg: typeof answers.fruitVeg === 'string' && answers.fruitVeg !== 'unsure' ? answers.fruitVeg : null,
+  }));
+  const [runs, setRuns] = useState(FULL_RUNS);
+  const result: ModelResult | null = useMemo(() => whatIf(answers, overridesOf(draft, height), runs), [answers, draft, height, runs]);
+
+  if (!base || !result || !isCountry(answers.country)) {
+    return (
+      <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+        <Label variant="body">{t('results.missing')}</Label>
+      </Screen>
+    );
+  }
+
+  const country = answers.country;
+  const accent = chapterColors.you;
+  const le = result.lifeExpectancy;
+  const diff = le.p50 - base.result.lifeExpectancy.p50;
+  const update = (patch: Partial<Draft>, live: boolean) => {
+    setRuns(live ? LIVE_RUNS : FULL_RUNS);
+    setDraft((d) => ({ ...d, ...patch }));
+  };
+  const bmi = draft.weight !== null && height ? draft.weight / (height / 100) ** 2 : bmiOf(answers);
+
+  return (
+    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+      <Label variant="title">{t('whatIf.title')}</Label>
+      <Card>
+        <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}`}>
+          <View style={{ gap: space(0.5) }}>
+            <Label variant="body" color={colors.textSecondary}>
+              {t('results.label')}
+            </Label>
+            <Label variant="display" color={accent}>
+              {t('results.hero', { value: num(le.p50) })}
+            </Label>
+            <Label variant="body">{t('results.range', { low: num(le.p10), high: num(le.p90) })}</Label>
+            <Label variant="headline" color={accent}>
+              {t('whatIf.diff', { sign: diff >= 0 ? '+' : '−', value: num(Math.abs(diff), 1) })}
+            </Label>
+          </View>
+        </Sourced>
+      </Card>
+
+      <ChartCard title={t('results.survivalTitle')} focus="method">
+        <Legend color={accent} after />
+        <SurvivalChart you={base.result.survival} after={result.survival} average={base.result.survival} color={accent} width={width - space(10)} />
+      </ChartCard>
+
+      {draft.smoking !== null ? (
+        <ChartCard title={t('factors.smoking.name')} focus="smoking">
+          <ChoiceList
+            color={factorColor(country, 'smoking')}
+            selected={draft.smoking}
+            onSelect={(v) => update({ smoking: v }, false)}
+            options={(answers.smoking === 'never' ? ['never', 'current'] : ['former', 'current']).map((v) => ({ value: v, label: t(`factors.smoking.${v}` as 'factors.smoking.never') }))}
+          />
+        </ChartCard>
+      ) : null}
+
+      {draft.weight !== null && height ? (
+        <ChartCard title={t('factors.bmi.name')} focus="bmi">
+          <Label variant="body">{t('whatIf.weight', { kg: num(draft.weight), bmi: num(bmi ?? 0, 1) })}</Label>
+          <Slider
+            value={draft.weight}
+            min={40}
+            max={180}
+            step={1}
+            color={factorColor(country, 'bmi')}
+            label={t('factors.bmi.name')}
+            valueText={t('whatIf.weight', { kg: num(draft.weight), bmi: num(bmi ?? 0, 1) })}
+            onChange={(v) => update({ weight: v }, true)}
+            onRelease={(v) => update({ weight: v }, false)}
+          />
+        </ChartCard>
+      ) : null}
+
+      {draft.moderateMinutes !== null ? (
+        <ChartCard title={t('factors.physicalActivity.name')} focus="physicalActivity">
+          <Label variant="body">{t('whatIf.minutes', { minutes: num(draft.moderateMinutes) })}</Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('whatIf.minutesHelp')}
+          </Label>
+          <Slider
+            value={draft.moderateMinutes}
+            min={0}
+            max={1200}
+            step={10}
+            color={factorColor(country, 'physicalActivity')}
+            label={t('factors.physicalActivity.name')}
+            valueText={t('whatIf.minutes', { minutes: num(draft.moderateMinutes) })}
+            onChange={(v) => update({ moderateMinutes: v }, true)}
+            onRelease={(v) => update({ moderateMinutes: v }, false)}
+          />
+        </ChartCard>
+      ) : null}
+
+      {draft.fruitVeg !== null ? (
+        <ChartCard title={t('factors.fruitVeg.name')} focus="fruitVeg">
+          <ChoiceList
+            color={factorColor(country, 'fruitVeg')}
+            selected={draft.fruitVeg}
+            onSelect={(v) => update({ fruitVeg: v }, false)}
+            options={[
+              { value: '0', label: t('quiz.fruitVeg.none') },
+              { value: '1-4', label: t('quiz.fruitVeg.some') },
+              { value: '>=5', label: t('quiz.fruitVeg.five') },
+            ]}
+          />
+        </ChartCard>
+      ) : null}
+
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('whatIf.unsureNote')}
+      </Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+      </Label>
+    </Screen>
+  );
+}

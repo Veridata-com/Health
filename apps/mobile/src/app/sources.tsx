@@ -66,7 +66,9 @@ function RowCard({ row, mine, color }: { row: SourceRow; mine: boolean; color: s
 }
 
 export default function Sources() {
-  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const params = useLocalSearchParams<{ focus?: string }>();
+  const focusCause = params.focus?.startsWith('cause:') ? params.focus.slice(6) : null;
+  const focus = focusCause ? 'cause' : params.focus;
   const { answers } = useQuiz();
   const scroll = useRef<ScrollViewInstance>(null);
   const jumped = useRef(false);
@@ -90,11 +92,27 @@ export default function Sources() {
         <Label variant="title">{t('sources.title')}</Label>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={styles.content}>
+        {focusCause ? (
+          <Section id="cause" title={causeText(focusCause)} onY={onY}>
+            <Label variant="body">{t('sources.causesBody', { country: countryName, years: baseline?.causeShares.years.join(', ') ?? '' })}</Label>
+            {baseline ? <TextLink label={t('sources.open')} onPress={open(baseline.causeShares.url)} /> : null}
+            <Label variant="headline">{t('sources.causeFactors')}</Label>
+            {MODEL_FACTORS.flatMap((f) => rowsFor(f, sex))
+              .filter((r) => r.cause === focusCause || r.cause === 'all' || (r.cause === 'allCancer' && focusCause.toLowerCase().includes('cancer')) || (r.cause === 'allCancer' && focusCause === 'melanoma'))
+              .map((r) => (
+                <RowCard key={r.id} row={r} mine={r.exposure === userLevel(answers, r.factor)} color={chapterColors.you} />
+              ))}
+          </Section>
+        ) : null}
+
         <Section id="method" title={t('sources.methodTitle')} onY={onY}>
           <Label variant="body">{t('sources.method1')}</Label>
           <Label variant="body">{t('sources.method2')}</Label>
           <Label variant="body">{t('sources.method3', { runs: num(FULL_RUNS) })}</Label>
           <Label variant="body">{t('sources.method4')}</Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('sources.disclaimer')}
+          </Label>
         </Section>
 
         {baseline ? (

@@ -78,6 +78,15 @@ export const store: Store = {
     const row = await db.getFirstAsync<{ json: string }>('SELECT json FROM answers WHERE id = 1');
     return row ? (JSON.parse(row.json) as Record<string, number | string>) : null;
   },
+  async getSetting(key) {
+    const db = await open();
+    const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', [key]);
+    return row?.value ?? null;
+  },
+  async setSetting(key, value) {
+    const db = await open();
+    await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [key, value]);
+  },
   async deleteEverything() {
     const db = await open();
     await db.closeAsync();

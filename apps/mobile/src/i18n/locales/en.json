@@ -2,7 +2,8 @@
   "common": {
     "continue": "Continue",
     "back": "Back",
-    "appName": "Vitalic"
+    "appName": "Vitalic",
+    "sources": "Sources"
   },
   "onboarding": {
     "progress": "Step {step} of {total}",
@@ -211,7 +212,6 @@
     "hero": "~{value}",
     "range": "Likely range {low} to {high}",
     "rangeHelp": "The range shows how certain the studies are.",
-    "spread": "8 in 10 people like this die between {low} and {high}.",
     "national": "{country} average at age {age}: {value}",
     "diff": "{sign}{value} years compared with that average",
     "leversTitle": "Changes that add the most years",
@@ -219,15 +219,21 @@
     "grade": "Evidence grade {grade}",
     "unranked": "Weaker evidence, not ranked",
     "noLevers": "Your answers already meet every target the model covers.",
-    "causesTitle": "Most likely causes of death",
+    "causesTitle": "Lifetime chance of each cause",
     "share": "{p50}%, range {p10} to {p90}%",
     "tapHint": "Tap any number to see where it comes from.",
     "disclaimer1": "These are averages for people with similar habits.",
     "disclaimer2": "They are not a personal prediction or a diagnosis.",
-    "sources": "Sources and method",
+    "sources": "Sources library",
     "change": "Change my answers",
     "missing": "Some answers are missing. Finish the quiz first.",
-    "toQuiz": "Back to the quiz"
+    "toQuiz": "Back to the quiz",
+    "survivalTitle": "Chance of being alive",
+    "ageAtDeathTitle": "Likely age at death",
+    "averageShare": "Average person: {value}%",
+    "whatIf": "Try changes with what-if",
+    "methodology": "How the model works",
+    "settings": "Settings"
   },
   "sources": {
     "title": "Sources",
@@ -254,6 +260,94 @@
     "sexAll": "Everyone",
     "sexFemale": "Women",
     "sexMale": "Men",
-    "yourLevel": "Your answer"
+    "yourLevel": "Your answer",
+    "causeFactors": "Habits that change this cause",
+    "disclaimer": "Estimates from population studies, not medical advice."
+  },
+  "charts": {
+    "survivalLabel": "Chance of being alive at each age. Tap an age to read it.",
+    "survivalHint": "Tap the chart to read any age.",
+    "survivalRead": "At {age}: you {you}%, average {average}%.",
+    "survivalReadAfter": "At {age}: now {you}%, after {after}%, average {average}%.",
+    "ageAtDeathRead": "Median {median}. 8 in 10 die between {low} and {high}.",
+    "you": "You",
+    "now": "Now",
+    "after": "After the change",
+    "average": "Average person"
+  },
+  "lever": {
+    "fromTo": "From {from} to {to}",
+    "curveTitle": "Before and after the change",
+    "causesTitle": "Causes this change moves",
+    "noCauses": "No cause shifts by more than 0.1%.",
+    "causeChange": "{before}% now, {after}% after"
+  },
+  "whatIf": {
+    "title": "What if",
+    "diff": "{sign}{value} years compared with your answers",
+    "weight": "{kg} kg, BMI {bmi}",
+    "minutes": "{minutes} minutes of moderate exercise a week",
+    "minutesHelp": "One minute of hard exercise counts as two.",
+    "unsureNote": "Habits you answered with Not sure stay at the population mix."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "country": "Country",
+    "noCountry": "Not chosen yet",
+    "changeCountry": "Change country",
+    "hideCountries": "Hide the list",
+    "yourData": "Your data",
+    "retake": "Retake the quiz",
+    "export": "Export my data",
+    "exportTitle": "Vitalic data export",
+    "exportHelp": "Shares a readable file of your answers and consent record.",
+    "consent": "Consent",
+    "consentAge": "Age check, version {version}, given {at}",
+    "consentHealth": "Health answers consent, version {version}, given {at}",
+    "deleteHelp": "Withdrawing consent deletes all your data from this phone.",
+    "deleteConfirm": "This deletes every answer and the database key. It cannot be undone.",
+    "deleteYes": "Delete everything",
+    "deleteNo": "Keep my data",
+    "delete": "Withdraw consent and delete all data",
+    "legal": "Legal"
+  },
+  "legal": {
+    "disclaimerTitle": "Medical disclaimer",
+    "disclaimer": "Vitalic gives estimates from population studies for people with habits like yours. It is not medical advice, a diagnosis or a personal prediction. Talk to a doctor about your health.",
+    "licensesTitle": "Sources and licenses",
+    "data": {
+      "eurostat": "Life tables, causes of death and health survey data: Eurostat. Reused under the Eurostat copyright notice.",
+      "ons": "UK life tables: Office for National Statistics. Contains public sector information licensed under the Open Government Licence v3.0.",
+      "cdc": "US deaths by cause: CDC WONDER, National Center for Health Statistics. Used under the CDC WONDER data use terms.",
+      "nchs": "US life tables: National Center for Health Statistics, United States Life Tables 2024."
+    },
+    "studies": "Each study is credited with its link in the sources library.",
+    "openSource": "Open source software ({count} packages)"
+  },
+  "method": {
+    "stepsTitle": "Steps",
+    "step1": "Take your country's death rates by age and sex, split into causes.",
+    "step2": "Divide each rate by the average habit risk, so average habits give the national result.",
+    "step3": "Multiply each cause rate by the relative risk for your habits.",
+    "step4": "Roll survival forward one year at a time, from your age to 110.",
+    "step5": "Read off life expectancy, the survival curve and the share of each cause.",
+    "step6": "Repeat {runs} times, drawing each relative risk from its interval.",
+    "step7": "Report the median and the range from the 10th to the 90th percentile.",
+    "step8": "For each change, rerun the same draws with one habit changed.",
+    "gradesTitle": "Evidence grades",
+    "bar": "Effects come from meta-analyses of prospective cohorts or trials in adults.",
+    "gradeA": "Consistent meta-analyses plus causal support. Used and ranked.",
+    "gradeB": "Consistent cohort meta-analyses, adjusted for confounding. Used and ranked.",
+    "gradeC": "Mixed or confounded results. Used, labeled, never ranked.",
+    "limitsTitle": "Limits",
+    "limit1": "Studies show averages for groups, not what happens to one person.",
+    "limit2": "Habits are taken as they are now and held for life.",
+    "limit3": "Some risks come from disease events, used here for deaths."
+  },
+  "library": {
+    "title": "Sources library",
+    "search": "Search studies, habits or causes",
+    "count": "{count} of {total} rows"
   }
 }

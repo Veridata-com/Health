@@ -12,6 +12,8 @@ interface QuizState {
   loaded: boolean;
   setAnswer: (id: string, value: Answer) => void;
   reset: () => void;
+  /** Forgets answers in memory only, after the store was wiped. */
+  forget: () => void;
 }
 
 const Ctx = createContext<QuizState | null>(null);
@@ -40,7 +42,9 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     store.saveAnswers({});
   }, []);
 
-  const value = useMemo(() => ({ answers, loaded, setAnswer, reset }), [answers, loaded, setAnswer, reset]);
+  const forget = useCallback(() => setAnswers({}), []);
+
+  const value = useMemo(() => ({ answers, loaded, setAnswer, reset, forget }), [answers, loaded, setAnswer, reset, forget]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

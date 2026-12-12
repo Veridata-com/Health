@@ -2,6 +2,7 @@ import { DarkTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { LanguageProvider } from '@/i18n/LanguageProvider';
 import { QuizProvider } from '@/quiz/store';
 import { colors } from '@/theme';
 
@@ -15,12 +16,17 @@ const theme = {
 export default function RootLayout() {
   return (
     <ThemeProvider value={theme}>
-      <QuizProvider>
-        <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
-          <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
-        </Stack>
-      </QuizProvider>
+      <LanguageProvider>
+        {(language) => (
+          <QuizProvider>
+            <StatusBar style="light" />
+            {/* Keyed by language so every screen redraws in the new language. */}
+            <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
+              <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+            </Stack>
+          </QuizProvider>
+        )}
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

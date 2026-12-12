@@ -163,3 +163,80 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
   },
 });
+
+/**
+ * A horizontal slider. Drag or tap the track; screen readers adjust it with
+ * swipe up and down.
+ */
+export function Slider({
+  value,
+  min,
+  max,
+  step,
+  color,
+  label,
+  valueText,
+  onChange,
+  onRelease,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  color: string;
+  label: string;
+  valueText: string;
+  onChange: (v: number) => void;
+  onRelease?: (v: number) => void;
+}) {
+  const width = useRef(1);
+  const last = useRef(value);
+  const snap = (x: number) => {
+    const raw = min + (Math.max(0, Math.min(width.current, x)) / width.current) * (max - min);
+    return Math.max(min, Math.min(max, Math.round(raw / step) * step));
+  };
+  const move = (x: number) => {
+    const v = snap(x);
+    if (v !== last.current) {
+      last.current = v;
+      Haptics.selectionAsync();
+      onChange(v);
+    }
+  };
+  const p = (value - min) / Math.max(1e-9, max - min);
+  return (
+    <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: valueText }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => {
+        const v = Math.max(min, Math.min(max, value + (e.nativeEvent.actionName === 'increment' ? step : -step)));
+        last.current = v;
+        onChange(v);
+        onRelease?.(v);
+      }}
+      onLayout={(e) => (width.current = Math.max(1, e.nativeEvent.layout.width))}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderGrant={(e) => move(e.nativeEvent.locationX)}
+      onResponderMove={(e) => move(e.nativeEvent.locationX)}
+      onResponderRelease={() => onRelease?.(last.current)}
+      onResponderTerminationRequest={() => false}
+      style={sliderStyles.hit}
+    >
+      <View style={sliderStyles.track}>
+        <View style={[sliderStyles.fill, { width: `${p * 100}%`, backgroundColor: color }]} />
+      </View>
+      <View style={[sliderStyles.thumb, { left: `${p * 100}%`, borderColor: color }]} pointerEvents="none" />
+    </View>
+  );
+}
+
+const sliderStyles = StyleSheet.create({
+  hit: { height: 44, justifyContent: 'center' },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.surface2, overflow: 'hidden' },
+  fill: { height: 6 },
+  thumb: { position: 'absolute', width: 28, height: 28, marginLeft: -14, borderRadius: 14, backgroundColor: colors.text, borderWidth: 3 },
+});

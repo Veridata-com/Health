@@ -12,6 +12,10 @@ export const MIGRATIONS: string[] = [
      json TEXT NOT NULL,
      updated_at TEXT NOT NULL
    );`,
+  `CREATE TABLE settings (
+     key TEXT PRIMARY KEY,
+     value TEXT NOT NULL
+   );`,
 ];
 
 /** Bump when the consent wording changes, so users are asked again. */

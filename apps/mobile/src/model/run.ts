@@ -2,7 +2,7 @@
  * Runs the engine with the data shipped in the app.
  */
 import { estimate, levelForValue, prepare, rankLevers, runLever, simulate, stableStringify, tableLifeExpectancy } from '@vitalic/engine';
-import type { BaselineTable, Estimate, LeverResult, ModelResult, ProgressEvent, Sex } from '@vitalic/engine';
+import type { BaselineTable, Estimate, FactorInput, LeverResult, ModelResult, ProgressEvent, Sex } from '@vitalic/engine';
 import { baselines, bundles, COUNTRIES } from '@/data/registry';
 import type { Country } from '@/data/registry';
 import type { Answers } from '@/quiz/definition';
@@ -11,7 +11,7 @@ import { hasCore, toProfile } from '@/quiz/profile';
 export const FULL_RUNS = 2000;
 /** Fewer runs for the live bar during the quiz; the final result always uses FULL_RUNS. */
 export const LIVE_RUNS = 300;
-const MAX_AGE = 110;
+export const MAX_AGE = 110;
 
 export function isCountry(c: unknown): c is Country {
   return typeof c === 'string' && (COUNTRIES as readonly string[]).includes(c);
@@ -109,4 +109,31 @@ export function userLevel(answers: Answers, factorId: string): string | null {
   if (input.kind === 'level' || input.kind === 'former') return input.level;
   if (input.kind === 'measured') return levelForValue(factor, input.value);
   return null;
+}
+
+const averageCache = new Map<string, ModelResult>();
+
+/**
+ * The average person of this age, sex and country: every habit at the
+ * population mix. Uses the same engine and run count as the user's result.
+ */
+export function averageFor(country: Country, sex: Sex, age: number): ModelResult {
+  const key = `${country}:${sex}:${age}`;
+  const hit = averageCache.get(key);
+  if (hit) return hit;
+  const bundle = bundles[country]();
+  const inputs = Object.fromEntries(bundle.factors.map((f) => [f.id, { kind: 'unsure' as const }]));
+  const prepared = prepare(bundle, baselineFor(country, sex), { age, sex, country, inputs }, { runs: FULL_RUNS, maxAge: MAX_AGE });
+  const out = simulate(prepared, FULL_RUNS);
+  averageCache.set(key, out);
+  return out;
+}
+
+/** Runs the model with some habit inputs replaced, for the what-if screen. */
+export function whatIf(answers: Answers, overrides: Record<string, FactorInput>, runs: number): ModelResult | null {
+  if (!hasCore(answers) || !isCountry(answers.country)) return null;
+  const base = toProfile(answers);
+  const profile = { ...base, inputs: { ...base.inputs, ...overrides } };
+  const prepared = prepare(bundles[answers.country](), baselineFor(answers.country, profile.sex), profile, { runs, maxAge: MAX_AGE });
+  return simulate(prepared, runs);
 }

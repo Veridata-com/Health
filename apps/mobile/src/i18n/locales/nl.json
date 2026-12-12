@@ -2,7 +2,8 @@
   "common": {
     "continue": "Verder",
     "back": "Terug",
-    "appName": "Vitalic"
+    "appName": "Vitalic",
+    "sources": "Bronnen"
   },
   "onboarding": {
     "progress": "Stap {step} van {total}",
@@ -211,7 +212,6 @@
     "hero": "~{value}",
     "range": "Waarschijnlijke bandbreedte {low} tot {high}",
     "rangeHelp": "De bandbreedte laat zien hoe zeker de studies zijn.",
-    "spread": "8 op de 10 mensen zoals jij overlijden tussen {low} en {high}.",
     "national": "Gemiddelde in {country} op {age} jaar: {value}",
     "diff": "{sign}{value} jaar ten opzichte van dat gemiddelde",
     "leversTitle": "Veranderingen die de meeste jaren opleveren",
@@ -219,15 +219,21 @@
     "grade": "Bewijsniveau {grade}",
     "unranked": "Zwakker bewijs, niet gerangschikt",
     "noLevers": "Je antwoorden halen al elk doel dat het model kent.",
-    "causesTitle": "Meest waarschijnlijke doodsoorzaken",
+    "causesTitle": "Levenslange kans per doodsoorzaak",
     "share": "{p50}%, bandbreedte {p10} tot {p90}%",
     "tapHint": "Tik op een getal om de bron te zien.",
     "disclaimer1": "Dit zijn gemiddelden voor mensen met vergelijkbare gewoonten.",
     "disclaimer2": "Het is geen persoonlijke voorspelling en geen diagnose.",
-    "sources": "Bronnen en methode",
+    "sources": "Bronnenbibliotheek",
     "change": "Wijzig mijn antwoorden",
     "missing": "Er ontbreken antwoorden. Maak eerst de vragenlijst af.",
-    "toQuiz": "Terug naar de vragenlijst"
+    "toQuiz": "Terug naar de vragenlijst",
+    "survivalTitle": "Kans om in leven te zijn",
+    "ageAtDeathTitle": "Waarschijnlijke leeftijd bij overlijden",
+    "averageShare": "Gemiddeld persoon: {value}%",
+    "whatIf": "Probeer veranderingen uit",
+    "methodology": "Zo werkt het model",
+    "settings": "Instellingen"
   },
   "sources": {
     "title": "Bronnen",
@@ -254,6 +260,94 @@
     "sexAll": "Iedereen",
     "sexFemale": "Vrouwen",
     "sexMale": "Mannen",
-    "yourLevel": "Jouw antwoord"
+    "yourLevel": "Jouw antwoord",
+    "causeFactors": "Gewoonten die deze oorzaak veranderen",
+    "disclaimer": "Schattingen uit bevolkingsstudies, geen medisch advies."
+  },
+  "charts": {
+    "survivalLabel": "Kans om in leven te zijn per leeftijd. Tik op een leeftijd om af te lezen.",
+    "survivalHint": "Tik op de grafiek om een leeftijd af te lezen.",
+    "survivalRead": "Op {age}: jij {you}%, gemiddeld {average}%.",
+    "survivalReadAfter": "Op {age}: nu {you}%, daarna {after}%, gemiddeld {average}%.",
+    "ageAtDeathRead": "Mediaan {median}. 8 op de 10 overlijden tussen {low} en {high}.",
+    "you": "Jij",
+    "now": "Nu",
+    "after": "Na de verandering",
+    "average": "Gemiddeld persoon"
+  },
+  "lever": {
+    "fromTo": "Van {from} naar {to}",
+    "curveTitle": "Voor en na de verandering",
+    "causesTitle": "Doodsoorzaken die deze verandering raakt",
+    "noCauses": "Geen oorzaak verschuift meer dan 0,1%.",
+    "causeChange": "{before}% nu, {after}% daarna"
+  },
+  "whatIf": {
+    "title": "Wat als",
+    "diff": "{sign}{value} jaar ten opzichte van je antwoorden",
+    "weight": "{kg} kg, BMI {bmi}",
+    "minutes": "{minutes} minuten matig intensief bewegen per week",
+    "minutesHelp": "Eén minuut zwaar inspannen telt als twee.",
+    "unsureNote": "Gewoonten waarop je Weet ik niet antwoordde, blijven op het bevolkingsgemiddelde."
+  },
+  "settings": {
+    "title": "Instellingen",
+    "language": "Taal",
+    "country": "Land",
+    "noCountry": "Nog niet gekozen",
+    "changeCountry": "Wijzig land",
+    "hideCountries": "Verberg de lijst",
+    "yourData": "Je gegevens",
+    "retake": "Doe de vragenlijst opnieuw",
+    "export": "Exporteer mijn gegevens",
+    "exportTitle": "Vitalic-gegevensexport",
+    "exportHelp": "Deelt een leesbaar bestand met je antwoorden en toestemmingen.",
+    "consent": "Toestemming",
+    "consentAge": "Leeftijdscheck, versie {version}, gegeven {at}",
+    "consentHealth": "Toestemming gezondheidsantwoorden, versie {version}, gegeven {at}",
+    "deleteHelp": "Intrekken van je toestemming wist al je gegevens van deze telefoon.",
+    "deleteConfirm": "Dit wist elk antwoord en de databasesleutel. Dit kan niet ongedaan worden.",
+    "deleteYes": "Wis alles",
+    "deleteNo": "Bewaar mijn gegevens",
+    "delete": "Trek toestemming in en wis alle gegevens",
+    "legal": "Juridisch"
+  },
+  "legal": {
+    "disclaimerTitle": "Medische disclaimer",
+    "disclaimer": "Vitalic geeft schattingen uit bevolkingsstudies voor mensen met gewoonten zoals de jouwe. Het is geen medisch advies, geen diagnose en geen persoonlijke voorspelling. Praat met een arts over je gezondheid.",
+    "licensesTitle": "Bronnen en licenties",
+    "data": {
+      "eurostat": "Overlevingstafels, doodsoorzaken en gezondheidsenquête: Eurostat. Hergebruikt volgens de auteursrechtverklaring van Eurostat.",
+      "ons": "Britse overlevingstafels: Office for National Statistics. Bevat overheidsinformatie onder de Open Government Licence v3.0.",
+      "cdc": "Amerikaanse sterfte naar oorzaak: CDC WONDER, National Center for Health Statistics. Gebruikt volgens de gebruiksvoorwaarden van CDC WONDER.",
+      "nchs": "Amerikaanse overlevingstafels: National Center for Health Statistics, United States Life Tables 2024."
+    },
+    "studies": "Elke studie staat met link in de bronnenbibliotheek.",
+    "openSource": "Opensourcesoftware ({count} pakketten)"
+  },
+  "method": {
+    "stepsTitle": "Stappen",
+    "step1": "Neem de sterftecijfers van je land per leeftijd en geslacht, verdeeld naar oorzaak.",
+    "step2": "Deel elk cijfer door het gemiddelde risico, zodat gemiddelde gewoonten het landelijke cijfer geven.",
+    "step3": "Vermenigvuldig elk cijfer met het relatieve risico van jouw gewoonten.",
+    "step4": "Reken de overleving jaar voor jaar door, van je leeftijd tot 110.",
+    "step5": "Lees de levensverwachting, de overlevingscurve en het aandeel per oorzaak af.",
+    "step6": "Herhaal dit {runs} keer en trek elk relatief risico uit het interval.",
+    "step7": "Toon de mediaan en de bandbreedte van het 10e tot het 90e percentiel.",
+    "step8": "Draai voor elke verandering dezelfde trekkingen opnieuw met één gewoonte anders.",
+    "gradesTitle": "Bewijsniveaus",
+    "bar": "Effecten komen uit meta-analyses van prospectieve cohorten of trials bij volwassenen.",
+    "gradeA": "Consistente meta-analyses plus causaal bewijs. Gebruikt en gerangschikt.",
+    "gradeB": "Consistente cohort-meta-analyses, gecorrigeerd voor verstoring. Gebruikt en gerangschikt.",
+    "gradeC": "Wisselende of verstoorde resultaten. Gebruikt, gelabeld, nooit gerangschikt.",
+    "limitsTitle": "Beperkingen",
+    "limit1": "Studies tonen gemiddelden van groepen, niet wat één persoon overkomt.",
+    "limit2": "Gewoonten worden genomen zoals ze nu zijn en levenslang aangehouden.",
+    "limit3": "Sommige risico's komen uit ziektegevallen en worden hier voor sterfte gebruikt."
+  },
+  "library": {
+    "title": "Bronnenbibliotheek",
+    "search": "Zoek op studie, gewoonte of oorzaak",
+    "count": "{count} van {total} rijen"
   }
 }

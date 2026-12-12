@@ -9,6 +9,8 @@ export interface ConsentRecord {
   at: string;
 }
 
+export type SettingKey = 'language';
+
 export interface Store {
   recordConsent(record: ConsentRecord): Promise<void>;
   latestConsent(kind: ConsentKind): Promise<ConsentRecord | null>;
@@ -16,6 +18,8 @@ export interface Store {
   /** The quiz answers, saved as one record. */
   saveAnswers(answers: Record<string, number | string>): Promise<void>;
   loadAnswers(): Promise<Record<string, number | string> | null>;
+  getSetting(key: SettingKey): Promise<string | null>;
+  setSetting(key: SettingKey, value: string): Promise<void>;
   /** Removes the database file and its key. Nothing is left on the device. */
   deleteEverything(): Promise<void>;
 }
