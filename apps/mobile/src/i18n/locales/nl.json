@@ -9,7 +9,7 @@
     "progress": "Stap {step} van {total}",
     "what": {
       "title": "Hoe lang leven mensen met gewoontes zoals de jouwe?",
-      "body1": "Beantwoord 15 tot 20 vragen over je lichaam, gemoed, bewegen, eten, roken en drinken. Dat duurt ongeveer 4 minuten.",
+      "body1": "Beantwoord 20 tot 26 vragen over je lichaam, slaap, gemoed, bewegen, eten, verkeer en middelen. Dat duurt ongeveer 5 minuten.",
       "body2": "Je ziet een bandbreedte voor je levensverwachting en de waarschijnlijke doodsoorzaken. Ook zie je welke verandering de meeste jaren oplevert.",
       "body3": "Elk getal komt uit gepubliceerd onderzoek. Tik op een getal om de bron te zien.",
       "note": "Uitkomsten gelden voor mensen met vergelijkbare gewoontes. Het is geen persoonlijke voorspelling of diagnose."
@@ -183,6 +183,19 @@
       "vaping": "Nog niet in je schatting. Langlopende studies naar vapen en sterfte ontbreken.",
       "cannabis": "Nog niet in je schatting. Studies kunnen cannabis nog niet scheiden van andere gewoontes.",
       "why": "Waarom?"
+    },
+    "carKm": {
+      "title": "Hoeveel km reis je in een gewone week met de auto?",
+      "help": "Als bestuurder of passagier. Een ruwe schatting is goed."
+    },
+    "motorbike": {
+      "title": "Rijd je op een motor, scooter of brommer?",
+      "help": "Tel alleen gemotoriseerde tweewielers.",
+      "no": "Nee",
+      "yes": "Ja"
+    },
+    "motoKm": {
+      "title": "Hoeveel km rijd je in een gewone week?"
     }
   },
   "countries": {
@@ -218,7 +231,8 @@
     "between": "{low} tot onder {high}",
     "span": "{low} tot {high}",
     "atLeast": "{value} of meer",
-    "under": "onder {value}"
+    "under": "onder {value}",
+    "average": "het gemiddelde in je land"
   },
   "factors": {
     "smoking": {
@@ -259,6 +273,16 @@
       "name": "Slaap",
       "lever": "Slaap 7 uur per nacht",
       "unit": "uur"
+    },
+    "carTravel": {
+      "name": "Autorijden",
+      "lever": "Minder autorijden",
+      "unit": "km per week"
+    },
+    "motorbike": {
+      "name": "Motorrijden",
+      "lever": "Stop met motorrijden",
+      "unit": "km per week"
     }
   },
   "causes": {
@@ -362,6 +386,14 @@
       "gad2-instrument": "GAD-2 vraagt naar angst. Bij een score van 3 of meer tonen we hulplijnen.",
       "vape-banks-2023": "Een overzicht van 400 publicaties. Bewijs over hartziekte en kanker ontbreekt of is onvoldoende.",
       "cannabis-mortality-2025": "14 cohorten: risicoverhouding 1,53 (1,09 tot 2,14). De uitkomsten waren niet gecorrigeerd en de zekerheid is laag."
+    },
+    "road": {
+      "car": "{country}, {years}: {deaths} auto-inzittenden overleden over {km} miljoen reizigerskilometers.",
+      "moto": "{country}, {years}: {deaths} motor- en bromfietsrijders overleden over {km} miljoen voertuigkilometers.",
+      "pooled": "{country} meldt geen kilometers. We gebruiken de {count} landen die dat wel doen. Die hadden {deaths} doden over {km} miljoen km.",
+      "rate": "{rate} doden per miljard km",
+      "interval": "Bereik {low} tot {high}, door de grootte van het aantal doden.",
+      "only": "Dit verandert alleen het risico om in het verkeer te overlijden."
     }
   },
   "charts": {

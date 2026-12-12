@@ -89,9 +89,12 @@ export interface LeverRanking {
 
 const RANKED_GRADES: Grade[] = ['A', 'B'];
 
+/** Gains below this would show as +0.0 years, so they are left out. */
+export const MIN_LEVER_YEARS = 0.05;
+
 export function rankLevers(levers: LeverResult[]): LeverRanking {
   const ranked = levers
-    .filter((l) => RANKED_GRADES.includes(l.grade) && l.yearsGained.p50 > 0)
+    .filter((l) => RANKED_GRADES.includes(l.grade) && l.yearsGained.p50 >= MIN_LEVER_YEARS)
     .sort((a, b) => b.yearsGained.p50 - a.yearsGained.p50);
   const unranked = levers.filter((l) => !RANKED_GRADES.includes(l.grade));
   return { ranked, unranked };

@@ -24,3 +24,11 @@ export function poundsToKg(lb: number): number {
 export function feetInches(inches: number): { feet: number; inches: number } {
   return { feet: Math.floor(inches / 12), inches: inches % 12 };
 }
+
+export const KM_PER_MILE = 1.609344;
+export function kmToMiles(km: number): number {
+  return Math.round(km / KM_PER_MILE);
+}
+export function milesToKm(miles: number): number {
+  return miles * KM_PER_MILE;
+}

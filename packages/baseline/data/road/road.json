@@ -1,0 +1,334 @@
+{
+ "source": [
+  "tran_sf_roadve",
+  "road_pa_mov",
+  "road_tf_veh",
+  "demo_gind"
+ ],
+ "countries": {
+  "AT": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 772,
+   "killedCar": 358,
+   "killedMoto": 155,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": 2945.3959999999997,
+   "populationYears": 18083701
+  },
+  "BE": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 1041,
+   "killedCar": 425,
+   "killedMoto": 150,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 23360419
+  },
+  "BG": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 1056,
+   "killedCar": 636,
+   "killedMoto": 85,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 12930194
+  },
+  "HR": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 549,
+   "killedCar": 260,
+   "killedMoto": 132,
+   "carPassengerKmMillion": 47854,
+   "motoVehicleKmMillion": 600,
+   "populationYears": 7713199
+  },
+  "CY": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 71,
+   "killedCar": 25,
+   "killedMoto": 15,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 1878848
+  },
+  "CZ": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 1029,
+   "killedCar": 519,
+   "killedMoto": 150,
+   "carPassengerKmMillion": 180782,
+   "motoVehicleKmMillion": null,
+   "populationYears": 21344236
+  },
+  "DK": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 316,
+   "killedCar": 132,
+   "killedMoto": 52,
+   "carPassengerKmMillion": 136761,
+   "motoVehicleKmMillion": null,
+   "populationYears": 11806074
+  },
+  "EE": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 108,
+   "killedCar": 40,
+   "killedMoto": 11,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": 112.9,
+   "populationYears": 2697680
+  },
+  "FI": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 381,
+   "killedCar": 215,
+   "killedMoto": 43,
+   "carPassengerKmMillion": 121600,
+   "motoVehicleKmMillion": null,
+   "populationYears": 11112211
+  },
+  "FR": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 6414,
+   "killedCar": 3077,
+   "killedMoto": 1424,
+   "carPassengerKmMillion": 1539646.9,
+   "motoVehicleKmMillion": 21806.847999999998,
+   "populationYears": 136527706
+  },
+  "DE": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 5627,
+   "killedCar": 2384,
+   "killedMoto": 1099,
+   "carPassengerKmMillion": 1693714,
+   "motoVehicleKmMillion": null,
+   "populationYears": 166355625
+  },
+  "EL": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 1300,
+   "killedCar": 506,
+   "killedMoto": 458,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 20863495
+  },
+  "HU": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 1009,
+   "killedCar": 513,
+   "killedMoto": 108,
+   "carPassengerKmMillion": 150896.805,
+   "motoVehicleKmMillion": 963.92,
+   "populationYears": 19210147
+  },
+  "IE": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 332,
+   "killedCar": 154,
+   "killedMoto": 49,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": 241,
+   "populationYears": 10425672
+  },
+  "IT": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 6198,
+   "killedCar": 2707,
+   "killedMoto": 1653,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 118027334
+  },
+  "LV": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 253,
+   "killedCar": 109,
+   "killedMoto": 22,
+   "carPassengerKmMillion": 26097,
+   "motoVehicleKmMillion": null,
+   "populationYears": 3770996
+  },
+  "LT": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 279,
+   "killedCar": 136,
+   "killedMoto": 34,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 5663277
+  },
+  "LU": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 62,
+   "killedCar": 36,
+   "killedMoto": 13,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 1306206
+  },
+  "MT": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 44,
+   "killedCar": 8,
+   "killedMoto": 13,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 1062225
+  },
+  "NL": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 1263,
+   "killedCar": 425,
+   "killedMoto": 162,
+   "carPassengerKmMillion": 209491,
+   "motoVehicleKmMillion": 7662,
+   "populationYears": 35401963
+  },
+  "PL": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 3789,
+   "killedCar": 1835,
+   "killedMoto": 449,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 73643497
+  },
+  "PT": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 1260,
+   "killedCar": 441,
+   "killedMoto": 369,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 21528821
+  },
+  "RO": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 3178,
+   "killedCar": 1375,
+   "killedMoto": 180,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": 1626,
+   "populationYears": 38098326
+  },
+  "SK": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 532,
+   "killedCar": 266,
+   "killedMoto": 55,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": null,
+   "populationYears": 10863504
+  },
+  "SI": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 169,
+   "killedCar": 49,
+   "killedMoto": 26,
+   "carPassengerKmMillion": 48161,
+   "motoVehicleKmMillion": 433,
+   "populationYears": 4224152
+  },
+  "ES": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 3552,
+   "killedCar": 1384,
+   "killedMoto": 922,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": 8615,
+   "populationYears": 95572204
+  },
+  "SE": {
+   "years": [
+    "2022",
+    "2023"
+   ],
+   "killedTotal": 456,
+   "killedCar": 217,
+   "killedMoto": 73,
+   "carPassengerKmMillion": null,
+   "motoVehicleKmMillion": 1305,
+   "populationYears": 20973882
+  }
+ }
+}

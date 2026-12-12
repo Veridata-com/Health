@@ -29,7 +29,7 @@ export interface SourceRow {
 export const SOURCE_ROWS = rows as SourceRow[];
 
 /** Factors the model uses, in the order the sheet lists them. */
-export const MODEL_FACTORS = ['smoking', 'alcohol', 'bmi', 'physicalActivity', 'fruitVeg', 'sleepDuration'] as const;
+export const MODEL_FACTORS = ['smoking', 'alcohol', 'bmi', 'physicalActivity', 'fruitVeg', 'sleepDuration', 'carTravel', 'motorbike'] as const;
 export type ModelFactor = (typeof MODEL_FACTORS)[number];
 
 export function isModelFactor(id: string): id is ModelFactor {
@@ -44,6 +44,8 @@ const REFERENCE: Record<ModelFactor, string | null> = {
   fruitVeg: null,
   alcohol: 'never',
   sleepDuration: '7',
+  carTravel: 'average',
+  motorbike: 'average',
 };
 
 /** Rows used by the model for one factor and one sex. */
@@ -54,6 +56,7 @@ export function rowsFor(factor: ModelFactor, sex: 'female' | 'male'): SourceRow[
 /** Readable text for a level code such as "22.5-<25.0", ">=8000" or "former". */
 export function levelText(factor: ModelFactor, level: string): string {
   if (factor === 'smoking') return t(`factors.smoking.${level}` as StringKey);
+  if (level === 'average') return t('format.average');
   if (factor === 'alcohol' && /^[a-z]+$/.test(level)) return t(`factors.alcohol.${level}` as StringKey);
   const unit = t(`factors.${factor}.unit` as StringKey);
   const n = (s: string) => {

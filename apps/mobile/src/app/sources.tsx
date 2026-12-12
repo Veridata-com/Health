@@ -65,6 +65,45 @@ function RowCard({ row, mine, color }: { row: SourceRow; mine: boolean; color: s
   );
 }
 
+interface RoadRate {
+  own: boolean;
+  deaths: number;
+  kmMillion: number;
+  perBillionKm: number;
+  low: number;
+  high: number;
+  countryDeaths: number;
+  pooledCountries: number;
+}
+interface RoadStats {
+  years: string[];
+  car: RoadRate;
+  moto: RoadRate;
+}
+
+/** The road death rate behind the car and motorbike risks, for the user's country. */
+function RoadCard({ kind, road, country, color }: { kind: 'car' | 'moto'; road: RoadStats; country: string; color: string }) {
+  const r = road[kind];
+  const years = road.years.join(', ');
+  return (
+    <View style={[styles.row, { borderColor: color }]}>
+      <Label variant="body">
+        {r.own
+          ? t(kind === 'car' ? 'sources.road.car' : 'sources.road.moto', { country, years, deaths: num(r.deaths), km: num(r.kmMillion) })
+          : t('sources.road.pooled', { country, count: r.pooledCountries, deaths: num(r.deaths), km: num(r.kmMillion) })}
+      </Label>
+      <Label variant="headline">{t('sources.road.rate', { rate: num(r.perBillionKm, 1) })}</Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.road.interval', { low: num(r.low, 1), high: num(r.high, 1) })}
+      </Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('sources.road.only')}
+      </Label>
+      <TextLink label={t('sources.open')} onPress={open('https://ec.europa.eu/eurostat/databrowser/view/tran_sf_roadve/default/table')} />
+    </View>
+  );
+}
+
 export default function Sources() {
   const params = useLocalSearchParams<{ focus?: string }>();
   const focusCause = params.focus?.startsWith('cause:') ? params.focus.slice(6) : null;
@@ -157,6 +196,9 @@ export default function Sources() {
               {sorted.map((r) => (
                 <RowCard key={r.id} row={r} mine={r.exposure === mine} color={color} />
               ))}
+              {(factor === 'carTravel' || factor === 'motorbike') && bundle ? (
+                <RoadCard kind={factor === 'carTravel' ? 'car' : 'moto'} road={(bundle as unknown as { road: RoadStats }).road} country={countryName} color={color} />
+              ) : null}
             </Section>
           );
         })}

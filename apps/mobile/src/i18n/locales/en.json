@@ -9,7 +9,7 @@
     "progress": "Step {step} of {total}",
     "what": {
       "title": "How long do habits like yours let people live?",
-      "body1": "Answer 15 to 20 questions on your body, mood, movement, food, smoking and drinking. It takes about 4 minutes.",
+      "body1": "Answer 20 to 26 questions on your body, sleep, mood, movement, food, traffic and substances. It takes about 5 minutes.",
       "body2": "You see a life expectancy range and the likely causes of death. You also see the one change that adds the most years.",
       "body3": "Every number comes from published studies. Tap any number to see its source.",
       "note": "Results describe people with similar habits. They are not a personal prediction or a diagnosis."
@@ -183,6 +183,19 @@
       "vaping": "Not in your estimate yet. Long-term studies on vaping and death are lacking.",
       "cannabis": "Not in your estimate yet. Studies so far cannot separate cannabis from other habits.",
       "why": "Why?"
+    },
+    "carKm": {
+      "title": "How many km do you travel by car in a usual week?",
+      "help": "As driver or passenger. A rough guess is fine."
+    },
+    "motorbike": {
+      "title": "Do you ride a motorbike, scooter or moped?",
+      "help": "Count only motor-powered two-wheelers.",
+      "no": "No",
+      "yes": "Yes"
+    },
+    "motoKm": {
+      "title": "How many km do you ride in a usual week?"
     }
   },
   "countries": {
@@ -218,7 +231,8 @@
     "between": "{low} to under {high}",
     "span": "{low} to {high}",
     "atLeast": "{value} or more",
-    "under": "under {value}"
+    "under": "under {value}",
+    "average": "the average in your country"
   },
   "factors": {
     "smoking": {
@@ -259,6 +273,16 @@
       "name": "Sleep",
       "lever": "Sleep 7 hours a night",
       "unit": "hours"
+    },
+    "carTravel": {
+      "name": "Car travel",
+      "lever": "Drive less",
+      "unit": "km a week"
+    },
+    "motorbike": {
+      "name": "Motorbike riding",
+      "lever": "Stop riding a motorbike",
+      "unit": "km a week"
     }
   },
   "causes": {
@@ -362,6 +386,14 @@
       "gad2-instrument": "GAD-2 asks about anxiety. A score of 3 or more shows support lines.",
       "vape-banks-2023": "A review of 400 publications. Evidence on heart disease and cancer is insufficient or missing.",
       "cannabis-mortality-2025": "14 cohorts: risk ratio 1.53 (1.09 to 2.14). The results were not adjusted and certainty is low."
+    },
+    "road": {
+      "car": "{country}, {years}: {deaths} car occupants died over {km} million passenger-km.",
+      "moto": "{country}, {years}: {deaths} motorbike and moped riders died over {km} million vehicle-km.",
+      "pooled": "{country} does not report kilometres. We use the {count} countries that do. They had {deaths} deaths over {km} million km.",
+      "rate": "{rate} deaths per billion km",
+      "interval": "Range {low} to {high}, from the size of the death count.",
+      "only": "This changes only the risk of dying in traffic."
     }
   },
   "charts": {

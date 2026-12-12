@@ -45,6 +45,9 @@ export function toProfile(a: Answers): Profile {
   inputs.fruitVeg = typeof a.fruitVeg === 'string' && a.fruitVeg !== 'unsure' ? { kind: 'level', level: a.fruitVeg } : { kind: 'unsure' };
   inputs.smoking = smokingInput(a);
   inputs.alcohol = alcoholInput(a);
+  const car = num(a, 'carKm');
+  inputs.carTravel = car === null ? { kind: 'unsure' } : { kind: 'measured', value: car, sd: 0 };
+  inputs.motorbike = motorbikeInput(a);
   const sleep = num(a, 'sleepHours');
   inputs.sleepDuration = sleep === null ? { kind: 'unsure' } : { kind: 'measured', value: sleep, sd: 0 };
   return { age: a.age as number, sex: a.sex as Sex, country: a.country as string, inputs };
@@ -79,5 +82,12 @@ export function alcoholInput(a: Answers): FactorInput {
   if (a.alcohol === 'current' && typeof a.drinksPerWeek === 'number') {
     return { kind: 'level', level: alcoholLevel((a.drinksPerWeek * GRAMS_PER_DRINK) / 7) };
   }
+  return { kind: 'unsure' };
+}
+
+/** No motorbike is 0 km; riders give their km a week; otherwise the average person. */
+export function motorbikeInput(a: Answers): FactorInput {
+  if (a.motorbike === 'no') return { kind: 'measured', value: 0, sd: 0 };
+  if (a.motorbike === 'yes' && typeof a.motoKm === 'number') return { kind: 'measured', value: a.motoKm, sd: 0 };
   return { kind: 'unsure' };
 }

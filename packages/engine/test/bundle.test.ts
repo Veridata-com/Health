@@ -87,4 +87,25 @@ describe('Netherlands, real evidence', () => {
     expect(recent).toBeLessThan(long);
     expect(recent).toBeGreaterThan(current);
   });
+
+  it('keeps the average sleeper and road user near the national figure, and costs a heavy rider years', () => {
+    const b = baseline('male');
+    const all = (extra: Profile['inputs']): Profile => ({
+      age: 30,
+      sex: 'male',
+      country: 'NL',
+      inputs: { smoking: { kind: 'level', level: 'never' }, bmi: { kind: 'measured', value: 23, sd: 0 }, ...extra },
+    });
+    const mean = (p: Profile) => {
+      const r = simulate(prepare(bundle, b, p, opts), opts.runs);
+      return r.lifeExpectancy.p50;
+    };
+    const unsure = mean(all({ sleepDuration: { kind: 'unsure' }, carTravel: { kind: 'unsure' }, motorbike: { kind: 'unsure' } }));
+    const sevenHours = mean(all({ sleepDuration: { kind: 'measured', value: 7, sd: 0 }, carTravel: { kind: 'unsure' }, motorbike: { kind: 'unsure' } }));
+    const rider = mean(all({ sleepDuration: { kind: 'unsure' }, carTravel: { kind: 'unsure' }, motorbike: { kind: 'measured', value: 300, sd: 0 } }));
+    const noBike = mean(all({ sleepDuration: { kind: 'unsure' }, carTravel: { kind: 'unsure' }, motorbike: { kind: 'measured', value: 0, sd: 0 } }));
+    expect(sevenHours - unsure).toBeGreaterThan(0);
+    expect(sevenHours - unsure).toBeLessThan(1);
+    expect(noBike - rider).toBeGreaterThan(0.3);
+  });
 });

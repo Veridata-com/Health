@@ -24,7 +24,7 @@ import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, chapterGradient, colors, mixIntoBase, radius, space, springs } from '@/theme';
 import type { ChapterId } from '@/theme';
-import { cmToInches, feetInches, inchesToCm, kgToPounds, poundsToKg } from '@/units';
+import { cmToInches, feetInches, inchesToCm, kgToPounds, kmToMiles, milesToKm, poundsToKg } from '@/units';
 import type { Units } from '@/units';
 import { useUnits } from '@/units/UnitsProvider';
 
@@ -243,6 +243,23 @@ function NumberInput({
         label={label}
         ends={[t('quiz.units.feetInches', feetInches(cmToInches(q.min))), t('quiz.units.feetInches', feetInches(cmToInches(q.max)))]}
         onChange={(v) => onChange(inchesToCm(v))}
+      />
+    );
+  }
+  if (units === 'imperial' && q.unit === 'quiz.units.kmWeek') {
+    const miles = kmToMiles(value);
+    return (
+      <BigSlider
+        value={miles}
+        min={kmToMiles(q.min)}
+        max={kmToMiles(q.max)}
+        step={5}
+        display={num(miles)}
+        unit={t('quiz.units.milesWeek')}
+        gradient={gradient}
+        label={label}
+        ends={[num(kmToMiles(q.min)), num(kmToMiles(q.max))]}
+        onChange={(v) => onChange(milesToKm(v))}
       />
     );
   }

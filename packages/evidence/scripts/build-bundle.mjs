@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
 const EHIS = join(ROOT, '..', 'baseline', 'data', 'ehis');
+const ROAD = JSON.parse(readFileSync(join(ROOT, '..', 'baseline', 'data', 'road', 'road.json'), 'utf8')).countries;
 const OUT = join(ROOT, 'bundles');
 
 export const CAUSES = [
@@ -83,6 +84,10 @@ export const MAPPING_NOTES = {
     'EHIS minutes of leisure aerobic activity a week times 4 METs, the same leisure-time measure as the risk rows (Arem 2015). Each survey group is split over the paper groups it overlaps, in proportion to the participants in each paper group (Table 1).',
   alcohol:
     'EHIS drinking frequency: never = lifetime nondrinker, not in the last 12 months = former drinker, monthly or less = occasional, weekly = low volume, daily = half low and half medium volume. The survey has no amounts, so nobody is placed in the high groups.',
+  carTravel:
+    'Kilometres a week by car, as driver or passenger. Risk per passenger-kilometre from Eurostat road deaths (tran_sf_roadve) and car passenger-kilometres (road_pa_mov), 2022 and 2023. Countries without kilometre data use the pooled rate of those with it. Per-kilometre risk is the same at every age.',
+  motorbike:
+    'Kilometres a week on a motorcycle or moped. Risk per vehicle-kilometre from Eurostat road deaths (tran_sf_roadve) and motorcycle and moped vehicle-kilometres (road_tf_veh), 2022 and 2023. Countries without kilometre data use the pooled rate of those with it.',
   sleepDuration:
     'Hours of sleep a night, rounded to the nearest hour from 3 to 11. Population mix from the US National Health Interview Survey 2004-2006 (no European official source): under 6 hours as 5, 6 hours as 6, 7 to 8 hours split evenly over 7 and 8, 9 or more as 9.',
   fruitVeg:
@@ -300,6 +305,86 @@ function sleepFactor(ehis) {
   };
 }
 
+/**
+ * Road travel: deaths per kilometre from Eurostat counts (2022 and 2023),
+ * applied to transport deaths only. A level's risk is the country's road
+ * death rate with the user's own kilometres in place of the average
+ * person's: (all road deaths - deaths in that vehicle + rate x km) / all
+ * road deaths. The average person sits at the level 'average' (risk 1), which
+ * is also what "not sure" means. Ranges come from the Poisson error of the
+ * death count behind the rate.
+ */
+const pooled = (deaths, km) => {
+  let d = 0;
+  let k = 0;
+  let n = 0;
+  for (const c of Object.values(ROAD)) {
+    if (c[km] && c[deaths]) {
+      d += c[deaths];
+      k += c[km];
+      n++;
+    }
+  }
+  return { deaths: d, kmMillion: k, countries: n };
+};
+const POOLED = { car: pooled('killedCar', 'carPassengerKmMillion'), moto: pooled('killedMoto', 'motoVehicleKmMillion') };
+
+export function roadStats(code) {
+  const c = ROAD[code];
+  if (!c) throw new Error(`No road data for ${code}`);
+  const one = (deathsKey, kmKey, pool) => {
+    const own = Boolean(c[kmKey]);
+    const deaths = own ? c[deathsKey] : pool.deaths;
+    const kmMillion = own ? c[kmKey] : pool.kmMillion;
+    const perKm = deaths / (kmMillion * 1e6);
+    const e = 1.96 / Math.sqrt(deaths);
+    return { own, deaths, kmMillion, pooledCountries: pool.countries, perBillionKm: perKm * 1e9, low: perKm * 1e9 * Math.exp(-e), high: perKm * 1e9 * Math.exp(e), countryDeaths: c[deathsKey] };
+  };
+  return {
+    years: c.years,
+    killedTotal: c.killedTotal,
+    populationYears: c.populationYears,
+    car: one('killedCar', 'carPassengerKmMillion', POOLED.car),
+    moto: one('killedMoto', 'motoVehicleKmMillion', POOLED.moto),
+  };
+}
+
+const CAR_KM = { '0': 0, '1-<25': 12, '25-<75': 50, '75-<150': 110, '150-<250': 200, '250-<400': 325, '400-<600': 500, '>=600': 750 };
+const MOTO_KM = { '0': 0, '1-<10': 5, '10-<25': 17, '25-<50': 37, '50-<100': 75, '100-<200': 150, '200-<400': 300, '>=400': 500 };
+
+function roadFactor(ehis, kind) {
+  const stats = roadStats(ehis.country);
+  const s = stats[kind];
+  const perYear = (x) => x / stats.populationYears;
+  const total = perYear(stats.killedTotal);
+  const others = total - perYear(s.countryDeaths);
+  const table = kind === 'car' ? CAR_KM : MOTO_KM;
+  const rr = (perBillion, km) => (others + (perBillion / 1e9) * km * 52) / total;
+  const sourceId = kind === 'car' ? 'road-car-eurostat' : 'road-moto-eurostat';
+  const risks = Object.entries(table).map(([level, km]) => ({
+    level,
+    cause: 'transport',
+    risk: { rr: rr(s.perBillionKm, km), low: rr(s.low, km), high: rr(s.high, km), ciLevel: 95, sourceId },
+  }));
+  const levels = [...Object.keys(table), 'average'];
+  const cutpoints = Object.keys(table)
+    .slice(1)
+    .map((l) => Number(l.replace('>=', '').split('-')[0]));
+  const prevalence = ehis.factors.hlth_ehis_sk1e.map((b) => ({ ages: b.ages, sex: b.sex, shares: { average: 1 }, sourceId }));
+  return kind === 'car'
+    ? { id: 'carTravel', chapter: 'safety', grade: 'C', levels, cutpoints, risks, prevalence }
+    : {
+        id: 'motorbike',
+        chapter: 'safety',
+        grade: 'B',
+        levels,
+        cutpoints,
+        risks,
+        prevalence,
+        leverTarget: { level: '0', fromLevels: Object.keys(table).slice(1), sourceId },
+      };
+}
+
 /** Survey age bands start at 18; the youngest band also covers ages 0 to 17 so every age has shares. */
 function coverAllAges(factor) {
   for (const p of factor.prevalence) if (p.ages.min === 18) p.ages = { min: 0, max: p.ages.max };
@@ -308,10 +393,10 @@ function coverAllAges(factor) {
 
 export function buildCountry(code) {
   const ehis = JSON.parse(readFileSync(join(EHIS, `${code}.json`), 'utf8'));
-  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis), alcoholFactor(ehis), sleepFactor(ehis)].map(coverAllAges);
+  const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis), alcoholFactor(ehis), sleepFactor(ehis), roadFactor(ehis, 'car'), roadFactor(ehis, 'moto')].map(coverAllAges);
   const body = { causes: CAUSES.map((id) => (id === 'otherExternal' ? { id, displayGroup: 'otherExternal' } : { id })), factors };
   const version = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
-  return { version, country: code, mappingNotes: MAPPING_NOTES, ...body };
+  return { version, country: code, mappingNotes: MAPPING_NOTES, road: roadStats(code), ...body };
 }
 
 /** Source sheet entries for the app: every evidence row, with what the sheet shows. */
@@ -333,6 +418,7 @@ const CITATIONS = {
   'https://doi.org/10.1016/S0140-6736(12)61720-6': 'Pirie et al. Lancet, 2013',
   'https://biobank.ctsu.ox.ac.uk/ukb/ukb/docs/ipaq_analysis.pdf': 'IPAQ scoring protocol, UK Biobank',
   'https://doi.org/10.1161/JAHA.117.005947': 'Yin et al. J Am Heart Assoc, 2017',
+  'https://ec.europa.eu/eurostat/databrowser/view/tran_sf_roadve/default/table': 'Eurostat road deaths by vehicle and kilometres travelled, 2022 and 2023',
   'https://www.cdc.gov/nchs/data/hestat/sleep04-06/sleep04-06.htm': 'NCHS Health E-Stat, NHIS 2004-2006 (US official survey)',
   'https://doi.org/10.5694/mja2.51890': 'Banks et al. Med J Aust, 2023',
   'https://doi.org/10.1002/hsr2.71212': 'Alimoradi et al. Health Sci Rep, 2025',
