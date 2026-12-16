@@ -7,7 +7,8 @@ import type { Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { Gate, Locked } from '@/components/journey';
-import { BadgeTile, LeagueCard, leagueColor, leagueName } from '@/components/retention';
+import { LeagueBadge } from '@/components/leagueBadge/LeagueBadge';
+import { BadgeTile, LeagueCard, leagueName } from '@/components/retention';
 import { Card, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
 import { num, t } from '@/i18n';
@@ -81,7 +82,7 @@ function WeekRow({ week }: { week: WeekResult }) {
   const move = week.move ?? 'stay';
   return (
     <View style={styles.week}>
-      <View style={[styles.dot, { backgroundColor: leagueColor(week.tier) }]} />
+      <LeagueBadge tier={week.tier} size={32} />
       <View style={{ flex: 1, gap: 2 }}>
         <Label variant="body">{t('tabScreens.weekOf', { date: dateText(week.start, 'short') })}</Label>
         <Label variant="caption" color={colors.textSecondary}>
@@ -128,6 +129,5 @@ function Milestones({ badges }: { badges: BadgeState[] }) {
 
 const styles = StyleSheet.create({
   week: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
-  dot: { width: 12, height: 12, borderRadius: 6 },
   twoUp: { flexDirection: 'row', gap: space(2) },
 });

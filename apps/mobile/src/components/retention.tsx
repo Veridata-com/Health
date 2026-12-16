@@ -24,6 +24,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useCountUp } from '@/components/CountUp';
 import { GameIcon } from '@/components/GameIcon';
+import { LeagueBadge } from '@/components/leagueBadge/LeagueBadge';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { Button, Eyebrow, IconTile, Label, shade } from '@/components/ui';
@@ -430,9 +431,7 @@ export function LeagueCard({ state, today }: { state: RetentionState; today: str
     <View style={[styles.league, { borderColor: withAlpha(color, 0.3), backgroundColor: withAlpha(color, 0.05) }]}>
       <Eyebrow label={t('retention.league.title')} color={color} />
       <View style={styles.rowHead}>
-        <View style={[styles.shield, { backgroundColor: color, borderColor: shade(color) }]}>
-          <Icon name="shield" color={colors.onFill} size={26} stroke={2.6} />
-        </View>
+        <LeagueBadge tier={tier} size={64} />
         <View style={{ flex: 1, gap: 2 }}>
           <Label variant="headline">{t('retention.league.suffix', { name: leagueName(tier) })}</Label>
         </View>
@@ -451,27 +450,29 @@ export function LeagueCard({ state, today }: { state: RetentionState; today: str
       </Label>
       <View style={styles.ladder} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {LEAGUES.map((l, i) => (
-          <Rung key={l.id} index={i} color={i <= tier ? chapterColors[l.chapter] : colors.surface2} height={10 + i * 4} current={i === tier} />
+          <Rung key={l.id} index={i} tier={i} reached={i <= tier} current={i === tier} />
         ))}
       </View>
     </View>
   );
 }
 
-/** One step of the league ladder; the steps rise in turn and the current one breathes. */
-function Rung({ index, color, height, current }: { index: number; color: string; height: number; current: boolean }) {
+/** One step of the league ladder: each league's badge, rising in turn; the current one is bigger and breathes. */
+function Rung({ index, tier, reached, current }: { index: number; tier: number; reached: boolean; current: boolean }) {
   const reduce = useReducedMotion();
-  const h = useSharedValue(reduce ? 1 : 0);
+  const pop = useSharedValue(reduce ? 1 : 0);
   const glow = useSharedValue(1);
   useEffect(() => {
     if (reduce) return;
-    h.value = withDelay(150 + index * 80, withSpring(1, { damping: 10, stiffness: 200 }));
-    if (current) glow.value = withDelay(900, withRepeat(withSequence(withTiming(0.55, { duration: 800 }), withTiming(1, { duration: 800 })), -1));
-  }, [reduce, h, glow, index, current]);
-  const style = useAnimatedStyle(() => ({ height: height * h.value, opacity: glow.value }));
+    pop.value = withDelay(150 + index * 80, withSpring(1, { damping: 10, stiffness: 200 }));
+    if (current) glow.value = withDelay(900, withRepeat(withSequence(withTiming(1.08, { duration: 800 }), withTiming(1, { duration: 800 })), -1));
+  }, [reduce, pop, glow, index, current]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: pop.value * glow.value }] }));
   return (
-    <View style={[styles.rung, { height, justifyContent: 'flex-end' }]}>
-      <Animated.View style={[{ backgroundColor: color, width: '100%', borderRadius: 6 }, style]} />
+    <View style={styles.rung}>
+      <Animated.View style={style}>
+        <LeagueBadge tier={tier} size={current ? 44 : 32} dim={!reached} />
+      </Animated.View>
     </View>
   );
 }
@@ -694,9 +695,15 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
         <View style={styles.celebrate}>
           <View style={styles.markWrap}>
             <Rays color={color} />
-            <Animated.View style={[styles.bigMark, { backgroundColor: color, borderColor: shade(color) }, markStyle]}>
-              <Icon name={icon} color={colors.onFill} size={64} stroke={2.8} />
-            </Animated.View>
+            {item.kind === 'league' ? (
+              <Animated.View style={markStyle}>
+                <LeagueBadge tier={item.tier} size={144} />
+              </Animated.View>
+            ) : (
+              <Animated.View style={[styles.bigMark, { backgroundColor: color, borderColor: shade(color) }, markStyle]}>
+                <Icon name={icon} color={colors.onFill} size={64} stroke={2.8} />
+              </Animated.View>
+            )}
           </View>
           {item.kind === 'streak' ? <BigCount value={item.days} color={color} /> : null}
           <Animated.View entering={reduce ? FadeIn : FadeInDown.delay(200).springify().damping(springs.move.damping)} style={{ gap: space(1), alignItems: 'center' }}>
@@ -876,9 +883,8 @@ const styles = StyleSheet.create({
   pauseBars: { flexDirection: 'row', gap: 3 },
   pauseBar: { width: 4, height: 12, borderRadius: 2, backgroundColor: colors.textTertiary },
   league: { borderWidth: 2, borderRadius: radius.card, padding: space(2.5), gap: space(1.5), overflow: 'hidden' },
-  shield: { width: 48, height: 48, borderRadius: 16, borderBottomWidth: 4, alignItems: 'center', justifyContent: 'center' },
-  ladder: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
-  rung: { flex: 1 },
+  ladder: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  rung: { alignItems: 'center', justifyContent: 'flex-end', height: 48 },
   levelBox: { width: 32, height: 32, borderRadius: 10, borderWidth: 2, borderBottomWidth: 3, borderColor: colors.hairline, backgroundColor: colors.surface1, alignItems: 'center', justifyContent: 'center' },
   overlay: { flex: 1, backgroundColor: colors.base, justifyContent: 'space-between' },
   celebrate: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(4), gap: space(3) },
