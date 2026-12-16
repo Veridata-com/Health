@@ -6,6 +6,7 @@
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInLeft, FadeInRight, FadeOut, FadeOutLeft, FadeOutRight, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
@@ -387,6 +388,7 @@ function Rewards({ day, isToday, retention, habits }: { day: string; isToday: bo
   const done = result.quests.filter((q) => q.done);
   return (
     <Animated.View entering={reduce ? undefined : FadeInDown.delay(240).springify().damping(springs.move.damping)} style={styles.rewards}>
+      <LinearGradient colors={[withAlpha(LEVEL_COLOR, 0.16), withAlpha(STREAK_COLOR, 0.06), withAlpha(colors.surface1, 0)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <View style={styles.rewardRow}>
         <View style={{ flex: 1, gap: 2 }}>
           <Label variant="display" color={LEVEL_COLOR}>
@@ -445,7 +447,7 @@ function Rewards({ day, isToday, retention, habits }: { day: string; isToday: bo
 
 const styles = StyleSheet.create({
   points: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space(1), height: 28, marginRight: space(1), borderWidth: 1, borderColor: withAlpha(LEVEL_COLOR, 0.5), backgroundColor: withAlpha(LEVEL_COLOR, 0.1) },
-  rewards: { gap: space(2), borderWidth: 1, borderColor: withAlpha(LEVEL_COLOR, 0.35), backgroundColor: withAlpha(colors.surface1, 0.9), padding: space(2.5) },
+  rewards: { overflow: 'hidden', gap: space(2), borderWidth: 1, borderColor: withAlpha(LEVEL_COLOR, 0.35), backgroundColor: withAlpha(colors.surface1, 0.9), padding: space(2.5) },
   bonusLine: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   rewardRow: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
   flameBox: { alignItems: 'center', gap: 2 },
