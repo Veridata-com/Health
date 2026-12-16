@@ -128,6 +128,23 @@ export default function Sources() {
   };
 
   const countryName = country ? t(`countries.${country}` as StringKey) : '';
+  const lifeTableText = (): string => {
+    if (!baseline) return '';
+    const id = baseline.lifeTable.sourceId;
+    const values = { country: countryName, year: baseline.lifeTable.year };
+    if (country === 'XX') return t('sources.lifeTableOther');
+    if (baseline.approximate) return t('sources.lifeTableApprox', values);
+    if (id.startsWith('ons:')) return t('sources.lifeTableOns', values);
+    if (id.startsWith('nchs:')) return t('sources.lifeTableCdc', values);
+    return t('sources.lifeTable', values);
+  };
+  const causesText = (): string => {
+    const values = { country: countryName, years: baseline?.causeShares.years.join(', ') ?? '' };
+    if (baseline?.approximate) return t('sources.causesApprox');
+    if (baseline?.causeShares.sourceId.startsWith('cdc')) return t('sources.causesCdc', values);
+    return t('sources.causesBody', values);
+  };
+  const pooledHabits = bundle ? bundle.factors.some((f) => f.prevalence.some((p) => p.sourceId.includes(':EU'))) : false;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -137,7 +154,7 @@ export default function Sources() {
       <ScrollView ref={scroll} contentContainerStyle={styles.content}>
         {focusCause ? (
           <Section id="cause" title={causeText(focusCause)} onY={onY}>
-            <Label variant="body">{t('sources.causesBody', { country: countryName, years: baseline?.causeShares.years.join(', ') ?? '' })}</Label>
+            <Label variant="body">{causesText()}</Label>
             {baseline ? <TextLink label={t('sources.open')} onPress={open(baseline.causeShares.url)} /> : null}
             <Label variant="headline">{t('sources.causeFactors')}</Label>
             {MODEL_FACTORS.flatMap((f) => rowsFor(f, sex))
@@ -171,7 +188,7 @@ export default function Sources() {
 
         {baseline ? (
           <Section id="lifeTable" title={t('sources.lifeTableTitle')} onY={onY}>
-            <Label variant="body">{t('sources.lifeTable', { country: countryName, year: baseline.lifeTable.year })}</Label>
+            <Label variant="body">{lifeTableText()}</Label>
             <Label variant="body">{t('sources.officialE0', { value: num(baseline.lifeTable.officialE0, 1) })}</Label>
             <TextLink label={t('sources.open')} onPress={open(baseline.lifeTable.url)} />
           </Section>
@@ -179,14 +196,14 @@ export default function Sources() {
 
         {baseline ? (
           <Section id="causes" title={t('sources.causesTitle')} onY={onY}>
-            <Label variant="body">{t('sources.causesBody', { country: countryName, years: baseline.causeShares.years.join(', ') })}</Label>
+            <Label variant="body">{causesText()}</Label>
             <TextLink label={t('sources.open')} onPress={open(baseline.causeShares.url)} />
           </Section>
         ) : null}
 
         {bundle ? (
           <Section id="habits" title={t('sources.habitsTitle')} onY={onY}>
-            <Label variant="body">{t('sources.habitsBody', { country: countryName })}</Label>
+            <Label variant="body">{pooledHabits ? t('sources.habitsPooled') : t('sources.habitsBody', { country: countryName })}</Label>
             {ehisLinks(bundle.factors.flatMap((f) => f.prevalence.map((p) => p.sourceId))).map((url) => (
               <TextLink key={url} label={url.split('/view/')[1]?.split('/')[0] ?? url} onPress={open(url)} />
             ))}

@@ -16,7 +16,7 @@ import { reloadUsername, useUsername } from '@/profile/useUsername';
 import { applyReminders, refreshReminders } from '@/reminders';
 import { DEFAULT_REMINDERS } from '@/reminders/settings';
 import { useTracking } from '@/tracking/TrackingProvider';
-import { COUNTRIES } from '@/data/registry';
+import { countryLabel, countryOptions } from '@/data/countries';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -122,7 +122,7 @@ export default function Settings() {
 
       <Card>
         <Label variant="headline">{t('settings.country')}</Label>
-        <Label variant="body">{country ? t(`countries.${country}` as StringKey) : t('settings.noCountry')}</Label>
+        <Label variant="body">{country ? countryLabel(country) : t('settings.noCountry')}</Label>
         <TextLink label={showCountries ? t('settings.hideCountries') : t('settings.changeCountry')} onPress={() => setShowCountries((v) => !v)} />
         {showCountries ? (
           <ChoiceList
@@ -132,7 +132,7 @@ export default function Settings() {
               setAnswer('country', v);
               setShowCountries(false);
             }}
-            options={COUNTRIES.map((c) => ({ value: c, label: t(`countries.${c}` as StringKey) }))}
+            options={countryOptions()}
           />
         ) : null}
       </Card>

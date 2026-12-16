@@ -2,7 +2,8 @@
  * Free support lines shown on the support screen after a positive mood
  * screen. Each number was checked on CHECKED_ON at the operator's website,
  * a government page or the operator's Find A Helpline entry (source). Countries
- * with no checked line get 112 and the advice to talk to a doctor.
+ * with no checked line get the emergency number (112 unless EMERGENCY lists
+ * another) and the advice to talk to a doctor.
  */
 import type { Country } from '@/data/registry';
 
@@ -39,7 +40,19 @@ export const HELPLINES: Partial<Record<Country, Helpline[]>> = {
   ES: [{ name: 'Línea 024', number: '024', dial: '024', hours: ALWAYS, source: 'https://www.sanidad.gob.es/linea024/home.htm' }],
   AT: [{ name: 'TelefonSeelsorge', number: '142', dial: '142', hours: ALWAYS, source: 'https://www.telefonseelsorge.at' }],
   FI: [{ name: 'MIELI Crisis Helpline', number: '09 2525 0111', dial: '0925250111', hours: ALWAYS, source: 'https://mieli.fi' }],
+  US: [{ name: '988 Suicide & Crisis Lifeline', number: '988', dial: '988', hours: ALWAYS, source: 'https://988lifeline.org' }],
+  CA: [{ name: '9-8-8 Suicide Crisis Helpline', number: '988', dial: '988', hours: ALWAYS, source: 'https://988.ca' }],
+  UK: [{ name: 'Samaritans', number: '116 123', dial: '116123', hours: ALWAYS, source: 'https://www.samaritans.org' }],
+  MX: [{ name: 'Línea de la Vida', number: '800 911 2000', dial: '8009112000', hours: ALWAYS, source: 'https://www.gob.mx/salud/conadic' }],
+  BR: [{ name: 'CVV', number: '188', dial: '188', hours: ALWAYS, source: 'https://cvv.org.br' }],
 };
+
+/** Emergency numbers where they differ from 112. */
+const EMERGENCY: Partial<Record<Country, string>> = { US: '911', CA: '911', MX: '911', AR: '911', UK: '999', BR: '192', CN: '120', JP: '119' };
+
+export function emergencyFor(country: string | undefined): string {
+  return (country && EMERGENCY[country as Country]) || '112';
+}
 
 export function helplinesFor(country: string | undefined): Helpline[] {
   return (country && HELPLINES[country as Country]) || [];

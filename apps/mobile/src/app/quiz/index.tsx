@@ -16,6 +16,7 @@ import { BigSlider, DayStrip, HourDial } from '@/components/quizInputs';
 import { Icon } from '@/components/icons';
 import { RoadmapFull, travelled } from '@/components/Roadmap';
 import { Button, Eyebrow, Label, MAX_CONTENT, Meter } from '@/components/ui';
+import { countryOptions } from '@/data/countries';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
@@ -34,7 +35,7 @@ type Direction = 'forward' | 'back';
 
 export default function QuizScreen() {
   const { answers, loaded, setAnswer } = useQuiz();
-  const { units } = useUnits();
+  const { units, chooseUnits } = useUnits();
   const { name } = useUsername();
   const reduce = useReducedMotion();
   const visible = useMemo(() => visibleQuestions(answers), [answers]);
@@ -131,16 +132,24 @@ export default function QuizScreen() {
                 ) : null}
                 {q.kind === 'choice' ? (
                   <ChoiceList
-                    options={q.options.map((o) => ({
-                      value: o.value,
-                      label: t(o.label),
-                      meter: q.input === 'scale' ? Number(o.value) : undefined,
-                    }))}
+                    options={
+                      q.id === 'country'
+                        ? countryOptions()
+                        : q.options.map((o) => ({
+                            value: o.value,
+                            label: t(o.label),
+                            meter: q.input === 'scale' ? Number(o.value) : undefined,
+                          }))
+                    }
                     selected={typeof answers[q.id] === 'string' ? (answers[q.id] as string) : undefined}
                     color={color}
                     gradient={gradient}
                     columns={q.input === 'grid' ? 2 : 1}
-                    onSelect={(v) => setAnswer(q.id, v)}
+                    onSelect={(v) => {
+                      setAnswer(q.id, v);
+                      // Height and weight come next; people in the US expect feet and pounds.
+                      if (q.id === 'country' && v === 'US') chooseUnits('imperial');
+                    }}
                   />
                 ) : null}
               </View>

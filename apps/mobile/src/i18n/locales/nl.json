@@ -236,7 +236,17 @@
     "RO": "Roemenië",
     "SE": "Zweden",
     "SI": "Slovenië",
-    "SK": "Slowakije"
+    "SK": "Slowakije",
+    "US": "Verenigde Staten",
+    "UK": "Verenigd Koninkrijk",
+    "CA": "Canada",
+    "MX": "Mexico",
+    "BR": "Brazilië",
+    "AR": "Argentinië",
+    "IN": "India",
+    "CN": "China",
+    "JP": "Japan",
+    "XX": "Ander land"
   },
   "format": {
     "between": "{low} tot onder {high}",
@@ -446,7 +456,14 @@
       "watch": "Horlogemetingen wijken ongeveer {sd} ml/kg/min af. Je bandbreedte neemt die fout mee.",
       "watchSource": "Molina-Garcia et al. Sports Med, 2022",
       "overlap": "Met een fitheidswaarde telt beweging alleen mee via fitheid. Lichamelijke activiteit toont de studie."
-    }
+    },
+    "lifeTableOns": "ONS-overlevingstafel voor {country}, {year}.",
+    "lifeTableCdc": "CDC-overlevingstafel voor {country}, {year}.",
+    "causesCdc": "CDC-doodsoorzaken voor {country}, {years}.",
+    "lifeTableApprox": "Voor {country} heeft de app geen volledige officiële tafel. Hij gebruikt de VN-levensverwachting voor {year} en een gemiddeld leeftijdspatroon.",
+    "lifeTableOther": "Andere landen gebruiken het midden van alle landen in de VN-tabel. Je bereiken zijn daardoor veel breder.",
+    "causesApprox": "Doodsoorzaken: het gemiddelde van de EU-landen.",
+    "habitsPooled": "Buiten Europa: het EU-gemiddelde uit de Europese gezondheidsenquête 2019."
   },
   "charts": {
     "survivalLabel": "Kans om in leven te zijn per leeftijd. Tik op een leeftijd om af te lezen.",
@@ -556,7 +573,7 @@
     "body2": "Vitalic gebruikt deze antwoorden in geen enkele schatting.",
     "doctor": "Je huisarts kan helpen, ook bij somberheid of angst.",
     "call": "Bel {number}",
-    "emergency": "Nu in gevaar? Bel 112.",
+    "emergency": "Nu in gevaar? Bel {number}.",
     "checked": "Nummers gecontroleerd op {date}.",
     "continue": "Door naar mijn schatting"
   },

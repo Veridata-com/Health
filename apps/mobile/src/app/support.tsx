@@ -7,7 +7,7 @@
 import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 import { Button, Card, IconTile, Label, Screen } from '@/components/ui';
-import { CHECKED_ON, helplinesFor } from '@/data/helplines';
+import { CHECKED_ON, emergencyFor, helplinesFor } from '@/data/helplines';
 import { language, t } from '@/i18n';
 import { nextAfter } from '@/profile/flow';
 import { useUsername } from '@/profile/useUsername';
@@ -19,6 +19,7 @@ export default function Support() {
   const { name } = useUsername();
   const lang = language();
   const lines = helplinesFor(typeof answers.country === 'string' ? answers.country : undefined);
+  const emergency = emergencyFor(typeof answers.country === 'string' ? answers.country : undefined);
   const date = new Date(`${CHECKED_ON}T12:00:00Z`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
@@ -36,8 +37,8 @@ export default function Support() {
         ))}
         <Label variant="body">{t('support.doctor')}</Label>
         <Card tint={jobs.risk.fill} style={{ gap: space(1) }}>
-          <Label variant="headline">{t('support.emergency')}</Label>
-          <Button label={t('support.call', { number: '112' })} variant="outline" job="risk" onPress={() => Linking.openURL('tel:112')} />
+          <Label variant="headline">{t('support.emergency', { number: emergency })}</Label>
+          <Button label={t('support.call', { number: emergency })} variant="outline" job="risk" onPress={() => Linking.openURL(`tel:${emergency}`)} />
         </Card>
         <Label variant="caption" color={colors.textSecondary}>{t('support.body2')}</Label>
         {lines.length > 0 && <Label variant="caption" color={colors.textSecondary}>{t('support.checked', { date })}</Label>}

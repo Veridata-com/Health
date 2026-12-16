@@ -236,7 +236,17 @@
     "RO": "Romania",
     "SE": "Sweden",
     "SI": "Slovenia",
-    "SK": "Slovakia"
+    "SK": "Slovakia",
+    "US": "United States",
+    "UK": "United Kingdom",
+    "CA": "Canada",
+    "MX": "Mexico",
+    "BR": "Brazil",
+    "AR": "Argentina",
+    "IN": "India",
+    "CN": "China",
+    "JP": "Japan",
+    "XX": "Other country"
   },
   "format": {
     "between": "{low} to under {high}",
@@ -446,7 +456,14 @@
       "watch": "Watch readings are off by about {sd} ml/kg/min. Your range includes that error.",
       "watchSource": "Molina-Garcia et al. Sports Med, 2022",
       "overlap": "With a fitness value, exercise counts through fitness only. Physical activity shows the study."
-    }
+    },
+    "lifeTableOns": "ONS life table for {country}, {year}.",
+    "lifeTableCdc": "CDC life table for {country}, {year}.",
+    "causesCdc": "CDC causes of death for {country}, {years}.",
+    "lifeTableApprox": "For {country} the app has no full official table. It uses the UN life expectancy for {year} and an average age pattern.",
+    "lifeTableOther": "Other countries use the middle of all countries in the UN table. So your ranges are much wider.",
+    "causesApprox": "Causes of death: the average of the EU countries.",
+    "habitsPooled": "Outside Europe: the EU average from the European Health Interview Survey 2019."
   },
   "charts": {
     "survivalLabel": "Chance of being alive at each age. Tap an age to read it.",
@@ -556,7 +573,7 @@
     "body2": "Vitalic does not use these answers in any estimate.",
     "doctor": "Your doctor can help, also with feeling low or anxious.",
     "call": "Call {number}",
-    "emergency": "In danger right now? Call 112.",
+    "emergency": "In danger right now? Call {number}.",
     "checked": "Numbers checked on {date}.",
     "continue": "Continue to my estimate"
   },

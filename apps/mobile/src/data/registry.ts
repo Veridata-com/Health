@@ -2,13 +2,17 @@
 import type { EvidenceBundle } from '@vitalic/engine';
 import type { BaselineFile } from './types';
 
-export const COUNTRIES = ["AT","BE","BG","CY","CZ","DE","DK","EE","EL","ES","FI","FR","HR","HU","IE","IT","LT","LU","LV","MT","NL","PL","PT","RO","SE","SI","SK"] as const;
+export const COUNTRIES = ["AR","AT","BE","BG","BR","CA","CN","CY","CZ","DE","DK","EE","EL","ES","FI","FR","HR","HU","IE","IN","IT","JP","LT","LU","LV","MT","MX","NL","PL","PT","RO","SE","SI","SK","UK","US","XX"] as const;
 export type Country = (typeof COUNTRIES)[number];
 
 export const bundles: Record<Country, () => EvidenceBundle & { mappingNotes: Record<string, string> }> = {
+  AR: () => require('@vitalic/evidence/bundles/AR.json'),
   AT: () => require('@vitalic/evidence/bundles/AT.json'),
   BE: () => require('@vitalic/evidence/bundles/BE.json'),
   BG: () => require('@vitalic/evidence/bundles/BG.json'),
+  BR: () => require('@vitalic/evidence/bundles/BR.json'),
+  CA: () => require('@vitalic/evidence/bundles/CA.json'),
+  CN: () => require('@vitalic/evidence/bundles/CN.json'),
   CY: () => require('@vitalic/evidence/bundles/CY.json'),
   CZ: () => require('@vitalic/evidence/bundles/CZ.json'),
   DE: () => require('@vitalic/evidence/bundles/DE.json'),
@@ -21,11 +25,14 @@ export const bundles: Record<Country, () => EvidenceBundle & { mappingNotes: Rec
   HR: () => require('@vitalic/evidence/bundles/HR.json'),
   HU: () => require('@vitalic/evidence/bundles/HU.json'),
   IE: () => require('@vitalic/evidence/bundles/IE.json'),
+  IN: () => require('@vitalic/evidence/bundles/IN.json'),
   IT: () => require('@vitalic/evidence/bundles/IT.json'),
+  JP: () => require('@vitalic/evidence/bundles/JP.json'),
   LT: () => require('@vitalic/evidence/bundles/LT.json'),
   LU: () => require('@vitalic/evidence/bundles/LU.json'),
   LV: () => require('@vitalic/evidence/bundles/LV.json'),
   MT: () => require('@vitalic/evidence/bundles/MT.json'),
+  MX: () => require('@vitalic/evidence/bundles/MX.json'),
   NL: () => require('@vitalic/evidence/bundles/NL.json'),
   PL: () => require('@vitalic/evidence/bundles/PL.json'),
   PT: () => require('@vitalic/evidence/bundles/PT.json'),
@@ -33,12 +40,19 @@ export const bundles: Record<Country, () => EvidenceBundle & { mappingNotes: Rec
   SE: () => require('@vitalic/evidence/bundles/SE.json'),
   SI: () => require('@vitalic/evidence/bundles/SI.json'),
   SK: () => require('@vitalic/evidence/bundles/SK.json'),
+  UK: () => require('@vitalic/evidence/bundles/UK.json'),
+  US: () => require('@vitalic/evidence/bundles/US.json'),
+  XX: () => require('@vitalic/evidence/bundles/XX.json'),
 };
 
 export const baselines: Record<Country, Record<'female' | 'male', () => BaselineFile>> = {
+  AR: { female: () => require('@vitalic/baseline/data/approx/AR-female.json'), male: () => require('@vitalic/baseline/data/approx/AR-male.json') },
   AT: { female: () => require('@vitalic/baseline/data/eurostat/AT-female.json'), male: () => require('@vitalic/baseline/data/eurostat/AT-male.json') },
   BE: { female: () => require('@vitalic/baseline/data/eurostat/BE-female.json'), male: () => require('@vitalic/baseline/data/eurostat/BE-male.json') },
   BG: { female: () => require('@vitalic/baseline/data/eurostat/BG-female.json'), male: () => require('@vitalic/baseline/data/eurostat/BG-male.json') },
+  BR: { female: () => require('@vitalic/baseline/data/approx/BR-female.json'), male: () => require('@vitalic/baseline/data/approx/BR-male.json') },
+  CA: { female: () => require('@vitalic/baseline/data/approx/CA-female.json'), male: () => require('@vitalic/baseline/data/approx/CA-male.json') },
+  CN: { female: () => require('@vitalic/baseline/data/approx/CN-female.json'), male: () => require('@vitalic/baseline/data/approx/CN-male.json') },
   CY: { female: () => require('@vitalic/baseline/data/eurostat/CY-female.json'), male: () => require('@vitalic/baseline/data/eurostat/CY-male.json') },
   CZ: { female: () => require('@vitalic/baseline/data/eurostat/CZ-female.json'), male: () => require('@vitalic/baseline/data/eurostat/CZ-male.json') },
   DE: { female: () => require('@vitalic/baseline/data/eurostat/DE-female.json'), male: () => require('@vitalic/baseline/data/eurostat/DE-male.json') },
@@ -51,11 +65,14 @@ export const baselines: Record<Country, Record<'female' | 'male', () => Baseline
   HR: { female: () => require('@vitalic/baseline/data/eurostat/HR-female.json'), male: () => require('@vitalic/baseline/data/eurostat/HR-male.json') },
   HU: { female: () => require('@vitalic/baseline/data/eurostat/HU-female.json'), male: () => require('@vitalic/baseline/data/eurostat/HU-male.json') },
   IE: { female: () => require('@vitalic/baseline/data/eurostat/IE-female.json'), male: () => require('@vitalic/baseline/data/eurostat/IE-male.json') },
+  IN: { female: () => require('@vitalic/baseline/data/approx/IN-female.json'), male: () => require('@vitalic/baseline/data/approx/IN-male.json') },
   IT: { female: () => require('@vitalic/baseline/data/eurostat/IT-female.json'), male: () => require('@vitalic/baseline/data/eurostat/IT-male.json') },
+  JP: { female: () => require('@vitalic/baseline/data/approx/JP-female.json'), male: () => require('@vitalic/baseline/data/approx/JP-male.json') },
   LT: { female: () => require('@vitalic/baseline/data/eurostat/LT-female.json'), male: () => require('@vitalic/baseline/data/eurostat/LT-male.json') },
   LU: { female: () => require('@vitalic/baseline/data/eurostat/LU-female.json'), male: () => require('@vitalic/baseline/data/eurostat/LU-male.json') },
   LV: { female: () => require('@vitalic/baseline/data/eurostat/LV-female.json'), male: () => require('@vitalic/baseline/data/eurostat/LV-male.json') },
   MT: { female: () => require('@vitalic/baseline/data/eurostat/MT-female.json'), male: () => require('@vitalic/baseline/data/eurostat/MT-male.json') },
+  MX: { female: () => require('@vitalic/baseline/data/approx/MX-female.json'), male: () => require('@vitalic/baseline/data/approx/MX-male.json') },
   NL: { female: () => require('@vitalic/baseline/data/eurostat/NL-female.json'), male: () => require('@vitalic/baseline/data/eurostat/NL-male.json') },
   PL: { female: () => require('@vitalic/baseline/data/eurostat/PL-female.json'), male: () => require('@vitalic/baseline/data/eurostat/PL-male.json') },
   PT: { female: () => require('@vitalic/baseline/data/eurostat/PT-female.json'), male: () => require('@vitalic/baseline/data/eurostat/PT-male.json') },
@@ -63,4 +80,7 @@ export const baselines: Record<Country, Record<'female' | 'male', () => Baseline
   SE: { female: () => require('@vitalic/baseline/data/eurostat/SE-female.json'), male: () => require('@vitalic/baseline/data/eurostat/SE-male.json') },
   SI: { female: () => require('@vitalic/baseline/data/eurostat/SI-female.json'), male: () => require('@vitalic/baseline/data/eurostat/SI-male.json') },
   SK: { female: () => require('@vitalic/baseline/data/eurostat/SK-female.json'), male: () => require('@vitalic/baseline/data/eurostat/SK-male.json') },
+  UK: { female: () => require('@vitalic/baseline/data/ons/UK-female.json'), male: () => require('@vitalic/baseline/data/ons/UK-male.json') },
+  US: { female: () => require('@vitalic/baseline/data/cdc/US-female.json'), male: () => require('@vitalic/baseline/data/cdc/US-male.json') },
+  XX: { female: () => require('@vitalic/baseline/data/approx/XX-female.json'), male: () => require('@vitalic/baseline/data/approx/XX-male.json') },
 };
