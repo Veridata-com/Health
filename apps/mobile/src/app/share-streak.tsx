@@ -11,7 +11,6 @@ import type { ComponentRef } from 'react';
 import { Image, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
-import { PATHS } from '@/components/iconPaths';
 import { Gate } from '@/components/journey';
 import { STREAK_COLOR } from '@/components/retention';
 import { iconImage, ringImage } from '@/components/ringImage';
@@ -52,7 +51,7 @@ function ShareStreak() {
   const card = useRef<ComponentRef<typeof View>>(null);
   const ring = useMemo(() => ringImage(240, 30), []);
   const inkRing = useMemo(() => ringImage(240, 30, shareColors.ink), []);
-  const flames = useMemo(() => ({ ink: iconImage(PATHS.flame, 280, STREAK_COLOR), vivid: iconImage(PATHS.flame, 280, shareColors.ink) }), []);
+  const flames = useMemo(() => ({ ink: iconImage('flame', 280, STREAK_COLOR), vivid: iconImage('flame', 280, shareColors.ink) }), []);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   if (!retention) {

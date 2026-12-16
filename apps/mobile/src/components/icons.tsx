@@ -1,24 +1,28 @@
 /**
- * Line icons drawn with Skia on a 24 point grid. The browser draws the same
- * outlines as inline SVG (icons.web.tsx).
+ * Pixel-art icons drawn with Skia on a 12 by 12 grid (iconPaths.ts). The
+ * browser draws the same pixels as inline SVG (icons.web.tsx).
  */
-import { Canvas, Path, Skia } from '@shopify/react-native-skia';
+import { Canvas, Group, Path, Skia } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
-import { PATHS } from './iconPaths';
+import { ICON_GRID, SPRITES } from './iconPaths';
 import type { IconName } from './iconPaths';
+import { spriteLayers } from './pixel/layers';
 
 export type { IconName } from './iconPaths';
 
-export function Icon({ name, color, size = 24, stroke = 2 }: { name: IconName; color: string; size?: number; stroke?: number }) {
-  const path = useMemo(() => {
-    const p = Skia.Path.MakeFromSVGString(PATHS[name]);
-    if (!p) return null;
-    const s = size / 24;
-    return Skia.PathBuilder.MakeFromPath(p).transform(Skia.Matrix().scale(s, s)).build();
-  }, [name, size]);
+const SOFT = 0.3;
+
+/** `stroke` is kept for callers of the old line icons; pixel icons have a fixed weight. */
+export function Icon({ name, color, size = 24 }: { name: IconName; color: string; size?: number; stroke?: number }) {
+  const layers = useMemo(
+    () => spriteLayers(SPRITES[name], { '#': 'solid', '+': 'soft' }).map((l) => ({ soft: l.color === 'soft', path: Skia.Path.MakeFromSVGString(l.d) })),
+    [name],
+  );
   return (
     <Canvas style={{ width: size, height: size }} pointerEvents="none">
-      {path ? <Path path={path} style="stroke" strokeWidth={stroke * (size / 24)} strokeCap="round" strokeJoin="round" color={color} /> : null}
+      <Group transform={[{ scale: size / ICON_GRID }]}>
+        {layers.map((l, i) => (l.path ? <Path key={i} path={l.path} color={color} opacity={l.soft ? SOFT : 1} antiAlias={false} /> : null))}
+      </Group>
     </Canvas>
   );
 }

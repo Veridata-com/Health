@@ -4,6 +4,9 @@
  */
 import { PaintStyle, Skia, StrokeCap } from '@shopify/react-native-skia';
 import { chapterColors, chapterOrder } from '@/theme';
+import { ICON_GRID, SPRITES } from './iconPaths';
+import type { IconName } from './iconPaths';
+import { spriteLayers } from './pixel/layers';
 
 const GAP_DEG = 6;
 
@@ -30,21 +33,21 @@ export function ringImage(size: number, stroke: number, mono?: string): string |
   return `data:image/png;base64,${surface.makeImageSnapshot().encodeToBase64()}`;
 }
 
-/** One line icon drawn to a PNG, for share cards, which cannot capture a live canvas. */
-export function iconImage(d: string, size: number, color: string, stroke = 2): string | null {
+/** One pixel icon drawn to a PNG, for share cards, which cannot capture a live canvas. */
+export function iconImage(name: IconName, size: number, color: string): string | null {
   const surface = Skia.Surface.Make(size, size);
-  const path = Skia.Path.MakeFromSVGString(d);
-  if (!surface || !path) return null;
-  const s = size / 24;
-  const paint = Skia.Paint();
-  paint.setStyle(PaintStyle.Stroke);
-  paint.setStrokeWidth(stroke);
-  paint.setStrokeCap(StrokeCap.Round);
-  paint.setAntiAlias(true);
-  paint.setColor(Skia.Color(color));
+  if (!surface) return null;
   const canvas = surface.getCanvas();
-  canvas.scale(s, s);
-  canvas.drawPath(path, paint);
+  canvas.scale(size / ICON_GRID, size / ICON_GRID);
+  for (const l of spriteLayers(SPRITES[name], { '#': 'solid', '+': 'soft' })) {
+    const path = Skia.Path.MakeFromSVGString(l.d);
+    if (!path) continue;
+    const paint = Skia.Paint();
+    paint.setAntiAlias(false);
+    paint.setColor(Skia.Color(color));
+    if (l.color === 'soft') paint.setAlphaf(0.3);
+    canvas.drawPath(path, paint);
+  }
   surface.flush();
   return `data:image/png;base64,${surface.makeImageSnapshot().encodeToBase64()}`;
 }

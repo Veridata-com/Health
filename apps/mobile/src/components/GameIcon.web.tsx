@@ -1,30 +1,24 @@
 /**
- * The game icons as inline SVG for the browser, where every Skia canvas
+ * The pixel game icons as inline SVG for the browser, where every Skia canvas
  * costs a WebGL context.
  */
-import { createElement } from 'react';
-import { GAME_ICONS } from './gameIconPaths';
+import { createElement, useMemo } from 'react';
+import { GAME_GRID, GAME_ICONS, TONE_OF } from './gameIconPaths';
 import type { GameIconDef, GameIconName } from './gameIconPaths';
 import { toneColors } from './gameIconTones';
+import { spriteLayers } from './pixel/layers';
 
 export type { GameIconName } from './gameIconPaths';
 
 export function GameIcon({ name, size = 24, muted = false }: { name: GameIconName; size?: number; muted?: boolean }) {
   const def = GAME_ICONS[name] as GameIconDef;
-  const tones = toneColors(def, muted);
+  const layers = useMemo(() => {
+    const tones = toneColors(def, muted);
+    return spriteLayers(def.rows, Object.fromEntries(Object.entries(TONE_OF).map(([c, tone]) => [c, tones[tone]])));
+  }, [def, muted]);
   return createElement(
     'svg',
-    { width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true, style: { display: 'block', flexShrink: 0, overflow: 'visible' } },
-    ...def.layers.map((l, i) =>
-      createElement('path', {
-        key: i,
-        d: l.d,
-        fill: l.fill ? tones[l.fill] : 'none',
-        stroke: l.stroke ? tones[l.stroke] : 'none',
-        strokeWidth: l.width ?? 1.6,
-        strokeLinecap: 'round',
-        strokeLinejoin: 'round',
-      }),
-    ),
+    { width: size, height: size, viewBox: `0 0 ${GAME_GRID} ${GAME_GRID}`, shapeRendering: 'crispEdges', 'aria-hidden': true, style: { display: 'block', flexShrink: 0 } },
+    ...layers.map((l) => createElement('path', { key: l.color, d: l.d, fill: l.color })),
   );
 }
