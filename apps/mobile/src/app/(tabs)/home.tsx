@@ -29,6 +29,7 @@ import {
 import { factorColor } from '@/components/parts';
 import { signed, StepBar } from '@/components/tracking';
 import { Button, Card, Eyebrow, GlowCard, Label, Reveal, Screen } from '@/components/ui';
+import { TopBar } from '@/components/TopBar';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
@@ -169,14 +170,7 @@ export default function Today() {
     <Screen tabs chapter="you" corner="movement">
       <Reveal index={0}>
         <View style={{ gap: space(1.5) }}>
-          <View style={styles.header}>
-            {retention ? <StreakChip state={retention.state} onPress={() => router.navigate('/progress' as Href)} /> : null}
-            {retention ? <LevelChip state={retention.state} onPress={() => router.push('/milestones' as Href)} /> : null}
-            <View style={{ flex: 1 }} />
-            <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.iconButton}>
-              <Icon name="settings" color={colors.textSecondary} size={22} />
-            </Pressable>
-          </View>
+          <TopBar state={retention?.state ?? null} />
           <View style={{ gap: 2 }}>
             <Label variant="caption" color={colors.textSecondary}>
               {dateText(today)}

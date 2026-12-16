@@ -12,8 +12,8 @@ function glow(chapter: ChapterId, corner: ChapterId): string {
   const top = chapterColors[chapter];
   const low = chapterColors[corner];
   return [
-    `radial-gradient(ellipse 120% 62% at 50% -8%, ${withAlpha(top, 0.2)} 0%, ${withAlpha(top, 0.05)} 55%, rgba(0, 0, 0, 0) 100%)`,
-    `radial-gradient(ellipse 90% 50% at 105% 102%, ${withAlpha(low, 0.08)} 0%, rgba(0, 0, 0, 0) 100%)`,
+    `radial-gradient(ellipse 120% 62% at 50% -8%, ${withAlpha(top, 0.1)} 0%, ${withAlpha(top, 0.03)} 55%, rgba(0, 0, 0, 0) 100%)`,
+    `radial-gradient(ellipse 90% 50% at 105% 102%, ${withAlpha(low, 0.05)} 0%, rgba(0, 0, 0, 0) 100%)`,
   ].join(', ');
 }
 

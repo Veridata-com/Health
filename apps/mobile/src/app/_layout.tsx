@@ -1,4 +1,5 @@
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black, useFonts } from '@expo-google-fonts/nunito';
+import { DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -12,13 +13,15 @@ import { colors } from '@/theme';
 SplashScreen.preventAutoHideAsync();
 
 const theme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.base, card: colors.surface1, text: colors.text, border: colors.hairline },
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.base, card: colors.surface1, text: colors.text, border: colors.hairline },
 };
 
 export default function RootLayout() {
   const skiaReady = useSkiaReady();
-  if (!skiaReady) return null;
+  const [fontsLoaded, fontError] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
+  // A font that fails to load falls back to the system font rather than holding the app on the splash screen.
+  if (!skiaReady || (!fontsLoaded && !fontError)) return null;
   return (
     <ThemeProvider value={theme}>
       <LanguageProvider>
@@ -26,7 +29,7 @@ export default function RootLayout() {
           <UnitsProvider>
           <QuizProvider>
           <TrackingProvider>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             {/* Keyed by language so every screen redraws in the new language. */}
             <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
               <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

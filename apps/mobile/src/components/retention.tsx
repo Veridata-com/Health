@@ -23,6 +23,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useCountUp } from '@/components/CountUp';
+import { GameIcon } from '@/components/GameIcon';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { Button, Eyebrow, Label } from '@/components/ui';
@@ -30,18 +31,18 @@ import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { LEAGUES, MASTERY, MAX_FREEZES, XP } from '@/retention/engine';
 import type { BadgeState, Celebration, Chest, HabitMastery, QuestProgress, RetentionState } from '@/retention/engine';
-import { chapterColors, chapterGradient, chapterOrder, colors, space, springs, withAlpha } from '@/theme';
+import { chapterColors, chapterGradient, chapterOrder, colors, jobs, space, springs, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { MIN_DAYS, parseDay, SMOKE_FREE_DAYS } from '@/tracking/habits';
 import type { Habit, HabitStatus } from '@/tracking/habits';
 import { habitName } from '@/tracking/format';
 
-/** The streak color: warm, the color of a flame. */
-export const STREAK_COLOR = chapterColors.substances;
+/** The streak color: warm, the color of a flame (the text tone, so it reads on white). */
+export const STREAK_COLOR = jobs.streak.text;
 /** Points and levels. */
-export const LEVEL_COLOR = chapterColors.safety;
+export const LEVEL_COLOR = jobs.points.text;
 /** Freezes. */
-export const FREEZE_COLOR = chapterColors.mind;
+export const FREEZE_COLOR = jobs.freeze.text;
 
 /** A pulse that draws the eye while something waits for today. */
 function usePulse(on: boolean) {
@@ -71,10 +72,9 @@ function useFlicker(on: boolean) {
   return useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
 }
 
-/** The streak in the header: lit once today is full, waiting before that. */
+/** The streak in the top bar: lit once today is full, grey and waiting before that. */
 export function StreakChip({ state, onPress }: { state: RetentionState; onPress?: () => void }) {
   const lit = state.today.full;
-  const color = lit ? STREAK_COLOR : state.streak > 0 ? withAlpha(STREAK_COLOR, 0.7) : colors.textTertiary;
   const pulse = usePulse(state.atRisk);
   const flicker = useFlicker(lit);
   return (
@@ -83,19 +83,18 @@ export function StreakChip({ state, onPress }: { state: RetentionState; onPress?
       accessibilityLabel={state.streak > 0 ? streakText(state.streak) : t('retention.streakNone')}
       onPress={onPress}
       hitSlop={6}
-      style={[styles.chip, lit && { borderColor: withAlpha(STREAK_COLOR, 0.6), backgroundColor: withAlpha(STREAK_COLOR, 0.12) }]}
+      style={styles.chip}
     >
-      {lit ? <LinearGradient colors={[withAlpha(STREAK_COLOR, 0.28), withAlpha(chapterColors.money, 0.08)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       <Animated.View style={[pulse, flicker]}>
-        <Icon name="flame" color={color} size={18} stroke={2} />
+        <GameIcon name="flame" size={26} muted={!lit && state.streak === 0} />
       </Animated.View>
-      <Label variant="headline" color={lit ? colors.text : colors.textSecondary} style={styles.chipNum}>
+      <Label variant="headline" color={lit || state.streak > 0 ? jobs.streak.text : colors.textTertiary} style={styles.chipNum}>
         {num(state.streak)}
       </Label>
       {state.freezes > 0 ? (
         <View style={styles.freezeDots}>
           {Array.from({ length: state.freezes }, (_, i) => (
-            <View key={i} style={[styles.freezeDot, { backgroundColor: FREEZE_COLOR }]} />
+            <View key={i} style={[styles.freezeDot, { backgroundColor: jobs.freeze.fill }]} />
           ))}
         </View>
       ) : null}
@@ -103,16 +102,13 @@ export function StreakChip({ state, onPress }: { state: RetentionState; onPress?
   );
 }
 
-/** The level in the header. */
+/** Points in the top bar, with the level read out for screen readers. */
 export function LevelChip({ state, onPress }: { state: RetentionState; onPress?: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('retention.level', { level: state.level.level })} onPress={onPress} hitSlop={6} style={[styles.chip, { borderColor: withAlpha(LEVEL_COLOR, 0.4) }]}>
-      <LinearGradient colors={[withAlpha(LEVEL_COLOR, 0.2), withAlpha(chapterColors.substances, 0.04)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View>
-        <Icon name="bolt" color={LEVEL_COLOR} size={16} stroke={2} />
-      </View>
-      <Label variant="headline" color={colors.text} style={styles.chipNum}>
-        {num(state.level.level)}
+    <Pressable accessibilityRole="button" accessibilityLabel={t('retention.level', { level: state.level.level })} onPress={onPress} hitSlop={6} style={styles.chip}>
+      <GameIcon name="bolt" size={24} />
+      <Label variant="headline" color={LEVEL_COLOR} style={styles.chipNum}>
+        {num(state.xp)}
       </Label>
     </Pressable>
   );
@@ -867,10 +863,10 @@ function celebrationContent(item: Celebration): { color: string; icon: IconName;
 }
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space(0.75), height: 44, paddingHorizontal: space(1.25), borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.surface1, overflow: 'hidden' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space(0.5), height: 44, paddingHorizontal: space(0.75) },
   chipNum: { fontVariant: ['tabular-nums'] },
   freezeDots: { gap: 3, marginLeft: 2 },
-  freezeDot: { width: 4, height: 4 },
+  freezeDot: { width: 5, height: 5, borderRadius: 3 },
   track: { backgroundColor: colors.surface2, overflow: 'hidden' },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   week: { flexDirection: 'row', justifyContent: 'space-between', gap: space(0.75) },

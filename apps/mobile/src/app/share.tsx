@@ -21,7 +21,7 @@ import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, nextChapter, shareColors, space, withAlpha } from '@/theme';
+import { chapterColors, chapterVivid, colors, nextChapter, shareColors, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { useMarkVisit } from '@/retention/useRetention';
 
@@ -76,7 +76,8 @@ export default function Share() {
   const accent = factorColor(answers.country, lever.factor);
   const chapter = (factorOf(answers.country, lever.factor)?.chapter ?? 'you') as ChapterId;
   const next = chapterColors[nextChapter(chapter)];
-  const p = palette(theme, accent, next);
+  // The vivid style prints ink on the bright chapter colors, which the app's darker text colors would not carry.
+  const p = theme === 'vivid' ? palette(theme, chapterVivid[chapter], chapterVivid[nextChapter(chapter)]) : palette(theme, accent, next);
   const g = lever.yearsGained;
   const px = (v: number) => v * s;
   const type = (size: number, weight: TextStyle['fontWeight'], extra: TextStyle = {}): TextStyle => ({ fontSize: px(size), lineHeight: px(size * 1.12), fontWeight: weight, fontVariant: [], ...extra });

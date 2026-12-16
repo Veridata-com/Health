@@ -17,6 +17,31 @@ export const colors = {
   risk: tokens.neutrals.signalRed.hex,
 } as const;
 
+/**
+ * One color per job, never for decoration (see the design plan): each has a
+ * fill, a darker lip for the pressable edge, a light tint for backgrounds,
+ * the label color on the fill and a text color for small words on white.
+ */
+export type JobId = keyof typeof tokens.jobs;
+export interface Job {
+  fill: string;
+  lip: string;
+  tint: string;
+  on: string;
+  text: string;
+  /** Second gradient stop, where the job has one (Plus). */
+  to?: string;
+}
+export const jobs = tokens.jobs as Record<JobId, Job>;
+
+/** Font file per weight; the root layout loads these. */
+export const fontFamily = (weight: number | string): string => {
+  const table = tokens.font.weights as Record<string, string>;
+  const w = Number(weight);
+  const key = w >= 900 ? '900' : w >= 800 ? '800' : w >= 700 ? '700' : '600';
+  return table[key] as string;
+};
+
 /** Share card colors: warm paper with ink text, and ink for text on a chapter color. */
 export const shareColors = {
   paper: tokens.share.paper.hex,
@@ -25,6 +50,8 @@ export const shareColors = {
 } as const;
 
 export const chapterColors = Object.fromEntries(tokens.chapters.map((c) => [c.id, c.hex])) as Record<ChapterId, string>;
+/** The bright chapter colors, for share cards that print ink on them. */
+export const chapterVivid = Object.fromEntries(tokens.chapters.map((c) => [c.id, c.vivid.hex])) as Record<ChapterId, string>;
 export const chapterOrder = tokens.chapters.map((c) => c.id) as ChapterId[];
 export type { ChapterId };
 
