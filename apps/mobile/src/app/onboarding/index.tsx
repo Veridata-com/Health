@@ -1,33 +1,35 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { GameIcon } from '@/components/GameIcon';
+import { IntroRow } from '@/components/IntroRow';
 import { OnboardingProgress } from '@/components/OnboardingProgress';
-import { Button, Card, Label, Screen } from '@/components/ui';
+import { Button, Label, Screen } from '@/components/ui';
 import { t } from '@/i18n';
-import { colors, jobs, space } from '@/theme';
+import { colors, space } from '@/theme';
 
 export default function WhatScreen() {
   return (
     <Screen footer={<Button label={t('common.continue')} job="primary" onPress={() => router.push('/onboarding/privacy')} />}>
       <OnboardingProgress step={1} />
       <View style={styles.hero}>
-        <GameIcon name="hourglass" size={72} />
+        <GameIcon name="hourglass" size={112} />
       </View>
-      <Label variant="title">{t('onboarding.what.title')}</Label>
-      <View style={{ gap: space(2) }}>
-        <Label color={colors.textSecondary}>{t('onboarding.what.body1')}</Label>
-        <Label color={colors.textSecondary}>{t('onboarding.what.body2')}</Label>
-        <Label color={colors.textSecondary}>{t('onboarding.what.body3')}</Label>
+      <Label variant="title" style={{ textAlign: 'center' }}>
+        {t('onboarding.what.title')}
+      </Label>
+      <View style={styles.rows}>
+        <IntroRow icon="stopwatch" text={t('onboarding.what.row1')} />
+        <IntroRow icon="target" text={t('onboarding.what.row2')} />
+        <IntroRow icon="book" text={t('onboarding.what.row3')} />
       </View>
-      <Card tint={jobs.drops.fill}>
-        <Label variant="caption" color={colors.textSecondary}>
-          {t('onboarding.what.note')}
-        </Label>
-      </Card>
+      <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+        {t('onboarding.what.note')}
+      </Label>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'flex-start', marginTop: space(1) },
+  hero: { alignItems: 'center', marginTop: space(1) },
+  rows: { gap: space(2), marginVertical: space(1) },
 });
