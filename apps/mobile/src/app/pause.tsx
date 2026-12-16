@@ -27,7 +27,7 @@ export default function PauseStreak() {
   const proposed = withPause(pauses, today, chosenDays);
 
   return (
-    <Screen chapter="mind" corner="sleep" footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
+    <Screen footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
       <Reveal index={0}>
         <Label variant="title">{t('retention.pause.title')}</Label>
         <Label variant="body" color={colors.textSecondary}>

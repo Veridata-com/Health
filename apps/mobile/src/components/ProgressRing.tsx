@@ -42,10 +42,10 @@ export function ProgressRing({
   return (
     <Canvas style={{ width: size, height: size }} accessibilityRole="progressbar" accessibilityLabel={label}>
       {paths.map(({ id, track }) => (
-        <Path key={`t-${id}`} path={track} style="stroke" strokeWidth={stroke} strokeCap="butt" color={colors.hairline} />
+        <Path key={`t-${id}`} path={track} style="stroke" strokeWidth={stroke} strokeCap="round" color={colors.hairline} />
       ))}
       {paths.map(({ id, fill, p }) =>
-        p > 0 ? <Path key={`f-${id}`} path={fill} style="stroke" strokeWidth={stroke} strokeCap="butt" color={chapterColors[id]} /> : null,
+        p > 0 ? <Path key={`f-${id}`} path={fill} style="stroke" strokeWidth={stroke} strokeCap="round" color={chapterColors[id]} /> : null,
       )}
     </Canvas>
   );

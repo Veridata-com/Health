@@ -10,9 +10,10 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Backdrop';
+import { Icon } from '@/components/icons';
+import type { IconName } from '@/components/icons';
 import { colors, fontFamily, jobs, radius, space, springs, type, withAlpha } from '@/theme';
-import type { ChapterId, Job, JobId } from '@/theme';
+import type { Job, JobId } from '@/theme';
 
 /** Room under the content for the tab bar. */
 export const TAB_BAR_HEIGHT = 64;
@@ -63,29 +64,23 @@ export function Label({
 }
 
 /**
- * A scrolling screen. With a chapter it sits on that chapter's glow; inside
- * the tabs it leaves room for the floating tab bar.
+ * A scrolling white screen; inside the tabs it leaves room for the floating
+ * tab bar.
  */
 export function Screen({
   children,
   footer,
   background = colors.base,
-  chapter,
-  corner,
   tabs = false,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   background?: string;
-  chapter?: ChapterId;
-  /** The chapter for the corner glow; defaults to the next one in the sweep. */
-  corner?: ChapterId;
   tabs?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={tabs ? ['top', 'left', 'right'] : undefined}>
-      {chapter ? <Backdrop chapter={chapter} corner={corner} /> : null}
       <ScrollView contentContainerStyle={[styles.content, tabs && { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + space(4) }]}>{children}</ScrollView>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </SafeAreaView>
@@ -153,7 +148,7 @@ export function shade(hex: string, amount = 0.22): string {
 /** The job colors for a button: a named job, or a custom color with a lip worked out from it. */
 function buttonJob(job: JobId | undefined, color: string | undefined): Job {
   if (job) return jobs[job];
-  if (color) return { fill: color, lip: shade(color), tint: withAlpha(color, 0.1), on: '#ffffff', text: color };
+  if (color) return { fill: color, lip: shade(color), tint: withAlpha(color, 0.1), on: colors.onFill, text: color };
   return jobs.primary;
 }
 
@@ -183,7 +178,6 @@ export function Button({
 }) {
   const sink = useSharedValue(0);
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ translateY: sink.value }] }));
-  const lipStyle = useAnimatedStyle(() => ({ height: LIP - sink.value }));
   const j = buttonJob(job, gradient ? gradient[0] : color);
   const solid = variant === 'solid';
   const fill = disabled ? jobs.locked.fill : solid ? j.fill : colors.base;
@@ -203,7 +197,7 @@ export function Button({
       }}
       style={styles.buttonWrap}
     >
-      <Animated.View style={[styles.buttonLip, { backgroundColor: lip }, lipStyle]} />
+      <View style={[styles.buttonLip, { backgroundColor: lip }]} />
       <Animated.View
         style={[
           styles.button,
@@ -257,7 +251,7 @@ export function Checkbox({
       style={styles.checkRow}
     >
       <View style={[styles.box, checked && { backgroundColor: accent, borderColor: accent }]}>
-        {checked ? <View style={styles.tick} /> : null}
+        {checked ? <Icon name="check" color={colors.onFill} size={18} stroke={3.2} /> : null}
       </View>
       <View style={styles.checkText}>
         <Label variant="body">{label}</Label>
@@ -322,6 +316,40 @@ export function Card({ children, style, onPress, tint, accessibilityLabel }: { c
   );
 }
 
+/**
+ * A rounded square with a line icon on a light tint of its color: the
+ * leading mark of a list row.
+ */
+export function IconTile({ name, color, size = 40, filled = false }: { name: IconName; color: string; size?: number; filled?: boolean }) {
+  return (
+    <View style={[styles.iconTile, { width: size, height: size, borderRadius: Math.round(size * 0.32), backgroundColor: filled ? color : withAlpha(color, 0.12) }]}>
+      <Icon name={name} color={filled ? colors.onFill : color} size={Math.round(size * 0.55)} stroke={2.4} />
+    </View>
+  );
+}
+
+/**
+ * A thick, fully rounded bar with a light stripe along the fill, for
+ * progress that does not animate.
+ */
+export function Meter({ value, color, height = 16, track = colors.surface2 }: { value: number; color: string; height?: number; track?: string }) {
+  const v = Math.max(0, Math.min(1, value));
+  return (
+    <View style={{ height, borderRadius: height / 2, backgroundColor: track, overflow: 'hidden' }}>
+      {v > 0 ? (
+        <View style={{ width: `${v * 100}%`, minWidth: height, height: '100%', borderRadius: height / 2, backgroundColor: color }}>
+          {height >= 8 ? <View style={[styles.stripe, { top: Math.round(height * 0.2), height: Math.max(2, Math.round(height * 0.24)), left: height / 2, right: height / 2 }]} /> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** A small round dot, for legends and bullets. */
+export function Dot({ color, size = 10 }: { color: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
+}
+
 /** A rounded counter: an icon and a number, for the top bar and rewards. */
 export function Pill({ children, color, style }: { children: ReactNode; color?: string; style?: ViewStyle }) {
   return <View style={[styles.pill, color ? { backgroundColor: withAlpha(color, 0.12) } : null, style]}>{children}</View>;
@@ -331,7 +359,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: space(3), gap: space(3), flexGrow: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   footer: { paddingHorizontal: space(3), paddingBottom: space(2), gap: space(2), width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
-  buttonWrap: { minHeight: 52 + LIP, justifyContent: 'flex-start' },
+  buttonWrap: { paddingBottom: LIP },
   buttonLip: { position: 'absolute', left: 0, right: 0, bottom: 0, top: LIP, borderRadius: radius.control },
   button: { minHeight: 52, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
   buttonText: { letterSpacing: 0.8, fontSize: 17 },
@@ -346,7 +374,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 2,
   },
-  tick: { width: 12, height: 12, borderRadius: 4, backgroundColor: colors.base },
   checkText: { flex: 1, gap: space(0.5) },
   card: {
     backgroundColor: colors.base,
@@ -356,6 +383,8 @@ const styles = StyleSheet.create({
     padding: space(2.5),
     gap: space(2),
   },
+  stripe: { position: 'absolute', borderRadius: radius.pill, backgroundColor: colors.highlight },
+  iconTile: { alignItems: 'center', justifyContent: 'center' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space(0.75), borderRadius: radius.pill, paddingHorizontal: space(1.25), paddingVertical: space(0.5), backgroundColor: colors.surface1 },
   glowEdge: { borderRadius: radius.hero, padding: 2, borderBottomWidth: 0 },
   glowInner: { backgroundColor: colors.base, borderRadius: radius.hero - 2, padding: space(3), gap: space(2), overflow: 'hidden' },

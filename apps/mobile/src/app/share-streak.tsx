@@ -94,8 +94,6 @@ function ShareStreak() {
 
   return (
     <Screen
-      chapter="substances"
-      corner="money"
       footer={
         <View style={styles.footer}>
           <View style={{ flex: 1 }}>

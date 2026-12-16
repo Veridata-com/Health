@@ -3,19 +3,18 @@
  * days and an hour dial for sleep. Each one is adjustable by screen readers
  * and by arrow keys on the web.
  */
-import { Canvas, Circle, Line, LinearGradient, Path, Skia, vec } from '@shopify/react-native-skia';
+import { Canvas, Circle, Line, Path, Skia, vec } from '@shopify/react-native-skia';
 import * as Haptics from 'expo-haptics';
-import { LinearGradient as Fill } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { GestureResponderEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { num } from '@/i18n';
-import { colors, mixIntoBase, radius, space, springs, withAlpha } from '@/theme';
+import { colors, radius, space, springs, withAlpha } from '@/theme';
 import { adjustable, clampStep } from './adjust';
 import { Ruler } from './pickers';
-import { Label } from './ui';
+import { Label, shade } from './ui';
 
 export { adjustable, clampStep } from './adjust';
 
@@ -118,9 +117,9 @@ export function DayStrip({
         accessibilityElementsHidden
         importantForAccessibility="no"
         onPress={() => set(0)}
-        style={[styles.none, value === 0 && { borderColor: gradient[0], backgroundColor: mixIntoBase(gradient[0], 0.14) }]}
+        style={[styles.none, value === 0 && { borderColor: gradient[0], backgroundColor: withAlpha(gradient[0], 0.08) }]}
       >
-        <Label variant="caption" color={value === 0 ? colors.text : colors.textSecondary}>
+        <Label variant="caption" color={value === 0 ? gradient[0] : colors.textSecondary} style={{ fontWeight: '800' }}>
           {noneLabel}
         </Label>
       </Pressable>
@@ -136,9 +135,8 @@ function DayDot({ letter, on, gradient, onPress }: { letter: string; on: boolean
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Pressable accessibilityElementsHidden importantForAccessibility="no" onPress={onPress} style={{ flex: 1, alignItems: 'center' }}>
-      <Animated.View style={[styles.day, style]}>
-        {on ? <Fill colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
-        <Label variant="headline" color={on ? colors.base : colors.textSecondary}>
+      <Animated.View style={[styles.day, on && { backgroundColor: gradient[0], borderColor: shade(gradient[0]) }, style]}>
+        <Label variant="headline" color={on ? colors.onFill : colors.textSecondary}>
           {letter}
         </Label>
       </Animated.View>
@@ -227,15 +225,13 @@ export function HourDial({
         onResponderTerminationRequest={() => false}
       >
         <Canvas style={{ width: size, height: size }} pointerEvents="none">
-          <Path path={arc} style="stroke" strokeWidth={stroke} strokeCap="butt" color={colors.surface2} />
-          <Path path={arc} style="stroke" strokeWidth={stroke} strokeCap="butt" start={0} end={end}>
-            <LinearGradient start={vec(0, size)} end={vec(size, 0)} colors={[gradient[0], gradient[1]]} />
-          </Path>
+          <Path path={arc} style="stroke" strokeWidth={stroke} strokeCap="round" color={colors.surface2} />
+          <Path path={arc} style="stroke" strokeWidth={stroke} strokeCap="round" start={0} end={end} color={gradient[0]} />
           {ticks.map((t, i) => (
-            <Line key={i} p1={vec(t.a.x, t.a.y)} p2={vec(t.b.x, t.b.y)} color={colors.textTertiary} strokeWidth={2} strokeCap="butt" />
+            <Line key={i} p1={vec(t.a.x, t.a.y)} p2={vec(t.b.x, t.b.y)} color={colors.hairline} strokeWidth={3} strokeCap="round" />
           ))}
-          <Circle cx={k.x} cy={k.y} r={stroke * 0.85} color={withAlpha(gradient[1], 0.25)} />
-          <Circle cx={k.x} cy={k.y} r={stroke * 0.55} color={colors.text} />
+          <Circle cx={k.x} cy={k.y} r={stroke * 0.8} color={colors.base} />
+          <Circle cx={k.x} cy={k.y} r={stroke * 0.8} color={gradient[0]} style="stroke" strokeWidth={5} />
         </Canvas>
         <View style={[StyleSheet.absoluteFill, styles.dialCenter]} pointerEvents="none">
           <BigValue text={display} unit={unit} color={gradient[0]} />
@@ -254,22 +250,25 @@ const styles = StyleSheet.create({
   bigValue: { alignItems: 'center' },
   week: { flexDirection: 'row', gap: space(0.75) },
   day: {
-    width: 42,
-    height: 42,
-    borderRadius: 2,
-    overflow: 'hidden',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface2,
+    backgroundColor: colors.base,
   },
   none: {
     alignSelf: 'center',
     paddingHorizontal: space(2),
     paddingVertical: space(1),
-    borderRadius: radius.control,
-    borderWidth: 1,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderBottomWidth: 4,
     borderColor: colors.hairline,
   },
   dialCenter: { alignItems: 'center', justifyContent: 'center' },
-  panel: { backgroundColor: 'rgba(19, 24, 30, 0.72)', borderRadius: radius.card, padding: space(2.5), borderWidth: 1, borderColor: colors.hairline },
+  panel: { backgroundColor: colors.base, borderRadius: radius.card, padding: space(2.5), borderWidth: 2, borderColor: colors.hairline },
 });

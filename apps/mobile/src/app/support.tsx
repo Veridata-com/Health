@@ -6,13 +6,13 @@
  */
 import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
-import { Button, Card, Label, Screen, TextLink } from '@/components/ui';
+import { Button, Card, IconTile, Label, Screen } from '@/components/ui';
 import { CHECKED_ON, helplinesFor } from '@/data/helplines';
 import { language, t } from '@/i18n';
 import { nextAfter } from '@/profile/flow';
 import { useUsername } from '@/profile/useUsername';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, space } from '@/theme';
+import { chapterColors, colors, jobs, space } from '@/theme';
 
 export default function Support() {
   const { answers } = useQuiz();
@@ -22,20 +22,23 @@ export default function Support() {
   const date = new Date(`${CHECKED_ON}T12:00:00Z`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
-    <Screen chapter="mind" footer={<Button label={t('support.continue')} gradient={[chapterColors.mind, chapterColors.fitness]} onPress={() => router.replace(nextAfter('support', { needsSupport: true, hasName: name !== null }))} />}>
+    <Screen footer={<Button label={t('support.continue')} job="primary" onPress={() => router.replace(nextAfter('support', { needsSupport: true, hasName: name !== null }))} />}>
       <View style={{ gap: space(2) }}>
-        <Label variant="display">{t('support.title')}</Label>
+        <IconTile name="you" color={chapterColors.mind} size={56} />
+        <Label variant="title">{t('support.title')}</Label>
         <Label variant="body">{t('support.body1')}</Label>
         {lines.map((l) => (
-          <Card key={l.number}>
+          <Card key={l.number} style={{ gap: space(1) }}>
             <Label variant="headline">{l.name}</Label>
             <Label variant="body" color={colors.textSecondary}>{l.hours[lang]}</Label>
-            <TextLink label={t('support.call', { number: l.number })} onPress={() => Linking.openURL(`tel:${l.dial}`)} />
+            <Button label={t('support.call', { number: l.number })} variant="outline" job="drops" onPress={() => Linking.openURL(`tel:${l.dial}`)} />
           </Card>
         ))}
         <Label variant="body">{t('support.doctor')}</Label>
-        <Label variant="headline">{t('support.emergency')}</Label>
-        <TextLink label={t('support.call', { number: '112' })} onPress={() => Linking.openURL('tel:112')} />
+        <Card tint={jobs.risk.fill} style={{ gap: space(1) }}>
+          <Label variant="headline">{t('support.emergency')}</Label>
+          <Button label={t('support.call', { number: '112' })} variant="outline" job="risk" onPress={() => Linking.openURL('tel:112')} />
+        </Card>
         <Label variant="caption" color={colors.textSecondary}>{t('support.body2')}</Label>
         {lines.length > 0 && <Label variant="caption" color={colors.textSecondary}>{t('support.checked', { date })}</Label>}
       </View>

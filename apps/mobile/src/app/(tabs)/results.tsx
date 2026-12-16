@@ -17,7 +17,7 @@ import type { IconName } from '@/components/icons';
 import { featureName, featureTeaser, LockBadge, useOpenFeature } from '@/components/journey';
 import { factorColor, Legend, pct, Sourced } from '@/components/parts';
 import { useCountUp } from '@/components/CountUp';
-import { Button, Card, GlowCard, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
+import { Button, Card, GlowCard, IconTile, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
 import { causeText } from '@/data/sources';
 import { TRACKING } from '@/features';
@@ -52,9 +52,9 @@ function Entry({ feature, icon, chapter }: { feature: FeatureId; icon: IconName;
   return (
     <Card onPress={() => open(feature)} style={locked ? { ...styles.entry, ...styles.lockedEntry } : styles.entry} accessibilityLabel={featureName(feature)}>
       <View style={styles.rowHead}>
-        <Icon name={icon} color={locked ? colors.textTertiary : chapterColors[chapter]} size={24} stroke={2.4} />
+        <IconTile name={icon} color={locked ? jobs.locked.text : chapterColors[chapter]} />
         <View style={{ flex: 1 }} />
-        {locked ? <LockBadge day={unlockDay(feature)} /> : <Icon name="chevron" color={colors.textTertiary} size={16} />}
+        {locked ? <LockBadge day={unlockDay(feature)} /> : <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} />}
       </View>
       <Label variant="headline" color={locked ? colors.textSecondary : colors.text}>
         {featureName(feature)}
@@ -69,8 +69,8 @@ function Entry({ feature, icon, chapter }: { feature: FeatureId; icon: IconName;
 function Chip({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}>
-      <Icon name={icon} color={colors.textSecondary} size={16} />
-      <Label variant="caption" color={colors.text}>
+      <Icon name={icon} color={jobs.drops.text} size={18} stroke={2.4} />
+      <Label variant="caption" color={colors.text} style={{ fontWeight: '800' }}>
         {label}
       </Label>
     </Pressable>
@@ -124,11 +124,18 @@ export default function Results() {
   const gaugeSize = Math.min(width - space(10), 320);
 
   return (
-    <Screen tabs chapter="sleep" corner="you">
+    <Screen tabs>
       {TRACKING ? <TopBar state={retention?.state ?? null} /> : null}
-      {name ? <Label variant="title">{t('results.named', { name })}</Label> : null}
+      <View style={styles.header}>
+        <Label variant="title" style={{ flex: 1 }}>
+          {name ? t('results.named', { name }) : t('tabs.results')}
+        </Label>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.gear}>
+          <Icon name="settings" color={colors.textSecondary} size={24} stroke={2.4} />
+        </Pressable>
+      </View>
       <Reveal index={0}>
-        <GlowCard gradient={[chapterColors.sleep, chapterColors.you]} style={{ alignItems: 'center' }}>
+        <GlowCard gradient={[jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill]} style={{ alignItems: 'center' }}>
           <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}. ${range}`}>
             <View style={{ alignItems: 'center', gap: space(1), flex: 1 }}>
               <Label variant="body" color={colors.textSecondary} style={{ textAlign: 'center' }}>
@@ -150,7 +157,7 @@ export default function Results() {
           </Sourced>
           <Sourced focus="lifeTable" label={nationalText}>
             <View style={{ alignItems: 'center', gap: space(1), flex: 1 }}>
-              <Label variant="title" color={diff >= 0 ? chapterColors.movement : chapterColors.money}>
+              <Label variant="title" color={diff >= 0 ? jobs.primary.text : jobs.streak.text} style={{ textAlign: 'center' }}>
                 {t('results.diff', { sign: diff >= 0 ? '+' : '−', value: num(Math.abs(diff), 1) })}
               </Label>
               <Label variant="caption" color={colors.textSecondary}>
@@ -188,17 +195,16 @@ export default function Results() {
       </Reveal>
 
       <Reveal index={3}>
-        <Pressable accessibilityRole="button" onPress={() => open('breakdown')}>
-          <Card>
+          <Card onPress={() => open('breakdown')} accessibilityLabel={t('results.leversTitle')}>
             <View style={styles.rowHead}>
-              <Label variant="title" style={{ flex: 1 }}>
+              <Label variant="headline" style={styles.cardTitle}>
                 {t('results.leversTitle')}
               </Label>
-              {journey.unlocked('breakdown') ? <Icon name="chevron" color={colors.textTertiary} size={18} /> : <LockBadge day={unlockDay('breakdown')} />}
+              {journey.unlocked('breakdown') ? <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} /> : <LockBadge day={unlockDay('breakdown')} />}
             </View>
             {top ? (
               <View style={styles.leverRow}>
-                <View style={[styles.leverMark, { backgroundColor: factorColor(country, top.factor) }]} />
+                <IconTile name="improve" color={factorColor(country, top.factor)} />
                 <View style={{ flex: 1, gap: space(0.5) }}>
                   <Label variant="headline">{t(`factors.${top.factor}.lever` as StringKey)}</Label>
                   <Years value={top.yearsGained} source="result" headline={t('years.headline.lever')} pressable={false} showRange />
@@ -207,21 +213,19 @@ export default function Results() {
             ) : (
               <Label variant="body">{t('results.noLevers')}</Label>
             )}
-            <Label variant="caption" color={colors.textSecondary}>
+            <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
               {t('results.seeAllChanges', { count: levers.ranked.length + levers.unranked.length })}
             </Label>
           </Card>
-        </Pressable>
       </Reveal>
 
       <Reveal index={4}>
-        <Pressable accessibilityRole="button" onPress={() => open('causes')}>
-          <Card>
+          <Card onPress={() => open('causes')} accessibilityLabel={t('results.causesTitle')}>
             <View style={styles.rowHead}>
-              <Label variant="title" style={{ flex: 1 }}>
+              <Label variant="headline" style={styles.cardTitle}>
                 {t('results.causesTitle')}
               </Label>
-              {journey.unlocked('causes') ? <Icon name="chevron" color={colors.textTertiary} size={18} /> : <LockBadge day={unlockDay('causes')} />}
+              {journey.unlocked('causes') ? <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} /> : <LockBadge day={unlockDay('causes')} />}
             </View>
             {causes.slice(0, 3).map((c) => {
               const avg = averageShare.get(c.cause) ?? 0;
@@ -239,11 +243,10 @@ export default function Results() {
                 </View>
               );
             })}
-            <Label variant="caption" color={colors.textSecondary}>
+            <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
               {t('results.seeAllCauses', { count: causes.length })}
             </Label>
           </Card>
-        </Pressable>
       </Reveal>
 
       <Reveal index={5}>
@@ -252,7 +255,6 @@ export default function Results() {
           <Chip icon="estimate" label={t('results.whatIf')} onPress={() => open('whatIf')} />
           <Chip icon="causes" label={t('results.sources')} onPress={() => router.push('/library' as Href)} />
           <Chip icon="today" label={t('results.methodology')} onPress={() => router.push('/methodology' as Href)} />
-          <Chip icon="settings" label={t('results.settings')} onPress={() => router.push('/settings' as Href)} />
           <Chip icon="progress" label={t('results.change')} onPress={() => router.replace('/quiz')} />
         </View>
       </Reveal>
@@ -272,8 +274,10 @@ export default function Results() {
 
 const styles = StyleSheet.create({
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  leverRow: { flexDirection: 'row', gap: space(1.5) },
-  leverMark: { width: 3, alignSelf: 'stretch' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
+  gear: { width: 44, height: 44, borderRadius: radius.control, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { flex: 1, fontSize: 21, lineHeight: 27 },
+  leverRow: { flexDirection: 'row', gap: space(1.5), alignItems: 'center' },
   causeHead: { flexDirection: 'row', gap: space(1), alignItems: 'baseline' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
   grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -space(0.75) },
@@ -286,9 +290,10 @@ const styles = StyleSheet.create({
     gap: space(0.75),
     paddingHorizontal: space(1.5),
     paddingVertical: space(1),
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: withAlpha(colors.hairline, 0.9),
-    backgroundColor: withAlpha(colors.surface1, 0.8),
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: colors.hairline,
+    backgroundColor: colors.base,
   },
 });

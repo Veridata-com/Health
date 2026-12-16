@@ -75,7 +75,7 @@ function Causes() {
   const total = causes.reduce((s, c) => s + c.share.p50, 0);
 
   return (
-    <Screen chapter="safety" corner="substances">
+    <Screen>
       <BackBar />
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>

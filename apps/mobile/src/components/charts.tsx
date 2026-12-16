@@ -9,7 +9,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Label } from '@/components/ui';
 import { num, t } from '@/i18n';
-import { bandOpacity, colors, motion, space } from '@/theme';
+import { bandOpacity, colors, motion, radius, space } from '@/theme';
+
+/** Light grid lines at these chances. */
+const GRID = [0.25, 0.5, 0.75];
 
 type Survival = ModelResult['survival'];
 
@@ -88,14 +91,17 @@ export function SurvivalChart({
         }}
       >
         <Canvas style={{ width, height }}>
+          {GRID.map((g) => (
+            <Line key={g} p1={vec(0, y(g))} p2={vec(width, y(g))} color={colors.surface2} strokeWidth={2} strokeCap="round" />
+          ))}
           <Path path={paths.band} color={color} opacity={bandOpacity} />
           {paths.gain ? <Path path={paths.gain} color={color} opacity={bandOpacity * 2} /> : null}
-          <Path path={paths.average} color={colors.textTertiary} style="stroke" strokeWidth={2} end={end}>
-            <DashPathEffect intervals={[6, 5]} />
+          <Path path={paths.average} color={colors.textTertiary} style="stroke" strokeWidth={2.5} strokeCap="round" end={end}>
+            <DashPathEffect intervals={[2, 7]} />
           </Path>
-          <Path path={paths.you} color={after ? colors.textSecondary : color} style="stroke" strokeWidth={3} end={end} />
-          {paths.after ? <Path path={paths.after} color={color} style="stroke" strokeWidth={3} end={end} /> : null}
-          {picked !== null ? <Line p1={vec(picked, 0)} p2={vec(picked, height)} color={colors.textSecondary} strokeWidth={1} /> : null}
+          <Path path={paths.you} color={after ? colors.textTertiary : color} style="stroke" strokeWidth={4} strokeCap="round" strokeJoin="round" end={end} />
+          {paths.after ? <Path path={paths.after} color={color} style="stroke" strokeWidth={4} strokeCap="round" strokeJoin="round" end={end} /> : null}
+          {picked !== null ? <Line p1={vec(picked, 2)} p2={vec(picked, height - 2)} color={colors.textSecondary} strokeWidth={2} strokeCap="round" /> : null}
         </Canvas>
       </Pressable>
       <View style={styles.axis}>
@@ -130,8 +136,9 @@ export function AgeAtDeathChart({ result, color, width, height = 140 }: { result
     const outside = Skia.PathBuilder.Make();
     for (const d of data) {
       const h = (d.share / most) * height;
-      const rect = { x: (d.age - from) * barW + 0.5, y: height - h, width: Math.max(1, barW - 1), height: h };
-      (d.age >= low && d.age <= high ? inside : outside).addRect(rect);
+      const w = Math.max(1, barW - 1.5);
+      const rect = { x: (d.age - from) * barW + 0.75, y: height - h, width: w, height: h };
+      (d.age >= low && d.age <= high ? inside : outside).addRRect({ rect, rx: Math.min(w / 2, h / 2), ry: Math.min(w / 2, h / 2) });
     }
     return { inside: inside.build(), outside: outside.build() };
   }, [data, most, height, barW, from, low, high]);
@@ -141,7 +148,7 @@ export function AgeAtDeathChart({ result, color, width, height = 140 }: { result
       <Canvas style={{ width, height }}>
         <Path path={paths.outside} color={colors.surface2} />
         <Path path={paths.inside} color={color} />
-        <Line p1={vec(mx, 0)} p2={vec(mx, height)} color={colors.text} strokeWidth={2} />
+        <Line p1={vec(mx, 2)} p2={vec(mx, height - 2)} color={colors.text} strokeWidth={3} strokeCap="round" />
       </Canvas>
       <View style={styles.axis}>
         <Label variant="micro" color={colors.textTertiary}>
@@ -164,7 +171,9 @@ export function CompareBar({ you, average, max, color }: { you: { p10: number; p
   return (
     <View style={styles.track}>
       <View style={[styles.band, { left: pct(you.p10), width: `${Math.max(1, ((you.p90 - you.p10) / max) * 100)}%`, backgroundColor: color, opacity: bandOpacity }]} />
-      <View style={[styles.fill, { width: pct(you.p50), backgroundColor: color }]} />
+      <View style={[styles.fill, { width: pct(you.p50), backgroundColor: color }]}>
+        <View style={styles.stripe} />
+      </View>
       <View style={[styles.tick, { left: pct(average) }]} />
     </View>
   );
@@ -172,8 +181,9 @@ export function CompareBar({ you, average, max, color }: { you: { p10: number; p
 
 const styles = StyleSheet.create({
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
-  track: { height: 12, borderRadius: 1, backgroundColor: colors.surface2 },
-  band: { position: 'absolute', top: 0, bottom: 0, borderRadius: 1 },
-  fill: { position: 'absolute', top: 3, bottom: 3, left: 0 },
-  tick: { position: 'absolute', top: -3, bottom: -3, width: 2, marginLeft: -1, backgroundColor: colors.text },
+  track: { height: 14, borderRadius: radius.pill, backgroundColor: colors.surface2 },
+  band: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.pill },
+  fill: { position: 'absolute', top: 0, bottom: 0, left: 0, minWidth: 14, borderRadius: radius.pill },
+  stripe: { position: 'absolute', top: 3, left: 7, right: 7, height: 3, borderRadius: radius.pill, backgroundColor: colors.highlight },
+  tick: { position: 'absolute', top: -4, bottom: -4, width: 4, marginLeft: -2, borderRadius: 2, backgroundColor: colors.text },
 });

@@ -23,7 +23,7 @@ function Milestones() {
   const retention = useRetention();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/league'));
   return (
-    <Screen chapter="safety" corner="substances" footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
+    <Screen footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
       <Reveal index={0}>
         <Label variant="title">{t('retention.milestonesTitle')}</Label>
         <Label variant="body" color={colors.textSecondary}>

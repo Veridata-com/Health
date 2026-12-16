@@ -1,15 +1,15 @@
 /**
- * The bar across the top of every main tab, as in a game: streak, points
- * and the other counters, each opening its own page; Drops sit after the
- * years, and workstreams add counters through `extra`. The years counter is
- * always there: years added since the start, blurred for free users.
+ * The bar across the top of every main tab, as in a game: streak, points,
+ * years and Drops, evenly spread, each opening its own page. Points are
+ * shown short (1.2k) so the four fit a narrow phone; settings live on the
+ * You tab. The years counter is always there: years added since the
+ * start, blurred for free users.
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Icon } from '@/components/icons';
+import { StyleSheet, View } from 'react-native';
 import { LevelChip, StreakChip } from '@/components/retention';
 import { Card, Label } from '@/components/ui';
 import { num, t } from '@/i18n';
@@ -32,8 +32,6 @@ export function TopBar({ state, extra }: { state: RetentionState | null; extra?:
   return (
     <View style={styles.wrap}>
       <View style={styles.bar}>
-        {/* The counters scroll sideways on narrow phones; settings stays pinned on the right. */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.counters} contentContainerStyle={styles.countersRow}>
           {state ? <StreakChip state={state} onPress={() => router.navigate('/quests' as Href)} /> : null}
           {state ? <LevelChip state={state} onPress={() => router.push('/milestones' as Href)} /> : null}
           {state ? (
@@ -48,10 +46,6 @@ export function TopBar({ state, extra }: { state: RetentionState | null; extra?:
           ) : null}
           {state ? <DropsChip state={state} /> : null}
           {extra}
-        </ScrollView>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.iconButton}>
-          <Icon name="settings" color={colors.textTertiary} size={24} stroke={2.4} />
-        </Pressable>
       </View>
       {isPlus && explain ? (
         <Card tint={jobs.plus.fill}>
@@ -69,8 +63,5 @@ export function TopBar({ state, extra }: { state: RetentionState | null; extra?:
 
 const styles = StyleSheet.create({
   wrap: { gap: space(1) },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: space(0.25), marginHorizontal: -space(0.75) },
-  counters: { flex: 1 },
-  countersRow: { flexDirection: 'row', alignItems: 'center', gap: space(0.25) },
-  iconButton: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: -space(0.75) },
 });

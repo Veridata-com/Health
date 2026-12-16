@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Card, Label } from '@/components/ui';
 import { t } from '@/i18n';
-import { colors, radius, space } from '@/theme';
+import { colors, jobs, radius, space } from '@/theme';
 
 export function openSources(focus: string) {
   router.push({ pathname: '/sources', params: { focus } } as Href);
@@ -23,7 +23,7 @@ export function SourcesButton({ focus }: { focus: string }) {
       onPress={() => openSources(focus)}
       style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}
     >
-      <Label variant="caption" color={colors.textSecondary}>
+      <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
         {t('common.sources')}
       </Label>
     </Pressable>
@@ -34,7 +34,7 @@ export function ChartCard({ title, focus, children }: { title: string; focus: st
   return (
     <Card>
       <View style={styles.head}>
-        <Label variant="title" style={{ flex: 1 }}>
+        <Label variant="headline" style={{ flex: 1, fontSize: 21, lineHeight: 27 }}>
           {title}
         </Label>
         <SourcesButton focus={focus} />
@@ -46,5 +46,5 @@ export function ChartCard({ title, focus, children }: { title: string; focus: st
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: space(1) },
-  button: { paddingHorizontal: space(1.5), paddingVertical: space(0.5), borderRadius: radius.control, borderWidth: 1, borderColor: colors.hairline },
+  button: { paddingHorizontal: space(1.5), paddingVertical: space(0.5), borderRadius: radius.pill, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.hairline, backgroundColor: colors.base },
 });

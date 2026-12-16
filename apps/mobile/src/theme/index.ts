@@ -15,6 +15,10 @@ export const colors = {
   textSecondary: tokens.neutrals.textSecondary.hex,
   textTertiary: tokens.neutrals.textTertiary.hex,
   risk: tokens.neutrals.signalRed.hex,
+  /** White, for labels and icons on a colored fill. */
+  onFill: tokens.jobs.primary.on,
+  /** The light stripe along a filled bar. */
+  highlight: 'rgba(255, 255, 255, 0.35)',
 } as const;
 
 /**

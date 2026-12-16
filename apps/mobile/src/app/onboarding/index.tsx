@@ -1,22 +1,25 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { GameIcon } from '@/components/GameIcon';
+import { OnboardingProgress } from '@/components/OnboardingProgress';
 import { Button, Card, Label, Screen } from '@/components/ui';
 import { t } from '@/i18n';
-import { chapterColors, colors, space } from '@/theme';
+import { colors, jobs, space } from '@/theme';
 
 export default function WhatScreen() {
   return (
-    <Screen chapter="you" footer={<Button label={t('common.continue')} gradient={[chapterColors.you, chapterColors.sleep]} onPress={() => router.push('/onboarding/privacy')} />}>
-      <Label variant="caption" color={colors.textTertiary}>
-        {t('onboarding.progress', { step: 1, total: 3 })}
-      </Label>
+    <Screen footer={<Button label={t('common.continue')} job="primary" onPress={() => router.push('/onboarding/privacy')} />}>
+      <OnboardingProgress step={1} />
+      <View style={styles.hero}>
+        <GameIcon name="hourglass" size={72} />
+      </View>
       <Label variant="title">{t('onboarding.what.title')}</Label>
       <View style={{ gap: space(2) }}>
-        <Label>{t('onboarding.what.body1')}</Label>
-        <Label>{t('onboarding.what.body2')}</Label>
-        <Label>{t('onboarding.what.body3')}</Label>
+        <Label color={colors.textSecondary}>{t('onboarding.what.body1')}</Label>
+        <Label color={colors.textSecondary}>{t('onboarding.what.body2')}</Label>
+        <Label color={colors.textSecondary}>{t('onboarding.what.body3')}</Label>
       </View>
-      <Card>
+      <Card tint={jobs.drops.fill}>
         <Label variant="caption" color={colors.textSecondary}>
           {t('onboarding.what.note')}
         </Label>
@@ -24,3 +27,7 @@ export default function WhatScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: { alignItems: 'flex-start', marginTop: space(1) },
+});

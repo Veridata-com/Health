@@ -116,8 +116,6 @@ function Share() {
 
   return (
     <Screen
-      chapter="you"
-      corner="movement"
       footer={
         <View style={styles.footer}>
           <View style={{ flex: 1 }}>

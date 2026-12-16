@@ -90,7 +90,7 @@ export default function Backup() {
   );
 
   return (
-    <Screen chapter="food" corner="you" footer={footer}>
+    <Screen footer={footer}>
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>
           <Label variant="title">{t('backup.title')}</Label>

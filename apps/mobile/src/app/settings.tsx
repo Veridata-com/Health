@@ -73,7 +73,7 @@ export default function Settings() {
   const country = typeof answers.country === 'string' ? answers.country : null;
 
   return (
-    <Screen chapter="you" corner="mind" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
       <Label variant="title">{t('settings.title')}</Label>
 
       <Card>

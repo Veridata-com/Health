@@ -80,7 +80,7 @@ function Progress() {
   const shownPoint = pickedPoint(pickedGain) ?? pickedPoint(pickedLe);
 
   return (
-    <Screen chapter="mind" corner="fitness">
+    <Screen>
       <BackBar />
       <Reveal index={0}>
         <View style={{ gap: space(2) }}>

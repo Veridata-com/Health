@@ -117,7 +117,7 @@ function Improve() {
   const trackable = (factor: string) => TRACKING && HABITS.some((h) => h.factor === factor);
 
   return (
-    <Screen chapter="movement" corner="food">
+    <Screen>
       <BackBar />
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>

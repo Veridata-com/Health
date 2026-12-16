@@ -48,7 +48,7 @@ export default function LeverDetail() {
   const max = Math.max(...changes.map((c) => Math.max(c.before, c.after)), 0.01);
 
   return (
-    <Screen chapter={chapter} footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
       <Reveal index={0}>
       <Label variant="caption" color={color}>
         {t(`factors.${lever.factor}.name` as StringKey)}

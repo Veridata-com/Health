@@ -82,7 +82,7 @@ function WhatIf() {
 
   if (!base || !result || !isCountry(answers.country)) {
     return (
-      <Screen chapter="movement" corner="you" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+      <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
         <Label variant="body">{t('results.missing')}</Label>
       </Screen>
     );
@@ -105,7 +105,7 @@ function WhatIf() {
       : t('whatIf.weight', { kg: num(kg), bmi: num(bmi ?? 0, 1) });
 
   return (
-    <Screen chapter="movement" corner="you" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
       <Label variant="title">{t('whatIf.title')}</Label>
       <Card>
         {/* Free users see their estimate as it is now: the changed one would give the gain away. */}

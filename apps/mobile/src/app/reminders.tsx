@@ -59,7 +59,7 @@ export default function Reminders() {
   };
 
   return (
-    <Screen chapter="mind" corner="sleep" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
       <Reveal index={0}>
         <Label variant="title">{t('reminders.title')}</Label>
         <Label variant="body" color={colors.textSecondary}>
