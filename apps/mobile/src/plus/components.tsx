@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GameIcon } from '@/components/GameIcon';
+import { Icon } from '@/components/icons';
 import { Label } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { RetentionState } from '@/retention/engine';
@@ -21,7 +22,7 @@ function Mark({ value, plus }: { value: PlanValue; plus: boolean }) {
   if (value === true) {
     return (
       <View accessible accessibilityLabel={t('plus.table.yes')} style={[styles.mark, { backgroundColor: plus ? jobs.plus.fill : jobs.primary.fill }]}>
-        <GameIcon name="check" size={14} />
+        <Icon name="check" color={colors.base} size={14} stroke={3} />
       </View>
     );
   }
@@ -47,9 +48,11 @@ export function CompareTable({ rows = PLUS_FEATURES }: { rows?: PlusFeature[] })
         <Label variant="micro" color={colors.textTertiary} style={styles.feature}>
           {t('plus.table.feature').toLocaleUpperCase()}
         </Label>
-        <Label variant="micro" color={colors.textSecondary} style={styles.col}>
-          {t('plus.table.free').toLocaleUpperCase()}
-        </Label>
+        <View style={styles.col}>
+          <Label variant="micro" color={colors.textSecondary} style={styles.limit}>
+            {t('plus.table.free').toLocaleUpperCase()}
+          </Label>
+        </View>
         <View style={[styles.col, styles.plusHead]}>
           <Label variant="micro" color={jobs.plus.on} style={styles.limit}>
             {t('plus.table.plus').toLocaleUpperCase()}
@@ -84,7 +87,7 @@ export function DropsChip({ state }: { state: RetentionState }) {
       hitSlop={6}
       style={styles.chip}
     >
-      <GameIcon name="drop" size={24} />
+      <GameIcon name="drop" size={22} />
       <Label variant="headline" color={jobs.drops.text} style={{ fontVariant: ['tabular-nums'] }}>
         {num(balance)}
       </Label>
@@ -120,7 +123,7 @@ const styles = StyleSheet.create({
   plusHead: { backgroundColor: jobs.plus.fill },
   mark: { width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   limit: { textAlign: 'center', fontWeight: '800' },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space(0.5), height: 44, paddingHorizontal: space(0.75) },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 44, paddingHorizontal: space(0.5) },
   nudge: {
     flexDirection: 'row',
     alignItems: 'center',

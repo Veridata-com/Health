@@ -1419,8 +1419,7 @@
       "resultCardClose": "Not now",
       "quests": "Plus members see what each quest is worth.",
       "trends": "You've logged {count} days. Plus can now show what's driving your estimate.",
-      "trendsWindow": "Free shows the last 14 days of trends.",
-      "rescore": "Free estimates update each Monday. Plus updates after every check-in."
+      "trendsWindow": "Free shows the last 14 days of trends."
     }
   }
 }

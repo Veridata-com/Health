@@ -24,7 +24,7 @@ import { useRetention } from '@/retention/useRetention';
 import { colors, jobs, space } from '@/theme';
 import { habitName } from '@/tracking/format';
 import type { HabitId } from '@/tracking/habits';
-import { habitHeadline, useWorths, worthLabel, Years } from '@/years';
+import { habitHeadline, useWorths, Years } from '@/years';
 import type { Worth } from '@/years';
 
 const GRADIENT = [jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill] as const;
@@ -82,7 +82,7 @@ function Free() {
                 <Label variant="body" style={{ flex: 1 }}>
                   {habitName(id)}
                 </Label>
-                <Years value={w} source="plus" headline={habitHeadline(id)} label={worthLabel(w)} />
+                <Years value={w} source="plus" headline={habitHeadline(id)} />
               </View>
             ))}
           </Card>

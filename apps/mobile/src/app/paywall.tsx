@@ -144,29 +144,18 @@ export default function Paywall() {
                   onPick={() => setPicked('monthly')}
                   title={t('plus.paywall.monthly')}
                   price={t('plus.paywall.perMonth', { price: monthly.priceString })}
+                  terms={monthly.intro ? t('plus.paywall.introTerms', { intro: monthly.intro.priceString, price: monthly.priceString }) : undefined}
                 />
               </View>
               <Label variant="caption" color={colors.textSecondary} style={styles.center}>
-                {picked === 'yearly'
-                  ? t('plus.paywall.yearlyTerms', { price: yearly.priceString })
-                  : monthly.intro
-                    ? t('plus.paywall.introTerms', { intro: monthly.intro.priceString, price: monthly.priceString })
-                    : t('plus.paywall.perMonth', { price: monthly.priceString })}
+                {/* The monthly card writes out its own intro terms. */}
+                {picked === 'yearly' ? t('plus.paywall.yearlyTerms', { price: yearly.priceString }) : t('plus.paywall.perMonth', { price: monthly.priceString })}
               </Label>
-              {sellable ? (
-                <>
-                  {!hasStore ? (
-                    <Label variant="caption" color={colors.textTertiary} style={styles.center}>
-                      {t('plus.paywall.devNote')}
-                    </Label>
-                  ) : null}
-                  <Button label={busy ? t('plus.paywall.busy') : hasStore ? t('plus.paywall.buy') : t('plus.paywall.devBuy')} gradient={GRADIENT} disabled={busy} onPress={purchase} />
-                </>
-              ) : (
-                <Label variant="body" style={styles.center}>
-                  {t('plus.paywall.web')}
+              {sellable && !hasStore ? (
+                <Label variant="caption" color={colors.textTertiary} style={styles.center}>
+                  {t('plus.paywall.devNote')}
                 </Label>
-              )}
+              ) : null}
               {note ? (
                 <Label variant="caption" color={colors.textSecondary} style={styles.center}>
                   {note}
@@ -213,6 +202,18 @@ export default function Paywall() {
           </View>
         </View>
       </ScrollView>
+      {/* The main action stays in view while the page scrolls. */}
+      {!isPlus ? (
+        <SafeAreaView edges={['bottom']} style={styles.footer}>
+          {sellable ? (
+            <Button label={busy ? t('plus.paywall.busy') : hasStore ? t('plus.paywall.buy') : t('plus.paywall.devBuy')} gradient={GRADIENT} disabled={busy} onPress={purchase} />
+          ) : (
+            <Label variant="body" style={styles.center}>
+              {t('plus.paywall.web')}
+            </Label>
+          )}
+        </SafeAreaView>
+      ) : null}
     </View>
   );
 }
@@ -221,12 +222,30 @@ export default function Paywall() {
  * One plan. The billed amount is the biggest price text on the page; the
  * weekly price, where given, sits right under it, smaller, in the accent.
  */
-function PlanCard({ plan, picked, onPick, title, price, weekly, badge }: { plan: Plan; picked: boolean; onPick: () => void; title: string; price: string; weekly?: string; badge?: string }) {
+function PlanCard({
+  plan,
+  picked,
+  onPick,
+  title,
+  price,
+  weekly,
+  badge,
+  terms,
+}: {
+  plan: Plan;
+  picked: boolean;
+  onPick: () => void;
+  title: string;
+  price: string;
+  weekly?: string;
+  badge?: string;
+  terms?: string;
+}) {
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: picked }}
-      accessibilityLabel={[title, price, weekly, badge].filter(Boolean).join(', ')}
+      accessibilityLabel={[title, price, weekly, badge, terms].filter(Boolean).join(', ')}
       onPress={onPick}
       style={[styles.plan, picked && styles.planPicked]}
       key={plan.id}
@@ -252,6 +271,11 @@ function PlanCard({ plan, picked, onPick, title, price, weekly, badge }: { plan:
           {weekly}
         </Label>
       ) : null}
+      {terms ? (
+        <Label variant="caption" color={colors.textSecondary}>
+          {terms}
+        </Label>
+      ) : null}
     </Pressable>
   );
 }
@@ -275,5 +299,6 @@ const styles = StyleSheet.create({
   radioOn: { borderColor: jobs.plus.fill },
   radioDot: { width: 12, height: 12, borderRadius: radius.pill, backgroundColor: jobs.plus.fill },
   save: { position: 'absolute', top: -12, right: space(2), paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill, backgroundColor: jobs.plus.to ?? jobs.plus.fill },
+  footer: { paddingHorizontal: space(3), paddingTop: space(1.5), paddingBottom: space(1.5), borderTopWidth: 2, borderTopColor: colors.hairline, backgroundColor: colors.base, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(2), paddingBottom: space(2) },
 });
