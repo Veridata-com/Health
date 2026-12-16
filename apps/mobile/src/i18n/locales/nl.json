@@ -136,11 +136,9 @@
       "help": "Eén glas is een klein glas wijn, een klein biertje of een borrel. Dat is ongeveer 10 g alcohol."
     },
     "mind": {
-      "help": "Hoe vaak had je hier de afgelopen 2 weken last van?",
+      "help": "Nog twee vragen over hoe je je de laatste tijd voelt. Hoe vaak had je hier de afgelopen 2 weken last van?",
       "phq1": "Weinig interesse of plezier in het doen van dingen",
       "phq2": "Je neerslachtig, depressief of hopeloos voelen",
-      "gad1": "Je nerveus, angstig of gespannen voelen",
-      "gad2": "Niet kunnen stoppen met piekeren of het piekeren niet onder controle hebben",
       "f0": "Helemaal niet",
       "f1": "Meerdere dagen",
       "f2": "Meer dan de helft van de dagen",

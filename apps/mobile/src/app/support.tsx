@@ -1,5 +1,5 @@
 /**
- * Shown after the quiz when PHQ-2 or GAD-2 is 3 or more. It shows no
+ * Shown after the quiz when PHQ-2 is 3 or more. It shows no
  * estimate and no score: only free support lines for the user's country,
  * the emergency number and a way on to the estimate (through the username
  * step for whoever has no name yet).

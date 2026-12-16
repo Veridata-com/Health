@@ -101,50 +101,6 @@ export const QUESTIONS: Question[] = [
     allowUnsure: true,
     evidence: ['sleep-yin-7', 'sleep-yin-5', 'sleep-yin-9'],
   },
-  {
-    id: 'phq1',
-    chapter: 'mind',
-    kind: 'choice',
-    title: 'quiz.mind.phq1',
-    help: 'quiz.mind.help',
-    input: 'scale',
-    options: FREQUENCY,
-    allowUnsure: true,
-    evidence: ['phq2-instrument'],
-  },
-  {
-    id: 'phq2',
-    chapter: 'mind',
-    kind: 'choice',
-    title: 'quiz.mind.phq2',
-    help: 'quiz.mind.help',
-    input: 'scale',
-    options: FREQUENCY,
-    allowUnsure: true,
-    evidence: ['phq2-instrument'],
-  },
-  {
-    id: 'gad1',
-    chapter: 'mind',
-    kind: 'choice',
-    title: 'quiz.mind.gad1',
-    help: 'quiz.mind.help',
-    input: 'scale',
-    options: FREQUENCY,
-    allowUnsure: true,
-    evidence: ['gad2-instrument'],
-  },
-  {
-    id: 'gad2',
-    chapter: 'mind',
-    kind: 'choice',
-    title: 'quiz.mind.gad2',
-    help: 'quiz.mind.help',
-    input: 'scale',
-    options: FREQUENCY,
-    allowUnsure: true,
-    evidence: ['gad2-instrument'],
-  },
   { id: 'vigorousDays', chapter: 'movement', kind: 'number', input: 'days', title: 'quiz.vigorousDays.title', help: 'quiz.vigorousDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring', 'pa-ischaemicHeart-1'] },
   { id: 'vigorousMinutes', chapter: 'movement', kind: 'number', title: 'quiz.vigorousMinutes.title', min: 10, max: 180, step: 5, initial: 30, unit: 'quiz.units.minutes', allowUnsure: true, evidence: ['ipaq-scoring'], showIf: positive('vigorousDays') },
   { id: 'moderateDays', chapter: 'movement', kind: 'number', input: 'days', title: 'quiz.moderateDays.title', help: 'quiz.moderateDays.help', min: 0, max: 7, step: 1, initial: 0, unit: 'quiz.units.days', allowUnsure: true, evidence: ['ipaq-scoring'] },
@@ -320,6 +276,29 @@ export const QUESTIONS: Question[] = [
     allowUnsure: true,
     evidence: ['cannabis-mortality-2025'],
   },
+  // Two gentle mood questions close the quiz: they feed no number, only the support screen.
+  {
+    id: 'phq1',
+    chapter: 'mind',
+    kind: 'choice',
+    title: 'quiz.mind.phq1',
+    help: 'quiz.mind.help',
+    input: 'scale',
+    options: FREQUENCY,
+    allowUnsure: true,
+    evidence: ['phq2-instrument'],
+  },
+  {
+    id: 'phq2',
+    chapter: 'mind',
+    kind: 'choice',
+    title: 'quiz.mind.phq2',
+    help: 'quiz.mind.help',
+    input: 'scale',
+    options: FREQUENCY,
+    allowUnsure: true,
+    evidence: ['phq2-instrument'],
+  },
 ];
 
 /**
@@ -329,8 +308,6 @@ export const QUESTIONS: Question[] = [
 export const OUTSIDE_ESTIMATE: Record<string, { note: StringKey; focus: string }> = {
   phq1: { note: 'quiz.outside.mind', focus: 'outside' },
   phq2: { note: 'quiz.outside.mind', focus: 'outside' },
-  gad1: { note: 'quiz.outside.mind', focus: 'outside' },
-  gad2: { note: 'quiz.outside.mind', focus: 'outside' },
   vaping: { note: 'quiz.outside.vaping', focus: 'outside' },
   cannabis: { note: 'quiz.outside.cannabis', focus: 'outside' },
 };
@@ -360,7 +337,7 @@ function score(a: Answers, x: string, y: string): number | null {
   return a[x] === undefined || a[y] === undefined || a[x] === 'unsure' || a[y] === 'unsure' ? null : p + q;
 }
 
-/** PHQ-2 or GAD-2 at 3 or more is a positive screen (Kroenke 2003; Kroenke 2007). */
+/** PHQ-2 at 3 or more is a positive screen (Kroenke 2003). */
 export function positiveMoodScreen(a: Answers): boolean {
-  return (score(a, 'phq1', 'phq2') ?? 0) >= 3 || (score(a, 'gad1', 'gad2') ?? 0) >= 3;
+  return (score(a, 'phq1', 'phq2') ?? 0) >= 3;
 }

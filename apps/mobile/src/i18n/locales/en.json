@@ -136,11 +136,9 @@
       "help": "One drink is a small glass of wine, a small beer or a shot. That is about 10 g of alcohol."
     },
     "mind": {
-      "help": "Over the last 2 weeks, how often has this bothered you?",
+      "help": "Two last ones about how you've felt lately. Over the last 2 weeks, how often has this bothered you?",
       "phq1": "Little interest or pleasure in doing things",
       "phq2": "Feeling down, depressed, or hopeless",
-      "gad1": "Feeling nervous, anxious, or on edge",
-      "gad2": "Not being able to stop or control worrying",
       "f0": "Not at all",
       "f1": "Several days",
       "f2": "More than half the days",
