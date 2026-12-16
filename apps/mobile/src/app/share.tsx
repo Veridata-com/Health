@@ -17,12 +17,13 @@ import { Gate } from '@/components/journey';
 import { factorColor, Sourced } from '@/components/parts';
 import { ringImage } from '@/components/ringImage';
 import { Segmented, signed } from '@/components/tracking';
-import { Button, Checkbox, Label, Screen } from '@/components/ui';
+import { BackBar } from '@/components/BackBar';
+import { Button, Checkbox, Eyebrow, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, chapterVivid, colors, nextChapter, shareColors, space, withAlpha } from '@/theme';
+import { chapterColors, chapterVivid, colors, jobs, nextChapter, radius, shareColors, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { useMarkVisit } from '@/retention/useRetention';
 import { usePlus } from '@/plus/usePlus';
@@ -116,23 +117,13 @@ function Share() {
 
   return (
     <Screen
-      footer={
-        <View style={styles.footer}>
-          <View style={{ flex: 1 }}>
-            <Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />
-          </View>
-          <View style={{ flex: 2 }}>
-            <Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} gradient={[accent, next]} disabled={busy} onPress={share} />
-          </View>
-        </View>
-      }
+      footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} job="primary" disabled={busy} onPress={share} />}
     >
+      <BackBar fallback="/results" />
       <Label variant="title">{t('share.title')}</Label>
 
       <View style={{ gap: space(1) }}>
-        <Label variant="caption" color={colors.textSecondary}>
-          {t('share.style')}
-        </Label>
+        <Eyebrow label={t('share.style')} color={colors.textSecondary} />
         <View style={styles.swatches} accessibilityRole="radiogroup">
           {THEMES.map((id) => {
             const q = palette(id, accent, next);
@@ -146,14 +137,14 @@ function Share() {
                 onPress={() => setTheme(id)}
                 style={styles.swatchItem}
               >
-                <View style={[styles.swatch, { borderColor: chosen ? colors.text : colors.hairline }]}>
+                <View style={[styles.swatch, { borderColor: chosen ? jobs.drops.fill : colors.hairline }]}>
                   <LinearGradient colors={q.background} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
                   {q.glow ? <LinearGradient colors={[withAlpha(q.glow, 0.55), withAlpha(q.glow, 0)]} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 0.9 }} style={StyleSheet.absoluteFill} /> : null}
                   <Label variant="headline" color={q.number}>
                     {'Aa'}
                   </Label>
                 </View>
-                <Label variant="caption" color={chosen ? colors.text : colors.textSecondary}>
+                <Label variant="caption" color={chosen ? jobs.drops.text : colors.textSecondary} style={{ fontWeight: '800' }}>
                   {t(`share.theme.${id}` as StringKey)}
                 </Label>
               </Pressable>
@@ -163,11 +154,9 @@ function Share() {
       </View>
 
       <View style={{ gap: space(1) }}>
-        <Label variant="caption" color={colors.textSecondary}>
-          {t('share.size')}
-        </Label>
+        <Eyebrow label={t('share.size')} color={colors.textSecondary} />
         <Segmented
-          color={accent}
+          color={jobs.primary.text}
           value={format}
           onChange={(v) => setFormat(v)}
           options={(Object.keys(FORMATS) as Format[]).map((k) => ({ value: k, label: FORMATS[k].label }))}
@@ -222,9 +211,8 @@ function Share() {
 }
 
 const styles = StyleSheet.create({
-  footer: { flexDirection: 'row', gap: space(1.5) },
   swatches: { flexDirection: 'row', gap: space(1.5) },
   swatchItem: { alignItems: 'flex-start', gap: space(0.75) },
-  swatch: { width: 84, height: 84, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  swatch: { width: 84, height: 84, borderRadius: radius.card, borderWidth: 3, borderBottomWidth: 5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   brand: { flexDirection: 'row', alignItems: 'center' },
 });

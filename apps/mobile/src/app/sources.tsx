@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, Label, TextLink } from '@/components/ui';
+import { Button, Card, Eyebrow, Label, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
 import { baselines, bundles } from '@/data/registry';
 import { causeText, ehisLinks, exposureText, levelText, MODEL_FACTORS, rowLevel, rowsFor, rrDigits, sexText, SOURCE_ROWS } from '@/data/sources';
@@ -19,7 +19,7 @@ import { fitnessNorm, relativeMets, WATCH_LINK, WATCH_SD } from '@/quiz/fitness'
 import { fitnessSourceOf } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import type { Answers } from '@/quiz/definition';
-import { chapterColors, colors, space } from '@/theme';
+import { chapterColors, colors, radius, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { useMarkVisit } from '@/retention/useRetention';
 
@@ -27,7 +27,9 @@ function Section({ id, title, onY, children }: { id: string; title: string; onY:
   return (
     <View onLayout={(e) => onY(id, e.nativeEvent.layout.y)}>
       <Card>
-        <Label variant="title">{title}</Label>
+        <Label variant="headline" style={{ fontSize: 21, lineHeight: 27 }}>
+          {title}
+        </Label>
         {children}
       </Card>
     </View>
@@ -43,12 +45,8 @@ const digits = rrDigits;
 function RowCard({ row, mine, color }: { row: SourceRow; mine: boolean; color: string }) {
   const rr = row.rr as number;
   return (
-    <View style={[styles.row, mine && { borderColor: color }]}>
-      {mine ? (
-        <Label variant="caption" color={color}>
-          {t('sources.yourLevel')}
-        </Label>
-      ) : null}
+    <View style={[styles.row, mine && { borderColor: color, backgroundColor: withAlpha(color, 0.05) }]}>
+      {mine ? <Eyebrow label={t('sources.yourLevel')} color={color} /> : null}
       <Label variant="body">{exposureText(row)}</Label>
       <Label variant="caption" color={colors.textSecondary}>
         {t('sources.who', { sex: sexText(row.sex), cause: causeText(row.cause) })}
@@ -298,5 +296,5 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: space(3), paddingTop: space(2) },
   content: { padding: space(3), gap: space(3) },
   footer: { paddingHorizontal: space(3), paddingBottom: space(2) },
-  row: { gap: space(0.5), padding: space(2), borderRadius: 2, borderWidth: 1, borderColor: colors.hairline },
+  row: { gap: space(0.5), padding: space(2), borderRadius: radius.control, borderWidth: 2, borderColor: colors.hairline },
 });

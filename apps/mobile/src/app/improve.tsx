@@ -19,7 +19,7 @@ import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor, userLevel } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
-import { bandOpacity, chapterColors, colors, radius, space, withAlpha } from '@/theme';
+import { bandOpacity, colors, radius, space, withAlpha } from '@/theme';
 import { TRACKING } from '@/features';
 import { HABITS } from '@/tracking/habits';
 import { usePlus } from '@/plus/usePlus';

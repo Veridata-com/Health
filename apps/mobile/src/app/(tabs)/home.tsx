@@ -26,7 +26,7 @@ import { useQuiz } from '@/quiz/store';
 import { lastWeek } from '@/retention/engine';
 import { useRetention } from '@/retention/useRetention';
 import { store } from '@/storage/db';
-import { chapterColors, chapterGradient, colors, jobs, space, withAlpha } from '@/theme';
+import { chapterColors, colors, jobs, space, withAlpha } from '@/theme';
 import { addDays, daysBetween, dayKey, meetsTarget } from '@/tracking/habits';
 import type { Habit, HabitId, HabitStatus } from '@/tracking/habits';
 import { dateText, habitName, unitText, valueText } from '@/tracking/format';
@@ -310,7 +310,7 @@ function CheckInCard({
 function RecapCard() {
   const color = chapterColors.money;
   return (
-    <GlowCard gradient={chapterGradient('substances')}>
+    <GlowCard gradient={[color, color]}>
       <View style={styles.rowHead}>
         <View style={{ flex: 1, gap: 2 }}>
           <Eyebrow label={t('retention.recap.card')} color={color} />

@@ -16,6 +16,7 @@ import { Gate } from '@/components/journey';
 import { STREAK_COLOR } from '@/components/retention';
 import { iconImage, ringImage } from '@/components/ringImage';
 import { Segmented } from '@/components/tracking';
+import { BackBar } from '@/components/BackBar';
 import { Button, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { useMarkVisit, useRetention } from '@/retention/useRetention';
@@ -94,17 +95,9 @@ function ShareStreak() {
 
   return (
     <Screen
-      footer={
-        <View style={styles.footer}>
-          <View style={{ flex: 1 }}>
-            <Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />
-          </View>
-          <View style={{ flex: 2 }}>
-            <Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} gradient={[STREAK_COLOR, chapterColors.money]} disabled={busy} onPress={share} />
-          </View>
-        </View>
-      }
+      footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} job="primary" disabled={busy} onPress={share} />}
     >
+      <BackBar fallback="/results" />
       <Label variant="title">{t('retention.share.title')}</Label>
       <Segmented
         color={STREAK_COLOR}
@@ -145,6 +138,7 @@ function ShareStreak() {
                   style={{
                     flex: 1,
                     aspectRatio: 1,
+                    borderRadius: px(999),
                     borderWidth: px(4),
                     borderColor: d?.full ? accent : withAlpha(ink, 0.3),
                     backgroundColor: d?.full ? accent : 'transparent',
@@ -165,7 +159,6 @@ function ShareStreak() {
 }
 
 const styles = StyleSheet.create({
-  footer: { flexDirection: 'row', gap: space(1.5) },
   brand: { flexDirection: 'row', alignItems: 'center' },
   week: { flexDirection: 'row' },
 });

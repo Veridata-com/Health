@@ -14,13 +14,14 @@ import { useCountUp } from '@/components/CountUp';
 import { Icon } from '@/components/icons';
 import { Gate } from '@/components/journey';
 import { leagueColor, leagueName, STREAK_COLOR, LEVEL_COLOR } from '@/components/retention';
-import { Button, Label, MAX_CONTENT } from '@/components/ui';
+import { GameIcon } from '@/components/GameIcon';
+import { Button, Eyebrow, Label, MAX_CONTENT, shade } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { addDays } from '@/tracking/habits';
 import { lastWeek, promoteAt } from '@/retention/engine';
 import type { RetentionState, WeekResult } from '@/retention/engine';
 import { useMarkVisit, useRetention } from '@/retention/useRetention';
-import { chapterColors, colors, space, springs, withAlpha } from '@/theme';
+import { chapterColors, colors, jobs, radius, space, springs, withAlpha } from '@/theme';
 import { habitName } from '@/tracking/format';
 import { useTracking } from '@/tracking/TrackingProvider';
 
@@ -46,7 +47,7 @@ function Recap() {
   if (!retention || !week) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.base, justifyContent: 'center', padding: space(3) }}>
-        <Button label={t('retention.recap.close')} variant="outline" color={colors.text} onPress={close} />
+        <Button label={t('retention.recap.close')} variant="outline" onPress={close} />
       </View>
     );
   }
@@ -56,7 +57,7 @@ function Recap() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.base }}>
-      <LinearGradient colors={[withAlpha(color, 0.45), withAlpha(color, 0.08), colors.base]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={[withAlpha(color, 0.12), colors.base]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={styles.column}>
         <View style={styles.bars}>
           {Array.from({ length: SLIDES }, (_, i) => (
@@ -68,7 +69,7 @@ function Recap() {
             {t('retention.recap.card')}
           </Label>
           <Pressable accessibilityRole="button" accessibilityLabel={t('retention.recap.close')} onPress={close} hitSlop={8} style={styles.close}>
-            <Icon name="close" color={colors.text} size={18} stroke={2} />
+            <Icon name="close" color={colors.textTertiary} size={24} stroke={2.8} />
           </Pressable>
         </View>
         <View style={{ flex: 1 }}>
@@ -83,10 +84,10 @@ function Recap() {
         {index === SLIDES - 1 ? (
           <View style={styles.footer}>
             <View style={{ flex: 1 }}>
-              <Button label={t('retention.celebrate.share')} variant="outline" color={STREAK_COLOR} onPress={() => router.replace('/share-streak' as Href)} />
+              <Button label={t('retention.celebrate.share')} variant="outline" job="drops" onPress={() => router.replace('/share-streak' as Href)} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('retention.recap.close')} gradient={[STREAK_COLOR, chapterColors.money]} onPress={close} />
+              <Button label={t('retention.recap.close')} job="primary" onPress={close} />
             </View>
           </View>
         ) : (
@@ -157,7 +158,7 @@ function Slide({ index, week, state }: { index: number; week: WeekResult; state:
     case 0:
       return (
         <View style={styles.center}>
-          <Icon name="bolt" color={LEVEL_COLOR} size={56} stroke={2} />
+          <GameIcon name="bolt" size={72} />
           <Big value={week.points} color={LEVEL_COLOR} />
           <Animated.View entering={rise(300)}>
             <Label variant="title">{t('retention.recap.points')}</Label>
@@ -175,9 +176,9 @@ function Slide({ index, week, state }: { index: number; week: WeekResult; state:
               <Animated.View
                 key={i}
                 entering={reduce ? undefined : FadeInDown.delay(200 + i * 80).springify().damping(10)}
-                style={[styles.cell, d?.full ? { backgroundColor: STREAK_COLOR, borderColor: STREAK_COLOR } : d?.frozen ? { borderColor: chapterColors.mind } : null]}
+                style={[styles.cell, d?.full ? { backgroundColor: jobs.streak.fill, borderColor: jobs.streak.lip, borderBottomWidth: 4 } : d?.frozen ? { backgroundColor: jobs.freeze.tint, borderColor: jobs.freeze.fill, borderBottomWidth: 4 } : null]}
               >
-                {d?.full ? <Icon name="flame" color={colors.base} size={18} stroke={2.2} /> : d?.frozen ? <Icon name="freeze" color={chapterColors.mind} size={18} /> : null}
+                {d?.full ? <Icon name="flame" color={jobs.streak.on} size={20} stroke={2.6} /> : d?.frozen ? <Icon name="freeze" color={jobs.freeze.text} size={20} stroke={2.4} /> : null}
               </Animated.View>
             ))}
           </View>
@@ -192,9 +193,7 @@ function Slide({ index, week, state }: { index: number; week: WeekResult; state:
       const color = h ? chapterColors[h.chapter] : chapterColors.mind;
       return (
         <View style={styles.center}>
-          <Label variant="caption" color={color}>
-            {t('retention.recap.best').toLocaleUpperCase()}
-          </Label>
+          <Eyebrow label={t('retention.recap.best')} color={color} />
           {week.bestHabit ? (
             <>
               <Animated.View entering={rise(100)}>
@@ -216,8 +215,8 @@ function Slide({ index, week, state }: { index: number; week: WeekResult; state:
       const key = week.move === 'up' ? 'retention.recap.leagueUp' : week.move === 'down' ? 'retention.recap.leagueDown' : 'retention.recap.leagueStay';
       return (
         <View style={styles.center}>
-          <Animated.View entering={rise(0)} style={[styles.shield, { backgroundColor: color }]}>
-            <Icon name="shield" color={colors.base} size={56} stroke={2.2} />
+          <Animated.View entering={rise(0)} style={[styles.shield, { backgroundColor: color, borderColor: shade(color) }]}>
+            <Icon name="shield" color={colors.onFill} size={56} stroke={2.6} />
           </Animated.View>
           <Label variant="title" style={{ fontSize: 34, lineHeight: 40 }}>
             {t(key, { name: leagueName(after) })}
@@ -231,7 +230,7 @@ function Slide({ index, week, state }: { index: number; week: WeekResult; state:
     default:
       return (
         <View style={styles.center}>
-          <Icon name="flame" color={STREAK_COLOR} size={64} stroke={2} />
+          <GameIcon name="flame" size={80} />
           <Big value={week.streakEnd} color={STREAK_COLOR} />
           <Label variant="title">{t('retention.recap.streak')}</Label>
         </View>
@@ -242,15 +241,15 @@ function Slide({ index, week, state }: { index: number; week: WeekResult; state:
 const styles = StyleSheet.create({
   column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   bars: { flexDirection: 'row', gap: 4, paddingHorizontal: space(2), paddingTop: space(1.5) },
-  bar: { flex: 1, height: 3, backgroundColor: withAlpha(colors.text, 0.25), overflow: 'hidden' },
-  barFill: { height: '100%', backgroundColor: colors.text },
+  bar: { flex: 1, height: 8, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: radius.pill, backgroundColor: jobs.primary.fill },
   headRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space(3), paddingTop: space(1.5) },
   close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   slide: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, paddingHorizontal: space(3) },
   tapZones: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row' },
   center: { flex: 1, justifyContent: 'center', gap: space(2) },
   week: { flexDirection: 'row', gap: space(1) },
-  cell: { flex: 1, aspectRatio: 1, maxWidth: 44, borderWidth: 1.5, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
-  shield: { width: 112, height: 112, alignItems: 'center', justifyContent: 'center' },
+  cell: { flex: 1, aspectRatio: 1, maxWidth: 44, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
+  shield: { width: 112, height: 112, borderRadius: 36, borderBottomWidth: 8, alignItems: 'center', justifyContent: 'center' },
   footer: { flexDirection: 'row', gap: space(1.5), paddingHorizontal: space(3), paddingBottom: space(2) },
 });

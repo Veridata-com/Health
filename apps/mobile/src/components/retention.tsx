@@ -685,7 +685,7 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
   const markStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }, { rotate: `${spin.value}deg` }] }));
 
   if (!item) return null;
-  const { color, icon, title, body, gradient } = celebrationContent(item);
+  const { color, icon, title, body } = celebrationContent(item);
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.overlay}>
@@ -709,8 +709,8 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
           </Animated.View>
         </View>
         <View style={styles.celebrateFooter}>
-          {item.kind === 'streak' && onShare ? <Button label={t('retention.celebrate.share')} variant="outline" color={color} onPress={onShare} /> : null}
-          <Button label={t('retention.celebrate.continue')} gradient={gradient} onPress={onClose} />
+          {item.kind === 'streak' && onShare ? <Button label={t('retention.celebrate.share')} variant="outline" job="drops" onPress={onShare} /> : null}
+          <Button label={t('retention.celebrate.continue')} job="primary" onPress={onClose} />
         </View>
       </View>
     </Modal>

@@ -17,7 +17,7 @@ import { useJourney } from '@/journey/useJourney';
 import { resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { useRetention } from '@/retention/useRetention';
-import { colors, space } from '@/theme';
+import { colors, jobs, space } from '@/theme';
 import { dateText } from '@/tracking/format';
 import { useTracking } from '@/tracking/TrackingProvider';
 
@@ -73,7 +73,7 @@ export default function Quests() {
                 <View style={styles.pauseBar} />
                 <View style={styles.pauseBar} />
               </View>
-              <Label variant="caption" color={colors.textSecondary} style={{ flex: 1, textDecorationLine: 'underline' }}>
+              <Label variant="caption" color={jobs.drops.text} style={{ flex: 1, fontWeight: '800' }}>
                 {state.activePause
                   ? state.activePause.from <= today
                     ? t('retention.pause.active', { date: dateText(state.activePause.to, 'short') })
@@ -94,5 +94,5 @@ const styles = StyleSheet.create({
   rule: { height: 2, backgroundColor: colors.hairline },
   pause: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   pauseBars: { flexDirection: 'row', gap: 3 },
-  pauseBar: { width: 3, height: 12, borderRadius: 2, backgroundColor: colors.textTertiary },
+  pauseBar: { width: 4, height: 12, borderRadius: 2, backgroundColor: jobs.drops.text },
 });

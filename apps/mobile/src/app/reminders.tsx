@@ -2,18 +2,18 @@
  * Reminders: daily local notifications at times the person sets. The
  * wind-down reminder comes 60 minutes before the bedtime set here.
  */
-import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import { Icon } from '@/components/icons';
+import { BackBar } from '@/components/BackBar';
+import { GameIcon } from '@/components/GameIcon';
 import { Ruler } from '@/components/pickers';
-import { Button, Card, Label, Reveal, Screen, TextLink, Toggle } from '@/components/ui';
+import { Card, IconTile, Label, Reveal, Screen, TextLink, Toggle } from '@/components/ui';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { applyReminders, remindersSupported } from '@/reminders';
 import { DEFAULT_REMINDERS, fireTime, loadReminders, REMINDER_IDS, saveReminders, WIND_DOWN_MINUTES } from '@/reminders/settings';
 import type { ReminderId, ReminderSettings } from '@/reminders/settings';
-import { chapterColors, chapterGradient, colors, space, withAlpha } from '@/theme';
+import { chapterColors, chapterGradient, colors, jobs, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { timeText } from '@/tracking/format';
 
@@ -59,7 +59,8 @@ export default function Reminders() {
   };
 
   return (
-    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen>
+      <BackBar fallback="/settings" />
       <Reveal index={0}>
         <Label variant="title">{t('reminders.title')}</Label>
         <Label variant="body" color={colors.textSecondary}>
@@ -74,7 +75,7 @@ export default function Reminders() {
       ) : null}
 
       {denied ? (
-        <Card style={{ borderColor: colors.risk }}>
+        <Card tint={jobs.risk.fill}>
           <Label variant="body">{t('reminders.denied')}</Label>
           <TextLink label={t('reminders.openSettings')} onPress={() => Linking.openSettings()} />
         </Card>
@@ -87,9 +88,9 @@ export default function Reminders() {
         const name = t(`reminders.${id}.name` as StringKey);
         return (
           <Reveal key={id} index={1 + i}>
-            <Card style={s.on ? { borderColor: withAlpha(color, 0.6) } : undefined}>
+            <Card style={s.on ? { borderColor: withAlpha(color, 0.4) } : undefined}>
               <View style={styles.head}>
-                <Icon name={id === 'streak' ? 'flame' : 'bell'} color={s.on ? color : colors.textTertiary} size={22} />
+                {id === 'streak' ? <GameIcon name="flame" size={40} muted={!s.on} /> : <IconTile name="bell" color={s.on ? color : jobs.locked.text} />}
                 <View style={{ flex: 1 }}>
                   <Label variant="headline">{name}</Label>
                   <Label variant="caption" color={colors.textSecondary}>

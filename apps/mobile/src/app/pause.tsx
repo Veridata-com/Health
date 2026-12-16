@@ -6,10 +6,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { BackBar } from '@/components/BackBar';
 import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { endPause, PAUSE_DAYS_PER_YEAR, pauseDaysInYear, withPause } from '@/retention/engine';
-import { chapterColors, colors, space, withAlpha } from '@/theme';
+import { chapterColors, colors, radius, space, withAlpha } from '@/theme';
 import { dateText } from '@/tracking/format';
 import { useTracking } from '@/tracking/TrackingProvider';
 
@@ -27,8 +28,9 @@ export default function PauseStreak() {
   const proposed = withPause(pauses, today, chosenDays);
 
   return (
-    <Screen footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
-      <Reveal index={0}>
+    <Screen>
+      <BackBar fallback="/quests" />
+      <Reveal index={0} style={{ gap: space(1) }}>
         <Label variant="title">{t('retention.pause.title')}</Label>
         <Label variant="body" color={colors.textSecondary}>
           {t('retention.pause.intro')}
@@ -45,7 +47,7 @@ export default function PauseStreak() {
               <Label variant="headline">
                 {active.from <= today ? t('retention.pause.active', { date: dateText(active.to) }) : t('retention.pause.upcoming', { date: dateText(active.from) })}
               </Label>
-              <Button label={t('retention.pause.end')} variant="outline" color={color} onPress={() => setPauses(endPause(pauses, today))} />
+              <Button label={t('retention.pause.end')} variant="outline" job="drops" onPress={() => setPauses(endPause(pauses, today))} />
             </>
           ) : left === 0 ? (
             <Label variant="body">{t('retention.pause.none')}</Label>
@@ -62,9 +64,9 @@ export default function PauseStreak() {
                       accessibilityState={{ checked: chosen }}
                       accessibilityLabel={num(n)}
                       onPress={() => setDays(n)}
-                      style={[styles.choice, { borderColor: chosen ? color : colors.hairline, backgroundColor: chosen ? withAlpha(color, 0.16) : 'transparent' }]}
+                      style={[styles.choice, { borderColor: chosen ? color : colors.hairline, backgroundColor: chosen ? withAlpha(color, 0.08) : colors.base }]}
                     >
-                      <Label variant="headline" color={chosen ? colors.text : colors.textSecondary}>
+                      <Label variant="headline" color={chosen ? color : colors.textSecondary}>
                         {num(n)}
                       </Label>
                     </Pressable>
@@ -73,7 +75,7 @@ export default function PauseStreak() {
               </View>
               <Button
                 label={chosenDays === 1 ? t('retention.pause.startOne') : t('retention.pause.start', { days: chosenDays })}
-                gradient={[color, chapterColors.fitness]}
+                job="primary"
                 disabled={!proposed}
                 onPress={() => {
                   if (proposed) {
@@ -92,5 +94,5 @@ export default function PauseStreak() {
 
 const styles = StyleSheet.create({
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
-  choice: { width: 56, height: 56, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  choice: { width: 60, height: 60, borderRadius: radius.control, borderWidth: 2, borderBottomWidth: 4, alignItems: 'center', justifyContent: 'center' },
 });

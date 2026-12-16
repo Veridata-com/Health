@@ -9,7 +9,8 @@ import { forgetRecoveryCode } from '@/backup';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { ChoiceList } from '@/components/inputs';
-import { Button, Card, Label, Screen, TextLink } from '@/components/ui';
+import { BackBar } from '@/components/BackBar';
+import { Button, Card, IconTile, Label, Screen, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
 import { reloadUsername, useUsername } from '@/profile/useUsername';
 import { applyReminders, refreshReminders } from '@/reminders';
@@ -23,19 +24,19 @@ import { useUnits } from '@/units/UnitsProvider';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
 import type { ConsentRecord } from '@/storage/types';
-import { chapterColors, colors, space } from '@/theme';
+import { chapterColors, colors, jobs, space } from '@/theme';
 
 function LinkRow({ icon, color, label, help, onPress }: { icon: IconName; color: string; label: string; help: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.7 }]}>
-      <Icon name={icon} color={color} size={22} />
+      <IconTile name={icon} color={color} />
       <View style={{ flex: 1 }}>
         <Label variant="body">{label}</Label>
         <Label variant="caption" color={colors.textSecondary}>
           {help}
         </Label>
       </View>
-      <Icon name="chevron" color={colors.textTertiary} size={18} />
+      <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} />
     </Pressable>
   );
 }
@@ -49,7 +50,7 @@ export default function Settings() {
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [showCountries, setShowCountries] = useState(false);
-  const accent = chapterColors.you;
+  const accent = jobs.primary.fill;
 
   useEffect(() => {
     store.consentHistory().then(setConsents);
@@ -73,7 +74,8 @@ export default function Settings() {
   const country = typeof answers.country === 'string' ? answers.country : null;
 
   return (
-    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen>
+      <BackBar fallback="/results" />
       <Label variant="title">{t('settings.title')}</Label>
 
       <Card>
@@ -83,6 +85,7 @@ export default function Settings() {
       {TRACKING ? (
         <Card>
           <LinkRow icon="bell" color={chapterColors.mind} label={t('settings.reminders')} help={t('settings.remindersHelp')} onPress={() => router.push('/reminders' as Href)} />
+          <View style={styles.rule} />
           <LinkRow icon="shield" color={chapterColors.food} label={t('settings.backup')} help={t('settings.backupHelp')} onPress={() => router.push('/backup' as Href)} />
         </Card>
       ) : null}
@@ -162,11 +165,11 @@ export default function Settings() {
             <Label variant="body" color={colors.risk}>
               {t('settings.deleteConfirm')}
             </Label>
-            <Button label={t('settings.deleteYes')} color={colors.risk} onPress={deleteAll} />
-            <TextLink label={t('settings.deleteNo')} onPress={() => setConfirming(false)} />
+            <Button label={t('settings.deleteYes')} job="risk" onPress={deleteAll} />
+            <Button label={t('settings.deleteNo')} variant="outline" onPress={() => setConfirming(false)} />
           </View>
         ) : (
-          <TextLink label={t('settings.delete')} onPress={() => setConfirming(true)} />
+          <Button label={t('settings.delete')} variant="outline" job="risk" onPress={() => setConfirming(true)} />
         )}
       </Card>
 
@@ -182,4 +185,5 @@ export default function Settings() {
 
 const styles = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), minHeight: 52 },
+  rule: { height: 2, borderRadius: 1, backgroundColor: colors.surface2 },
 });

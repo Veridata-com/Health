@@ -2,13 +2,13 @@
  * Milestones: every milestone with its tier and how far the next one is,
  * the level and the streak freezes held.
  */
-import { router } from 'expo-router';
+import { BackBar } from '@/components/BackBar';
 import { Gate } from '@/components/journey';
 import { BadgeGrid, FreezeRow, LevelBar } from '@/components/retention';
-import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
+import { Card, Label, Reveal, Screen } from '@/components/ui';
 import { t } from '@/i18n';
 import { useRetention } from '@/retention/useRetention';
-import { colors } from '@/theme';
+import { colors, space } from '@/theme';
 
 /** Opens on a later day of the path; until then a link here shows the lock. */
 export default function MilestonesRoute() {
@@ -21,10 +21,10 @@ export default function MilestonesRoute() {
 
 function Milestones() {
   const retention = useRetention();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/league'));
   return (
-    <Screen footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
-      <Reveal index={0}>
+    <Screen>
+      <BackBar fallback="/league" />
+      <Reveal index={0} style={{ gap: space(1) }}>
         <Label variant="title">{t('retention.milestonesTitle')}</Label>
         <Label variant="body" color={colors.textSecondary}>
           {t('retention.milestonesHelp')}

@@ -31,7 +31,7 @@ import { useUsername } from '@/profile/useUsername';
 import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import { useRetention } from '@/retention/useRetention';
-import { chapterColors, colors, jobs, radius, space, withAlpha } from '@/theme';
+import { chapterColors, colors, jobs, radius, space } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { PlusResultCard } from '@/plus/ResultCard';
 import { Years } from '@/years';
