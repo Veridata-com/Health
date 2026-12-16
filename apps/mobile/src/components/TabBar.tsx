@@ -9,29 +9,42 @@ import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GameIcon } from '@/components/GameIcon';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
+import { useLockSheet } from '@/components/journey';
 import { MAX_CONTENT, TAB_BAR_HEIGHT } from '@/components/ui';
 import { TRACKING } from '@/features';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
+import { unlockDay } from '@/journey/engine';
+import type { FeatureId } from '@/journey/engine';
+import { useJourney } from '@/journey/useJourney';
 import { chapterColors, colors, springs, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 
-export const TABS: Record<string, { icon: IconName; chapter: ChapterId }> = {
-  home: { icon: 'today', chapter: 'you' },
-  results: { icon: 'estimate', chapter: 'sleep' },
-  improve: { icon: 'improve', chapter: 'movement' },
-  causes: { icon: 'causes', chapter: 'safety' },
-  progress: { icon: 'progress', chapter: 'mind' },
-};
+export interface TabDef {
+  icon: IconName;
+  chapter: ChapterId;
+  /** Shown only where tracking exists (not on the web results). */
+  trackingOnly?: boolean;
+  /** A tab that opens on a later day of the first week. */
+  feature?: FeatureId;
+}
 
-/** Tabs that exist only where tracking does. */
-const TRACKING_ONLY = ['home', 'progress'];
+/** The tabs in order; the layout makes one screen per entry, so a new tab is one line here and its route file. */
+export const TABS: Record<string, TabDef> = {
+  home: { icon: 'path', chapter: 'you', trackingOnly: true },
+  quests: { icon: 'quests', chapter: 'substances', trackingOnly: true },
+  league: { icon: 'league', chapter: 'safety', trackingOnly: true, feature: 'league' },
+  results: { icon: 'you', chapter: 'sleep' },
+};
 
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
-  const routes = state.routes.filter((r) => TABS[r.name] && (TRACKING || !TRACKING_ONLY.includes(r.name)));
+  const journey = useJourney();
+  const showLock = useLockSheet();
+  const routes = state.routes.filter((r) => TABS[r.name] && (TRACKING || !TABS[r.name]?.trackingOnly));
   const active = routes.findIndex((r) => r.key === state.routes[state.index]?.key);
 
   return (
@@ -41,13 +54,19 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           const tab = TABS[route.name] as (typeof TABS)[string];
           const focused = i === active;
           const label = t(`tabs.${route.name}` as StringKey);
+          const locked = tab.feature && !journey.unlocked(tab.feature) ? tab.feature : null;
           return (
             <Pressable
               key={route.key}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
-              accessibilityLabel={label}
+              accessibilityLabel={locked ? `${label}. ${t('path.lock.opensOn', { day: unlockDay(locked) })}` : label}
               onPress={() => {
+                if (locked) {
+                  Haptics.selectionAsync();
+                  showLock({ feature: locked, day: unlockDay(locked) });
+                  return;
+                }
                 const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) {
                   Haptics.selectionAsync();
@@ -58,6 +77,11 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             >
               <TabSlot focused={focused} color={chapterColors[tab.chapter]}>
                 <Icon name={tab.icon} color={focused ? chapterColors[tab.chapter] : colors.textTertiary} size={28} stroke={2.6} />
+                {locked ? (
+                  <View style={styles.lock}>
+                    <GameIcon name="lock" size={16} />
+                  </View>
+                ) : null}
               </TabSlot>
             </Pressable>
           );
@@ -96,4 +120,5 @@ const styles = StyleSheet.create({
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   slot: { width: 56, height: 46, alignItems: 'center', justifyContent: 'center' },
   slotFill: { borderRadius: 12, borderWidth: 2 },
+  lock: { position: 'absolute', right: 6, bottom: 4 },
 });

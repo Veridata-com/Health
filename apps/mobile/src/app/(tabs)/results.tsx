@@ -1,5 +1,7 @@
 /**
- * Results home. Every number opens the source sheet at the part it comes
+ * The You tab: the estimate, with the way into causes, the habit breakdown,
+ * trends and share cards, each showing its lock while the path has not
+ * reached it. Every number opens the source sheet at the part it comes
  * from, and every chart has its Sources button top right.
  */
 import * as Haptics from 'expo-haptics';
@@ -12,16 +14,54 @@ import { ChartCard } from '@/components/ChartCard';
 import { HeroGauge } from '@/components/HeroGauge';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
+import { featureName, featureTeaser, LockBadge, useOpenFeature } from '@/components/journey';
 import { factorColor, Legend, pct, Sourced } from '@/components/parts';
 import { useCountUp } from '@/components/CountUp';
 import { Button, Card, GlowCard, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
+import { TopBar } from '@/components/TopBar';
 import { causeText } from '@/data/sources';
+import { TRACKING } from '@/features';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
+import { unlockDay } from '@/journey/engine';
+import type { FeatureId } from '@/journey/engine';
+import { useJourney } from '@/journey/useJourney';
 import { averageFor, isCountry, nationalAtAge, resultsFor } from '@/model/run';
 import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, radius, space, withAlpha } from '@/theme';
+import { useRetention } from '@/retention/useRetention';
+import { chapterColors, colors, jobs, radius, space, withAlpha } from '@/theme';
+import type { ChapterId } from '@/theme';
+
+/** The ways deeper from the estimate; trends need tracking, so the web leaves them out. */
+const ENTRIES: { feature: FeatureId; icon: IconName; chapter: ChapterId; tracking?: boolean }[] = [
+  { feature: 'causes', icon: 'causes', chapter: 'safety' },
+  { feature: 'breakdown', icon: 'improve', chapter: 'movement' },
+  { feature: 'trends', icon: 'progress', chapter: 'mind', tracking: true },
+  { feature: 'share', icon: 'arrow', chapter: 'you' },
+];
+
+/** A way into one part of the app, grey with its day while still locked. */
+function Entry({ feature, icon, chapter }: { feature: FeatureId; icon: IconName; chapter: ChapterId }) {
+  const journey = useJourney();
+  const open = useOpenFeature();
+  const locked = !journey.unlocked(feature);
+  return (
+    <Card onPress={() => open(feature)} style={locked ? { ...styles.entry, ...styles.lockedEntry } : styles.entry} accessibilityLabel={featureName(feature)}>
+      <View style={styles.rowHead}>
+        <Icon name={icon} color={locked ? colors.textTertiary : chapterColors[chapter]} size={24} stroke={2.4} />
+        <View style={{ flex: 1 }} />
+        {locked ? <LockBadge day={unlockDay(feature)} /> : <Icon name="chevron" color={colors.textTertiary} size={16} />}
+      </View>
+      <Label variant="headline" color={locked ? colors.textSecondary : colors.text}>
+        {featureName(feature)}
+      </Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {featureTeaser(feature)}
+      </Label>
+    </Card>
+  );
+}
 
 function Chip({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
@@ -37,6 +77,9 @@ function Chip({ icon, label, onPress }: { icon: IconName; label: string; onPress
 export default function Results() {
   const { answers, loaded } = useQuiz();
   const { width } = useWindowDimensions();
+  const retention = useRetention();
+  const journey = useJourney();
+  const open = useOpenFeature();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const ready = estimate && hasCore(answers) && isCountry(answers.country) && typeof answers.age === 'number';
   const average = useMemo(
@@ -78,6 +121,7 @@ export default function Results() {
 
   return (
     <Screen tabs chapter="sleep" corner="you">
+      {TRACKING ? <TopBar state={retention?.state ?? null} /> : null}
       <Reveal index={0}>
         <GlowCard gradient={[chapterColors.sleep, chapterColors.you]} style={{ alignItems: 'center' }}>
           <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}. ${range}`}>
@@ -113,6 +157,19 @@ export default function Results() {
       </Reveal>
 
       <Reveal index={1}>
+        <View style={{ gap: space(1.5) }}>
+          <Label variant="title">{t('tabScreens.youMore')}</Label>
+          <View style={styles.grid}>
+            {ENTRIES.filter((e) => TRACKING || !e.tracking).map((e) => (
+              <View key={e.feature} style={styles.gridItem}>
+                <Entry {...e} />
+              </View>
+            ))}
+          </View>
+        </View>
+      </Reveal>
+
+      <Reveal index={1}>
         <ChartCard title={t('results.survivalTitle')} focus="method">
           <Legend color={accent} />
           <SurvivalChart you={result.survival} average={average.survival} color={accent} width={chartWidth} />
@@ -126,13 +183,13 @@ export default function Results() {
       </Reveal>
 
       <Reveal index={3}>
-        <Pressable accessibilityRole="button" onPress={() => router.navigate('/improve' as Href)}>
+        <Pressable accessibilityRole="button" onPress={() => open('breakdown')}>
           <Card>
             <View style={styles.rowHead}>
               <Label variant="title" style={{ flex: 1 }}>
                 {t('results.leversTitle')}
               </Label>
-              <Icon name="chevron" color={colors.textTertiary} size={18} />
+              {journey.unlocked('breakdown') ? <Icon name="chevron" color={colors.textTertiary} size={18} /> : <LockBadge day={unlockDay('breakdown')} />}
             </View>
             {top ? (
               <View style={styles.leverRow}>
@@ -155,13 +212,13 @@ export default function Results() {
       </Reveal>
 
       <Reveal index={4}>
-        <Pressable accessibilityRole="button" onPress={() => router.navigate('/causes' as Href)}>
+        <Pressable accessibilityRole="button" onPress={() => open('causes')}>
           <Card>
             <View style={styles.rowHead}>
               <Label variant="title" style={{ flex: 1 }}>
                 {t('results.causesTitle')}
               </Label>
-              <Icon name="chevron" color={colors.textTertiary} size={18} />
+              {journey.unlocked('causes') ? <Icon name="chevron" color={colors.textTertiary} size={18} /> : <LockBadge day={unlockDay('causes')} />}
             </View>
             {causes.slice(0, 3).map((c) => {
               const avg = averageShare.get(c.cause) ?? 0;
@@ -188,8 +245,8 @@ export default function Results() {
 
       <Reveal index={5}>
         <View style={styles.chips}>
-          <Chip icon="improve" label={t('share.open')} onPress={() => router.push('/share' as Href)} />
-          <Chip icon="estimate" label={t('results.whatIf')} onPress={() => router.push('/what-if' as Href)} />
+          <Chip icon="improve" label={t('share.open')} onPress={() => open('share')} />
+          <Chip icon="estimate" label={t('results.whatIf')} onPress={() => open('whatIf')} />
           <Chip icon="causes" label={t('results.sources')} onPress={() => router.push('/library' as Href)} />
           <Chip icon="today" label={t('results.methodology')} onPress={() => router.push('/methodology' as Href)} />
           <Chip icon="settings" label={t('results.settings')} onPress={() => router.push('/settings' as Href)} />
@@ -215,6 +272,10 @@ const styles = StyleSheet.create({
   leverMark: { width: 3, alignSelf: 'stretch' },
   causeHead: { flexDirection: 'row', gap: space(1), alignItems: 'baseline' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -space(0.75) },
+  gridItem: { width: '50%', padding: space(0.75) },
+  entry: { flex: 1, gap: space(1), padding: space(2) },
+  lockedEntry: { backgroundColor: jobs.locked.tint, borderColor: jobs.locked.fill },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

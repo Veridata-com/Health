@@ -579,11 +579,10 @@
     "years": "jaar, bandbreedte {low} tot {high}"
   },
   "tabs": {
-    "home": "Vandaag",
-    "results": "Schatting",
-    "improve": "Verbeteren",
-    "causes": "Oorzaken",
-    "progress": "Voortgang"
+    "home": "Pad",
+    "quests": "Opdrachten",
+    "league": "Competitie",
+    "results": "Jij"
   },
   "habits": {
     "sleep": {
@@ -1053,13 +1052,6 @@
       "tapHint": "Tik om verder te gaan",
       "close": "Sluiten"
     },
-    "intro": {
-      "title": "Zo werkt de dagelijkse lus",
-      "streak": "Check elke dag in om je reeks te laten groeien. Bevriezers dekken een gemiste dag.",
-      "quests": "Drie opdrachten per dag geven punten. Alle drie openen een kist.",
-      "league": "Punten brengen je door weekcompetities tegen je eigen eerdere weken.",
-      "ok": "Begrepen"
-    },
     "masteryCelebrate": {
       "title": "{habit}, niveau {level}",
       "body": "Tot nu toe {days} dagen op doel."
@@ -1069,5 +1061,146 @@
       "body": "Een sterke week bracht je een competitie hoger."
     },
     "rankCelebrate": "Nieuwe rang: {rank}"
+  },
+  "path": {
+    "start": "Start",
+    "tomorrow": "Morgen",
+    "next": "Hierna",
+    "chest": "Kist",
+    "checkpoint": "Mijlpaal",
+    "unitDays": "Dag {from} tot {to}",
+    "unitPlain": "Dagelijkse check-ins",
+    "unitHelp": "Check elke dag in om verder te komen.",
+    "theme": {
+      "sleep": "Slaapweek",
+      "activity": "Beweegweek",
+      "fruitVeg": "Groente- en fruitweek",
+      "alcohol": "Drankweek",
+      "smokeFree": "Rookvrije week",
+      "weight": "Gewichtsweek",
+      "fitness": "Fitheidsweek"
+    },
+    "dayTitle": {
+      "1": "Je startpunt",
+      "2": "Je grootste oorzaken",
+      "3": "Je eerste trend",
+      "4": "Je competitie",
+      "5": "Je gewoontes op een rij",
+      "6": "Laat je voortgang zien",
+      "7": "Je eerste week"
+    },
+    "task": {
+      "logOne": "Log één gewoonte",
+      "checkIn": "Volledige check-in",
+      "topChange": "Open je grootste verandering",
+      "topCause": "Lees je grootste oorzaak",
+      "whatIf": "Probeer één wat-als",
+      "points": "Verdien {points} punten op één dag",
+      "chest": "Open je eerste kist",
+      "share": "Deel of bewaar een kaart",
+      "recap": "Open je overzicht",
+      "unitDay": "Dag {day}"
+    },
+    "state": {
+      "done": "Klaar",
+      "current": "Nu aan de beurt",
+      "open": "Open",
+      "locked": "Op slot"
+    },
+    "lock": {
+      "day": "Dag {day}",
+      "opensOn": "Opent op dag {day}",
+      "toGo": "Nog {count} check-ins",
+      "toGoOne": "Nog 1 check-in",
+      "checkInNow": "Nu inchecken",
+      "tomorrow": "Kom morgen terug",
+      "notNow": "Niet nu",
+      "dayTeaser": "Elke dag dat je incheckt, schuift het pad een dag op."
+    },
+    "open": {
+      "eyebrow": "Dag {day} is er",
+      "title": "{name} is open",
+      "go": "Bekijk het",
+      "later": "Later"
+    },
+    "feature": {
+      "result": {
+        "name": "Je schatting",
+        "teaser": "Waar je gewoontes naar wijzen, met de marge."
+      },
+      "path": {
+        "name": "Pad",
+        "teaser": "Elke dag een kleine stap."
+      },
+      "quests": {
+        "name": "Opdrachten",
+        "teaser": "Elke dag drie kleine doelen."
+      },
+      "streak": {
+        "name": "Reeks",
+        "teaser": "Dagen op rij met een check-in."
+      },
+      "points": {
+        "name": "Punten",
+        "teaser": "Voor elke check-in en opdracht."
+      },
+      "causes": {
+        "name": "Oorzaken",
+        "teaser": "Waar je antwoorden naar wijzen, per oorzaak."
+      },
+      "trends": {
+        "name": "Trends",
+        "teaser": "Zie je schatting bewegen met elke check-in."
+      },
+      "whatIf": {
+        "name": "Wat als",
+        "teaser": "Verander een gewoonte en zie de jaren meebewegen."
+      },
+      "league": {
+        "name": "Competitie",
+        "teaser": "Klim door zeven competities door je eigen weken te verslaan."
+      },
+      "breakdown": {
+        "name": "Gewoontes op een rij",
+        "teaser": "Elke verandering gerangschikt op de jaren die ze kan opleveren."
+      },
+      "chests": {
+        "name": "Kisten",
+        "teaser": "Rond alle drie de opdrachten af voor een kist met bonuspunten."
+      },
+      "share": {
+        "name": "Deelkaarten",
+        "teaser": "Maak van je cijfers een kaart om te delen of te bewaren."
+      },
+      "badges": {
+        "name": "Mijlpalen",
+        "teaser": "Verzamel mijlpalen met niveaus terwijl je gewoontes groeien."
+      },
+      "recap": {
+        "name": "Weekoverzicht",
+        "teaser": "Je week in één blik, dia voor dia."
+      },
+      "rescore": {
+        "name": "Je nieuwe schatting",
+        "teaser": "Na 7 dagen check-ins vervangen je gewoontes je quizantwoorden."
+      }
+    }
+  },
+  "tabScreens": {
+    "questsTitle": "Opdrachten",
+    "questsHelp": "Elke dag drie nieuwe opdrachten, elk goed voor punten.",
+    "leagueTitle": "Competitie",
+    "leagueHelp": "Je neemt het op tegen je eigen weken.",
+    "historyTitle": "Vorige weken",
+    "historyEmpty": "Je eerste week is bezig.",
+    "weekOf": "Week van {date}",
+    "weekPoints": "{points} punten",
+    "move": {
+      "up": "Omhoog",
+      "down": "Omlaag",
+      "stay": "Gebleven"
+    },
+    "badgesHelp": "Elke mijlpaal met zijn niveaus.",
+    "youMore": "Verder kijken"
   }
 }

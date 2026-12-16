@@ -545,29 +545,6 @@ export function ComebackCard({ onStart }: { onStart: () => void }) {
   );
 }
 
-/** A short intro to the loop, shown until it is dismissed. */
-export function IntroCard({ onDismiss }: { onDismiss: () => void }) {
-  const rows: [IconName, string, string][] = [
-    ['flame', STREAK_COLOR, t('retention.intro.streak')],
-    ['chest', LEVEL_COLOR, t('retention.intro.quests')],
-    ['shield', chapterColors.sleep, t('retention.intro.league')],
-  ];
-  return (
-    <View style={[styles.upNext, { borderColor: withAlpha(LEVEL_COLOR, 0.5), gap: space(1.5) }]}>
-      <Label variant="headline">{t('retention.intro.title')}</Label>
-      {rows.map(([icon, color, text]) => (
-        <View key={icon} style={styles.rowHead}>
-          <Icon name={icon} color={color} size={20} stroke={1.8} />
-          <Label variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
-            {text}
-          </Label>
-        </View>
-      ))}
-      <Button label={t('retention.intro.ok')} variant="outline" color={colors.text} onPress={onDismiss} />
-    </View>
-  );
-}
-
 /** The habit closest to counting in the estimate, as something to look forward to. */
 export function upNext(habits: Habit[], status: HabitStatus[]): { habit: Habit; days: number; smoke: boolean } | null {
   let best: { habit: Habit; days: number; smoke: boolean } | null = null;
@@ -682,7 +659,7 @@ export function FreezeRow({ freezes }: { freezes: number }) {
  * The full-screen moment for something new: a streak milestone, a level or
  * a milestone tier. One at a time, each with a success tap.
  */
-export function CelebrationModal({ item, onClose, onShare }: { item: Celebration | null; onClose: () => void; onShare: () => void }) {
+export function CelebrationModal({ item, onClose, onShare }: { item: Celebration | null; onClose: () => void; onShare?: () => void }) {
   const reduce = useReducedMotion();
   const scale = useSharedValue(0.3);
   const spin = useSharedValue(-20);
@@ -726,7 +703,7 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
           </Animated.View>
         </View>
         <View style={styles.celebrateFooter}>
-          {item.kind === 'streak' ? <Button label={t('retention.celebrate.share')} variant="outline" color={color} onPress={onShare} /> : null}
+          {item.kind === 'streak' && onShare ? <Button label={t('retention.celebrate.share')} variant="outline" color={color} onPress={onShare} /> : null}
           <Button label={t('retention.celebrate.continue')} gradient={gradient} onPress={onClose} />
         </View>
       </View>

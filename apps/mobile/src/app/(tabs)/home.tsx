@@ -1,93 +1,79 @@
 /**
- * Today. Until the day is logged, the daily check-in comes first, with one
- * clear button. Then the years gained since tracking started, how many of
- * the last 30 days are logged, the estimate, the biggest change, reminders
- * and backup.
+ * The Path tab. The path comes first: one round node per task, a day at a
+ * time, so there is always one clear next thing to do and the parts that
+ * open later are in sight. Under it sit today's check-in, the next habit
+ * about to count, last week's recap, a way back after a break and a nudge
+ * to back up.
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { openSources } from '@/components/ChartCard';
-import { useCountUp } from '@/components/CountUp';
 import { Icon } from '@/components/icons';
-import {
-  ComebackCard,
-  IntroCard,
-  LeagueCard,
-  LevelBar,
-  LevelChip,
-  MonthCard,
-  QuestList,
-  STREAK_COLOR,
-  StreakChip,
-  streakText,
-  upNext,
-  UpNextCard,
-  WeekStrip,
-} from '@/components/retention';
-import { factorColor } from '@/components/parts';
-import { signed, StepBar } from '@/components/tracking';
+import { goToFeature, useLockSheet, useOpenFeature } from '@/components/journey';
+import { Path } from '@/components/Path';
+import { ComebackCard, STREAK_COLOR, upNext, UpNextCard } from '@/components/retention';
+import { StepBar } from '@/components/tracking';
 import { Button, Card, Eyebrow, GlowCard, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
-import { num, t } from '@/i18n';
-import type { StringKey } from '@/i18n';
+import { t } from '@/i18n';
+import { buildPath, LAST_UNLOCK_DAY, newlyUnlocked } from '@/journey/engine';
+import type { PathNode } from '@/journey/engine';
+import { useJourney } from '@/journey/useJourney';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
-import { useRetention } from '@/retention/useRetention';
 import { lastWeek } from '@/retention/engine';
-import type { RetentionState } from '@/retention/engine';
-import { fireTime, loadReminders, REMINDER_IDS } from '@/reminders/settings';
-import type { ReminderSettings } from '@/reminders/settings';
+import { useRetention } from '@/retention/useRetention';
 import { store } from '@/storage/db';
-import { chapterColors, chapterGradient, colors, space, withAlpha } from '@/theme';
-import { addDays, dayKey, dayStreak, meetsTarget, WINDOW_DAYS } from '@/tracking/habits';
+import { chapterColors, chapterGradient, colors, jobs, space, withAlpha } from '@/theme';
+import { addDays, daysBetween, dayKey, meetsTarget } from '@/tracking/habits';
 import type { Habit, HabitStatus } from '@/tracking/habits';
-import { dateText, habitName, timeText, unitText, valueText } from '@/tracking/format';
-import type { Units } from '@/units';
+import { dateText, habitName, unitText, valueText } from '@/tracking/format';
 import { useTracking, useTrackedEstimate } from '@/tracking/TrackingProvider';
+import type { Units } from '@/units';
 import { useUnits } from '@/units/UnitsProvider';
 
-function greeting(): string {
-  const h = new Date().getHours();
+/** Days after the last backup before the nudge comes back. */
+const BACKUP_NUDGE_DAYS = 30;
+
+/** Called from one place, so a greeting with the user's name can take its spot. */
+function greeting(date: Date): string {
+  const h = date.getHours();
   return t(h < 12 ? 'home.morning' : h < 18 ? 'home.afternoon' : 'home.evening');
 }
 
-/** The next reminder to fire today or tomorrow, as a time. */
-function nextReminder(s: ReminderSettings): string | null {
-  const now = new Date();
-  const minutesNow = now.getHours() * 60 + now.getMinutes();
-  const times = REMINDER_IDS.filter((id) => s[id].on)
-    .map((id) => fireTime(id, s[id]))
-    .map((f) => ({ ...f, m: f.hour * 60 + f.minute }))
-    .sort((a, b) => ((a.m - minutesNow + 1440) % 1440) - ((b.m - minutesNow + 1440) % 1440));
-  const first = times[0];
-  return first ? timeText(first.hour, first.minute) : null;
-}
-
-export default function Today() {
+export default function Home() {
   const { answers } = useQuiz();
   const { units } = useUnits();
-  const { today, checkIns, habits, tracked } = useTracking();
-  const estimate = useTrackedEstimate();
+  const { today, checkIns, habits, tracked, activity } = useTracking();
+  useTrackedEstimate();
   const retention = useRetention();
-  const { activity } = useTracking();
-  const [introSeen, setIntroSeen] = useState(true);
-  useEffect(() => {
-    store.getSetting('loopIntro').then((v) => setIntroSeen(v === '1'));
-  }, []);
+  const journey = useJourney();
+  const showLock = useLockSheet();
+  const openFeature = useOpenFeature();
   const base = useMemo(() => resultsFor(answers), [answers]);
-  const [reminders, setReminders] = useState<ReminderSettings | null>(null);
-  const [lastBackup, setLastBackup] = useState<string | null>(null);
-
+  const [lastBackup, setLastBackup] = useState<string | null | undefined>(undefined);
   useEffect(() => {
-    loadReminders().then(setReminders);
     store.getSetting('lastBackup').then(setLastBackup);
   }, []);
 
-  const gain = estimate?.gain ?? { p10: 0, p50: 0, p90: 0 };
-  const counted = useCountUp(gain.p50);
-  if (!isCountry(answers.country) || !base || !estimate || !tracked) {
+  const daily = useMemo(() => habits.filter((h) => h.daily), [habits]);
+  const todays = useMemo(() => new Map(checkIns.filter((c) => c.day === today).map((c) => [c.habit, c.value])), [checkIns, today]);
+  const doneCount = daily.filter((h) => todays.has(h.id)).length;
+  const path = useMemo(() => {
+    const days = retention?.state.days ?? [];
+    return buildPath({
+      days: journey.days,
+      today,
+      todayShare: daily.length > 0 ? doneCount / daily.length : 0,
+      activity,
+      points: Object.fromEntries(days.map((d) => [d.day, d.xp])),
+      chests: days.filter((d) => d.chest).map((d) => d.day),
+      daily: daily.map((h) => h.id),
+    });
+  }, [journey.days, today, daily, doneCount, activity, retention]);
+
+  if (!isCountry(answers.country) || !base || !tracked) {
     return (
       <Screen tabs>
         <Label variant="body">{t('results.missing')}</Label>
@@ -95,214 +81,119 @@ export default function Today() {
     );
   }
   const country = answers.country;
-
-  const todays = new Map(checkIns.filter((c) => c.day === today).map((c) => [c.habit, c.value]));
-  const daily = habits.filter((h) => h.daily);
-  const doneCount = daily.filter((h) => todays.has(h.id)).length;
   const dayDone = daily.length > 0 && doneCount === daily.length;
-  const streak = retention?.state.streak ?? dayStreak(checkIns, daily.map((h) => h.id), today);
-  const from = addDays(today, -(WINDOW_DAYS - 1));
-  const daysLogged = new Set(checkIns.filter((c) => c.day >= from && c.day <= today).map((c) => c.day)).size;
-  const top = base.levers.ranked[0];
-  const le = estimate.result.lifeExpectancy;
-  const sinceQuiz = le.p50 - base.result.lifeExpectancy.p50;
-  const next = reminders ? nextReminder(reminders) : null;
-  const anyCounts = tracked.status.some((s) => s.counts);
+  const top = base.levers.ranked[0] ?? base.levers.unranked[0];
+  const state = retention?.state ?? null;
   const coming = upNext(habits, tracked.status);
-  // The recap of last week shows from Monday to Wednesday until it is opened.
+  // Last week's recap shows from Monday to Wednesday until it is opened.
   const weekday = (new Date().getDay() + 6) % 7;
-  const recapWeek = retention ? lastWeek(retention.state) : null;
-  const recapSeen = retention ? Object.entries(activity).some(([d, a]) => d >= retention.state.week.start && a.includes('recap')) : true;
-  const showRecap = !!recapWeek && !recapSeen && weekday <= 2;
+  const recapSeen = state ? Object.entries(activity).some(([d, a]) => d >= state.week.start && a.includes('recap')) : true;
+  const showRecap = !!state && !!lastWeek(state) && !recapSeen && weekday <= 2 && journey.unlocked('recap');
+  const backupDue = lastBackup !== undefined && journey.day >= 3 && (!lastBackup || daysBetween(dayKey(new Date(lastBackup)), today) >= BACKUP_NUDGE_DAYS);
 
-  const checkin = (
-    <CheckInCard
-      habits={habits}
-      todays={todays}
-      status={tracked.status}
-      doneCount={doneCount}
-      dailyCount={daily.length}
-      dayDone={dayDone}
-      units={units}
-      metFor={(h, v) => meetsTarget(h.id, v, factorOf(country, h.factor), answers)}
-    />
-  );
-  const hero = (
-    <GlowCard gradient={chapterGradient('you')}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t('home.gained')} ${signed(gain.p50)}. ${t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) })}`}
-        onPress={() => openSources('tracking')}
-        style={{ gap: space(1) }}
-      >
-        <Eyebrow label={t('home.gained')} color={chapterColors.you} />
-        <View style={styles.heroRow}>
-          <Label variant="hero" color={colors.text}>
-            {signed(counted)}
-          </Label>
-          <Label variant="headline" color={colors.textSecondary} style={{ marginBottom: space(1.5) }}>
-            {t('home.years')}
-          </Label>
-        </View>
-        <Label variant="caption" color={colors.textSecondary}>
-          {anyCounts ? t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) }) : t('home.noGainYet')}
-        </Label>
-      </Pressable>
-      <View style={styles.stats}>
-        <View style={styles.stat}>
-          <Label variant="title">{num(daysLogged)}</Label>
-          <Label variant="caption" color={colors.textSecondary}>
-            {t('home.daysLogged', { total: WINDOW_DAYS })}
-          </Label>
-        </View>
-        <View style={styles.statRule} />
-        <View style={styles.stat}>
-          <Label variant="title">{num(streak)}</Label>
-          <Label variant="caption" color={colors.textSecondary}>
-            {t('home.inARow')}
-          </Label>
-        </View>
-      </View>
-    </GlowCard>
-  );
+  const onNode = (node: PathNode) => {
+    if (node.state === 'locked') {
+      showLock({ day: node.day, feature: node.day <= LAST_UNLOCK_DAY ? newlyUnlocked(node.day - 1, node.day)[0] : undefined });
+      return;
+    }
+    if (node.type === 'chest') return router.navigate('/quests' as Href);
+    if (node.type === 'checkpoint') return openFeature('recap');
+    switch (node.task) {
+      case 'logOne':
+      case 'checkIn':
+        return router.push('/checkin' as Href);
+      case 'topChange':
+        return top ? router.push({ pathname: '/lever/[id]', params: { id: top.factor } } as Href) : goToFeature('result');
+      case 'topCause':
+        return openFeature('causes');
+      case 'whatIf':
+        return openFeature('whatIf');
+      case 'points':
+      case 'chest':
+        return router.navigate('/quests' as Href);
+      case 'share':
+        return openFeature('share');
+      case 'recap':
+        return openFeature('recap');
+    }
+  };
 
   return (
-    <Screen tabs chapter="you" corner="movement">
+    <Screen tabs>
       <Reveal index={0}>
         <View style={{ gap: space(1.5) }}>
-          <TopBar state={retention?.state ?? null} />
+          <TopBar state={state} />
           <View style={{ gap: 2 }}>
             <Label variant="caption" color={colors.textSecondary}>
               {dateText(today)}
             </Label>
-            <Label variant="title">{greeting()}</Label>
+            <Label variant="title">{greeting(new Date())}</Label>
           </View>
         </View>
       </Reveal>
 
-      {!introSeen && retention ? (
-        <Reveal index={1}>
-          <IntroCard
-            onDismiss={() => {
-              setIntroSeen(true);
-              store.setSetting('loopIntro', '1');
-            }}
-          />
-        </Reveal>
-      ) : null}
+      <Reveal index={1}>
+        <Path path={path} onPress={onNode} />
+      </Reveal>
 
-      {retention?.state.comebackReady && !dayDone ? (
-        <Reveal index={1}>
+      {state?.comebackReady && !dayDone ? (
+        <Reveal index={2}>
           <ComebackCard onStart={() => router.push('/checkin' as Href)} />
         </Reveal>
       ) : null}
 
+      {state?.repairable ? (
+        <Reveal index={2}>
+          <Card tint={STREAK_COLOR}>
+            <Label variant="body">{t('retention.streakRepair')}</Label>
+            <Button label={t('retention.streakRepairButton')} job="streak" onPress={() => router.push({ pathname: '/checkin', params: { date: addDays(today, -1) } } as Href)} />
+          </Card>
+        </Reveal>
+      ) : null}
+
+      <Reveal index={2}>
+        <CheckInCard
+          habits={habits}
+          todays={todays}
+          status={tracked.status}
+          doneCount={doneCount}
+          dailyCount={daily.length}
+          dayDone={dayDone}
+          units={units}
+          metFor={(h, v) => meetsTarget(h.id, v, factorOf(country, h.factor), answers)}
+        />
+      </Reveal>
+
+      {coming ? (
+        <Reveal index={3}>
+          <UpNextCard next={coming} />
+        </Reveal>
+      ) : null}
+
       {showRecap ? (
-        <Reveal index={1}>
+        <Reveal index={3}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/recap' as Href)}>
             <RecapCard />
           </Pressable>
         </Reveal>
       ) : null}
 
-      {/* An open day puts the check-in first; a finished one puts the result first. */}
-      <Reveal index={1}>{dayDone ? hero : checkin}</Reveal>
-
-      {retention ? (
-        <Reveal index={2}>
-          <Card>
-            <QuestList quests={retention.state.today.quests} habits={habits} topLever={top?.factor ?? null} chest={retention.state.today.chest} />
-          </Card>
-        </Reveal>
-      ) : null}
-
-      {retention ? (
-        <Reveal index={3}>
-          <LoopCard state={retention.state} today={today} />
-        </Reveal>
-      ) : null}
-
-      {retention ? (
-        <Reveal index={3}>
-          <Pressable accessibilityRole="button" onPress={() => router.navigate('/progress' as Href)}>
-            <LeagueCard state={retention.state} today={today} />
-          </Pressable>
-        </Reveal>
-      ) : null}
-
-      {coming ? (
+      {backupDue ? (
         <Reveal index={4}>
-          <UpNextCard next={coming} />
-        </Reveal>
-      ) : null}
-
-      <Reveal index={5}>{dayDone ? checkin : hero}</Reveal>
-
-      <Reveal index={6}>
-        <Pressable accessibilityRole="button" onPress={() => router.navigate('/results' as Href)}>
-          <Card>
+          <Card onPress={() => router.push('/backup' as Href)} accessibilityLabel={t('home.backupTitle')}>
             <View style={styles.rowHead}>
-              <Label variant="headline" style={{ flex: 1 }}>
-                {t('home.estimateTitle')}
-              </Label>
+              <Icon name="shield" color={jobs.drops.text} size={24} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Label variant="headline">{t('home.backupTitle')}</Label>
+                <Label variant="caption" color={colors.textSecondary}>
+                  {lastBackup ? t('home.backupLast', { date: dateText(dayKey(new Date(lastBackup)), 'short') }) : t('home.backupNever')}
+                </Label>
+              </View>
               <Icon name="chevron" color={colors.textTertiary} size={18} />
             </View>
-            <Label variant="display" color={chapterColors.sleep}>
-              {t('results.hero', { value: num(le.p50) })}
-            </Label>
-            <Label variant="caption" color={colors.textSecondary}>
-              {t('results.range', { low: num(le.p10, 1), high: num(le.p90, 1) })}
-            </Label>
-            {anyCounts ? (
-              <Label variant="caption" color={chapterColors.sleep}>
-                {t('home.vsQuiz', { value: signed(sinceQuiz) })}
-              </Label>
-            ) : null}
           </Card>
-        </Pressable>
-      </Reveal>
-
-      {top ? (
-        <Reveal index={7}>
-          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/lever/[id]', params: { id: top.factor } } as Href)}>
-            <Card>
-              <View style={styles.rowHead}>
-                <Label variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
-                  {t('home.topTitle')}
-                </Label>
-                <Icon name="chevron" color={colors.textTertiary} size={18} />
-              </View>
-              <Label variant="headline">{t(`factors.${top.factor}.lever` as StringKey)}</Label>
-              <Label variant="body" color={factorColor(country, top.factor)}>
-                {t('results.gain', { p50: num(top.yearsGained.p50, 1), p10: num(top.yearsGained.p10, 1), p90: num(top.yearsGained.p90, 1) })}
-              </Label>
-            </Card>
-          </Pressable>
         </Reveal>
       ) : null}
-
-      <Reveal index={8}>
-        <View style={styles.twoUp}>
-          <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push('/reminders' as Href)}>
-            <Card style={styles.small}>
-              <Icon name="bell" color={chapterColors.mind} size={22} />
-              <Label variant="headline">{t('home.remindersTitle')}</Label>
-              <Label variant="caption" color={colors.textSecondary}>
-                {next ? t('home.remindersOn', { time: next }) : t('home.remindersOff')}
-              </Label>
-            </Card>
-          </Pressable>
-          <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push('/backup' as Href)}>
-            <Card style={styles.small}>
-              <Icon name="shield" color={chapterColors.food} size={22} />
-              <Label variant="headline">{t('home.backupTitle')}</Label>
-              <Label variant="caption" color={colors.textSecondary}>
-                {lastBackup ? t('home.backupLast', { date: dateText(dayKey(new Date(lastBackup)), 'short') }) : t('home.backupNever')}
-              </Label>
-            </Card>
-          </Pressable>
-        </View>
-      </Reveal>
 
       <Label variant="caption" color={colors.textSecondary}>
         {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
@@ -312,8 +203,8 @@ export default function Today() {
 }
 
 /**
- * The daily check-in on Today: what is logged, what is left, and one button
- * that starts or continues the check-in. Each row opens that one question.
+ * Today's check-in: what is logged, what is left, and one button that
+ * starts or continues it. Each row opens that one question.
  */
 function CheckInCard({
   habits,
@@ -337,7 +228,7 @@ function CheckInCard({
   const open = (habit?: string) => router.push((habit ? { pathname: '/checkin', params: { habit } } : '/checkin') as Href);
   const title = dayDone ? t('home.checkinDone') : doneCount === 0 ? t('home.checkinStart', { count: habits.length }) : t('home.checkinPart', { done: doneCount, total: dailyCount });
   return (
-    <View style={[styles.checkin, !dayDone && { borderColor: withAlpha(chapterColors.you, 0.55) }]}>
+    <Card style={!dayDone ? { borderColor: withAlpha(chapterColors.you, 0.55) } : undefined}>
       <View style={{ gap: space(1) }}>
         <Eyebrow label={t('home.checkinEyebrow')} color={chapterColors.you} />
         <Label variant="title">{title}</Label>
@@ -379,61 +270,10 @@ function CheckInCard({
         })}
       </View>
       {dayDone ? (
-        <Button label={t('home.checkinEdit')} variant="outline" color={colors.text} onPress={() => open()} />
+        <Button label={t('home.checkinEdit')} variant="outline" onPress={() => open()} />
       ) : (
-        <Button label={doneCount === 0 ? t('home.checkinGo') : t('home.checkinContinue')} gradient={chapterGradient('you')} onPress={() => open()} />
+        <Button label={doneCount === 0 ? t('home.checkinGo') : t('home.checkinContinue')} job="primary" onPress={() => open()} />
       )}
-    </View>
-  );
-}
-
-/**
- * The streak and what today means for it, the week so far and the level.
- * When yesterday was missed and nothing covered it, one tap logs it.
- */
-function LoopCard({ state, today }: { state: RetentionState; today: string }) {
-  const yesterday = addDays(today, -1);
-  const line = state.pausedToday
-    ? t('retention.pause.pausedToday')
-    : state.repairable
-    ? t('retention.streakRepair')
-    : state.today.full
-      ? t('retention.streakSafe')
-      : state.streak > 0
-        ? t('retention.streakAtRisk', { count: state.streak })
-        : t('retention.streakNone');
-  return (
-    <Card>
-      <View style={styles.rowHead}>
-        <Icon name="flame" color={state.streak > 0 ? STREAK_COLOR : colors.textTertiary} size={26} stroke={2} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Label variant="headline">{state.streak > 0 ? streakText(state.streak) : t('retention.streakShort')}</Label>
-          <Label variant="caption" color={state.atRisk || state.repairable ? STREAK_COLOR : colors.textSecondary}>
-            {line}
-          </Label>
-        </View>
-      </View>
-      {state.repairable ? (
-        <Button label={t('retention.streakRepairButton')} variant="outline" color={STREAK_COLOR} onPress={() => router.push({ pathname: '/checkin', params: { date: yesterday } } as Href)} />
-      ) : null}
-      <WeekStrip state={state} today={today} />
-      <View style={styles.rule} />
-      <LevelBar state={state} />
-      <View style={styles.rule} />
-      <MonthCard state={state} />
-      <Pressable accessibilityRole="button" onPress={() => router.push('/pause' as Href)} hitSlop={8} style={styles.rowHead}>
-        <View style={styles.pauseBars}>
-          <View style={styles.pauseBar} />
-          <View style={styles.pauseBar} />
-        </View>
-        <Label variant="caption" color={colors.textSecondary} style={{ flex: 1, textDecorationLine: 'underline' }}>
-          {state.activePause
-            ? state.activePause.from <= today
-              ? t('retention.pause.active', { date: dateText(state.activePause.to, 'short') })
-              : t('retention.pause.upcoming', { date: dateText(state.activePause.from, 'short') })
-            : t('retention.pause.open')}
-        </Label>
-      </Pressable>
     </Card>
   );
 }
@@ -463,19 +303,7 @@ function statusText(h: Habit, s: HabitStatus): string {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  iconButton: { width: 44, height: 44, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface1 },
-  heroRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space(1.5) },
-  stats: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.hairline, paddingTop: space(2), marginTop: space(1) },
-  stat: { flex: 1, gap: 2 },
-  statRule: { width: 1, backgroundColor: colors.hairline, marginHorizontal: space(2) },
-  checkin: { borderWidth: 1, borderColor: colors.hairline, backgroundColor: withAlpha(colors.surface1, 0.9), padding: space(3), gap: space(2.5) },
-  habitRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingVertical: space(1.5), borderTopWidth: 1, borderTopColor: withAlpha(colors.hairline, 0.7) },
-  habitMark: { width: 10, height: 10, borderWidth: 1.5 },
-  rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  twoUp: { flexDirection: 'row', gap: space(2) },
-  rule: { height: 1, backgroundColor: colors.hairline },
-  pauseBars: { flexDirection: 'row', gap: 3 },
-  pauseBar: { width: 3, height: 12, backgroundColor: colors.textTertiary },
-  small: { gap: space(1), minHeight: 132 },
+  habitRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingVertical: space(1.5), borderTopWidth: 2, borderTopColor: colors.hairline },
+  habitMark: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
+  rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
 });

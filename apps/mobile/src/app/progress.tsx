@@ -6,10 +6,12 @@
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { BackBar } from '@/components/BackBar';
 import { SourcesButton } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
-import { BadgeTile, FREEZE_COLOR, FreezeRow, LeagueCard, LevelBar, MasteryList, MonthCard, STREAK_COLOR } from '@/components/retention';
+import { Gate } from '@/components/journey';
+import { FREEZE_COLOR, FreezeRow, LevelBar, MasteryList, MonthCard, STREAK_COLOR } from '@/components/retention';
 import { DayGrid, Segmented, signed, TrendChart } from '@/components/tracking';
 import type { DayState } from '@/components/tracking';
 import { Card, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
@@ -25,7 +27,16 @@ import { useUnits } from '@/units/UnitsProvider';
 
 type Period = 'week' | 'month';
 
-export default function Progress() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function ProgressRoute() {
+  return (
+    <Gate feature="trends">
+      <Progress />
+    </Gate>
+  );
+}
+
+function Progress() {
   const { answers } = useQuiz();
   const { units } = useUnits();
   const { today, checkIns, snapshots, habits, tracked } = useTracking();
@@ -42,7 +53,7 @@ export default function Progress() {
 
   if (!isCountry(answers.country) || !tracked) {
     return (
-      <Screen tabs>
+      <Screen>
         <Label variant="body">{t('results.missing')}</Label>
       </Screen>
     );
@@ -51,13 +62,6 @@ export default function Progress() {
   const chartWidth = width - space(10);
   const streak = retention?.state.streak ?? 0;
   const best = retention?.state.best ?? 0;
-  // The closest milestones to their next tier, as a preview of the full list.
-  const closest = retention
-    ? [...retention.badges]
-        .filter((b) => b.next !== null)
-        .sort((a, b) => (b.value - (b.def.tiers[b.tier - 1] ?? 0)) / ((b.next as number) - (b.def.tiers[b.tier - 1] ?? 0)) - (a.value - (a.def.tiers[a.tier - 1] ?? 0)) / ((a.next as number) - (a.def.tiers[a.tier - 1] ?? 0)))
-        .slice(0, 2)
-    : [];
   const byKey = new Map(checkIns.map((c) => [`${c.day}:${c.habit}`, c.value]));
   const letters = t('quiz.days.letters').split(' ');
   // Week rows start on Monday, so the letters line up in the month view.
@@ -67,7 +71,8 @@ export default function Progress() {
   const shownPoint = pickedPoint(pickedGain) ?? pickedPoint(pickedLe);
 
   return (
-    <Screen tabs chapter="mind" corner="fitness">
+    <Screen chapter="mind" corner="fitness">
+      <BackBar />
       <Reveal index={0}>
         <View style={{ gap: space(2) }}>
           <Label variant="title">{t('progress.title')}</Label>
@@ -129,12 +134,6 @@ export default function Progress() {
 
       {retention ? (
         <Reveal index={2}>
-          <LeagueCard state={retention.state} today={today} />
-        </Reveal>
-      ) : null}
-
-      {retention ? (
-        <Reveal index={2}>
           <Card>
             <Label variant="title">{t('retention.mastery.title')}</Label>
             <Label variant="caption" color={colors.textSecondary}>
@@ -142,31 +141,6 @@ export default function Progress() {
             </Label>
             <MasteryList mastery={retention.state.mastery} habits={habits} />
           </Card>
-        </Reveal>
-      ) : null}
-
-      {retention ? (
-        <Reveal index={2}>
-          <View style={{ gap: space(1.5) }}>
-            <View style={styles.head}>
-              <Label variant="title" style={{ flex: 1 }}>
-                {t('retention.milestonesTitle')}
-              </Label>
-              <Pressable accessibilityRole="button" onPress={() => router.push('/milestones' as Href)} hitSlop={8} style={styles.head}>
-                <Label variant="caption" color={colors.textSecondary}>
-                  {t('retention.milestonesAll')}
-                </Label>
-                <Icon name="chevron" color={colors.textTertiary} size={16} />
-              </Pressable>
-            </View>
-            <View style={styles.twoUp}>
-              {closest.map((b) => (
-                <View key={b.def.id} style={{ flex: 1 }}>
-                  <BadgeTile badge={b} />
-                </View>
-              ))}
-            </View>
-          </View>
         </Reveal>
       ) : null}
 

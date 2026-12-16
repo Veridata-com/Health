@@ -8,8 +8,10 @@ import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { BackBar } from '@/components/BackBar';
 import { openSources } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
+import { Gate } from '@/components/journey';
 import { factorColor } from '@/components/parts';
 import { Button, Card, GlowCard, Eyebrow, Label, Reveal, Screen, TextLink } from '@/components/ui';
 import { isModelFactor, levelText, MODEL_FACTORS } from '@/data/sources';
@@ -76,12 +78,21 @@ function LeverCard({ lever, rank, max, country }: { lever: LeverResult; rank: nu
   );
 }
 
-export default function Improve() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function ImproveRoute() {
+  return (
+    <Gate feature="breakdown">
+      <Improve />
+    </Gate>
+  );
+}
+
+function Improve() {
   const { answers, loaded } = useQuiz();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   if (!estimate || !isCountry(answers.country)) {
     return (
-      <Screen tabs>
+      <Screen>
         <Label variant="body">{t('results.missing')}</Label>
       </Screen>
     );
@@ -100,7 +111,8 @@ export default function Improve() {
   const trackable = (factor: string) => TRACKING && HABITS.some((h) => h.factor === factor);
 
   return (
-    <Screen tabs chapter="movement" corner="food">
+    <Screen chapter="movement" corner="food">
+      <BackBar />
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>
           <Label variant="title">{t('improve.title')}</Label>

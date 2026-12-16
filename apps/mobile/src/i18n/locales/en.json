@@ -579,11 +579,10 @@
     "years": "years, range {low} to {high}"
   },
   "tabs": {
-    "home": "Today",
-    "results": "Estimate",
-    "improve": "Improve",
-    "causes": "Causes",
-    "progress": "Progress"
+    "home": "Path",
+    "quests": "Quests",
+    "league": "League",
+    "results": "You"
   },
   "habits": {
     "sleep": {
@@ -1053,13 +1052,6 @@
       "tapHint": "Tap to go on",
       "close": "Close"
     },
-    "intro": {
-      "title": "How the daily loop works",
-      "streak": "Check in every day to grow your streak. Freezes cover a missed day.",
-      "quests": "Three quests a day earn points. All three open a chest.",
-      "league": "Points move you through weekly leagues against your own past weeks.",
-      "ok": "Got it"
-    },
     "masteryCelebrate": {
       "title": "{habit}, level {level}",
       "body": "{days} days on target so far."
@@ -1069,5 +1061,146 @@
       "body": "A strong week moved you up a league."
     },
     "rankCelebrate": "New rank: {rank}"
+  },
+  "path": {
+    "start": "Start",
+    "tomorrow": "Tomorrow",
+    "next": "Next up",
+    "chest": "Chest",
+    "checkpoint": "Checkpoint",
+    "unitDays": "Days {from} to {to}",
+    "unitPlain": "Daily check-ins",
+    "unitHelp": "Check in each day to move along.",
+    "theme": {
+      "sleep": "Sleep week",
+      "activity": "Move week",
+      "fruitVeg": "Food week",
+      "alcohol": "Drinks week",
+      "smokeFree": "Smoke-free week",
+      "weight": "Weight week",
+      "fitness": "Fitness week"
+    },
+    "dayTitle": {
+      "1": "Your starting point",
+      "2": "Your top causes",
+      "3": "Your first trend",
+      "4": "Your league",
+      "5": "Your habits ranked",
+      "6": "Show your progress",
+      "7": "Your first week"
+    },
+    "task": {
+      "logOne": "Log one habit",
+      "checkIn": "Full check-in",
+      "topChange": "Open your top change",
+      "topCause": "Read your top cause",
+      "whatIf": "Try one what-if",
+      "points": "Earn {points} points in a day",
+      "chest": "Open your first chest",
+      "share": "Share or save a card",
+      "recap": "Open your recap",
+      "unitDay": "Day {day}"
+    },
+    "state": {
+      "done": "Done",
+      "current": "Up next",
+      "open": "Open",
+      "locked": "Locked"
+    },
+    "lock": {
+      "day": "Day {day}",
+      "opensOn": "Opens on day {day}",
+      "toGo": "{count} more check-ins",
+      "toGoOne": "1 more check-in",
+      "checkInNow": "Check in now",
+      "tomorrow": "Come back tomorrow",
+      "notNow": "Not now",
+      "dayTeaser": "Each day you check in moves the path one day on."
+    },
+    "open": {
+      "eyebrow": "Day {day} is here",
+      "title": "{name} is open",
+      "go": "Take a look",
+      "later": "Later"
+    },
+    "feature": {
+      "result": {
+        "name": "Your estimate",
+        "teaser": "How long your habits point to, with the range."
+      },
+      "path": {
+        "name": "Path",
+        "teaser": "One small step a day."
+      },
+      "quests": {
+        "name": "Quests",
+        "teaser": "Three small goals every day."
+      },
+      "streak": {
+        "name": "Streak",
+        "teaser": "Days in a row with a check-in."
+      },
+      "points": {
+        "name": "Points",
+        "teaser": "Earned for every check-in and quest."
+      },
+      "causes": {
+        "name": "Causes",
+        "teaser": "What your answers point to, cause by cause."
+      },
+      "trends": {
+        "name": "Trends",
+        "teaser": "Watch your estimate move with every check-in."
+      },
+      "whatIf": {
+        "name": "What-if",
+        "teaser": "Change a habit and watch the years follow."
+      },
+      "league": {
+        "name": "League",
+        "teaser": "Climb seven leagues by beating your own past weeks."
+      },
+      "breakdown": {
+        "name": "Habit breakdown",
+        "teaser": "Every change ranked by the years it could add."
+      },
+      "chests": {
+        "name": "Chests",
+        "teaser": "Finish all three quests for a chest of bonus points."
+      },
+      "share": {
+        "name": "Share cards",
+        "teaser": "Turn your numbers into a card to share or save."
+      },
+      "badges": {
+        "name": "Milestones",
+        "teaser": "Collect milestones with tiers as your habits grow."
+      },
+      "recap": {
+        "name": "Week recap",
+        "teaser": "Your week in one look, slide by slide."
+      },
+      "rescore": {
+        "name": "Your rescored estimate",
+        "teaser": "After 7 days of check-ins, your habits replace your quiz answers."
+      }
+    }
+  },
+  "tabScreens": {
+    "questsTitle": "Quests",
+    "questsHelp": "Three new quests every day, each worth points.",
+    "leagueTitle": "League",
+    "leagueHelp": "You compete with your own past weeks.",
+    "historyTitle": "Past weeks",
+    "historyEmpty": "Your first week is under way.",
+    "weekOf": "Week of {date}",
+    "weekPoints": "{points} points",
+    "move": {
+      "up": "Moved up",
+      "down": "Moved down",
+      "stay": "Stayed"
+    },
+    "badgesHelp": "Every milestone with its tiers.",
+    "youMore": "Go deeper"
   }
 }

@@ -9,6 +9,7 @@ import { useWindowDimensions, View } from 'react-native';
 import { SurvivalChart } from '@/components/charts';
 import { ChartCard } from '@/components/ChartCard';
 import { ChoiceList, Slider } from '@/components/inputs';
+import { Gate } from '@/components/journey';
 import { factorColor, Legend, Sourced } from '@/components/parts';
 import { Button, Card, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
@@ -46,7 +47,16 @@ function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Recor
   return o;
 }
 
-export default function WhatIf() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function WhatIfRoute() {
+  return (
+    <Gate feature="whatIf">
+      <WhatIf />
+    </Gate>
+  );
+}
+
+function WhatIf() {
   useMarkVisit('whatIf');
   const { answers, loaded } = useQuiz();
   const { units } = useUnits();

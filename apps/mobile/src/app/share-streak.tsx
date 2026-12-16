@@ -12,6 +12,7 @@ import { Image, Platform, StyleSheet, useWindowDimensions, View } from 'react-na
 import type { TextStyle } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { PATHS } from '@/components/iconPaths';
+import { Gate } from '@/components/journey';
 import { STREAK_COLOR } from '@/components/retention';
 import { iconImage, ringImage } from '@/components/ringImage';
 import { Segmented } from '@/components/tracking';
@@ -30,7 +31,16 @@ const FORMATS = {
 type Format = keyof typeof FORMATS;
 type Theme = 'ink' | 'vivid';
 
-export default function ShareStreak() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function ShareStreakRoute() {
+  return (
+    <Gate feature="share">
+      <ShareStreak />
+    </Gate>
+  );
+}
+
+function ShareStreak() {
   useMarkVisit('share');
   const retention = useRetention();
   const { today } = useTracking();

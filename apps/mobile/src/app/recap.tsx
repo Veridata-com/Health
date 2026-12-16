@@ -12,6 +12,7 @@ import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotio
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCountUp } from '@/components/CountUp';
 import { Icon } from '@/components/icons';
+import { Gate } from '@/components/journey';
 import { leagueColor, leagueName, STREAK_COLOR, LEVEL_COLOR } from '@/components/retention';
 import { Button, Label, MAX_CONTENT } from '@/components/ui';
 import { num, t } from '@/i18n';
@@ -26,7 +27,16 @@ import { useTracking } from '@/tracking/TrackingProvider';
 const SLIDE_MS = 5000;
 const SLIDES = 5;
 
-export default function Recap() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function RecapRoute() {
+  return (
+    <Gate feature="recap">
+      <Recap />
+    </Gate>
+  );
+}
+
+function Recap() {
   useMarkVisit('recap');
   const retention = useRetention();
   const { habits } = useTracking();

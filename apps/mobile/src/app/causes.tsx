@@ -10,9 +10,11 @@ import type { Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, useReducedMotion } from 'react-native-reanimated';
+import { BackBar } from '@/components/BackBar';
 import { CompareBar } from '@/components/charts';
 import { openSources, SourcesButton } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
+import { Gate } from '@/components/journey';
 import { factorColor, Legend, pct } from '@/components/parts';
 import { Card, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
 import { driversFor } from '@/data/drivers';
@@ -30,7 +32,16 @@ import { useMarkVisit } from '@/retention/useRetention';
 /** The spectrum in sweep order, one color per cause from the most likely down. */
 const SPECTRUM = chapterOrder.map((id) => chapterColors[id]);
 
-export default function Causes() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function CausesRoute() {
+  return (
+    <Gate feature="causes">
+      <Causes />
+    </Gate>
+  );
+}
+
+function Causes() {
   useMarkVisit('causes');
   const { answers, loaded } = useQuiz();
   const reduce = useReducedMotion();
@@ -44,7 +55,7 @@ export default function Causes() {
 
   if (!ready || !estimate || !average || !isCountry(answers.country)) {
     return (
-      <Screen tabs>
+      <Screen>
         <Label variant="body">{t('results.missing')}</Label>
       </Screen>
     );
@@ -64,7 +75,8 @@ export default function Causes() {
   const total = causes.reduce((s, c) => s + c.share.p50, 0);
 
   return (
-    <Screen tabs chapter="safety" corner="substances">
+    <Screen chapter="safety" corner="substances">
+      <BackBar />
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>
           <Label variant="title">{t('causesPage.title')}</Label>

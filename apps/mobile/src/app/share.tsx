@@ -13,6 +13,7 @@ import type { ComponentRef } from 'react';
 import { Image, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
+import { Gate } from '@/components/journey';
 import { factorColor, Sourced } from '@/components/parts';
 import { ringImage } from '@/components/ringImage';
 import { Segmented, signed } from '@/components/tracking';
@@ -47,7 +48,16 @@ function palette(theme: Theme, accent: string, next: string) {
   }
 }
 
-export default function Share() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function ShareRoute() {
+  return (
+    <Gate feature="share">
+      <Share />
+    </Gate>
+  );
+}
+
+function Share() {
   useMarkVisit('share');
   const { answers, loaded } = useQuiz();
   const { width } = useWindowDimensions();

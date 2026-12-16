@@ -3,15 +3,25 @@
  * the level and the streak freezes held.
  */
 import { router } from 'expo-router';
+import { Gate } from '@/components/journey';
 import { BadgeGrid, FreezeRow, LevelBar } from '@/components/retention';
 import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
 import { t } from '@/i18n';
 import { useRetention } from '@/retention/useRetention';
 import { colors } from '@/theme';
 
-export default function Milestones() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function MilestonesRoute() {
+  return (
+    <Gate feature="badges">
+      <Milestones />
+    </Gate>
+  );
+}
+
+function Milestones() {
   const retention = useRetention();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/progress'));
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/league'));
   return (
     <Screen chapter="safety" corner="substances" footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
       <Reveal index={0}>
