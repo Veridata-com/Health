@@ -585,7 +585,8 @@
     "home": "Pad",
     "quests": "Opdrachten",
     "league": "Competitie",
-    "results": "Jij"
+    "results": "Jij",
+    "plus": "Plus"
   },
   "habits": {
     "sleep": {
@@ -1285,6 +1286,141 @@
   },
   "plus": {
     "title": "Vitalic Plus",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "defaultHeadline": "Zie wat je gewoontes waard zijn",
+    "table": {
+      "feature": "Wat je krijgt",
+      "free": "Gratis",
+      "plus": "Plus",
+      "yes": "Inbegrepen",
+      "no": "Alleen Plus"
+    },
+    "features": {
+      "estimate": "Schatting, bereik, doodsoorzaken en bronnen",
+      "loop": "Pad, opdrachten, reeks, competitie en kisten",
+      "years": "Jaren bij elke taak, opdracht en gewoonte",
+      "earned": "Jaren erbij sinds je begon",
+      "rescore": "Schatting opnieuw berekend",
+      "whatIf": "Wat-als-simulator",
+      "breakdown": "Gewoontes uitgesplitst",
+      "plan": "Persoonlijk plan met opdrachten op maat",
+      "trends": "Trends",
+      "recap": "Week- en decemberoverzicht",
+      "freezes": "Reeksbevriezingen tegelijk"
+    },
+    "limits": {
+      "weekly": "Wekelijks",
+      "everyCheckIn": "Na elke check-in",
+      "slidersOnly": "Alleen schuifjes",
+      "orderOnly": "Alleen volgorde",
+      "days14": "14 dagen",
+      "allHistory": "Alles",
+      "short": "Kort",
+      "full": "Volledig",
+      "freezesFree": "2",
+      "freezesPlus": "5 en een herstel"
+    },
+    "paywall": {
+      "yearly": "Jaarlijks",
+      "monthly": "Maandelijks",
+      "save": "Bespaar {pct}%",
+      "perYear": "{price} per jaar",
+      "perMonth": "{price} per maand",
+      "perWeek": "Maar {price} per week",
+      "introTerms": "{intro} voor de eerste maand, daarna {price} per maand.",
+      "yearlyTerms": "{price}, eens per jaar afgeschreven.",
+      "renew": "Verlengt automatisch tot je opzegt. Zeg minstens 24 uur voor verlenging op in je winkelinstellingen.",
+      "buy": "Neem Plus",
+      "busy": "Even geduld",
+      "restore": "Aankopen herstellen",
+      "restored": "Welkom terug bij Plus.",
+      "restoreNone": "Geen Plus-aankoop gevonden voor dit account.",
+      "restoreFailed": "De winkel is niet bereikbaar. Probeer het later opnieuw.",
+      "failed": "De aankoop is niet gelukt. Er is niets afgeschreven.",
+      "terms": "Gebruiksvoorwaarden",
+      "privacy": "Privacybeleid",
+      "devNote": "Ontwikkelversie zonder winkelsleutel. Deze knop zet Plus aan om te testen.",
+      "devBuy": "Zet Plus aan om te testen",
+      "web": "Plus koop je in de telefoonapp.",
+      "member": "Je hebt Plus. Elk getal is voor jou zichtbaar.",
+      "compare": "Gratis en Plus"
+    },
+    "peek": {
+      "offer": "Gluur voor {cost} Drops",
+      "offerHelp": "Zie dit ene getal 24 uur lang. Eén keer gluren per week.",
+      "short": "Gluren kost {cost} Drops. Je hebt er {balance}.",
+      "used": "Je hebt deze week al gegluurd. Maandag mag het weer.",
+      "shown": "Vandaag gegluurd"
+    },
+    "drops": {
+      "name": "Drops",
+      "label": "{count} Drops",
+      "title": "Drops",
+      "body": "Verdiend door er te zijn. Besteed ze aan bevriezingen en gluren.",
+      "earnTitle": "Zo verdien je ze",
+      "fullDay": "Een volle dag check-ins",
+      "chest": "Een opdrachtenkist",
+      "streakWeek": "Elke 7 dagen reeks",
+      "promotion": "Een competitie omhoog",
+      "amount": "+{count}",
+      "spendTitle": "Besteed ze",
+      "freeze": "Reeksbevriezing",
+      "freezeHelp": "Dekt een gemiste dag. Je hebt er {count} van {max}.",
+      "freezeBuy": "Koop voor {cost} Drops",
+      "freezeFull": "Je hebt het maximum aan bevriezingen.",
+      "freezeShort": "Een bevriezing kost {cost} Drops.",
+      "freezeBought": "Bevriezing toegevoegd.",
+      "peek": "Gluren",
+      "peekHelp": "Tik op een verborgen aantal jaren om het 24 uur te zien. Eens per week, {cost} Drops.",
+      "peekPlus": "Plus-leden zien elk getal, dus gluren is niet nodig.",
+      "plusFreezes": "Met Plus heb je tot {max} bevriezingen."
+    },
+    "tab": {
+      "title": "Plus",
+      "heroTitle": "Jaren erbij tot nu toe",
+      "heroBody": "Je check-ins hebben je schatting veranderd. Plus laat zien hoeveel.",
+      "previewsTitle": "Wat Plus je laat zien",
+      "previewsBody": "Je eigen gewoontes, doorgerekend door het model.",
+      "cta": "Bekijk Plus",
+      "memberTitle": "Jouw Plus",
+      "memberBody": "Elk getal is zichtbaar, en je schatting verandert na elke check-in.",
+      "plan": "Jouw plan",
+      "planHelp": "De doelen van vandaag uit je belangrijkste verandering.",
+      "freezes": "Reeksbevriezingen",
+      "freezesHeld": "{count} van {max}",
+      "repair": "Reeksherstel",
+      "repairReady": "Nog één gratis herstel deze maand.",
+      "repairUsed": "Deze maand gebruikt. Volgende maand komt er een nieuwe.",
+      "repairBroken": "Je reeks van {count} dagen is gebroken. Je kunt hem herstellen.",
+      "repairNow": "Herstel mijn reeks",
+      "repairDone": "Reeks hersteld.",
+      "manage": "Abonnement beheren",
+      "manageHelp": "Wijzig of stop je abonnement in je winkelinstellingen."
+    },
+    "plan": {
+      "title": "Jouw plan",
+      "body": "Gemaakt uit wat volgens het model het meest voor jou telt. Het verandert mee met je gewoontes.",
+      "today": "Opdrachten van vandaag",
+      "locked": "Een plan uit je eigen gewoontes hoort bij Plus.",
+      "top": "Je belangrijkste verandering",
+      "done": "Vandaag gedaan",
+      "empty": "Maak de vragenlijst af voor een plan."
+    },
+    "triggers": {
+      "day3": "Je schatting is veranderd. Plus laat zien welke gewoonte dat deed.",
+      "day7": "7 dagen bezig. Je hebt je volledige uitsplitsing verdiend.",
+      "league": "Een competitie omhoog. Zie hoeveel jaren je week waard was.",
+      "fiveDays": "{count} gewoontes bepalen je schatting. Zie welke.",
+      "fiveDaysOne": "Eén gewoonte bepaalt je schatting. Zie welke."
+    },
+    "nudges": {
+      "resultCard": "Je belangrijkste verandering kan jaren opleveren. Plus laat zien hoeveel.",
+      "resultCardCta": "Bekijk Plus",
+      "resultCardClose": "Niet nu",
+      "quests": "Plus-leden zien wat elke opdracht waard is.",
+      "trends": "Je hebt {count} dagen bijgehouden. Plus laat nu zien wat je schatting stuurt.",
+      "trendsWindow": "Gratis toont de laatste 14 dagen trends.",
+      "rescore": "Gratis schattingen veranderen elke maandag. Plus na elke check-in."
+    }
   }
 }

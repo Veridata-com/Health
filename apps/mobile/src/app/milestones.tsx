@@ -42,7 +42,7 @@ function Milestones() {
           </Reveal>
           <Reveal index={2}>
             <Card>
-              <FreezeRow freezes={retention.state.freezes} />
+              <FreezeRow freezes={retention.state.freezes} max={retention.state.maxFreezes} />
             </Card>
           </Reveal>
           <Reveal index={3}>

@@ -21,6 +21,9 @@ import { useQuiz } from '@/quiz/store';
 import { useMarkVisit, useRetention } from '@/retention/useRetention';
 import { chapterColors, colors, space, withAlpha } from '@/theme';
 import { Years } from '@/years';
+import { PlusNudge } from '@/plus/components';
+import { FREE_TREND_DAYS } from '@/plus/features';
+import { usePlus } from '@/plus/usePlus';
 import { addDays, meetsTarget, parseDay, WINDOW_DAYS } from '@/tracking/habits';
 import { dateText, habitName, unitText, valueText } from '@/tracking/format';
 import { useTracking, useTrackedEstimate } from '@/tracking/TrackingProvider';
@@ -50,7 +53,12 @@ function Progress() {
   const [pickedLe, setPickedLe] = useState<number | null>(null);
   const span = period === 'week' ? 7 : WINDOW_DAYS;
   const days = useMemo(() => Array.from({ length: span }, (_, i) => addDays(today, i - span + 1)), [span, today]);
-  const points = snapshots.filter((s) => s.day >= (days[0] as string));
+  const { isPlus } = usePlus();
+  // Free users see the last FREE_TREND_DAYS of the trend; Plus sees all of it.
+  const freeFrom = addDays(today, -(FREE_TREND_DAYS - 1));
+  const from = isPlus || (days[0] as string) > freeFrom ? (days[0] as string) : freeFrom;
+  const points = snapshots.filter((s) => s.day >= from);
+  const loggedDays = new Set(checkIns.map((c) => c.day)).size;
 
   if (!isCountry(answers.country) || !tracked) {
     return (
@@ -90,6 +98,7 @@ function Progress() {
               { value: 'month', label: t('progress.month') },
             ]}
           />
+          <PlusNudge text={t('plus.nudges.trends', { count: loggedDays })} source="trends" />
         </View>
       </Reveal>
 
@@ -121,7 +130,7 @@ function Progress() {
             <View style={styles.rule} />
             <MonthCard state={retention.state} />
             <View style={styles.rule} />
-            <FreezeRow freezes={retention.state.freezes} />
+            <FreezeRow freezes={retention.state.freezes} max={retention.state.maxFreezes} />
             <View style={styles.freezes}>
               {Array.from({ length: 2 }, (_, i) => (
                 <View key={i} style={[styles.freezeCell, i < retention.state.freezes && { backgroundColor: withAlpha(FREEZE_COLOR, 0.18), borderColor: FREEZE_COLOR }]}>

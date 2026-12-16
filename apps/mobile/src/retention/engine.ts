@@ -57,8 +57,12 @@ export const XP = {
 export const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 150, 200, 365, 500, 730, 1000];
 /** Full days in a row that earn one streak freeze. */
 export const FREEZE_EVERY = 7;
-/** Most freezes held at once. */
+/** Most freezes held at once on the free plan. */
 export const MAX_FREEZES = 2;
+/** Most freezes held at once for Plus members. */
+export const PLUS_MAX_FREEZES = 5;
+/** Days back a broken streak can still be repaired. */
+export const REPAIR_DAYS = 3;
 /** Full days a week for the weekly goal. */
 export const WEEK_GOAL = 5;
 /** Full days a month for the monthly challenge. */
@@ -360,6 +364,12 @@ export interface RetentionInput {
   today: string;
   /** Pages open on a day, for the explore quests; all of them when left out. */
   exploreOn?: (day: string) => ActionId[];
+  /** Most freezes held at once: MAX_FREEZES, or PLUS_MAX_FREEZES for Plus. */
+  maxFreezes?: number;
+  /** Days a freeze was bought with Drops, one entry per freeze. */
+  boughtFreezes?: string[];
+  /** Missed days a streak repair covers, as if a freeze had. */
+  repairs?: string[];
 }
 
 export interface Stats {
@@ -384,6 +394,13 @@ export interface RetentionState {
   streak: number;
   best: number;
   freezes: number;
+  /** Most freezes that can be held at once. */
+  maxFreezes: number;
+  /**
+   * The latest missed day that broke a running streak, within REPAIR_DAYS,
+   * with the streak it ended; null when nothing is broken.
+   */
+  broken: { day: string; streak: number } | null;
   /** Today is not full yet and the streak is running, so tonight decides it. */
   atRisk: boolean;
   /** Yesterday was missed and nothing covered it, but logging it now would. */
@@ -428,6 +445,11 @@ export function computeRetention(input: RetentionInput): RetentionState {
   const history = input.dailyHistory ?? [];
   const pauses = input.pauses ?? [];
   const occasional = input.occasional ?? [];
+  const maxFreezes = input.maxFreezes ?? MAX_FREEZES;
+  const repairs = new Set(input.repairs ?? []);
+  const bought = new Map<string, number>();
+  for (const d of input.boughtFreezes ?? []) bought.set(d, (bought.get(d) ?? 0) + 1);
+  let broken: { day: string; streak: number } | null = null;
 
   // Only check-ins up to today, saved in time, count here.
   const byDay = new Map<string, CheckIn[]>();
@@ -482,6 +504,8 @@ export function computeRetention(input: RetentionInput): RetentionState {
     const metDaily = daily.filter((h) => f.met.has(h));
     const perfect = full && metDaily.length === daily.length;
     const levelAtStart = levelFor(xpTotal).level;
+    // Freezes bought with Drops arrive at the start of their day, up to the cap.
+    freezes = Math.min(maxFreezes, freezes + (bought.get(day) ?? 0));
     let frozen = false;
     let comeback = false;
     let xp = items.length * XP.checkIn + metDaily.length * XP.target;
@@ -505,7 +529,7 @@ export function computeRetention(input: RetentionInput): RetentionState {
       }
       lastFull = day;
       streak++;
-      if (streak % FREEZE_EVERY === 0 && freezes < MAX_FREEZES) freezes++;
+      if (streak % FREEZE_EVERY === 0 && freezes < maxFreezes) freezes++;
       if (STREAK_MILESTONES.includes(streak)) xp += XP.streakMilestone;
       best = Math.max(best, streak);
       const wk = weekStart(day);
@@ -526,7 +550,11 @@ export function computeRetention(input: RetentionInput): RetentionState {
       if (streak > 0 && freezes > 0) {
         freezes--;
         frozen = true;
+      } else if (streak > 0 && repairs.has(day)) {
+        // A streak repair covers the day without using a freeze.
+        frozen = true;
       } else {
+        if (streak > 0) broken = { day, streak };
         streak = 0;
       }
     }
@@ -558,7 +586,7 @@ export function computeRetention(input: RetentionInput): RetentionState {
     let chest: Chest | null = null;
     if (qs.length > 0 && doneCount === qs.length) {
       const points = XP.allQuests + 10 * (seed(day, 3) % 7);
-      const freeze = seed(day, 4) % 100 < CHEST_FREEZE_CHANCE && freezes < MAX_FREEZES;
+      const freeze = seed(day, 4) % 100 < CHEST_FREEZE_CHANCE && freezes < maxFreezes;
       if (freeze) freezes++;
       chest = { points, freeze };
       xp += points;
@@ -661,6 +689,8 @@ export function computeRetention(input: RetentionInput): RetentionState {
     streak,
     best,
     freezes,
+    maxFreezes,
+    broken: broken && daysBetween(broken.day, today) <= REPAIR_DAYS ? broken : null,
     atRisk: streak > 0 && !todayResult.full && !todayResult.paused,
     repairable,
     comebackReady,

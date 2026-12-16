@@ -20,7 +20,7 @@ import type { StringKey } from '@/i18n';
 import { unlockDay } from '@/journey/engine';
 import type { FeatureId } from '@/journey/engine';
 import { useJourney } from '@/journey/useJourney';
-import { chapterColors, colors, springs, withAlpha } from '@/theme';
+import { chapterColors, colors, jobs, springs, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 
 export interface TabDef {
@@ -30,6 +30,8 @@ export interface TabDef {
   trackingOnly?: boolean;
   /** A tab that opens on a later day of the first week. */
   feature?: FeatureId;
+  /** A job color instead of the chapter's, for the Plus tab. */
+  color?: string;
 }
 
 /** The tabs in order; the layout makes one screen per entry, so a new tab is one line here and its route file. */
@@ -38,6 +40,7 @@ export const TABS: Record<string, TabDef> = {
   quests: { icon: 'quests', chapter: 'substances', trackingOnly: true },
   league: { icon: 'league', chapter: 'safety', trackingOnly: true, feature: 'league' },
   results: { icon: 'you', chapter: 'sleep' },
+  plus: { icon: 'star', chapter: 'you', trackingOnly: true, color: jobs.plus.fill },
 };
 
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
@@ -75,8 +78,8 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               }}
               style={styles.item}
             >
-              <TabSlot focused={focused} color={chapterColors[tab.chapter]}>
-                <Icon name={tab.icon} color={focused ? chapterColors[tab.chapter] : colors.textTertiary} size={28} stroke={2.6} />
+              <TabSlot focused={focused} color={tab.color ?? chapterColors[tab.chapter]}>
+                <Icon name={tab.icon} color={focused ? (tab.color ?? chapterColors[tab.chapter]) : colors.textTertiary} size={28} stroke={2.6} />
                 {locked ? (
                   <View style={styles.lock}>
                     <GameIcon name="lock" size={16} />

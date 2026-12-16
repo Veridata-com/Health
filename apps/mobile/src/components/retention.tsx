@@ -654,7 +654,7 @@ export function BadgeGrid({ badges }: { badges: BadgeState[] }) {
 }
 
 /** Streak freezes held, out of the most you can hold. */
-export function FreezeRow({ freezes }: { freezes: number }) {
+export function FreezeRow({ freezes, max = MAX_FREEZES }: { freezes: number; max?: number }) {
   return (
     <View style={{ gap: space(1) }}>
       <View style={styles.rowHead}>
@@ -663,7 +663,7 @@ export function FreezeRow({ freezes }: { freezes: number }) {
           {t('retention.freezes')}
         </Label>
         <Label variant="caption" color={colors.textSecondary}>
-          {t('retention.freezeCount', { count: freezes, max: MAX_FREEZES })}
+          {t('retention.freezeCount', { count: freezes, max })}
         </Label>
       </View>
       <Label variant="caption" color={colors.textSecondary}>

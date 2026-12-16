@@ -13,6 +13,7 @@ import { Icon } from '@/components/icons';
 import { LevelChip, StreakChip } from '@/components/retention';
 import { Card, Label } from '@/components/ui';
 import { num, t } from '@/i18n';
+import { DropsChip } from '@/plus/components';
 import { setDevEntitlement } from '@/plus/entitlementSource';
 import { usePlus } from '@/plus/usePlus';
 import type { RetentionState } from '@/retention/engine';
@@ -43,6 +44,7 @@ export function TopBar({ state, extra }: { state: RetentionState | null; extra?:
             onLongPress={__DEV__ ? () => setDevEntitlement(!isPlus) : undefined}
           />
         ) : null}
+        {state ? <DropsChip state={state} /> : null}
         {extra}
         <View style={{ flex: 1 }} />
         <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.iconButton}>

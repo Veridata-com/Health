@@ -3,6 +3,8 @@
  * worth. Plus members see the number and tap for its range. Everyone else
  * sees blurred placeholder digits, always: the real value never enters the
  * view tree, and a tap opens the Plus page with what they wanted to see.
+ * A number a free user peeked at with Drops shows like Plus until the Peek
+ * ends.
  */
 import type { Percentiles } from '@vitalic/engine';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,7 +13,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { GameIcon } from '@/components/GameIcon';
 import { Label } from '@/components/ui';
 import { num, t } from '@/i18n';
-import { openPaywall } from '@/plus/paywall';
+import { openPaywall, peekKey } from '@/plus/paywall';
+import { isPeeked } from '@/retention/drops';
+import { useTracking } from '@/tracking/TrackingProvider';
 import { usePlus } from '@/plus/usePlus';
 import { jobs, radius, space } from '@/theme';
 import { BlurredDigits } from './BlurredDigits';
@@ -20,7 +24,7 @@ import { hiddenYearsText, yearsText } from './format';
 export type YearsSize = 'chip' | 'inline' | 'hero';
 
 /** Where a years number is shown, for the placeholder digits and the Plus page. */
-export type YearsSource = 'quest' | 'checkin' | 'lever' | 'whatIf' | 'topbar' | 'result' | 'improve' | 'recap' | 'home' | 'progress' | 'path';
+export type YearsSource = 'quest' | 'checkin' | 'lever' | 'whatIf' | 'topbar' | 'result' | 'improve' | 'recap' | 'home' | 'progress' | 'path' | 'plus' | 'plan';
 
 const SIZES: Record<YearsSize, { digits: number; icon: number; height: number; padding: number; unit: 'micro' | 'caption' | 'headline' }> = {
   chip: { digits: 15, icon: 18, height: 28, padding: space(1), unit: 'micro' },
@@ -61,15 +65,20 @@ export function Years({
   onPress?: () => void;
   onLongPress?: () => void;
 }) {
-  const { isPlus } = usePlus();
+  const { isPlus: plus } = usePlus();
+  const { spends } = useTracking();
   const [open, setOpen] = useState(false);
   if (!value) return null;
+  const key = peekKey(source, headline);
+  const peeked = !plus && isPeeked(spends, key, new Date());
+  // Shown: Plus members, or a number peeked at for the day.
+  const isPlus = plus || peeked;
   const s = SIZES[size];
   const hero = size === 'hero';
   const ink = hero ? jobs.plus.on : jobs.plus.text;
   const range = t('years.range', { low: oneDecimal(value.p10), high: oneDecimal(value.p90) });
   const press = () => {
-    if (!isPlus) openPaywall({ source, headline });
+    if (!isPlus) openPaywall({ source, headline, peek: key });
     else if (onPress) onPress();
     else if (value.p10 !== value.p90) setOpen((o) => !o);
   };
@@ -91,14 +100,14 @@ export function Years({
           {yearsText(value.p50, num)}
         </Label>
       ) : (
-        <BlurredDigits text={hiddenYearsText(source, num)} size={s.digits} color={ink} />
+        <BlurredDigits text={hiddenYearsText(key, num)} size={s.digits} color={ink} />
       )}
       <Label variant={s.unit} color={ink}>
         {t('years.unit')}
       </Label>
-      {isPlus ? null : (
-        <View style={[styles.badge, hero && styles.heroBadge]}>
-          <GameIcon name="crown" size={hero ? 18 : 12} />
+      {plus ? null : (
+        <View style={[styles.badge, hero && styles.heroBadge, peeked && styles.peekBadge]}>
+          <GameIcon name={peeked ? 'drop' : 'crown'} size={hero ? 18 : 12} />
         </View>
       )}
     </>
@@ -133,6 +142,11 @@ export function Years({
           {range}
         </Label>
       ) : null}
+      {peeked ? (
+        <Label variant="caption" color={jobs.drops.text}>
+          {t('plus.peek.shown')}
+        </Label>
+      ) : null}
       {!isPlus && hint ? (
         <Label variant="caption" color={jobs.plus.text}>
           {t('years.plusSees')}
@@ -149,5 +163,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   heroIcon: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: jobs.plus.on, marginLeft: -space(0.75) },
   heroBadge: { width: 28, height: 28, backgroundColor: jobs.plus.on },
+  peekBadge: { backgroundColor: jobs.drops.tint },
   badge: { width: 18, height: 18, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: jobs.plus.lip, marginLeft: space(-0.25) },
 });

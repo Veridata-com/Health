@@ -7,12 +7,14 @@
  */
 import { router, useSegments } from 'expo-router';
 import type { Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { UnlockCelebration } from '@/components/journey';
 import { CelebrationModal } from '@/components/retention';
 import { newlyUnlocked } from '@/journey/engine';
 import type { FeatureId } from '@/journey/engine';
 import { useJourney } from '@/journey/useJourney';
+import type { TriggerEvent } from '@/plus/triggers';
+import { useTriggers } from '@/plus/useTriggers';
 import { refreshReminders, setStreakContext } from '@/reminders';
 import { celebratedNow, pendingCelebrations, STREAK_MILESTONES } from '@/retention/engine';
 import type { Celebration } from '@/retention/engine';
@@ -32,6 +34,10 @@ export function CelebrationHost() {
   const segments = useSegments();
   const onTabs = segments[0] === '(tabs)';
   const [queue, setQueue] = useState<Moment[]>([]);
+  // Plus moments: one after the 7-day streak or a promotion closes, else one on opening the app.
+  const fire = useTriggers();
+  const after = useRef<TriggerEvent | null>(null);
+  const opened = useRef(false);
 
   useEffect(() => {
     if (!loaded || !retention) return;
@@ -57,7 +63,8 @@ export function CelebrationHost() {
     const unlocks: Moment[] = newlyUnlocked(celebrated.journey, journey.day).map((feature) => ({ kind: 'unlock', feature }));
     const pending = [...unlocks, ...pendingCelebrations(state, badges, celebrated)];
     if (pending.length > 0) setQueue(pending.slice(0, MAX_IN_A_ROW));
-  }, [loaded, retention, journey.day, celebrated, setCelebrated, queue.length, onTabs]);
+    else if (!opened.current && fire({ kind: 'open' })) opened.current = true;
+  }, [loaded, retention, journey.day, celebrated, setCelebrated, queue.length, onTabs, fire]);
 
   // The streak reminder skips evenings that are already logged, so it is
   // scheduled again whenever today's state or the streak changes.
@@ -75,9 +82,16 @@ export function CelebrationHost() {
     if (retention) setCelebrated({ ...celebratedNow(retention.state, retention.badges, celebrated), journey: Math.max(celebrated?.journey ?? 1, journey.day) });
   };
   const close = () => {
+    const shown = queue[0];
+    if (shown?.kind === 'streak' && shown.days === 7) after.current = { kind: 'celebrationClosed', celebration: 'streak7' };
+    if (shown?.kind === 'league' && !after.current) after.current = { kind: 'celebrationClosed', celebration: 'league' };
     const rest = queue.slice(1);
     setQueue(rest);
-    if (rest.length === 0) finish();
+    if (rest.length === 0) {
+      finish();
+      if (after.current && fire(after.current)) opened.current = true;
+      after.current = null;
+    }
   };
   const share = () => {
     setQueue([]);

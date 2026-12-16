@@ -585,7 +585,8 @@
     "home": "Path",
     "quests": "Quests",
     "league": "League",
-    "results": "You"
+    "results": "You",
+    "plus": "Plus"
   },
   "habits": {
     "sleep": {
@@ -1285,6 +1286,141 @@
   },
   "plus": {
     "title": "Vitalic Plus",
-    "close": "Close"
+    "close": "Close",
+    "defaultHeadline": "See what your habits are worth",
+    "table": {
+      "feature": "What you get",
+      "free": "Free",
+      "plus": "Plus",
+      "yes": "Included",
+      "no": "Plus only"
+    },
+    "features": {
+      "estimate": "Estimate, range, causes and sources",
+      "loop": "Path, quests, streak, league and chests",
+      "years": "Years on every task, quest and habit",
+      "earned": "Years gained since you started",
+      "rescore": "Estimate re-scored",
+      "whatIf": "What-if simulator",
+      "breakdown": "Habit breakdown",
+      "plan": "Personal plan with adaptive quests",
+      "trends": "Trends",
+      "recap": "Weekly and December recap",
+      "freezes": "Streak freezes held"
+    },
+    "limits": {
+      "weekly": "Weekly",
+      "everyCheckIn": "Every check-in",
+      "slidersOnly": "Sliders only",
+      "orderOnly": "Order only",
+      "days14": "14 days",
+      "allHistory": "All of it",
+      "short": "Short",
+      "full": "Full",
+      "freezesFree": "2",
+      "freezesPlus": "5 and a repair"
+    },
+    "paywall": {
+      "yearly": "Yearly",
+      "monthly": "Monthly",
+      "save": "Save {pct}%",
+      "perYear": "{price} a year",
+      "perMonth": "{price} a month",
+      "perWeek": "Just {price} a week",
+      "introTerms": "{intro} for the first month, then {price} a month.",
+      "yearlyTerms": "{price} billed once a year.",
+      "renew": "Renews automatically until you cancel. Cancel at least 24 hours before it renews, in your store settings.",
+      "buy": "Get Plus",
+      "busy": "One moment",
+      "restore": "Restore Purchases",
+      "restored": "Welcome back to Plus.",
+      "restoreNone": "No Plus purchase found for this account.",
+      "restoreFailed": "The store could not be reached. Try again later.",
+      "failed": "The purchase did not go through. Nothing was charged.",
+      "terms": "Terms of Use",
+      "privacy": "Privacy Policy",
+      "devNote": "Dev build without a store key. This button turns Plus on to test it.",
+      "devBuy": "Turn on Plus for testing",
+      "web": "Plus is sold in the phone app.",
+      "member": "You have Plus. Every number is yours to see.",
+      "compare": "Free and Plus"
+    },
+    "peek": {
+      "offer": "Peek for {cost} Drops",
+      "offerHelp": "See this one number for 24 hours. One Peek a week.",
+      "short": "A Peek costs {cost} Drops. You have {balance}.",
+      "used": "You used this week's Peek. The next one comes Monday.",
+      "shown": "Peeked for today"
+    },
+    "drops": {
+      "name": "Drops",
+      "label": "{count} Drops",
+      "title": "Drops",
+      "body": "Earned by showing up. Spend them on freezes and Peeks.",
+      "earnTitle": "How you earn them",
+      "fullDay": "A full day of check-ins",
+      "chest": "A quest chest",
+      "streakWeek": "Every 7 days of streak",
+      "promotion": "Moving up a league",
+      "amount": "+{count}",
+      "spendTitle": "Spend them",
+      "freeze": "Streak freeze",
+      "freezeHelp": "Covers a missed day. You hold {count} of {max}.",
+      "freezeBuy": "Buy for {cost} Drops",
+      "freezeFull": "You hold as many freezes as you can.",
+      "freezeShort": "A freeze costs {cost} Drops.",
+      "freezeBought": "Freeze added.",
+      "peek": "Peek",
+      "peekHelp": "Tap a hidden years number to see it for 24 hours. Once a week, {cost} Drops.",
+      "peekPlus": "Plus members see every number, so no Peek is needed.",
+      "plusFreezes": "Plus holds up to {max} freezes."
+    },
+    "tab": {
+      "title": "Plus",
+      "heroTitle": "Years added so far",
+      "heroBody": "Your check-ins have moved your estimate. Plus shows by how much.",
+      "previewsTitle": "What Plus shows you",
+      "previewsBody": "Your own habits, worked out by the model.",
+      "cta": "See Plus",
+      "memberTitle": "Your Plus",
+      "memberBody": "Every number is shown, and your estimate updates after each check-in.",
+      "plan": "Your plan",
+      "planHelp": "Today's targets from your top change.",
+      "freezes": "Streak freezes",
+      "freezesHeld": "{count} of {max} held",
+      "repair": "Streak repair",
+      "repairReady": "One free repair left this month.",
+      "repairUsed": "Used this month. A new one comes next month.",
+      "repairBroken": "Your {count} day streak broke. You can repair it.",
+      "repairNow": "Repair my streak",
+      "repairDone": "Streak repaired.",
+      "manage": "Manage subscription",
+      "manageHelp": "Change or cancel your plan in your store settings."
+    },
+    "plan": {
+      "title": "Your plan",
+      "body": "Built from what the model says matters most for you. It changes as your habits do.",
+      "today": "Today's quests",
+      "locked": "A plan built from your own habits is part of Plus.",
+      "top": "Your top change",
+      "done": "Done today",
+      "empty": "Finish the quiz to get a plan."
+    },
+    "triggers": {
+      "day3": "Your estimate moved. Plus shows which habit moved it.",
+      "day7": "7 days in. You've earned your full breakdown.",
+      "league": "Moved up a league. See how many years your week was worth.",
+      "fiveDays": "{count} habits are shaping your estimate. See which ones.",
+      "fiveDaysOne": "One habit is shaping your estimate. See which one."
+    },
+    "nudges": {
+      "resultCard": "Your top change could add years. Plus shows how many.",
+      "resultCardCta": "See Plus",
+      "resultCardClose": "Not now",
+      "quests": "Plus members see what each quest is worth.",
+      "trends": "You've logged {count} days. Plus can now show what's driving your estimate.",
+      "trendsWindow": "Free shows the last 14 days of trends.",
+      "rescore": "Free estimates update each Monday. Plus updates after every check-in."
+    }
   }
 }

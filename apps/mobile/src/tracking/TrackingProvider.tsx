@@ -13,7 +13,11 @@ import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
 import type { Snapshot } from '@/storage/types';
+import { parseRepairs, parseSpends } from '@/retention/drops';
+import type { Repair, Spend } from '@/retention/drops';
 import { withAction, withDailySet } from '@/retention/engine';
+import { estimateDayFor } from '@/plus/rescore';
+import { usePlus } from '@/plus/usePlus';
 import type { ActionId, Activity, Celebrated, DailySet, Pause } from '@/retention/engine';
 import { dayKey, habitsFor, trackedInputs } from './habits';
 import type { CheckIn, Habit, HabitId, Tracked } from './habits';
@@ -46,6 +50,12 @@ interface TrackingState {
   setPauses: (p: Pause[]) => void;
   /** When the set of daily habits changed. */
   dailyHistory: DailySet[];
+  /** Drops spent, oldest first. */
+  spends: Spend[];
+  addSpend: (s: Spend) => void;
+  /** Plus streak repairs used. */
+  repairs: Repair[];
+  addRepair: (r: Repair) => void;
 }
 
 const Ctx = createContext<TrackingState | null>(null);
@@ -61,9 +71,11 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   const [celebrated, setCelebratedState] = useState<Celebrated | null>(null);
   const [pauses, setPausesState] = useState<Pause[]>([]);
   const [dailyHistory, setDailyHistory] = useState<DailySet[]>([]);
+  const [spends, setSpends] = useState<Spend[]>([]);
+  const [repairs, setRepairs] = useState<Repair[]>([]);
 
   const reload = useCallback(async () => {
-    const [c, s, st, act, cel, pa, dh] = await Promise.all([
+    const [c, s, st, act, cel, pa, dh, sp, rp] = await Promise.all([
       store.loadCheckIns(),
       store.loadSnapshots(),
       store.getSetting('trackingStart'),
@@ -71,6 +83,8 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
       store.getSetting('celebrated'),
       store.getSetting('pauses'),
       store.getSetting('dailyHistory'),
+      store.getSetting('dropsSpent'),
+      store.getSetting('streakRepairs'),
     ]);
     setCheckIns(c);
     setSnapshots(s);
@@ -79,6 +93,8 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
     setCelebratedState(parse<Celebrated>(cel));
     setPausesState(parse<Pause[]>(pa) ?? []);
     setDailyHistory(parse<DailySet[]>(dh) ?? []);
+    setSpends(parseSpends(sp));
+    setRepairs(parseRepairs(rp));
     setLoaded(true);
   }, []);
 
@@ -152,6 +168,24 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
     setCelebratedState(null);
     setPausesState([]);
     setDailyHistory([]);
+    setSpends([]);
+    setRepairs([]);
+  }, []);
+
+  const addSpend = useCallback((spend: Spend) => {
+    setSpends((prev) => {
+      const next = [...prev, spend];
+      store.setSetting('dropsSpent', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const addRepair = useCallback((repair: Repair) => {
+    setRepairs((prev) => {
+      const next = [...prev, repair];
+      store.setSetting('streakRepairs', JSON.stringify(next));
+      return next;
+    });
   }, []);
 
   const setPauses = useCallback((p: Pause[]) => {
@@ -176,8 +210,8 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory }),
-    [loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory],
+    () => ({ loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory, spends, addSpend, repairs, addRepair }),
+    [loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory, spends, addSpend, repairs, addRepair],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -200,12 +234,22 @@ export function useTracking(): TrackingState {
 /**
  * The estimate with the tracked habits applied. Screens that show it call
  * this, so the model only runs once the results exist. The day's point for
- * the history is saved with the check-ins behind it.
+ * the history is saved with the check-ins behind it, every day, so the
+ * history is complete for anyone who joins Plus later. What is returned is
+ * re-scored after every check-in for Plus members and once a week, on the
+ * recap day, for everyone else (see plus/rescore.ts).
  */
 export function useTrackedEstimate(): TrackedEstimate | null {
   const { answers } = useQuiz();
-  const { loaded, tracked, start, today, recordSnapshot } = useTracking();
+  const { isPlus } = usePlus();
+  const { loaded, tracked, start, today, checkIns, recordSnapshot } = useTracking();
   const estimate = useMemo(() => (tracked ? trackedEstimate(answers, tracked.overrides) : null), [answers, tracked]);
+  const scoredOn = estimateDayFor(today, isPlus, start);
+  const shown = useMemo(() => {
+    if (!tracked || scoredOn === today) return estimate;
+    const then = trackedInputs(answers, checkIns, scoredOn);
+    return trackedEstimate(answers, then.overrides);
+  }, [answers, checkIns, tracked, estimate, scoredOn, today]);
   useEffect(() => {
     if (!loaded || !estimate || !tracked || !start) return;
     recordSnapshot({
@@ -215,5 +259,5 @@ export function useTrackedEstimate(): TrackedEstimate | null {
       basis: tracked.status.map((s) => ({ habit: s.habit, days: s.days, mean: s.mean, counts: s.counts })),
     });
   }, [loaded, estimate, tracked, start, today, recordSnapshot]);
-  return estimate;
+  return shown;
 }

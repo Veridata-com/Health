@@ -27,6 +27,7 @@ export const PATHS = {
   quests: 'M5.5 21V4M5.5 4.5H17.5L15.5 8.5L17.5 12.5H5.5',
   league: 'M7 4H17V9a5 5 0 0 1-10 0ZM7 6H4.5a3 3 0 0 0 3 4M17 6H19.5a3 3 0 0 1-3 4M12 14V18M8 20.5H16',
   you: 'M12 3.5a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4.5 20.5a7.5 7.5 0 0 1 15 0',
+  star: 'M12 3L14.7 8.5L20.6 9.3L16.3 13.4L17.4 19.3L12 16.5L6.6 19.3L7.7 13.4L3.4 9.3L9.3 8.5Z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

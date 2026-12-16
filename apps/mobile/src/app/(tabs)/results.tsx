@@ -33,6 +33,7 @@ import { useQuiz } from '@/quiz/store';
 import { useRetention } from '@/retention/useRetention';
 import { chapterColors, colors, jobs, radius, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
+import { PlusResultCard } from '@/plus/ResultCard';
 import { Years } from '@/years';
 
 /** The ways deeper from the estimate; trends need tracking, so the web leaves them out. */
@@ -256,6 +257,7 @@ export default function Results() {
         </View>
       </Reveal>
 
+      {TRACKING ? <PlusResultCard /> : null}
       <View style={{ gap: space(1) }}>
         <Label variant="caption" color={colors.textSecondary}>
           {t('results.tapHint')}

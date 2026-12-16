@@ -11,6 +11,7 @@ import { LockedCard } from '@/components/journey';
 import { LevelBar, MonthCard, QuestList, WeekStrip } from '@/components/retention';
 import { Card, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
+import { PlusNudge } from '@/plus/components';
 import { t } from '@/i18n';
 import { useJourney } from '@/journey/useJourney';
 import { resultsFor } from '@/model/run';
@@ -45,11 +46,12 @@ export default function Quests() {
 
       {state ? (
         <>
-          <Reveal index={1}>
+          <Reveal index={1} style={{ gap: space(1.5) }}>
             <Card>
               {/* Before chests open, the list leaves its chest out and the lock stands below. */}
               <QuestList quests={state.today.quests} habits={habits} topLever={top} chest={state.today.chest} compact={!chests} />
             </Card>
+            <PlusNudge text={t('plus.nudges.quests')} source="quests" headline={t('years.headline.quest')} />
           </Reveal>
           {!chests ? (
             <Reveal index={2}>
