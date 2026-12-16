@@ -29,7 +29,10 @@ import type { StringKey } from '@/i18n';
 import { averageFor, isCountry, resultsFor, userLevel } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, chapterOrder, colors, jobs, radius, space, springs, withAlpha } from '@/theme';
-import { useMarkVisit } from '@/retention/useRetention';
+import { useMarkVisit, useRetention } from '@/retention/useRetention';
+import { XP } from '@/retention/engine';
+import { GameIcon } from '@/components/GameIcon';
+import { questText } from '@/components/retention';
 
 /** The spectrum in sweep order, one color per cause from the most likely down. */
 const SPECTRUM = chapterOrder.map((id) => chapterColors[id]);
@@ -45,6 +48,7 @@ export default function CausesRoute() {
 
 function Causes() {
   useMarkVisit('causes');
+  const retention = useRetention();
   const { answers, loaded } = useQuiz();
   const reduce = useReducedMotion();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
@@ -75,6 +79,8 @@ function Causes() {
   const total = causes.reduce((s, c) => s + c.share.p50, 0);
   // The habit whose change adds the most years is the one costing the most now.
   const worst = estimate.levers.ranked[0] ?? null;
+  const topCause = (causes.find((c) => c.cause !== 'other') ?? causes[0])?.cause ?? 'other';
+  const nextQuest = retention?.state.today.quests.find((q) => !q.done) ?? null;
 
   return (
     <Screen>
@@ -132,6 +138,32 @@ function Causes() {
               </View>
             ))}
           </View>
+        </Card>
+      </Reveal>
+
+      <Reveal index={2}>
+        <Card tint={jobs.primary.fill}>
+          <Eyebrow label={t('causesPage.act.eyebrow')} color={jobs.primary.text} />
+          <Label variant="headline">{t('causesPage.act.title', { cause: lowerFirst(causeText(topCause)) })}</Label>
+          {nextQuest ? (
+            <View style={styles.head}>
+              <GameIcon name="flag" size={28} />
+              <Label variant="body" style={{ flex: 1 }}>
+                {questText(nextQuest)}
+              </Label>
+              <View style={styles.xp}>
+                <GameIcon name="bolt" size={16} />
+                <Label variant="caption" color={jobs.points.text} style={{ fontWeight: '900' }}>
+                  {`+${XP.quest}`}
+                </Label>
+              </View>
+            </View>
+          ) : (
+            <Label variant="body" color={colors.textSecondary}>
+              {t('causesPage.act.allDone')}
+            </Label>
+          )}
+          <Button label={t('causesPage.act.cta')} job="primary" onPress={() => router.navigate('/quests' as Href)} />
         </Card>
       </Reveal>
 
@@ -317,6 +349,7 @@ function Drivers({ drivers, cause, country, fitness }: { drivers: Driver[]; caus
 }
 
 const styles = StyleSheet.create({
+  xp: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill, backgroundColor: jobs.points.tint },
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   stack: { flexDirection: 'row', height: 20, overflow: 'hidden', gap: 3, borderRadius: radius.pill },
   driver: { gap: space(0.75), paddingTop: space(1.5), borderTopWidth: 2, borderTopColor: colors.surface2 },

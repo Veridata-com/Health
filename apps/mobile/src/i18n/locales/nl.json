@@ -869,7 +869,13 @@
       "years": "Jaren die deze gewoonte je kan kosten",
       "cta": "Bekijk wat je kunt doen"
     },
-    "open": "Bekijk mijn oorzaken"
+    "open": "Bekijk mijn oorzaken",
+    "act": {
+      "eyebrow": "Je eerste stap",
+      "title": "Verlaag je risico op {cause}, vanaf vandaag",
+      "allDone": "Alle quests van vandaag zijn klaar. Morgen staan er nieuwe klaar.",
+      "cta": "Naar de quests van vandaag"
+    }
   },
   "retention": {
     "streak": "{count} dagen op rij",

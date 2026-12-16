@@ -5,6 +5,8 @@
  * what was saved and how many of the last 30 days are logged.
  */
 import { router, useLocalSearchParams } from 'expo-router';
+import { UNLOCKS } from '@/journey/engine';
+import { useJourney } from '@/journey/useJourney';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -294,6 +296,14 @@ function HabitInput({ habit, value, onChange, gradient }: { habit: Habit; value:
  */
 function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: Habit[] }) {
   const params = useLocalSearchParams<{ then?: string }>();
+  const journey = useJourney();
+  const { celebrated, setCelebrated } = useTracking();
+  // Going straight to the causes is the unlock moment, so the later "Causes is open" card is not shown again.
+  const openCauses = () => {
+    const seen = celebrated ?? { level: 1, streak: 0, badges: {} };
+    setCelebrated({ ...seen, journey: Math.max(seen.journey ?? 1, journey.day, UNLOCKS.causes) });
+    router.replace('/causes');
+  };
   const { answers } = useQuiz();
   const { units } = useUnits();
   const { today, checkIns, habits } = useTracking();
@@ -373,7 +383,7 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
             <Button
               label={params.then === 'causes' ? t('causesPage.open') : t('checkin.done')}
               job="primary"
-              onPress={() => (params.then === 'causes' ? router.replace('/causes') : router.canGoBack() ? router.back() : router.replace('/home'))}
+              onPress={() => (params.then === 'causes' ? openCauses() : router.canGoBack() ? router.back() : router.replace('/home'))}
             />
           </View>
         </View>

@@ -38,6 +38,7 @@ export function SurvivalChart({
   average,
   after,
   color,
+  gainColor,
   width,
   height = 200,
 }: {
@@ -46,6 +47,8 @@ export function SurvivalChart({
   /** Optional second curve, for a lever's "after the change". */
   after?: Survival;
   color: string;
+  /** Fill between now and after; defaults to the curve color. */
+  gainColor?: string;
   width: number;
   height?: number;
 }) {
@@ -95,7 +98,7 @@ export function SurvivalChart({
             <Line key={g} p1={vec(0, y(g))} p2={vec(width, y(g))} color={colors.surface2} strokeWidth={2} strokeCap="round" />
           ))}
           <Path path={paths.band} color={color} opacity={bandOpacity} />
-          {paths.gain ? <Path path={paths.gain} color={color} opacity={bandOpacity * 2} /> : null}
+          {paths.gain ? <Path path={paths.gain} color={gainColor ?? color} opacity={bandOpacity * 2} /> : null}
           <Path path={paths.average} color={colors.textTertiary} style="stroke" strokeWidth={2.5} strokeCap="round" end={end}>
             <DashPathEffect intervals={[2, 7]} />
           </Path>

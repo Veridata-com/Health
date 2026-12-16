@@ -135,7 +135,15 @@ function WhatIf() {
 
       <ChartCard title={t('results.survivalTitle')} focus="method">
         <Legend color={accent} after />
-        <SurvivalChart you={base.result.survival} after={result.survival} average={base.result.survival} color={accent} width={cardContentWidth(width)} />
+        <SurvivalChart
+          you={base.result.survival}
+          after={result.survival}
+          average={base.result.survival}
+          color={accent}
+          // Green where the change adds years, red where it takes them away.
+          gainColor={diff >= 0 ? jobs.primary.fill : jobs.risk.fill}
+          width={cardContentWidth(width)}
+        />
       </ChartCard>
 
       {draft.smoking !== null ? (

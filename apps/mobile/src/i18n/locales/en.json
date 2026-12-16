@@ -869,7 +869,13 @@
       "years": "Years this habit may cost you",
       "cta": "See what you can do"
     },
-    "open": "See my causes"
+    "open": "See my causes",
+    "act": {
+      "eyebrow": "Your first step",
+      "title": "Lower your risk of {cause}, starting today",
+      "allDone": "Every quest for today is done. Come back tomorrow for new ones.",
+      "cta": "Go to today's quests"
+    }
   },
   "retention": {
     "streak": "{count} day streak",

@@ -383,6 +383,27 @@ export const GAME_ICONS = {
       '................',
     ],
   },
+  flag: {
+    job: 'streak',
+    rows: [
+      '................',
+      '.oo.............',
+      '.oooooooooooo...',
+      '.ooffffffffffo..',
+      '.oofwfffffffo...',
+      '.ooffffffffo....',
+      '.oofffffffffo...',
+      '.ooffffffffffo..',
+      '.oooooooooooo...',
+      '.oo.............',
+      '.oo.............',
+      '.oo.............',
+      '.oo.............',
+      '.oo.............',
+      'oooo............',
+      '................',
+    ],
+  },
 } satisfies Record<string, GameIconDef>;
 
 export type GameIconName = keyof typeof GAME_ICONS;
