@@ -121,7 +121,7 @@ function WhatIf() {
       <Card tint={jobs.plus.fill}>
         {/* Free users see their estimate as it is now: the changed one would give the gain away. */}
         <Sourced focus="method" label={`${t(isPlus ? 'results.label' : 'home.estimateTitle')} ${t('results.hero', { value: num(shown.p50) })}`}>
-          <View style={{ gap: space(0.5) }}>
+          <View style={{ flex: 1, gap: space(0.5) }}>
             <Label variant="body" color={colors.textSecondary}>
               {t(isPlus ? 'results.label' : 'home.estimateTitle')}
             </Label>

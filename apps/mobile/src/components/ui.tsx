@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: space(3), gap: space(3), flexGrow: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   footer: { paddingHorizontal: space(3), paddingBottom: space(2), gap: space(2), width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
-  buttonWrap: { paddingBottom: LIP },
+  buttonWrap: { paddingBottom: LIP, borderRadius: radius.control },
   buttonLip: { position: 'absolute', left: 0, right: 0, bottom: 0, top: LIP, borderRadius: radius.control },
   button: { minHeight: 52, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
   buttonText: { letterSpacing: 0.8, fontSize: 17 },

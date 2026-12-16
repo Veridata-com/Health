@@ -73,7 +73,7 @@ export default function LeverDetail() {
       <GlowCard gradient={[chapterColors[chapter], chapterColors[chapter]]}>
       <Years value={{ ...lever.yearsGained, p50: gain }} source="lever" headline={t('years.headline.lever')} size="hero" hint />
       <Sourced focus={lever.factor} label={isPlus ? gainText : t('years.hiddenLabel')}>
-        <View style={{ gap: space(0.5) }}>
+        <View style={{ flex: 1, gap: space(0.5) }}>
           {isPlus ? <Label variant="headline">{gainText}</Label> : null}
           <Label variant="caption" color={colors.textSecondary}>
             {lever.factor === 'smoking' && lever.fromLevel === 'current'
