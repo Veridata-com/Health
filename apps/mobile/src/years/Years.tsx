@@ -6,6 +6,7 @@
  * A number a free user peeked at with Drops shows like Plus until the Peek
  * ends.
  */
+import { now } from '@/dev/clock';
 import type { Percentiles } from '@vitalic/engine';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
@@ -70,7 +71,7 @@ export function Years({
   const [open, setOpen] = useState(false);
   if (!value) return null;
   const key = peekKey(source, headline);
-  const peeked = !plus && isPeeked(spends, key, new Date());
+  const peeked = !plus && isPeeked(spends, key, now());
   // Shown: Plus members, or a number peeked at for the day.
   const isPlus = plus || peeked;
   const s = SIZES[size];

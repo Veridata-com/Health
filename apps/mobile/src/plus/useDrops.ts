@@ -3,6 +3,7 @@
  * spend them, plus the Plus streak repair. Pass the retention state where
  * the screen already has it, so it is not worked out twice.
  */
+import { now } from '@/dev/clock';
 import { useCallback, useMemo } from 'react';
 import {
   canBuyFreeze,
@@ -45,12 +46,12 @@ export function useDrops(state: RetentionState | null): Drops {
   const peek = useCallback(
     (key: string) => {
       if (offer !== 'available') return false;
-      addSpend(peekSpend(key, today, new Date()));
+      addSpend(peekSpend(key, today, now()));
       return true;
     },
     [offer, addSpend, today],
   );
-  const peeked = useCallback((key: string) => isPeeked(spends, key, new Date()), [spends]);
+  const peeked = useCallback((key: string) => isPeeked(spends, key, now()), [spends]);
   const buyFreeze = useCallback(() => {
     if (!canFreeze) return false;
     addSpend({ kind: 'freeze', day: today, cost: FREEZE_COST });

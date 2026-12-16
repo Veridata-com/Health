@@ -9,7 +9,7 @@ import { Icon } from '@/components/icons';
 import { Gate, Locked } from '@/components/journey';
 import { LeagueBadge } from '@/components/leagueBadge/LeagueBadge';
 import { BadgeTile, LeagueCard, leagueName } from '@/components/retention';
-import { Card, Label, Reveal, Screen } from '@/components/ui';
+import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -72,7 +72,10 @@ function League() {
           </Reveal>
         </>
       ) : (
-        <Label variant="body">{t('results.missing')}</Label>
+        <>
+          <Label variant="body">{t('results.missing')}</Label>
+          <Button label={t('results.toQuiz')} onPress={() => router.replace('/quiz')} />
+        </>
       )}
     </Screen>
   );

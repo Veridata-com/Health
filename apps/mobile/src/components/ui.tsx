@@ -87,7 +87,7 @@ export function Screen({
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={tabs ? ['top', 'left', 'right'] : undefined}>
       <ScrollView contentContainerStyle={[styles.content, tabs && { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + space(4) }]}>{children}</ScrollView>
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? <View style={[styles.footer, tabs && { marginBottom: TAB_BAR_HEIGHT + insets.bottom }]}>{footer}</View> : null}
     </SafeAreaView>
   );
 }

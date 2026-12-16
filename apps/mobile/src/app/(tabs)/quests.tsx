@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { LockedCard } from '@/components/journey';
 import { LevelBar, MonthCard, QuestList, WeekStrip } from '@/components/retention';
-import { Card, Label, Reveal, Screen } from '@/components/ui';
+import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
 import { PlusNudge } from '@/plus/components';
 import { t } from '@/i18n';
@@ -84,7 +84,10 @@ export default function Quests() {
           </Reveal>
         </>
       ) : (
-        <Label variant="body">{t('results.missing')}</Label>
+        <>
+          <Label variant="body">{t('results.missing')}</Label>
+          <Button label={t('results.toQuiz')} onPress={() => router.replace('/quiz')} />
+        </>
       )}
     </Screen>
   );

@@ -2,10 +2,11 @@
  * Milestones: every milestone with its tier and how far the next one is,
  * the level and the streak freezes held.
  */
+import { router } from 'expo-router';
 import { BackBar } from '@/components/BackBar';
 import { Gate } from '@/components/journey';
 import { BadgeGrid, FreezeRow, LevelBar } from '@/components/retention';
-import { Card, Label, Reveal, Screen } from '@/components/ui';
+import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
 import { t } from '@/i18n';
 import { useRetention } from '@/retention/useRetention';
 import { colors, space } from '@/theme';
@@ -50,7 +51,10 @@ function Milestones() {
           </Reveal>
         </>
       ) : (
-        <Label variant="body">{t('results.missing')}</Label>
+        <>
+          <Label variant="body">{t('results.missing')}</Label>
+          <Button label={t('results.toQuiz')} onPress={() => router.replace('/quiz')} />
+        </>
       )}
     </Screen>
   );

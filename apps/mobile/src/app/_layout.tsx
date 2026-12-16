@@ -9,6 +9,7 @@ import { TrackingProvider } from '@/tracking/TrackingProvider';
 import { useSkiaReady } from '@/skia/ready';
 import { UnitsProvider } from '@/units/UnitsProvider';
 import { colors } from '@/theme';
+import { DevMenu } from '@/dev/DevMenu';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,6 +39,7 @@ export default function RootLayout() {
               <Stack.Screen name="paywall" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
               <Stack.Screen name="drops" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             </Stack>
+            {__DEV__ ? <DevMenu /> : null}
           </TrackingProvider>
           </QuizProvider>
           </UnitsProvider>

@@ -3,6 +3,7 @@
  * adds for people with these answers, then what is already on target, what
  * was answered "not sure", and what was asked but is not in the estimate.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import type { LeverResult } from '@vitalic/engine';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
@@ -95,9 +96,7 @@ function Improve() {
   const { isPlus } = usePlus();
   if (!estimate || !isCountry(answers.country)) {
     return (
-      <Screen>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers />
     );
   }
   const country = answers.country;

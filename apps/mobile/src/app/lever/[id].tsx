@@ -2,6 +2,7 @@
  * Lever detail: the change, the years it adds with their range, the causes it
  * moves, and the survival curve before and after.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo } from 'react';
@@ -38,9 +39,7 @@ export default function LeverDetail() {
 
   if (!estimate || !lever || !isCountry(answers.country) || typeof answers.age !== 'number' || !isModelFactor(lever.factor)) {
     return (
-      <Screen footer={<Button label={t('common.back')} variant="outline" onPress={() => router.back()} />}>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers />
     );
   }
 

@@ -4,6 +4,7 @@
  * reached it. Every number opens the source sheet at the part it comes
  * from, and every chart has its Sources button top right.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
@@ -98,9 +99,7 @@ export default function Results() {
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
   if (!ready || !estimate || !average || !isCountry(answers.country) || typeof answers.age !== 'number') {
     return (
-      <Screen tabs footer={<Button label={t('results.toQuiz')} onPress={() => router.replace('/quiz')} />}>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers tabs />
     );
   }
 

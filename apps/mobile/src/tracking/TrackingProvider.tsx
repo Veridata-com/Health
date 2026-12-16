@@ -3,6 +3,7 @@
  * rolling averages and saves the day's point for the history chart, with the
  * check-ins behind it.
  */
+import { now, onClockChange } from '@/dev/clock';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
@@ -66,7 +67,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const [start, setStart] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [today, setToday] = useState(() => dayKey(new Date()));
+  const [today, setToday] = useState(() => dayKey(now()));
   const [activity, setActivity] = useState<Activity>({});
   const [celebrated, setCelebratedState] = useState<Celebrated | null>(null);
   const [pauses, setPausesState] = useState<Pause[]>([]);
@@ -104,12 +105,14 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
 
   // The day rolls over while the app is open or when it comes back.
   useEffect(() => {
-    const check = () => setToday(dayKey(new Date()));
+    const check = () => setToday(dayKey(now()));
     const sub = AppState.addEventListener('change', (s) => s === 'active' && check());
     const timer = setInterval(check, 60_000);
+    const off = onClockChange(check);
     return () => {
       sub.remove();
       clearInterval(timer);
+      off();
     };
   }, []);
 
@@ -148,7 +151,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
 
   const log = useCallback(
     (habit: HabitId, value: number, day?: string) => {
-      const c: CheckIn = { day: day ?? today, habit, value, at: new Date().toISOString() };
+      const c: CheckIn = { day: day ?? today, habit, value, at: now().toISOString() };
       store.saveCheckIn(c);
       setCheckIns((prev) => [...prev.filter((x) => !(x.day === c.day && x.habit === habit)), c].sort((a, b) => a.day.localeCompare(b.day)));
     },

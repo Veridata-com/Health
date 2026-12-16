@@ -5,6 +5,8 @@
  * about to count, last week's recap, a way back after a break and a nudge
  * to back up.
  */
+import { now } from '@/dev/clock';
+import { MissingAnswers } from '@/components/MissingAnswers';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -95,9 +97,7 @@ export default function Home() {
 
   if (!isCountry(answers.country) || !base || !tracked) {
     return (
-      <Screen tabs>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers tabs />
     );
   }
   const country = answers.country;
@@ -106,7 +106,7 @@ export default function Home() {
   const state = retention?.state ?? null;
   const coming = upNext(habits, tracked.status);
   // Last week's recap shows from Monday to Wednesday until it is opened.
-  const weekday = (new Date().getDay() + 6) % 7;
+  const weekday = (now().getDay() + 6) % 7;
   const recapSeen = state ? Object.entries(activity).some(([d, a]) => d >= state.week.start && a.includes('recap')) : true;
   const showRecap = !!state && !!lastWeek(state) && !recapSeen && weekday <= 2 && journey.unlocked('recap');
   const backupDue = lastBackup !== undefined && journey.day >= 3 && (!lastBackup || daysBetween(dayKey(new Date(lastBackup)), today) >= BACKUP_NUDGE_DAYS);
@@ -147,7 +147,7 @@ export default function Home() {
             <Label variant="caption" color={colors.textSecondary}>
               {dateText(today)}
             </Label>
-            <Label variant="title">{greetingFor(name, new Date())}</Label>
+            <Label variant="title">{greetingFor(name, now())}</Label>
           </View>
         </View>
       </Reveal>

@@ -3,6 +3,7 @@
  * habit's days on target in week and month views. Every point opens the
  * check-ins behind it; every day opens that day's check-ins.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -62,9 +63,7 @@ function Progress() {
 
   if (!isCountry(answers.country) || !tracked) {
     return (
-      <Screen>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers />
     );
   }
   const country = answers.country;

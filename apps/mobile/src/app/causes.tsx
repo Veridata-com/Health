@@ -5,6 +5,7 @@
  * "All other causes combined" sits last in gray: it is a remainder, not one
  * disease.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -55,9 +56,7 @@ function Causes() {
 
   if (!ready || !estimate || !average || !isCountry(answers.country)) {
     return (
-      <Screen>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers />
     );
   }
   const country = answers.country;

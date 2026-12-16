@@ -2,6 +2,7 @@
  * What-if: change each habit and watch the estimate follow. While a slider
  * moves, a shorter run keeps up; on release the full 2,000 runs settle it.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import type { FactorInput, ModelResult } from '@vitalic/engine';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -84,9 +85,7 @@ function WhatIf() {
 
   if (!base || !result || !isCountry(answers.country)) {
     return (
-      <Screen footer={<Button label={t('common.back')} variant="outline" onPress={() => router.back()} />}>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers />
     );
   }
 

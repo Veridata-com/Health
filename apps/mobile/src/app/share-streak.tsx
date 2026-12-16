@@ -3,6 +3,7 @@
  * the last seven days and the level, and no health data. The preview is the
  * exact image that is shared.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -56,9 +57,7 @@ function ShareStreak() {
 
   if (!retention) {
     return (
-      <Screen footer={<Button label={t('common.back')} variant="outline" onPress={back} />}>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers />
     );
   }
   const { state } = retention;
