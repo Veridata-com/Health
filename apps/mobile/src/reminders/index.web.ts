@@ -10,3 +10,5 @@ export async function applyReminders(_s: ReminderSettings): Promise<'ok' | 'deni
 }
 
 export async function refreshReminders(): Promise<void> {}
+
+export function setStreakContext(_next: { today: string; doneToday: boolean; streak: number }): void {}

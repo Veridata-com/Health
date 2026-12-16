@@ -761,6 +761,13 @@
       "title": "Tijd voor je check-in",
       "body": "Vul je slaap, bewegen en eten van vandaag in. Het kost seconden."
     },
+    "streak": {
+      "name": "Reeksredder",
+      "help": "Alleen op avonden als vandaag nog niet is ingevuld.",
+      "title": "Je reeks wacht op je",
+      "titleCount": "Houd je reeks van {count} dagen vast",
+      "body": "De check-in van vandaag staat nog open. Het kost minder dan een minuut."
+    },
     "windDown": {
       "name": "Tot rust komen",
       "help": "Stel je bedtijd in; de herinnering komt ervoor.",
@@ -821,5 +828,112 @@
     "fitnessYou": "Jouw fitheid: {level} voor je leeftijd.",
     "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe in de quiz om het mee te tellen.",
     "throughFitness": "Telt mee via je fitheid, dus niet dubbel."
+  },
+  "retention": {
+    "streak": "{count} dagen op rij",
+    "streakShort": "Reeks",
+    "streakNone": "Begin vandaag een reeks",
+    "streakAtRisk": "Check vandaag in om je reeks van {count} dagen te houden.",
+    "streakSafe": "Reeks veilig voor vandaag",
+    "streakRepair": "Je hebt gisteren gemist. Vul het nu in en je reeks loopt door.",
+    "streakRepairButton": "Gisteren invullen",
+    "freezes": "Reeksbevriezers",
+    "freezesHelp": "Elke 7 volle dagen geven een bevriezer, tot 2. Die dekt een gemiste dag.",
+    "freezeCount": "{count} van {max} bevriezers",
+    "level": "Niveau {level}",
+    "levelShort": "Nv {level}",
+    "points": "{into} van {span} punten tot niveau {next}",
+    "pointsToday": "+{xp} punten vandaag",
+    "pointsEarned": "+{xp}",
+    "pointsWhy": "Punten komen van check-ins, gehaalde doelen, opdrachten en reeksen.",
+    "weekTitle": "Deze week",
+    "weekGoal": "{done} van {goal} volle dagen",
+    "weekGoalMet": "Weekdoel gehaald. +{xp} punten.",
+    "weekFrozen": "Gedekt door een bevriezer",
+    "questsTitle": "Opdrachten van vandaag",
+    "questsLeft": "{done} van {total} klaar",
+    "questsAll": "Alle opdrachten klaar. +{xp} bonuspunten.",
+    "questsBonus": "Maak alle drie af voor +{xp} bonuspunten",
+    "quest": {
+      "logAll": "Vul elke dagelijkse gewoonte in",
+      "target": "Haal je doel voor {habit}",
+      "twoTargets": "Haal vandaag twee doelen",
+      "morningSleep": "Vul je slaap van vannacht in voor 10:00",
+      "explore": {
+        "lever": "Open een van je veranderingen",
+        "whatIf": "Probeer een wat-als-schuif",
+        "causes": "Bekijk wat een doodsoorzaak verandert",
+        "sources": "Lees waar een getal vandaan komt",
+        "progress": "Kijk terug op je week"
+      }
+    },
+    "upNextTitle": "Bijna",
+    "upNext": "Nog {days} dagen en je check-ins voor {habit} tellen mee in je schatting.",
+    "upNextOne": "Nog één dag en je check-ins voor {habit} tellen mee in je schatting.",
+    "upNextSmoke": "Nog {days} rookvrije dagen en het model ziet je als ex-roker.",
+    "milestonesTitle": "Mijlpalen",
+    "milestonesAll": "Alle mijlpalen",
+    "milestonesHelp": "Elke mijlpaal heeft treden. Haal een aantal om de volgende te halen.",
+    "tier": "Trede {tier} van {total}",
+    "tierNone": "Nog niet begonnen",
+    "tierNext": "{value} van {next}",
+    "tierTop": "Hoogste trede gehaald",
+    "badge": {
+      "bestStreak": {
+        "name": "Reeks",
+        "unit": "dagen op rij"
+      },
+      "checkIns": {
+        "name": "Check-ins",
+        "unit": "check-ins"
+      },
+      "targetsMet": {
+        "name": "Op doel",
+        "unit": "gehaalde doelen"
+      },
+      "quests": {
+        "name": "Opdrachten",
+        "unit": "opdrachten klaar"
+      },
+      "perfectDays": {
+        "name": "Perfecte dagen",
+        "unit": "dagen met alle opdrachten klaar"
+      },
+      "weeks": {
+        "name": "Weekdoel",
+        "unit": "weken met 5 volle dagen"
+      },
+      "smokeFree": {
+        "name": "Rookvrij",
+        "unit": "rookvrije dagen op rij"
+      },
+      "explored": {
+        "name": "Ontdekker",
+        "unit": "delen van de app bekeken"
+      }
+    },
+    "celebrate": {
+      "streakTitle": "{days} dagen op rij",
+      "streakBody": "Dat zijn {days} volle dagen op rij. Gewoontes blijven door herhaling.",
+      "levelTitle": "Niveau {level}",
+      "levelBody": "Je check-ins, doelen en opdrachten brachten je hier.",
+      "badgeTitle": "{name}, trede {tier}",
+      "badgeBody": "{unit}: {value}.",
+      "continue": "Verder",
+      "share": "Deel mijn reeks"
+    },
+    "saved": {
+      "streakUp": "Reeks nu {count} dagen",
+      "streakKept": "Je reeks is veilig voor vandaag",
+      "questDone": "Opdracht klaar",
+      "levelUp": "Niveau omhoog",
+      "streakUpOne": "Reeks nu 1 dag"
+    },
+    "share": {
+      "title": "Reekskaart",
+      "days": "dagen op rij",
+      "line": "Ik check elke dag in op mijn gewoontes."
+    },
+    "streakOne": "1 dag op rij"
   }
 }

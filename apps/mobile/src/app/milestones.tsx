@@ -1,0 +1,47 @@
+/**
+ * Milestones: every milestone with its tier and how far the next one is,
+ * the level and the streak freezes held.
+ */
+import { router } from 'expo-router';
+import { BadgeGrid, FreezeRow, LevelBar } from '@/components/retention';
+import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
+import { t } from '@/i18n';
+import { useRetention } from '@/retention/useRetention';
+import { colors } from '@/theme';
+
+export default function Milestones() {
+  const retention = useRetention();
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/progress'));
+  return (
+    <Screen chapter="safety" corner="substances" footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
+      <Reveal index={0}>
+        <Label variant="title">{t('retention.milestonesTitle')}</Label>
+        <Label variant="body" color={colors.textSecondary}>
+          {t('retention.milestonesHelp')}
+        </Label>
+      </Reveal>
+      {retention ? (
+        <>
+          <Reveal index={1}>
+            <Card>
+              <LevelBar state={retention.state} />
+              <Label variant="caption" color={colors.textSecondary}>
+                {t('retention.pointsWhy')}
+              </Label>
+            </Card>
+          </Reveal>
+          <Reveal index={2}>
+            <Card>
+              <FreezeRow freezes={retention.state.freezes} />
+            </Card>
+          </Reveal>
+          <Reveal index={3}>
+            <BadgeGrid badges={retention.badges} />
+          </Reveal>
+        </>
+      ) : (
+        <Label variant="body">{t('results.missing')}</Label>
+      )}
+    </Screen>
+  );
+}

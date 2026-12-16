@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { openSources } from '@/components/ChartCard';
 import { useCountUp } from '@/components/CountUp';
 import { Icon } from '@/components/icons';
+import { LevelBar, LevelChip, QuestList, STREAK_COLOR, StreakChip, streakText, upNext, UpNextCard, WeekStrip } from '@/components/retention';
 import { factorColor } from '@/components/parts';
 import { signed, StepBar } from '@/components/tracking';
 import { Button, Card, Eyebrow, GlowCard, Label, Reveal, Screen } from '@/components/ui';
@@ -18,6 +19,8 @@ import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
+import { useRetention } from '@/retention/useRetention';
+import type { RetentionState } from '@/retention/engine';
 import { fireTime, loadReminders, REMINDER_IDS } from '@/reminders/settings';
 import type { ReminderSettings } from '@/reminders/settings';
 import { store } from '@/storage/db';
@@ -51,6 +54,7 @@ export default function Today() {
   const { units } = useUnits();
   const { today, checkIns, habits, tracked } = useTracking();
   const estimate = useTrackedEstimate();
+  const retention = useRetention();
   const base = useMemo(() => resultsFor(answers), [answers]);
   const [reminders, setReminders] = useState<ReminderSettings | null>(null);
   const [lastBackup, setLastBackup] = useState<string | null>(null);
@@ -75,7 +79,7 @@ export default function Today() {
   const daily = habits.filter((h) => h.daily);
   const doneCount = daily.filter((h) => todays.has(h.id)).length;
   const dayDone = daily.length > 0 && doneCount === daily.length;
-  const streak = dayStreak(checkIns, daily.map((h) => h.id), today);
+  const streak = retention?.state.streak ?? dayStreak(checkIns, daily.map((h) => h.id), today);
   const from = addDays(today, -(WINDOW_DAYS - 1));
   const daysLogged = new Set(checkIns.filter((c) => c.day >= from && c.day <= today).map((c) => c.day)).size;
   const top = base.levers.ranked[0];
@@ -83,6 +87,7 @@ export default function Today() {
   const sinceQuiz = le.p50 - base.result.lifeExpectancy.p50;
   const next = reminders ? nextReminder(reminders) : null;
   const anyCounts = tracked.status.some((s) => s.counts);
+  const coming = upNext(habits, tracked.status);
 
   const checkin = (
     <CheckInCard
@@ -138,24 +143,50 @@ export default function Today() {
   return (
     <Screen tabs chapter="you" corner="movement">
       <Reveal index={0}>
-        <View style={styles.header}>
-          <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ gap: space(1.5) }}>
+          <View style={styles.header}>
+            {retention ? <StreakChip state={retention.state} onPress={() => router.navigate('/progress' as Href)} /> : null}
+            {retention ? <LevelChip state={retention.state} onPress={() => router.push('/milestones' as Href)} /> : null}
+            <View style={{ flex: 1 }} />
+            <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.iconButton}>
+              <Icon name="settings" color={colors.textSecondary} size={22} />
+            </Pressable>
+          </View>
+          <View style={{ gap: 2 }}>
             <Label variant="caption" color={colors.textSecondary}>
               {dateText(today)}
             </Label>
             <Label variant="title">{greeting()}</Label>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.iconButton}>
-            <Icon name="settings" color={colors.textSecondary} size={22} />
-          </Pressable>
         </View>
       </Reveal>
 
       {/* An open day puts the check-in first; a finished one puts the result first. */}
       <Reveal index={1}>{dayDone ? hero : checkin}</Reveal>
-      <Reveal index={2}>{dayDone ? checkin : hero}</Reveal>
 
-      <Reveal index={3}>
+      {retention ? (
+        <Reveal index={2}>
+          <Card>
+            <QuestList quests={retention.state.today.quests} habits={habits} topLever={top?.factor ?? null} />
+          </Card>
+        </Reveal>
+      ) : null}
+
+      {retention ? (
+        <Reveal index={3}>
+          <LoopCard state={retention.state} today={today} />
+        </Reveal>
+      ) : null}
+
+      {coming ? (
+        <Reveal index={4}>
+          <UpNextCard next={coming} />
+        </Reveal>
+      ) : null}
+
+      <Reveal index={5}>{dayDone ? checkin : hero}</Reveal>
+
+      <Reveal index={6}>
         <Pressable accessibilityRole="button" onPress={() => router.navigate('/results' as Href)}>
           <Card>
             <View style={styles.rowHead}>
@@ -180,7 +211,7 @@ export default function Today() {
       </Reveal>
 
       {top ? (
-        <Reveal index={4}>
+        <Reveal index={7}>
           <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/lever/[id]', params: { id: top.factor } } as Href)}>
             <Card>
               <View style={styles.rowHead}>
@@ -198,7 +229,7 @@ export default function Today() {
         </Reveal>
       ) : null}
 
-      <Reveal index={5}>
+      <Reveal index={8}>
         <View style={styles.twoUp}>
           <Pressable accessibilityRole="button" style={{ flex: 1 }} onPress={() => router.push('/reminders' as Href)}>
             <Card style={styles.small}>
@@ -304,6 +335,40 @@ function CheckInCard({
   );
 }
 
+/**
+ * The streak and what today means for it, the week so far and the level.
+ * When yesterday was missed and nothing covered it, one tap logs it.
+ */
+function LoopCard({ state, today }: { state: RetentionState; today: string }) {
+  const yesterday = addDays(today, -1);
+  const line = state.repairable
+    ? t('retention.streakRepair')
+    : state.today.full
+      ? t('retention.streakSafe')
+      : state.streak > 0
+        ? t('retention.streakAtRisk', { count: state.streak })
+        : t('retention.streakNone');
+  return (
+    <Card>
+      <View style={styles.rowHead}>
+        <Icon name="flame" color={state.streak > 0 ? STREAK_COLOR : colors.textTertiary} size={26} stroke={2} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Label variant="headline">{state.streak > 0 ? streakText(state.streak) : t('retention.streakShort')}</Label>
+          <Label variant="caption" color={state.atRisk || state.repairable ? STREAK_COLOR : colors.textSecondary}>
+            {line}
+          </Label>
+        </View>
+      </View>
+      {state.repairable ? (
+        <Button label={t('retention.streakRepairButton')} variant="outline" color={STREAK_COLOR} onPress={() => router.push({ pathname: '/checkin', params: { date: yesterday } } as Href)} />
+      ) : null}
+      <WeekStrip state={state} today={today} />
+      <View style={styles.rule} />
+      <LevelBar state={state} />
+    </Card>
+  );
+}
+
 /** Whether a habit's check-ins count in the estimate yet, and if not, what is missing. */
 function statusText(h: Habit, s: HabitStatus): string {
   if (s.counts) return t('home.counts');
@@ -313,7 +378,7 @@ function statusText(h: Habit, s: HabitStatus): string {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   iconButton: { width: 44, height: 44, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface1 },
   heroRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space(1.5) },
   stats: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.hairline, paddingTop: space(2), marginTop: space(1) },
@@ -324,5 +389,6 @@ const styles = StyleSheet.create({
   habitMark: { width: 10, height: 10, borderWidth: 1.5 },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   twoUp: { flexDirection: 'row', gap: space(2) },
+  rule: { height: 1, backgroundColor: colors.hairline },
   small: { gap: space(1), minHeight: 132 },
 });

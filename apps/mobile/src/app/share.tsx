@@ -23,6 +23,7 @@ import { factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, nextChapter, shareColors, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
+import { useMarkVisit } from '@/retention/useRetention';
 
 const FORMATS = {
   story: { w: 1080, h: 1920, label: '9:16', number: 300 },
@@ -47,6 +48,7 @@ function palette(theme: Theme, accent: string, next: string) {
 }
 
 export default function Share() {
+  useMarkVisit('share');
   const { answers, loaded } = useQuiz();
   const { width } = useWindowDimensions();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);

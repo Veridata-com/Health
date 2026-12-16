@@ -1,0 +1,73 @@
+/**
+ * Shows what was newly earned, one moment at a time, whenever the user is
+ * back on the tabs: a streak milestone, a new level or a milestone tier.
+ * Each is shown once; the record of what was shown is kept in settings, so
+ * it survives restarts and backups.
+ */
+import { router, useSegments } from 'expo-router';
+import type { Href } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { CelebrationModal } from '@/components/retention';
+import { refreshReminders, setStreakContext } from '@/reminders';
+import { celebratedNow, pendingCelebrations, STREAK_MILESTONES } from '@/retention/engine';
+import type { Celebration } from '@/retention/engine';
+import { useRetention } from '@/retention/useRetention';
+import { useTracking } from '@/tracking/TrackingProvider';
+
+/** At most this many moments in a row; the rest are marked as seen. */
+const MAX_IN_A_ROW = 3;
+
+export function CelebrationHost() {
+  const retention = useRetention();
+  const { loaded, celebrated, setCelebrated } = useTracking();
+  const segments = useSegments();
+  const onTabs = segments[0] === '(tabs)';
+  const [queue, setQueue] = useState<Celebration[]>([]);
+
+  useEffect(() => {
+    if (!loaded || !retention) return;
+    const { state, badges } = retention;
+    if (celebrated === null) {
+      // Someone new starts from nothing so the first check-in is celebrated;
+      // someone with history from before this feature starts from now.
+      setCelebrated(state.xp === 0 ? { level: 1, streak: 0, badges: {} } : celebratedNow(state, badges));
+      return;
+    }
+    // A broken streak lets its milestones be celebrated again next time.
+    const milestone = [...STREAK_MILESTONES].reverse().find((m) => state.streak >= m) ?? 0;
+    if (celebrated.streak > milestone) {
+      setCelebrated({ ...celebrated, streak: milestone });
+      return;
+    }
+    if (queue.length > 0 || !onTabs) return;
+    const pending = pendingCelebrations(state, badges, celebrated);
+    if (pending.length > 0) setQueue(pending.slice(0, MAX_IN_A_ROW));
+  }, [loaded, retention, celebrated, setCelebrated, queue.length, onTabs]);
+
+  // The streak reminder skips evenings that are already logged, so it is
+  // scheduled again whenever today's state or the streak changes.
+  const full = retention?.state.today.full ?? false;
+  const streak = retention?.state.streak ?? 0;
+  const today = retention?.state.today.day ?? null;
+  useEffect(() => {
+    if (!today) return;
+    setStreakContext({ today, doneToday: full, streak });
+    refreshReminders();
+  }, [today, full, streak]);
+
+  const finish = () => {
+    if (retention) setCelebrated(celebratedNow(retention.state, retention.badges));
+  };
+  const close = () => {
+    const rest = queue.slice(1);
+    setQueue(rest);
+    if (rest.length === 0) finish();
+  };
+  const share = () => {
+    setQueue([]);
+    finish();
+    router.push('/share-streak' as Href);
+  };
+
+  return <CelebrationModal item={onTabs ? (queue[0] ?? null) : null} onClose={close} onShare={share} />;
+}

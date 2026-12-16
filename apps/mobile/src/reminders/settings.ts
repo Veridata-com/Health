@@ -17,10 +17,12 @@ export interface ReminderSettings {
   windDown: DailyTime;
   /** Time to move. */
   move: DailyTime;
+  /** In the evening, only on days the check-in is still open. */
+  streak: DailyTime;
 }
 
 export type ReminderId = keyof ReminderSettings;
-export const REMINDER_IDS: ReminderId[] = ['checkIn', 'windDown', 'move'];
+export const REMINDER_IDS: ReminderId[] = ['checkIn', 'streak', 'windDown', 'move'];
 
 /** The wind-down reminder comes this long before the target bedtime. */
 export const WIND_DOWN_MINUTES = 60;
@@ -29,6 +31,7 @@ export const DEFAULT_REMINDERS: ReminderSettings = {
   checkIn: { on: false, hour: 21, minute: 0 },
   windDown: { on: false, hour: 23, minute: 0 },
   move: { on: false, hour: 17, minute: 30 },
+  streak: { on: false, hour: 20, minute: 0 },
 };
 
 /** The time a reminder actually fires. */

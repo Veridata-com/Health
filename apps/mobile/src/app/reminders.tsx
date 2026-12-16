@@ -17,7 +17,7 @@ import { chapterColors, chapterGradient, colors, space, withAlpha } from '@/them
 import type { ChapterId } from '@/theme';
 import { timeText } from '@/tracking/format';
 
-const CHAPTER: Record<ReminderId, ChapterId> = { checkIn: 'you', windDown: 'sleep', move: 'movement' };
+const CHAPTER: Record<ReminderId, ChapterId> = { checkIn: 'you', streak: 'substances', windDown: 'sleep', move: 'movement' };
 const STEP = 15;
 /** Wait this long after the last change before rescheduling, so dragging the ruler does not reschedule on every step. */
 const SAVE_DELAY_MS = 400;
@@ -89,7 +89,7 @@ export default function Reminders() {
           <Reveal key={id} index={1 + i}>
             <Card style={s.on ? { borderColor: withAlpha(color, 0.6) } : undefined}>
               <View style={styles.head}>
-                <Icon name="bell" color={s.on ? color : colors.textTertiary} size={22} />
+                <Icon name={id === 'streak' ? 'flame' : 'bell'} color={s.on ? color : colors.textTertiary} size={22} />
                 <View style={{ flex: 1 }}>
                   <Label variant="headline">{name}</Label>
                   <Label variant="caption" color={colors.textSecondary}>

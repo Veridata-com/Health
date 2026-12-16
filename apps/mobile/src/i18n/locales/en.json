@@ -647,7 +647,7 @@
     "backupNever": "No backup yet",
     "backupLast": "Last one {date}",
     "daysLogged": "Days logged, last {total}",
-    "inARow": "Full days in a row",
+    "inARow": "Day streak",
     "checkinEyebrow": "Daily check-in",
     "checkinStart": "{count} quick questions about today",
     "checkinPart": "{done} of {total} logged today",
@@ -761,6 +761,13 @@
       "title": "Time to check in",
       "body": "Log today's sleep, exercise and food. It takes seconds."
     },
+    "streak": {
+      "name": "Streak saver",
+      "help": "Only on evenings when today is not logged yet.",
+      "title": "Your streak is waiting",
+      "titleCount": "Keep your {count} day streak",
+      "body": "Today's check-in is still open. It takes under a minute."
+    },
     "windDown": {
       "name": "Wind down",
       "help": "Set your bedtime; the reminder comes before it.",
@@ -821,5 +828,112 @@
     "fitnessYou": "Your fitness: {level} for your age.",
     "fitnessMissing": "Not in your estimate. Add a VO2max in the quiz to count it.",
     "throughFitness": "Counted through your fitness, so it is not added twice."
+  },
+  "retention": {
+    "streak": "{count} day streak",
+    "streakShort": "Streak",
+    "streakNone": "Start a streak today",
+    "streakAtRisk": "Check in today to keep your {count} day streak.",
+    "streakSafe": "Streak safe for today",
+    "streakRepair": "You missed yesterday. Log it now and your streak carries on.",
+    "streakRepairButton": "Log yesterday",
+    "freezes": "Streak freezes",
+    "freezesHelp": "Every 7 full days earns a freeze, up to 2. A freeze covers a missed day.",
+    "freezeCount": "{count} of {max} freezes",
+    "level": "Level {level}",
+    "levelShort": "Lv {level}",
+    "points": "{into} of {span} points to level {next}",
+    "pointsToday": "+{xp} points today",
+    "pointsEarned": "+{xp}",
+    "pointsWhy": "Points come from check-ins, met targets, quests and streaks.",
+    "weekTitle": "This week",
+    "weekGoal": "{done} of {goal} full days",
+    "weekGoalMet": "Weekly goal met. +{xp} points.",
+    "weekFrozen": "Covered by a freeze",
+    "questsTitle": "Today's quests",
+    "questsLeft": "{done} of {total} done",
+    "questsAll": "All quests done. +{xp} bonus points.",
+    "questsBonus": "Finish all three for +{xp} bonus points",
+    "quest": {
+      "logAll": "Log every daily habit",
+      "target": "Meet your {habit} target",
+      "twoTargets": "Meet two targets today",
+      "morningSleep": "Log last night's sleep before 10:00",
+      "explore": {
+        "lever": "Open one of your changes",
+        "whatIf": "Try one what-if slider",
+        "causes": "Look at what changes a cause of death",
+        "sources": "Read where one number comes from",
+        "progress": "Look back at your week"
+      }
+    },
+    "upNextTitle": "Almost there",
+    "upNext": "{days} more days and your {habit} check-ins count in your estimate.",
+    "upNextOne": "One more day and your {habit} check-ins count in your estimate.",
+    "upNextSmoke": "{days} more smoke-free days and the model counts you as a former smoker.",
+    "milestonesTitle": "Milestones",
+    "milestonesAll": "All milestones",
+    "milestonesHelp": "Each milestone has tiers. Reach a count to earn the next one.",
+    "tier": "Tier {tier} of {total}",
+    "tierNone": "Not started",
+    "tierNext": "{value} of {next}",
+    "tierTop": "Top tier reached",
+    "badge": {
+      "bestStreak": {
+        "name": "Streak",
+        "unit": "days in a row"
+      },
+      "checkIns": {
+        "name": "Check-ins",
+        "unit": "check-ins"
+      },
+      "targetsMet": {
+        "name": "On target",
+        "unit": "targets met"
+      },
+      "quests": {
+        "name": "Quests",
+        "unit": "quests done"
+      },
+      "perfectDays": {
+        "name": "Perfect days",
+        "unit": "days with every quest done"
+      },
+      "weeks": {
+        "name": "Weekly goal",
+        "unit": "weeks with 5 full days"
+      },
+      "smokeFree": {
+        "name": "Smoke-free",
+        "unit": "smoke-free days in a row"
+      },
+      "explored": {
+        "name": "Explorer",
+        "unit": "parts of the app explored"
+      }
+    },
+    "celebrate": {
+      "streakTitle": "{days} day streak",
+      "streakBody": "That is {days} full days in a row. Habits stick through repetition.",
+      "levelTitle": "Level {level}",
+      "levelBody": "Your check-ins, targets and quests took you here.",
+      "badgeTitle": "{name}, tier {tier}",
+      "badgeBody": "{unit}: {value}.",
+      "continue": "Continue",
+      "share": "Share my streak"
+    },
+    "saved": {
+      "streakUp": "Streak now {count} days",
+      "streakKept": "Your streak is safe for today",
+      "questDone": "Quest done",
+      "levelUp": "Level up",
+      "streakUpOne": "Streak now 1 day"
+    },
+    "share": {
+      "title": "Streak card",
+      "days": "days in a row",
+      "line": "Checking in on my habits every day."
+    },
+    "streakOne": "1 day streak"
   }
 }

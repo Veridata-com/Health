@@ -29,3 +29,22 @@ export function ringImage(size: number, stroke: number, mono?: string): string |
   surface.flush();
   return `data:image/png;base64,${surface.makeImageSnapshot().encodeToBase64()}`;
 }
+
+/** One line icon drawn to a PNG, for share cards, which cannot capture a live canvas. */
+export function iconImage(d: string, size: number, color: string, stroke = 2): string | null {
+  const surface = Skia.Surface.Make(size, size);
+  const path = Skia.Path.MakeFromSVGString(d);
+  if (!surface || !path) return null;
+  const s = size / 24;
+  const paint = Skia.Paint();
+  paint.setStyle(PaintStyle.Stroke);
+  paint.setStrokeWidth(stroke);
+  paint.setStrokeCap(StrokeCap.Round);
+  paint.setAntiAlias(true);
+  paint.setColor(Skia.Color(color));
+  const canvas = surface.getCanvas();
+  canvas.scale(s, s);
+  canvas.drawPath(path, paint);
+  surface.flush();
+  return `data:image/png;base64,${surface.makeImageSnapshot().encodeToBase64()}`;
+}

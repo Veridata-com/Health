@@ -25,11 +25,13 @@ import type { StringKey } from '@/i18n';
 import { averageFor, isCountry, resultsFor, userLevel } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, chapterOrder, colors, space, springs, withAlpha } from '@/theme';
+import { useMarkVisit } from '@/retention/useRetention';
 
 /** The spectrum in sweep order, one color per cause from the most likely down. */
 const SPECTRUM = chapterOrder.map((id) => chapterColors[id]);
 
 export default function Causes() {
+  useMarkVisit('causes');
   const { answers, loaded } = useQuiz();
   const reduce = useReducedMotion();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);

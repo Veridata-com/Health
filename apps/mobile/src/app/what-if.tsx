@@ -20,6 +20,7 @@ import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, space } from '@/theme';
 import { kgToPounds } from '@/units';
 import { useUnits } from '@/units/UnitsProvider';
+import { useMarkVisit } from '@/retention/useRetention';
 
 interface Draft {
   smoking: string | null;
@@ -46,6 +47,7 @@ function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Recor
 }
 
 export default function WhatIf() {
+  useMarkVisit('whatIf');
   const { answers, loaded } = useQuiz();
   const { units } = useUnits();
   const { width } = useWindowDimensions();

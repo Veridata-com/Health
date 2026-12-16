@@ -13,14 +13,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Backdrop';
 import { openSources } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
+import { LEVEL_COLOR, LevelBar, QuestList, STREAK_COLOR } from '@/components/retention';
 import { CountGrid } from '@/components/pickers';
 import { BigSlider, BigValue } from '@/components/quizInputs';
 import { StepBar } from '@/components/tracking';
+import { useCountUp } from '@/components/CountUp';
 import { Button, Eyebrow, Label, MAX_CONTENT, TextLink } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
+import { XP } from '@/retention/engine';
+import { useRetention } from '@/retention/useRetention';
 import { chapterColors, chapterGradient, colors, space, springs, withAlpha } from '@/theme';
 import { addDays, meetsTarget, startValue, WINDOW_DAYS } from '@/tracking/habits';
 import type { Habit, HabitId } from '@/tracking/habits';
@@ -59,6 +63,8 @@ export default function CheckIn() {
   const [direction, setDirection] = useState<Direction>('forward');
   const [values, setValues] = useState<Partial<Record<HabitId, number | null>>>({});
   const [done, setDone] = useState(false);
+  // Points earned in this check-in, shown as they add up.
+  const [earned, setEarned] = useState(0);
 
   // Start at the first habit not logged yet, or at the start when all are.
   useEffect(() => {
@@ -95,7 +101,10 @@ export default function CheckIn() {
     setIndex(index + 1);
   };
   const save = () => {
-    if (value !== null) log(h.id, value, day);
+    if (value !== null) {
+      if (!logged.has(h.id)) setEarned((e) => e + XP.checkIn + (met && h.daily ? XP.target : 0));
+      log(h.id, value, day);
+    }
     advance();
   };
   const back = () => {
@@ -118,6 +127,7 @@ export default function CheckIn() {
             <Label variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
               {isToday ? t('checkin.today') : dateText(day)}
             </Label>
+            <PointsChip value={earned} />
             <Pressable accessibilityRole="button" accessibilityLabel={t('checkin.close')} onPress={close} hitSlop={8} style={styles.close}>
               <Icon name="close" color={colors.text} size={18} stroke={2} />
             </Pressable>
@@ -144,6 +154,11 @@ export default function CheckIn() {
                   <Label variant="caption" color={color}>
                     {t('checkin.onTarget')}
                   </Label>
+                  {h.daily && !logged.has(h.id) ? (
+                    <Label variant="caption" color={LEVEL_COLOR}>
+                      {t('retention.pointsEarned', { xp: XP.target })}
+                    </Label>
+                  ) : null}
                 </Animated.View>
               ) : null}
               {logged.has(h.id) ? (
@@ -174,6 +189,27 @@ export default function CheckIn() {
         </View>
       </SafeAreaView>
     </View>
+  );
+}
+
+/** Points earned so far in this check-in; it pops each time it grows. */
+function PointsChip({ value }: { value: number }) {
+  const reduce = useReducedMotion();
+  const scale = useSharedValue(1);
+  useEffect(() => {
+    if (reduce || value === 0) return;
+    scale.value = 1.35;
+    scale.value = withSpring(1, { damping: 7, stiffness: 260 });
+  }, [value, reduce, scale]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  if (value === 0) return null;
+  return (
+    <Animated.View style={[styles.points, style]} accessibilityLabel={t('retention.pointsToday', { xp: value })}>
+      <Icon name="bolt" color={LEVEL_COLOR} size={14} stroke={2.2} />
+      <Label variant="caption" color={LEVEL_COLOR}>
+        {t('retention.pointsEarned', { xp: value })}
+      </Label>
+    </Animated.View>
   );
 }
 
@@ -253,7 +289,8 @@ function HabitInput({ habit, value, onChange, gradient }: { habit: Habit; value:
 function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: Habit[] }) {
   const { answers } = useQuiz();
   const { units } = useUnits();
-  const { today, checkIns } = useTracking();
+  const { today, checkIns, habits } = useTracking();
+  const retention = useRetention();
   const reduce = useReducedMotion();
   const scale = useSharedValue(reduce ? 1 : 0.4);
   const opacity = useSharedValue(reduce ? 1 : 0);
@@ -306,6 +343,8 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
             })}
           </Animated.View>
 
+          {retention ? <Rewards day={day} isToday={isToday} retention={retention} habits={habits} /> : null}
+
           <Animated.View entering={reduce ? undefined : FadeInDown.delay(280).springify().damping(springs.move.damping)} style={styles.consistency}>
             <Label variant="display" color={chapterColors.you}>
               {num(daysLogged)}
@@ -329,7 +368,61 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
   );
 }
 
+/**
+ * What the check-in earned: points for the day counting up, the streak, the
+ * quests done and the level bar filling toward the next level.
+ */
+function Rewards({ day, isToday, retention, habits }: { day: string; isToday: boolean; retention: NonNullable<ReturnType<typeof useRetention>>; habits: Habit[] }) {
+  const reduce = useReducedMotion();
+  const { state } = retention;
+  const result = state.days.find((d) => d.day === day);
+  const points = useCountUp(result?.xp ?? 0, 900);
+  const flame = useSharedValue(reduce ? 1 : 0.2);
+  useEffect(() => {
+    if (reduce) return;
+    flame.value = withDelay(350, withSpring(1, { damping: 6, stiffness: 200 }));
+  }, [reduce, flame]);
+  const flameStyle = useAnimatedStyle(() => ({ transform: [{ scale: flame.value }] }));
+  if (!result) return null;
+  const done = result.quests.filter((q) => q.done);
+  return (
+    <Animated.View entering={reduce ? undefined : FadeInDown.delay(240).springify().damping(springs.move.damping)} style={styles.rewards}>
+      <View style={styles.rewardRow}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Label variant="display" color={LEVEL_COLOR}>
+            {`+${num(Math.round(points))}`}
+          </Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('retention.pointsWhy')}
+          </Label>
+        </View>
+        {isToday && state.today.full ? (
+          <View style={styles.flameBox}>
+            <Animated.View style={flameStyle}>
+              <Icon name="flame" color={STREAK_COLOR} size={40} stroke={2} />
+            </Animated.View>
+            <Label variant="headline" color={STREAK_COLOR}>
+              {num(state.streak)}
+            </Label>
+          </View>
+        ) : null}
+      </View>
+      {isToday && state.today.full ? (
+        <Label variant="body" color={STREAK_COLOR}>
+          {state.streak === 1 ? t('retention.saved.streakUpOne') : t('retention.saved.streakUp', { count: state.streak })}
+        </Label>
+      ) : null}
+      {done.length > 0 ? <QuestList quests={done} habits={habits} topLever={null} compact /> : null}
+      <LevelBar state={state} delay={500} />
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
+  points: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space(1), height: 28, marginRight: space(1), borderWidth: 1, borderColor: withAlpha(LEVEL_COLOR, 0.5), backgroundColor: withAlpha(LEVEL_COLOR, 0.1) },
+  rewards: { gap: space(2), borderWidth: 1, borderColor: withAlpha(LEVEL_COLOR, 0.35), backgroundColor: withAlpha(colors.surface1, 0.9), padding: space(2.5) },
+  rewardRow: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  flameBox: { alignItems: 'center', gap: 2 },
   column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   header: { gap: space(1.5), paddingHorizontal: space(3), paddingTop: space(1.5) },
   headRow: { flexDirection: 'row', alignItems: 'center' },

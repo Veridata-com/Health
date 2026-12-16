@@ -12,6 +12,7 @@ import type { SourceRow } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { colors, radius, space } from '@/theme';
+import { useMarkVisit } from '@/retention/useRetention';
 
 const digits = (v: number) => (v >= 10 ? 1 : 2);
 const shown = SOURCE_ROWS.filter((r) => r.usedInModel && r.rr !== null && isModelFactor(r.factor));
@@ -21,6 +22,7 @@ function searchText(r: SourceRow): string {
 }
 
 export default function Library() {
+  useMarkVisit('sources');
   const [query, setQuery] = useState('');
   const index = useMemo(() => shown.map((r) => ({ r, text: searchText(r) })), []);
   const rows = useMemo(() => {

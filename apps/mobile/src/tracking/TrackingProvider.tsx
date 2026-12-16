@@ -13,6 +13,8 @@ import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
 import type { Snapshot } from '@/storage/types';
+import { withAction } from '@/retention/engine';
+import type { ActionId, Activity, Celebrated } from '@/retention/engine';
 import { dayKey, habitsFor, trackedInputs } from './habits';
 import type { CheckIn, Habit, HabitId, Tracked } from './habits';
 
@@ -32,6 +34,13 @@ interface TrackingState {
   /** Forgets everything in memory only, after the store was wiped. */
   forget: () => void;
   recordSnapshot: (snapshot: Snapshot) => void;
+  /** Pages opened per day, for the explore quests. */
+  activity: Activity;
+  /** Records that a page was opened today. */
+  mark: (action: ActionId) => void;
+  /** What was already celebrated, or null before the first visit. */
+  celebrated: Celebrated | null;
+  setCelebrated: (c: Celebrated) => void;
 }
 
 const Ctx = createContext<TrackingState | null>(null);
@@ -43,12 +52,22 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   const [start, setStart] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [today, setToday] = useState(() => dayKey(new Date()));
+  const [activity, setActivity] = useState<Activity>({});
+  const [celebrated, setCelebratedState] = useState<Celebrated | null>(null);
 
   const reload = useCallback(async () => {
-    const [c, s, st] = await Promise.all([store.loadCheckIns(), store.loadSnapshots(), store.getSetting('trackingStart')]);
+    const [c, s, st, act, cel] = await Promise.all([
+      store.loadCheckIns(),
+      store.loadSnapshots(),
+      store.getSetting('trackingStart'),
+      store.getSetting('activity'),
+      store.getSetting('celebrated'),
+    ]);
     setCheckIns(c);
     setSnapshots(s);
     setStart(st);
+    setActivity(parse<Activity>(act) ?? {});
+    setCelebratedState(parse<Celebrated>(cel));
     setLoaded(true);
   }, []);
 
@@ -106,13 +125,40 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
     setCheckIns([]);
     setSnapshots([]);
     setStart(null);
+    setActivity({});
+    setCelebratedState(null);
+  }, []);
+
+  const mark = useCallback(
+    (action: ActionId) => {
+      setActivity((prev) => {
+        const next = withAction(prev, today, action);
+        if (next !== prev) store.setSetting('activity', JSON.stringify(next));
+        return next;
+      });
+    },
+    [today],
+  );
+
+  const setCelebrated = useCallback((c: Celebrated) => {
+    setCelebratedState(c);
+    store.setSetting('celebrated', JSON.stringify(c));
   }, []);
 
   const value = useMemo(
-    () => ({ loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot }),
-    [loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot],
+    () => ({ loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated }),
+    [loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+function parse<T>(raw: string | null): T | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
 }
 
 export function useTracking(): TrackingState {

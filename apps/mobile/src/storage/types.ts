@@ -12,7 +12,8 @@ export interface ConsentRecord {
   at: string;
 }
 
-export type SettingKey = 'language' | 'units' | 'reminders' | 'trackingStart' | 'lastBackup';
+/** activity: pages opened per day, for quests. celebrated: what was already celebrated. */
+export type SettingKey = 'language' | 'units' | 'reminders' | 'trackingStart' | 'lastBackup' | 'activity' | 'celebrated';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {

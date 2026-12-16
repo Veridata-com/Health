@@ -21,6 +21,7 @@ import { useQuiz } from '@/quiz/store';
 import type { Answers } from '@/quiz/definition';
 import { chapterColors, colors, space } from '@/theme';
 import type { ChapterId } from '@/theme';
+import { useMarkVisit } from '@/retention/useRetention';
 
 function Section({ id, title, onY, children }: { id: string; title: string; onY: (id: string, y: number) => void; children: ReactNode }) {
   return (
@@ -109,6 +110,7 @@ function RoadCard({ kind, road, country, color }: { kind: 'car' | 'moto'; road: 
 }
 
 export default function Sources() {
+  useMarkVisit('sources');
   const params = useLocalSearchParams<{ focus?: string }>();
   const focusCause = params.focus?.startsWith('cause:') ? params.focus.slice(6) : null;
   const focus = focusCause ? 'cause' : params.focus;

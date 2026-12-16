@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
+import { addDays, dayKey, parseDay } from '@/tracking/habits';
 import { fireTime, loadReminders, REMINDER_IDS } from './settings';
 import type { ReminderSettings } from './settings';
 
@@ -15,6 +16,16 @@ const CHANNEL = 'reminders';
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
+
+/** Days ahead the streak reminder is scheduled; the app refreshes them each time it opens. */
+const STREAK_DAYS_AHEAD = 7;
+
+/** Today's streak, so the streak reminder skips a day that is already logged. */
+let streakContext = { today: dayKey(new Date()), doneToday: false, streak: 0 };
+
+export function setStreakContext(next: { today: string; doneToday: boolean; streak: number }): void {
+  streakContext = next;
+}
 
 /** Replaces every scheduled reminder with the ones switched on. */
 export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denied' | 'unsupported'> {
@@ -29,6 +40,26 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
   }
   for (const id of wanted) {
     const { hour, minute } = fireTime(id, s[id]);
+    if (id === 'streak') {
+      // One notification per evening, never on a day that is already logged.
+      const now = new Date();
+      for (let k = 0; k < STREAK_DAYS_AHEAD; k++) {
+        const day = addDays(streakContext.today, k);
+        if (k === 0 && streakContext.doneToday) continue;
+        const at = parseDay(day);
+        at.setHours(hour, minute, 0, 0);
+        if (at <= now) continue;
+        const keep = k === 0 && streakContext.streak > 0;
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: keep ? t('reminders.streak.titleCount', { count: streakContext.streak }) : t('reminders.streak.title'),
+            body: t('reminders.streak.body'),
+          },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+        });
+      }
+      continue;
+    }
     await Notifications.scheduleNotificationAsync({
       content: { title: t(`reminders.${id}.title` as StringKey), body: t(`reminders.${id}.body` as StringKey) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL },

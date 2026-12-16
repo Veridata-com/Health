@@ -6,17 +6,19 @@
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SourcesButton } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
+import { BadgeTile, FREEZE_COLOR, FreezeRow, LevelBar, STREAK_COLOR } from '@/components/retention';
 import { DayGrid, Segmented, signed, TrendChart } from '@/components/tracking';
 import type { DayState } from '@/components/tracking';
 import { Card, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { factorOf, isCountry } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
+import { useMarkVisit, useRetention } from '@/retention/useRetention';
 import { chapterColors, colors, space, withAlpha } from '@/theme';
-import { addDays, bestStreak, dayStreak, meetsTarget, parseDay, WINDOW_DAYS } from '@/tracking/habits';
+import { addDays, meetsTarget, parseDay, WINDOW_DAYS } from '@/tracking/habits';
 import { dateText, habitName, unitText, valueText } from '@/tracking/format';
 import { useTracking, useTrackedEstimate } from '@/tracking/TrackingProvider';
 import { useUnits } from '@/units/UnitsProvider';
@@ -28,6 +30,8 @@ export default function Progress() {
   const { units } = useUnits();
   const { today, checkIns, snapshots, habits, tracked } = useTracking();
   useTrackedEstimate();
+  useMarkVisit('progress');
+  const retention = useRetention();
   const { width } = useWindowDimensions();
   const [period, setPeriod] = useState<Period>('week');
   const [pickedGain, setPickedGain] = useState<number | null>(null);
@@ -45,9 +49,15 @@ export default function Progress() {
   }
   const country = answers.country;
   const chartWidth = width - space(10);
-  const daily = habits.filter((h) => h.daily).map((h) => h.id);
-  const streak = dayStreak(checkIns, daily, today);
-  const best = bestStreak(checkIns, daily);
+  const streak = retention?.state.streak ?? 0;
+  const best = retention?.state.best ?? 0;
+  // The closest milestones to their next tier, as a preview of the full list.
+  const closest = retention
+    ? [...retention.badges]
+        .filter((b) => b.next !== null)
+        .sort((a, b) => (b.value - (b.def.tiers[b.tier - 1] ?? 0)) / ((b.next as number) - (b.def.tiers[b.tier - 1] ?? 0)) - (a.value - (a.def.tiers[a.tier - 1] ?? 0)) / ((a.next as number) - (a.def.tiers[a.tier - 1] ?? 0)))
+        .slice(0, 2)
+    : [];
   const byKey = new Map(checkIns.map((c) => [`${c.day}:${c.habit}`, c.value]));
   const letters = t('quiz.days.letters').split(' ');
   // Week rows start on Monday, so the letters line up in the month view.
@@ -80,8 +90,8 @@ export default function Progress() {
       <Reveal index={1}>
         <View style={styles.twoUp}>
           <Card style={styles.stat}>
-            <Icon name="flame" color={streak > 0 ? chapterColors.substances : colors.textTertiary} size={24} stroke={1.8} />
-            <Label variant="display" color={streak > 0 ? chapterColors.substances : colors.text}>
+            <Icon name="flame" color={streak > 0 ? STREAK_COLOR : colors.textTertiary} size={24} stroke={1.8} />
+            <Label variant="display" color={streak > 0 ? STREAK_COLOR : colors.text}>
               {num(streak)}
             </Label>
             <Label variant="caption" color={colors.textSecondary}>
@@ -97,6 +107,48 @@ export default function Progress() {
           </Card>
         </View>
       </Reveal>
+
+      {retention ? (
+        <Reveal index={2}>
+          <Card>
+            <LevelBar state={retention.state} />
+            <View style={styles.rule} />
+            <FreezeRow freezes={retention.state.freezes} />
+            <View style={styles.freezes}>
+              {Array.from({ length: 2 }, (_, i) => (
+                <View key={i} style={[styles.freezeCell, i < retention.state.freezes && { backgroundColor: withAlpha(FREEZE_COLOR, 0.18), borderColor: FREEZE_COLOR }]}>
+                  <Icon name="freeze" color={i < retention.state.freezes ? FREEZE_COLOR : colors.textTertiary} size={18} stroke={1.8} />
+                </View>
+              ))}
+            </View>
+          </Card>
+        </Reveal>
+      ) : null}
+
+      {retention ? (
+        <Reveal index={2}>
+          <View style={{ gap: space(1.5) }}>
+            <View style={styles.head}>
+              <Label variant="title" style={{ flex: 1 }}>
+                {t('retention.milestonesTitle')}
+              </Label>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/milestones' as Href)} hitSlop={8} style={styles.head}>
+                <Label variant="caption" color={colors.textSecondary}>
+                  {t('retention.milestonesAll')}
+                </Label>
+                <Icon name="chevron" color={colors.textTertiary} size={16} />
+              </Pressable>
+            </View>
+            <View style={styles.twoUp}>
+              {closest.map((b) => (
+                <View key={b.def.id} style={{ flex: 1 }}>
+                  <BadgeTile badge={b} />
+                </View>
+              ))}
+            </View>
+          </View>
+        </Reveal>
+      ) : null}
 
       <Reveal index={2}>
         <Card>
@@ -246,6 +298,9 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   dot: { width: 8, height: 8, borderRadius: 1 },
   twoUp: { flexDirection: 'row', gap: space(2) },
+  rule: { height: 1, backgroundColor: colors.hairline },
+  freezes: { flexDirection: 'row', gap: space(1) },
+  freezeCell: { width: 44, height: 44, borderWidth: 1.5, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
   stat: { flex: 1, gap: space(0.5) },
   legend: { flexDirection: 'row', gap: space(2), flexWrap: 'wrap', marginBottom: space(1) },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: space(0.75) },

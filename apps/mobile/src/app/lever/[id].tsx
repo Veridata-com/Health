@@ -17,8 +17,10 @@ import { averageFor, factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { chapterGradient, colors, space } from '@/theme';
 import type { ChapterId } from '@/theme';
+import { useMarkVisit } from '@/retention/useRetention';
 
 export default function LeverDetail() {
+  useMarkVisit('lever');
   const { id } = useLocalSearchParams<{ id: string }>();
   const { answers, loaded } = useQuiz();
   const { width } = useWindowDimensions();
