@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SourcesButton } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
-import { BadgeTile, FREEZE_COLOR, FreezeRow, LevelBar, STREAK_COLOR } from '@/components/retention';
+import { BadgeTile, FREEZE_COLOR, FreezeRow, LeagueCard, LevelBar, MasteryList, MonthCard, STREAK_COLOR } from '@/components/retention';
 import { DayGrid, Segmented, signed, TrendChart } from '@/components/tracking';
 import type { DayState } from '@/components/tracking';
 import { Card, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
@@ -113,6 +113,8 @@ export default function Progress() {
           <Card>
             <LevelBar state={retention.state} />
             <View style={styles.rule} />
+            <MonthCard state={retention.state} />
+            <View style={styles.rule} />
             <FreezeRow freezes={retention.state.freezes} />
             <View style={styles.freezes}>
               {Array.from({ length: 2 }, (_, i) => (
@@ -121,6 +123,24 @@ export default function Progress() {
                 </View>
               ))}
             </View>
+          </Card>
+        </Reveal>
+      ) : null}
+
+      {retention ? (
+        <Reveal index={2}>
+          <LeagueCard state={retention.state} today={today} />
+        </Reveal>
+      ) : null}
+
+      {retention ? (
+        <Reveal index={2}>
+          <Card>
+            <Label variant="title">{t('retention.mastery.title')}</Label>
+            <Label variant="caption" color={colors.textSecondary}>
+              {t('retention.mastery.help')}
+            </Label>
+            <MasteryList mastery={retention.state.mastery} habits={habits} />
           </Card>
         </Reveal>
       ) : null}

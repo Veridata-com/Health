@@ -768,6 +768,13 @@
       "titleCount": "Houd je reeks van {count} dagen vast",
       "body": "De check-in van vandaag staat nog open. Het kost minder dan een minuut."
     },
+    "comeback": {
+      "name": "Kom terug",
+      "help": "Een rustig berichtje na twee en vijf dagen weg. Nooit tijdens een pauze.",
+      "title": "Je gewoontes missen je",
+      "body": "Een check-in van een minuut pakt de draad weer op.",
+      "bodyLater": "Kom vandaag terug voor een terugkeerbonus."
+    },
     "windDown": {
       "name": "Tot rust komen",
       "help": "Stel je bedtijd in; de herinnering komt ervoor.",
@@ -865,7 +872,9 @@
         "causes": "Bekijk wat een doodsoorzaak verandert",
         "sources": "Lees waar een getal vandaan komt",
         "progress": "Kijk terug op je week"
-      }
+      },
+      "perfect": "Haal vandaag elk doel",
+      "weighIn": "Weeg jezelf vandaag"
     },
     "upNextTitle": "Bijna",
     "upNext": "Nog {days} dagen en je check-ins voor {habit} tellen mee in je schatting.",
@@ -910,6 +919,26 @@
       "explored": {
         "name": "Ontdekker",
         "unit": "delen van de app bekeken"
+      },
+      "perfectCheckIns": {
+        "name": "Perfecte check-ins",
+        "unit": "check-ins met elk doel gehaald"
+      },
+      "months": {
+        "name": "Maanduitdaging",
+        "unit": "maanden met 20 volle dagen"
+      },
+      "league": {
+        "name": "Klimmer",
+        "unit": "competities boven Brons gehaald"
+      },
+      "mastery": {
+        "name": "Meesterschap",
+        "unit": "hoogste gewoonteniveau"
+      },
+      "comebacks": {
+        "name": "Terugkeer",
+        "unit": "keren teruggekomen na een pauze"
       }
     },
     "celebrate": {
@@ -934,6 +963,111 @@
       "days": "dagen op rij",
       "line": "Ik check elke dag in op mijn gewoontes."
     },
-    "streakOne": "1 dag op rij"
+    "streakOne": "1 dag op rij",
+    "rank": {
+      "starter": "Starter",
+      "regular": "Vaste klant",
+      "committed": "Toegewijd",
+      "dedicated": "Gedreven",
+      "steady": "Standvastig",
+      "seasoned": "Ervaren",
+      "master": "Meester",
+      "legend": "Legende"
+    },
+    "levelRank": "Niveau {level}, {rank}",
+    "league": {
+      "title": "Weekcompetitie",
+      "name": {
+        "bronze": "Brons",
+        "silver": "Zilver",
+        "gold": "Goud",
+        "sapphire": "Saffier",
+        "amethyst": "Amethist",
+        "emerald": "Smaragd",
+        "diamond": "Diamant"
+      },
+      "suffix": "{name}-competitie",
+      "help": "Je neemt het op tegen je eigen weken. Elke maandag ga je omhoog of omlaag.",
+      "toPromote": "Nog {points} punten deze week om {next} te halen.",
+      "promoted": "Genoeg voor {next}. Maandag ga je omhoog.",
+      "top": "Hoogste competitie. Blijf boven {floor} punten om te blijven.",
+      "danger": "Onder {floor} punten deze week ga je omlaag.",
+      "weekPoints": "{points} punten deze week",
+      "daysLeft": "Nog {days} dagen deze week"
+    },
+    "month": {
+      "title": "Maanduitdaging",
+      "goal": "{done} van {goal} volle dagen deze maand",
+      "met": "Uitdaging gehaald. +{xp} punten.",
+      "left": "Nog {days} dagen deze maand"
+    },
+    "mastery": {
+      "title": "Gewoontemeesterschap",
+      "help": "Dagen op doel verhogen het niveau van elke gewoonte. Je reeks telt dagen op rij.",
+      "level": "Niveau {level}",
+      "run": "{days} dagen op rij op doel",
+      "runOne": "1 dag op doel",
+      "noRun": "Nog geen reeks",
+      "next": "{days} van {next} dagen op doel",
+      "top": "Hoogste niveau"
+    },
+    "chest": {
+      "opened": "Kist geopend: +{xp} punten",
+      "freeze": "Kist geopend: +{xp} punten en een reeksbevriezer",
+      "closed": "Maak alle drie af om de kist van vandaag te openen"
+    },
+    "perfect": "Perfecte check-in. Elk doel gehaald. +{xp}",
+    "comeback": {
+      "title": "Welkom terug",
+      "body": "Maak de check-in van vandaag af voor een terugkeerbonus van {xp} punten.",
+      "earned": "Terugkeerbonus: +{xp} punten"
+    },
+    "pause": {
+      "title": "Pauzeer je reeks",
+      "intro": "Ziek of op reis? Een gepauzeerde dag houdt je reeks en kost geen bevriezer.",
+      "allowance": "Nog {left} van {total} pauzedagen dit jaar",
+      "days": "Dagen pauze",
+      "start": "Pauzeer {days} dagen",
+      "startOne": "Pauzeer 1 dag",
+      "active": "Gepauzeerd tot {date}",
+      "upcoming": "Pauze begint {date}",
+      "end": "Stop de pauze",
+      "none": "Geen pauzedagen meer dit jaar",
+      "open": "Reeks pauzeren",
+      "pausedToday": "Je reeks is vandaag gepauzeerd"
+    },
+    "recap": {
+      "card": "Je week in beeld",
+      "cardHelp": "Vorige week in een paar dia's",
+      "points": "punten vorige week",
+      "full": "volle dagen",
+      "fullOf": "{done} van 7 dagen helemaal ingevuld",
+      "best": "Sterkste gewoonte",
+      "bestDays": "{days} dagen op doel",
+      "bestNone": "Vorige week geen doelen gehaald. Deze week is een nieuwe start.",
+      "leagueUp": "Gepromoveerd naar {name}",
+      "leagueDown": "Omlaag naar {name}",
+      "leagueStay": "Gebleven in {name}",
+      "streak": "Reeks aan het eind van de week",
+      "next": "Deze week: haal {points} punten om omhoog te gaan.",
+      "tapHint": "Tik om verder te gaan",
+      "close": "Sluiten"
+    },
+    "intro": {
+      "title": "Zo werkt de dagelijkse lus",
+      "streak": "Check elke dag in om je reeks te laten groeien. Bevriezers dekken een gemiste dag.",
+      "quests": "Drie opdrachten per dag geven punten. Alle drie openen een kist.",
+      "league": "Punten brengen je door weekcompetities tegen je eigen eerdere weken.",
+      "ok": "Begrepen"
+    },
+    "masteryCelebrate": {
+      "title": "{habit}, niveau {level}",
+      "body": "Tot nu toe {days} dagen op doel."
+    },
+    "leagueCelebrate": {
+      "title": "{name}-competitie",
+      "body": "Een sterke week bracht je een competitie hoger."
+    },
+    "rankCelebrate": "Nieuwe rang: {rank}"
   }
 }

@@ -31,6 +31,7 @@ export default function RootLayout() {
             <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
               <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
               <Stack.Screen name="checkin" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
+              <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
             </Stack>
           </TrackingProvider>
           </QuizProvider>

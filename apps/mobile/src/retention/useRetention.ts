@@ -19,16 +19,17 @@ export interface Retention {
 
 export function useRetention(): Retention | null {
   const { answers } = useQuiz();
-  const { loaded, checkIns, habits, activity, start, today } = useTracking();
+  const { loaded, checkIns, habits, activity, start, today, pauses, dailyHistory } = useTracking();
   const country = isCountry(answers.country) ? answers.country : null;
   return useMemo(() => {
     if (!loaded || !country || habits.length === 0) return null;
     const meets = (c: CheckIn) => meetsTarget(c.habit, c.value, factorOf(country, habit(c.habit).factor), answers);
     const daily = habits.filter((h) => h.daily).map((h) => h.id);
-    const state = computeRetention({ checkIns, daily, meets, activity, start, today });
+    const occasional = habits.filter((h) => !h.daily).map((h) => h.id);
+    const state = computeRetention({ checkIns, daily, dailyHistory, occasional, meets, activity, pauses, start, today });
     const smoker = habits.some((h) => h.id === 'smokeFree');
     return { state, badges: badgesFor(state.stats, smoker) };
-  }, [loaded, country, habits, checkIns, activity, start, today, answers]);
+  }, [loaded, country, habits, checkIns, activity, start, today, answers, pauses, dailyHistory]);
 }
 
 /** Records that this page was opened, for the explore quests. */

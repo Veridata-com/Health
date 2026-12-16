@@ -49,14 +49,15 @@ export function CelebrationHost() {
   const full = retention?.state.today.full ?? false;
   const streak = retention?.state.streak ?? 0;
   const today = retention?.state.today.day ?? null;
+  const pauseEnd = retention?.state.activePause?.to ?? null;
   useEffect(() => {
     if (!today) return;
-    setStreakContext({ today, doneToday: full, streak });
+    setStreakContext({ today, doneToday: full, streak, pauseEnd });
     refreshReminders();
-  }, [today, full, streak]);
+  }, [today, full, streak, pauseEnd]);
 
   const finish = () => {
-    if (retention) setCelebrated(celebratedNow(retention.state, retention.badges));
+    if (retention) setCelebrated(celebratedNow(retention.state, retention.badges, celebrated));
   };
   const close = () => {
     const rest = queue.slice(1);

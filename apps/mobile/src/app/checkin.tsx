@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Backdrop';
 import { openSources } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
-import { LEVEL_COLOR, LevelBar, QuestList, STREAK_COLOR } from '@/components/retention';
+import { ChestRow, LEVEL_COLOR, LevelBar, QuestList, STREAK_COLOR } from '@/components/retention';
 import { CountGrid } from '@/components/pickers';
 import { BigSlider, BigValue } from '@/components/quizInputs';
 import { StepBar } from '@/components/tracking';
@@ -412,7 +412,32 @@ function Rewards({ day, isToday, retention, habits }: { day: string; isToday: bo
           {state.streak === 1 ? t('retention.saved.streakUpOne') : t('retention.saved.streakUp', { count: state.streak })}
         </Label>
       ) : null}
+      {result.perfect ? (
+        <View style={styles.bonusLine}>
+          <Icon name="target" color={chapterColors.movement} size={18} />
+          <Label variant="body" color={chapterColors.movement}>
+            {t('retention.perfect', { xp: XP.perfect })}
+          </Label>
+        </View>
+      ) : null}
+      {result.comeback ? (
+        <View style={styles.bonusLine}>
+          <Icon name="arrow" color={chapterColors.you} size={18} />
+          <Label variant="body" color={chapterColors.you}>
+            {t('retention.comeback.earned', { xp: XP.comeback })}
+          </Label>
+        </View>
+      ) : null}
+      {result.masteryUps.map((m) => (
+        <View key={m.habit} style={styles.bonusLine}>
+          <Icon name="medal" color={LEVEL_COLOR} size={18} stroke={1.8} />
+          <Label variant="body" color={LEVEL_COLOR}>
+            {t('retention.masteryCelebrate.title', { habit: habitName(m.habit), level: m.level })}
+          </Label>
+        </View>
+      ))}
       {done.length > 0 ? <QuestList quests={done} habits={habits} topLever={null} compact /> : null}
+      {result.chest ? <ChestRow chest={result.chest} /> : null}
       <LevelBar state={state} delay={500} />
     </Animated.View>
   );
@@ -421,6 +446,7 @@ function Rewards({ day, isToday, retention, habits }: { day: string; isToday: bo
 const styles = StyleSheet.create({
   points: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space(1), height: 28, marginRight: space(1), borderWidth: 1, borderColor: withAlpha(LEVEL_COLOR, 0.5), backgroundColor: withAlpha(LEVEL_COLOR, 0.1) },
   rewards: { gap: space(2), borderWidth: 1, borderColor: withAlpha(LEVEL_COLOR, 0.35), backgroundColor: withAlpha(colors.surface1, 0.9), padding: space(2.5) },
+  bonusLine: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   rewardRow: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
   flameBox: { alignItems: 'center', gap: 2 },
   column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },

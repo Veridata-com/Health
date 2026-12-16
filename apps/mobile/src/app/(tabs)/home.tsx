@@ -11,7 +11,21 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { openSources } from '@/components/ChartCard';
 import { useCountUp } from '@/components/CountUp';
 import { Icon } from '@/components/icons';
-import { LevelBar, LevelChip, QuestList, STREAK_COLOR, StreakChip, streakText, upNext, UpNextCard, WeekStrip } from '@/components/retention';
+import {
+  ComebackCard,
+  IntroCard,
+  LeagueCard,
+  LevelBar,
+  LevelChip,
+  MonthCard,
+  QuestList,
+  STREAK_COLOR,
+  StreakChip,
+  streakText,
+  upNext,
+  UpNextCard,
+  WeekStrip,
+} from '@/components/retention';
 import { factorColor } from '@/components/parts';
 import { signed, StepBar } from '@/components/tracking';
 import { Button, Card, Eyebrow, GlowCard, Label, Reveal, Screen } from '@/components/ui';
@@ -20,6 +34,7 @@ import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { useRetention } from '@/retention/useRetention';
+import { lastWeek } from '@/retention/engine';
 import type { RetentionState } from '@/retention/engine';
 import { fireTime, loadReminders, REMINDER_IDS } from '@/reminders/settings';
 import type { ReminderSettings } from '@/reminders/settings';
@@ -55,6 +70,11 @@ export default function Today() {
   const { today, checkIns, habits, tracked } = useTracking();
   const estimate = useTrackedEstimate();
   const retention = useRetention();
+  const { activity } = useTracking();
+  const [introSeen, setIntroSeen] = useState(true);
+  useEffect(() => {
+    store.getSetting('loopIntro').then((v) => setIntroSeen(v === '1'));
+  }, []);
   const base = useMemo(() => resultsFor(answers), [answers]);
   const [reminders, setReminders] = useState<ReminderSettings | null>(null);
   const [lastBackup, setLastBackup] = useState<string | null>(null);
@@ -88,6 +108,11 @@ export default function Today() {
   const next = reminders ? nextReminder(reminders) : null;
   const anyCounts = tracked.status.some((s) => s.counts);
   const coming = upNext(habits, tracked.status);
+  // The recap of last week shows from Monday to Wednesday until it is opened.
+  const weekday = (new Date().getDay() + 6) % 7;
+  const recapWeek = retention ? lastWeek(retention.state) : null;
+  const recapSeen = retention ? Object.entries(activity).some(([d, a]) => d >= retention.state.week.start && a.includes('recap')) : true;
+  const showRecap = !!recapWeek && !recapSeen && weekday <= 2;
 
   const checkin = (
     <CheckInCard
@@ -161,13 +186,38 @@ export default function Today() {
         </View>
       </Reveal>
 
+      {!introSeen && retention ? (
+        <Reveal index={1}>
+          <IntroCard
+            onDismiss={() => {
+              setIntroSeen(true);
+              store.setSetting('loopIntro', '1');
+            }}
+          />
+        </Reveal>
+      ) : null}
+
+      {retention?.state.comebackReady && !dayDone ? (
+        <Reveal index={1}>
+          <ComebackCard onStart={() => router.push('/checkin' as Href)} />
+        </Reveal>
+      ) : null}
+
+      {showRecap ? (
+        <Reveal index={1}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/recap' as Href)}>
+            <RecapCard />
+          </Pressable>
+        </Reveal>
+      ) : null}
+
       {/* An open day puts the check-in first; a finished one puts the result first. */}
       <Reveal index={1}>{dayDone ? hero : checkin}</Reveal>
 
       {retention ? (
         <Reveal index={2}>
           <Card>
-            <QuestList quests={retention.state.today.quests} habits={habits} topLever={top?.factor ?? null} />
+            <QuestList quests={retention.state.today.quests} habits={habits} topLever={top?.factor ?? null} chest={retention.state.today.chest} />
           </Card>
         </Reveal>
       ) : null}
@@ -175,6 +225,14 @@ export default function Today() {
       {retention ? (
         <Reveal index={3}>
           <LoopCard state={retention.state} today={today} />
+        </Reveal>
+      ) : null}
+
+      {retention ? (
+        <Reveal index={3}>
+          <Pressable accessibilityRole="button" onPress={() => router.navigate('/progress' as Href)}>
+            <LeagueCard state={retention.state} today={today} />
+          </Pressable>
         </Reveal>
       ) : null}
 
@@ -341,7 +399,9 @@ function CheckInCard({
  */
 function LoopCard({ state, today }: { state: RetentionState; today: string }) {
   const yesterday = addDays(today, -1);
-  const line = state.repairable
+  const line = state.pausedToday
+    ? t('retention.pause.pausedToday')
+    : state.repairable
     ? t('retention.streakRepair')
     : state.today.full
       ? t('retention.streakSafe')
@@ -365,7 +425,38 @@ function LoopCard({ state, today }: { state: RetentionState; today: string }) {
       <WeekStrip state={state} today={today} />
       <View style={styles.rule} />
       <LevelBar state={state} />
+      <View style={styles.rule} />
+      <MonthCard state={state} />
+      <Pressable accessibilityRole="button" onPress={() => router.push('/pause' as Href)} hitSlop={8} style={styles.rowHead}>
+        <View style={styles.pauseBars}>
+          <View style={styles.pauseBar} />
+          <View style={styles.pauseBar} />
+        </View>
+        <Label variant="caption" color={colors.textSecondary} style={{ flex: 1, textDecorationLine: 'underline' }}>
+          {state.activePause
+            ? state.activePause.from <= today
+              ? t('retention.pause.active', { date: dateText(state.activePause.to, 'short') })
+              : t('retention.pause.upcoming', { date: dateText(state.activePause.from, 'short') })
+            : t('retention.pause.open')}
+        </Label>
+      </Pressable>
     </Card>
+  );
+}
+
+/** Last week's recap, waiting to be opened. */
+function RecapCard() {
+  const color = chapterColors.money;
+  return (
+    <GlowCard gradient={chapterGradient('substances')}>
+      <View style={styles.rowHead}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Eyebrow label={t('retention.recap.card')} color={color} />
+          <Label variant="headline">{t('retention.recap.cardHelp')}</Label>
+        </View>
+        <Icon name="chevron" color={color} size={20} />
+      </View>
+    </GlowCard>
   );
 }
 
@@ -390,5 +481,7 @@ const styles = StyleSheet.create({
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   twoUp: { flexDirection: 'row', gap: space(2) },
   rule: { height: 1, backgroundColor: colors.hairline },
+  pauseBars: { flexDirection: 'row', gap: 3 },
+  pauseBar: { width: 3, height: 12, backgroundColor: colors.textTertiary },
   small: { gap: space(1), minHeight: 132 },
 });

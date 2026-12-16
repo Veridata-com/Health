@@ -13,8 +13,8 @@ import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
 import type { Snapshot } from '@/storage/types';
-import { withAction } from '@/retention/engine';
-import type { ActionId, Activity, Celebrated } from '@/retention/engine';
+import { withAction, withDailySet } from '@/retention/engine';
+import type { ActionId, Activity, Celebrated, DailySet, Pause } from '@/retention/engine';
 import { dayKey, habitsFor, trackedInputs } from './habits';
 import type { CheckIn, Habit, HabitId, Tracked } from './habits';
 
@@ -41,6 +41,11 @@ interface TrackingState {
   /** What was already celebrated, or null before the first visit. */
   celebrated: Celebrated | null;
   setCelebrated: (c: Celebrated) => void;
+  /** Streak pauses for illness or travel. */
+  pauses: Pause[];
+  setPauses: (p: Pause[]) => void;
+  /** When the set of daily habits changed. */
+  dailyHistory: DailySet[];
 }
 
 const Ctx = createContext<TrackingState | null>(null);
@@ -54,20 +59,26 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   const [today, setToday] = useState(() => dayKey(new Date()));
   const [activity, setActivity] = useState<Activity>({});
   const [celebrated, setCelebratedState] = useState<Celebrated | null>(null);
+  const [pauses, setPausesState] = useState<Pause[]>([]);
+  const [dailyHistory, setDailyHistory] = useState<DailySet[]>([]);
 
   const reload = useCallback(async () => {
-    const [c, s, st, act, cel] = await Promise.all([
+    const [c, s, st, act, cel, pa, dh] = await Promise.all([
       store.loadCheckIns(),
       store.loadSnapshots(),
       store.getSetting('trackingStart'),
       store.getSetting('activity'),
       store.getSetting('celebrated'),
+      store.getSetting('pauses'),
+      store.getSetting('dailyHistory'),
     ]);
     setCheckIns(c);
     setSnapshots(s);
     setStart(st);
     setActivity(parse<Activity>(act) ?? {});
     setCelebratedState(parse<Celebrated>(cel));
+    setPausesState(parse<Pause[]>(pa) ?? []);
+    setDailyHistory(parse<DailySet[]>(dh) ?? []);
     setLoaded(true);
   }, []);
 
@@ -98,6 +109,18 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
     store.setSetting('trackingStart', today);
   }, [loaded, ready, start, today]);
 
+  // Each day is judged by the daily habits that applied then, so a change of
+  // habits (quitting smoking, adding a watch) does not rewrite past streaks.
+  useEffect(() => {
+    if (!loaded || !ready) return;
+    const ids = habits.filter((h) => h.daily).map((h) => h.id);
+    setDailyHistory((prev) => {
+      const next = withDailySet(prev, today, start, ids);
+      if (next !== prev) store.setSetting('dailyHistory', JSON.stringify(next));
+      return next;
+    });
+  }, [loaded, ready, habits, today, start]);
+
   const recordSnapshot = useCallback((snapshot: Snapshot) => {
     setSnapshots((prev) => {
       const same = prev.find((p) => p.day === snapshot.day);
@@ -127,6 +150,13 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
     setStart(null);
     setActivity({});
     setCelebratedState(null);
+    setPausesState([]);
+    setDailyHistory([]);
+  }, []);
+
+  const setPauses = useCallback((p: Pause[]) => {
+    setPausesState(p);
+    store.setSetting('pauses', JSON.stringify(p));
   }, []);
 
   const mark = useCallback(
@@ -146,8 +176,8 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated }),
-    [loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated],
+    () => ({ loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory }),
+    [loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

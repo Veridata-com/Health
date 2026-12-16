@@ -21,9 +21,20 @@ Notifications.setNotificationHandler({
 const STREAK_DAYS_AHEAD = 7;
 
 /** Today's streak, so the streak reminder skips a day that is already logged. */
-let streakContext = { today: dayKey(new Date()), doneToday: false, streak: 0 };
+let streakContext: StreakContext = { today: dayKey(new Date()), doneToday: false, streak: 0, pauseEnd: null };
 
-export function setStreakContext(next: { today: string; doneToday: boolean; streak: number }): void {
+/** Days away after which the come-back notes fire. */
+const COMEBACK_AFTER = [2, 5];
+
+interface StreakContext {
+  today: string;
+  doneToday: boolean;
+  streak: number;
+  /** Last day of a pause under way or booked, so no note fires during it. */
+  pauseEnd: string | null;
+}
+
+export function setStreakContext(next: StreakContext): void {
   streakContext = next;
 }
 
@@ -40,12 +51,26 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
   }
   for (const id of wanted) {
     const { hour, minute } = fireTime(id, s[id]);
+    if (id === 'comeback') {
+      // Counted from today, or from the end of a pause; opening the app moves them on again.
+      const from = streakContext.pauseEnd && streakContext.pauseEnd > streakContext.today ? streakContext.pauseEnd : streakContext.today;
+      for (const after of COMEBACK_AFTER) {
+        const at = parseDay(addDays(from, after));
+        at.setHours(hour, minute, 0, 0);
+        await Notifications.scheduleNotificationAsync({
+          content: { title: t('reminders.comeback.title'), body: t(after === COMEBACK_AFTER[0] ? 'reminders.comeback.body' : 'reminders.comeback.bodyLater') },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+        });
+      }
+      continue;
+    }
     if (id === 'streak') {
       // One notification per evening, never on a day that is already logged.
       const now = new Date();
       for (let k = 0; k < STREAK_DAYS_AHEAD; k++) {
         const day = addDays(streakContext.today, k);
         if (k === 0 && streakContext.doneToday) continue;
+        if (streakContext.pauseEnd && day <= streakContext.pauseEnd) continue;
         const at = parseDay(day);
         at.setHours(hour, minute, 0, 0);
         if (at <= now) continue;

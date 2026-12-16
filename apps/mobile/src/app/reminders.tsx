@@ -17,7 +17,7 @@ import { chapterColors, chapterGradient, colors, space, withAlpha } from '@/them
 import type { ChapterId } from '@/theme';
 import { timeText } from '@/tracking/format';
 
-const CHAPTER: Record<ReminderId, ChapterId> = { checkIn: 'you', streak: 'substances', windDown: 'sleep', move: 'movement' };
+const CHAPTER: Record<ReminderId, ChapterId> = { checkIn: 'you', streak: 'substances', comeback: 'you', windDown: 'sleep', move: 'movement' };
 const STEP = 15;
 /** Wait this long after the last change before rescheduling, so dragging the ruler does not reschedule on every step. */
 const SAVE_DELAY_MS = 400;

@@ -5,8 +5,32 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../src/tracking/habits';
 import type { CheckIn, HabitId } from '../src/tracking/habits';
-import { badgesFor, celebratedNow, computeRetention, levelFor, pendingCelebrations, questsFor, withAction, xpForLevel, XP } from '../src/retention/engine';
-import type { Activity } from '../src/retention/engine';
+import {
+  badgesFor,
+  celebratedNow,
+  computeRetention,
+  COMEBACK_GAP,
+  dailyOn,
+  demoteBelow,
+  endPause,
+  lastWeek,
+  levelFor,
+  MAX_FREEZES,
+  onTime,
+  PAUSE_DAYS_PER_YEAR,
+  pauseDaysInYear,
+  pendingCelebrations,
+  promoteAt,
+  questsFor,
+  rankFor,
+  weekStart,
+  withAction,
+  withDailySet,
+  withPause,
+  xpForLevel,
+  XP,
+} from '../src/retention/engine';
+import type { Activity, DailySet, Pause } from '../src/retention/engine';
 
 const TODAY = '2026-12-16';
 const DAILY: HabitId[] = ['sleep', 'activity'];
@@ -16,8 +40,8 @@ function full(n: number, end = TODAY, at = ''): CheckIn[] {
   return Array.from({ length: n }, (_, i) => addDays(end, -i)).flatMap((day) => DAILY.map((habit) => ({ day, habit, value: 1, at })));
 }
 
-function run(checkIns: CheckIn[], activity: Activity = {}, start: string | null = null, meets = () => false) {
-  return computeRetention({ checkIns, daily: DAILY, meets, activity, start, today: TODAY });
+function run(checkIns: CheckIn[], activity: Activity = {}, start: string | null = null, meets = () => false, extra: { pauses?: Pause[]; dailyHistory?: DailySet[] } = {}) {
+  return computeRetention({ checkIns, daily: DAILY, meets, activity, start, today: TODAY, ...extra });
 }
 
 describe('streak', () => {
@@ -111,5 +135,163 @@ describe('milestones', () => {
     const r = run(full(3));
     expect(badgesFor(r.stats, false).some((b) => b.def.id === 'smokeFree')).toBe(false);
     expect(badgesFor(r.stats, true).some((b) => b.def.id === 'smokeFree')).toBe(true);
+  });
+});
+
+describe('edge cases', () => {
+  it('judges each day by the habits that applied then', () => {
+    // Smoke-free was a daily habit until 5 days ago, when the person quit for good.
+    const history: DailySet[] = [
+      { from: '2026-11-01', habits: [...DAILY, 'smokeFree'] },
+      { from: addDays(TODAY, -4), habits: DAILY },
+    ];
+    expect(dailyOn(history, DAILY, addDays(TODAY, -10))).toContain('smokeFree');
+    expect(dailyOn(history, DAILY, TODAY)).toEqual(DAILY);
+    const withSmoke = (n: number, end: string): CheckIn[] => Array.from({ length: n }, (_, i) => ({ day: addDays(end, -i), habit: 'smokeFree' as HabitId, value: 1, at: '' }));
+    const old = [...full(5, addDays(TODAY, -5)), ...withSmoke(5, addDays(TODAY, -5))];
+    const r = run([...old, ...full(5)], {}, null, () => false, { dailyHistory: history });
+    expect(r.streak).toBe(10);
+    // Without the history, the old days would miss nothing either, but without smoke-free logs they would break.
+    const broken = run([...full(5, addDays(TODAY, -5)), ...full(5)], {}, null, () => false, { dailyHistory: history });
+    expect(broken.streak).toBe(5);
+  });
+
+  it('records a change of daily habits from today, once', () => {
+    const first = withDailySet([], TODAY, '2026-12-01', DAILY);
+    expect(first).toEqual([{ from: '2026-12-01', habits: DAILY }]);
+    expect(withDailySet(first, TODAY, '2026-12-01', [...DAILY].reverse())).toBe(first);
+    const changed = withDailySet(first, TODAY, '2026-12-01', ['sleep']);
+    expect(changed).toHaveLength(2);
+    // Changing back the same day removes the change.
+    expect(withDailySet(changed, TODAY, '2026-12-01', DAILY)).toEqual(first);
+  });
+
+  it('lets a late check-in repair yesterday but not fill in last month', () => {
+    expect(onTime({ day: '2026-12-10', habit: 'sleep', value: 7, at: '2026-12-12T09:00:00' })).toBe(true);
+    expect(onTime({ day: '2026-12-01', habit: 'sleep', value: 7, at: '2026-12-16T09:00:00' })).toBe(false);
+    const late = full(20, addDays(TODAY, -1), `${TODAY}T09:00:00`);
+    const r = run([...late, ...full(1)]);
+    // Yesterday and the day before were logged in time; older days were not.
+    expect(r.streak).toBe(3);
+    expect(r.stats.checkIns).toBe(6);
+  });
+
+  it('ignores check-ins dated after today', () => {
+    const r = run([...full(3), ...full(2, addDays(TODAY, 2))]);
+    expect(r.streak).toBe(3);
+  });
+
+  it('keeps the streak through a pause without using a freeze', () => {
+    const pauses: Pause[] = [{ from: addDays(TODAY, -6), to: addDays(TODAY, -3) }];
+    const r = run([...full(8, addDays(TODAY, -7)), ...full(2, addDays(TODAY, -1)), ...full(1)], {}, null, () => false, { pauses });
+    expect(r.streak).toBe(11);
+    expect(r.freezes).toBe(1);
+    expect(r.days.some((d) => d.frozen)).toBe(false);
+  });
+
+  it('keeps pauses within the yearly allowance and ends them cleanly', () => {
+    const one = withPause([], TODAY, 10) as Pause[];
+    expect(one).toEqual([{ from: TODAY, to: addDays(TODAY, 9) }]);
+    expect(withPause(one, addDays(TODAY, 5), 2)).toBeNull();
+    expect(withPause([], '2026-06-01', PAUSE_DAYS_PER_YEAR + 1)).toBeNull();
+    expect(pauseDaysInYear(one, 2026)).toBe(10);
+    expect(pauseDaysInYear(one, 2027)).toBe(0);
+    expect(endPause(one, TODAY)).toEqual([]);
+    expect(endPause(one, addDays(TODAY, 3))).toEqual([{ from: TODAY, to: addDays(TODAY, 2) }]);
+  });
+
+  it('pays a comeback bonus on the first full day after a break', () => {
+    const before = full(2, addDays(TODAY, -10));
+    const waiting = run(before);
+    expect(waiting.comebackReady).toBe(true);
+    const back = run([...before, ...full(1)]);
+    expect(back.today.comeback).toBe(true);
+    expect(back.stats.comebacks).toBe(1);
+    // A short gap is not a comeback.
+    const short = run([...full(2, addDays(TODAY, -COMEBACK_GAP)), ...full(1)]);
+    expect(short.today.comeback).toBe(false);
+  });
+
+  it('pays the perfect check-in bonus only when every target is met', () => {
+    const all = run(full(1), {}, null, () => true);
+    const none = run(full(1));
+    expect(all.today.perfect).toBe(true);
+    expect(none.today.perfect).toBe(false);
+    expect(all.today.xp - none.today.xp).toBeGreaterThanOrEqual(2 * XP.target + XP.perfect);
+  });
+
+  it('never holds more than the most freezes', () => {
+    const r = run(full(60), Object.fromEntries(Array.from({ length: 60 }, (_, i) => [addDays(TODAY, -i), ['lever', 'whatIf', 'causes', 'sources', 'progress']])), null, () => true);
+    expect(r.freezes).toBeLessThanOrEqual(MAX_FREEZES);
+  });
+
+  it('opens the reward chest once all quests are done, the same way every time', () => {
+    const acts: Activity = { [TODAY]: ['lever', 'whatIf', 'causes', 'sources', 'progress'] };
+    const a = run(full(1), acts, null, () => true);
+    const b = run(full(1), acts, null, () => true);
+    expect(a.today.chest).not.toBeNull();
+    expect(a.today.chest).toEqual(b.today.chest);
+    expect(a.today.chest?.points).toBeGreaterThanOrEqual(XP.allQuests);
+  });
+});
+
+describe('quests over time', () => {
+  it('never gives the same page two days in a row', () => {
+    for (let i = 0; i < 60; i++) {
+      const a = questsFor(addDays(TODAY, -i), DAILY)[2]?.action;
+      const b = questsFor(addDays(TODAY, -i - 1), DAILY)[2]?.action;
+      expect(a).not.toBe(b);
+    }
+  });
+
+  it('adds harder targets at higher levels and a weigh-in on Mondays', () => {
+    const kinds = (level: number) => new Set(Array.from({ length: 80 }, (_, i) => questsFor(addDays(TODAY, -i), DAILY, { level })[1]?.kind));
+    expect(kinds(1).has('perfect')).toBe(false);
+    expect(kinds(10).has('perfect')).toBe(true);
+    const monday = weekStart(TODAY);
+    expect(questsFor(monday, DAILY, { occasional: ['weight'] })[1]?.kind).toBe('weighIn');
+    expect(questsFor(monday, DAILY)[1]?.kind).not.toBe('weighIn');
+  });
+});
+
+describe('league and mastery', () => {
+  it('moves up after a strong week and down after a weak one, never below the first league', () => {
+    expect(promoteAt(0)).toBeLessThan(promoteAt(1));
+    expect(demoteBelow(0)).toBe(0);
+    const start = addDays(weekStart(TODAY), -21);
+    const acts: Activity = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [addDays(start, i), ['lever', 'whatIf', 'causes', 'sources', 'progress']]));
+    const strong = run(full(14, addDays(start, 13)), acts, start, () => true);
+    const [w1, w2, w3] = strong.league.history;
+    expect(w1?.move).toBe('up');
+    expect(w2?.move).toBe('up');
+    // The third week had nothing logged.
+    expect(w3?.move).toBe('down');
+    expect(strong.stats.league).toBe(2);
+    // Nothing happened last week, so there is no recap for it.
+    expect(lastWeek(strong)).toBeNull();
+    expect(lastWeek(run(full(10)))?.start).toBe(addDays(weekStart(TODAY), -7));
+  });
+
+  it('counts days on target per habit and the run of them', () => {
+    const r = run(full(8), {}, null, () => true);
+    const sleep = r.mastery.find((m) => m.habit === 'sleep');
+    expect(sleep?.days).toBe(8);
+    expect(sleep?.level).toBe(2);
+    expect(sleep?.streak).toBe(8);
+  });
+
+  it('names a rank every five levels', () => {
+    expect(rankFor(1)).toBe('starter');
+    expect(rankFor(6)).toBe('regular');
+    expect(rankFor(999)).toBe('legend');
+  });
+
+  it('never celebrates the same level twice after points are taken back', () => {
+    const high = run(full(10), {}, null, () => true);
+    const seen = celebratedNow(high, badgesFor(high.stats, false));
+    const low = run(full(2), {}, null, () => true);
+    const after = celebratedNow(low, badgesFor(low.stats, false), seen);
+    expect(after.level).toBe(seen.level);
+    expect(pendingCelebrations(low, badgesFor(low.stats, false), after).some((c) => c.kind === 'level')).toBe(false);
   });
 });

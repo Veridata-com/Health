@@ -768,6 +768,13 @@
       "titleCount": "Keep your {count} day streak",
       "body": "Today's check-in is still open. It takes under a minute."
     },
+    "comeback": {
+      "name": "Come back",
+      "help": "A gentle note after two and five days away. Never during a pause.",
+      "title": "Your habits miss you",
+      "body": "A one-minute check-in picks things up again.",
+      "bodyLater": "Come back today for a comeback bonus."
+    },
     "windDown": {
       "name": "Wind down",
       "help": "Set your bedtime; the reminder comes before it.",
@@ -865,7 +872,9 @@
         "causes": "Look at what changes a cause of death",
         "sources": "Read where one number comes from",
         "progress": "Look back at your week"
-      }
+      },
+      "perfect": "Meet every target today",
+      "weighIn": "Weigh yourself today"
     },
     "upNextTitle": "Almost there",
     "upNext": "{days} more days and your {habit} check-ins count in your estimate.",
@@ -910,6 +919,26 @@
       "explored": {
         "name": "Explorer",
         "unit": "parts of the app explored"
+      },
+      "perfectCheckIns": {
+        "name": "Perfect check-ins",
+        "unit": "check-ins with every target met"
+      },
+      "months": {
+        "name": "Monthly challenge",
+        "unit": "months with 20 full days"
+      },
+      "league": {
+        "name": "League climber",
+        "unit": "leagues reached above Bronze"
+      },
+      "mastery": {
+        "name": "Mastery",
+        "unit": "highest habit level"
+      },
+      "comebacks": {
+        "name": "Comeback",
+        "unit": "comebacks after a break"
       }
     },
     "celebrate": {
@@ -934,6 +963,111 @@
       "days": "days in a row",
       "line": "Checking in on my habits every day."
     },
-    "streakOne": "1 day streak"
+    "streakOne": "1 day streak",
+    "rank": {
+      "starter": "Starter",
+      "regular": "Regular",
+      "committed": "Committed",
+      "dedicated": "Dedicated",
+      "steady": "Steady",
+      "seasoned": "Seasoned",
+      "master": "Master",
+      "legend": "Legend"
+    },
+    "levelRank": "Level {level}, {rank}",
+    "league": {
+      "title": "Weekly league",
+      "name": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "sapphire": "Sapphire",
+        "amethyst": "Amethyst",
+        "emerald": "Emerald",
+        "diamond": "Diamond"
+      },
+      "suffix": "{name} league",
+      "help": "You compete with your own weeks. Points move you up or down each Monday.",
+      "toPromote": "{points} more points this week to reach {next}.",
+      "promoted": "Enough for {next}. Moving up on Monday.",
+      "top": "Top league. Keep your points above {floor} to stay.",
+      "danger": "Below {floor} points this week moves you down.",
+      "weekPoints": "{points} points this week",
+      "daysLeft": "{days} days left in the week"
+    },
+    "month": {
+      "title": "Monthly challenge",
+      "goal": "{done} of {goal} full days this month",
+      "met": "Challenge done. +{xp} points.",
+      "left": "{days} days left this month"
+    },
+    "mastery": {
+      "title": "Habit mastery",
+      "help": "Days on target raise each habit's level. Your run shows days in a row.",
+      "level": "Level {level}",
+      "run": "{days} days in a row on target",
+      "runOne": "1 day on target",
+      "noRun": "No run yet",
+      "next": "{days} of {next} days on target",
+      "top": "Top level"
+    },
+    "chest": {
+      "opened": "Chest opened: +{xp} points",
+      "freeze": "Chest opened: +{xp} points and a streak freeze",
+      "closed": "Finish all three to open today's chest"
+    },
+    "perfect": "Perfect check-in. Every target met. +{xp}",
+    "comeback": {
+      "title": "Welcome back",
+      "body": "Finish today's check-in for a comeback bonus of {xp} points.",
+      "earned": "Comeback bonus: +{xp} points"
+    },
+    "pause": {
+      "title": "Pause your streak",
+      "intro": "Ill or travelling? A paused day keeps your streak and uses no freeze.",
+      "allowance": "{left} of {total} pause days left this year",
+      "days": "Days to pause",
+      "start": "Pause for {days} days",
+      "startOne": "Pause for 1 day",
+      "active": "Paused until {date}",
+      "upcoming": "Pause starts {date}",
+      "end": "End the pause",
+      "none": "No pause days left this year",
+      "open": "Pause streak",
+      "pausedToday": "Your streak is paused today"
+    },
+    "recap": {
+      "card": "Your week in review",
+      "cardHelp": "Last week in a few slides",
+      "points": "points last week",
+      "full": "full days",
+      "fullOf": "{done} of 7 days fully logged",
+      "best": "Strongest habit",
+      "bestDays": "{days} days on target",
+      "bestNone": "No targets met last week. This week is a fresh start.",
+      "leagueUp": "Promoted to {name}",
+      "leagueDown": "Down to {name}",
+      "leagueStay": "Stayed in {name}",
+      "streak": "Streak at the end of the week",
+      "next": "This week: reach {points} points to move up.",
+      "tapHint": "Tap to go on",
+      "close": "Close"
+    },
+    "intro": {
+      "title": "How the daily loop works",
+      "streak": "Check in every day to grow your streak. Freezes cover a missed day.",
+      "quests": "Three quests a day earn points. All three open a chest.",
+      "league": "Points move you through weekly leagues against your own past weeks.",
+      "ok": "Got it"
+    },
+    "masteryCelebrate": {
+      "title": "{habit}, level {level}",
+      "body": "{days} days on target so far."
+    },
+    "leagueCelebrate": {
+      "title": "{name} league",
+      "body": "A strong week moved you up a league."
+    },
+    "rankCelebrate": "New rank: {rank}"
   }
 }
