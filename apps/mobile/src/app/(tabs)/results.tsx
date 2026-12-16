@@ -19,6 +19,7 @@ import { causeText } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { averageFor, isCountry, nationalAtAge, resultsFor } from '@/model/run';
+import { useUsername } from '@/profile/useUsername';
 import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, radius, space, withAlpha } from '@/theme';
@@ -37,6 +38,7 @@ function Chip({ icon, label, onPress }: { icon: IconName; label: string; onPress
 export default function Results() {
   const { answers, loaded } = useQuiz();
   const { width } = useWindowDimensions();
+  const { name } = useUsername();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const ready = estimate && hasCore(answers) && isCountry(answers.country) && typeof answers.age === 'number';
   const average = useMemo(
@@ -78,6 +80,7 @@ export default function Results() {
 
   return (
     <Screen tabs chapter="sleep" corner="you">
+      {name ? <Label variant="title">{t('results.named', { name })}</Label> : null}
       <Reveal index={0}>
         <GlowCard gradient={[chapterColors.sleep, chapterColors.you]} style={{ alignItems: 'center' }}>
           <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}. ${range}`}>

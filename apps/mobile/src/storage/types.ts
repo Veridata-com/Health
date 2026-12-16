@@ -15,7 +15,8 @@ export interface ConsentRecord {
 /**
  * activity: pages opened per day, for quests. celebrated: what was already
  * celebrated. pauses: streak pauses. dailyHistory: when the daily habits
- * changed. loopIntro: the intro to the daily loop was dismissed.
+ * changed. loopIntro: the intro to the daily loop was dismissed. username:
+ * the name chosen after the quiz, for greetings and reminders.
  */
 export type SettingKey =
   | 'language'
@@ -27,7 +28,8 @@ export type SettingKey =
   | 'celebrated'
   | 'pauses'
   | 'dailyHistory'
-  | 'loopIntro';
+  | 'loopIntro'
+  | 'username';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {

@@ -377,7 +377,8 @@
     "settings": "Instellingen",
     "years": "jaar",
     "seeAllChanges": "Bekijk alle {count} veranderingen",
-    "seeAllCauses": "Bekijk alle {count} oorzaken"
+    "seeAllCauses": "Bekijk alle {count} oorzaken",
+    "named": "{name}, dit is je schatting"
   },
   "sources": {
     "title": "Bronnen",
@@ -507,7 +508,9 @@
     "reminders": "Herinneringen",
     "remindersHelp": "Tijden voor check-in, tot rust komen en bewegen.",
     "backup": "Back-up en herstel",
-    "backupHelp": "Een versleuteld bestand om je gegevens naar een nieuwe telefoon te zetten."
+    "backupHelp": "Een versleuteld bestand om je gegevens naar een nieuwe telefoon te zetten.",
+    "username": "Gebruikersnaam",
+    "usernameNone": "Nog niet gekozen"
   },
   "legal": {
     "disclaimerTitle": "Medische disclaimer",
@@ -759,34 +762,42 @@
       "name": "Dagelijkse check-in",
       "help": "Een seintje om vandaag in te vullen.",
       "title": "Tijd voor je check-in",
-      "body": "Vul je slaap, bewegen en eten van vandaag in. Het kost seconden."
+      "body": "Vul je slaap, bewegen en eten van vandaag in. Het kost seconden.",
+      "titleNamed": "{name}, je opdrachten van vandaag staan klaar"
     },
     "streak": {
       "name": "Reeksredder",
       "help": "Alleen op avonden als vandaag nog niet is ingevuld.",
       "title": "Je reeks wacht op je",
       "titleCount": "Houd je reeks van {count} dagen vast",
-      "body": "De check-in van vandaag staat nog open. Het kost minder dan een minuut."
+      "body": "De check-in van vandaag staat nog open. Het kost minder dan een minuut.",
+      "titleNamed": "Je reeks wacht op je, {name}",
+      "titleCountNamed": "Je reeks van {count} dagen staat nog open, {name}",
+      "bodyNamed": "Eén check-in houdt hem vast."
     },
     "comeback": {
       "name": "Kom terug",
       "help": "Een rustig berichtje na twee en vijf dagen weg. Nooit tijdens een pauze.",
       "title": "Je gewoontes missen je",
       "body": "Een check-in van een minuut pakt de draad weer op.",
-      "bodyLater": "Kom vandaag terug voor een terugkeerbonus."
+      "bodyLater": "Kom vandaag terug voor een terugkeerbonus.",
+      "titleNamed": "We hebben je pad warm gehouden, {name}",
+      "bodyNamed": "Ga verder waar je gebleven was."
     },
     "windDown": {
       "name": "Tot rust komen",
       "help": "Stel je bedtijd in; de herinnering komt ervoor.",
       "title": "Tijd om tot rust te komen",
       "body": "Over een uur is het bedtijd.",
-      "at": "Herinnering om {time}, {minutes} minuten voor bedtijd"
+      "at": "Herinnering om {time}, {minutes} minuten voor bedtijd",
+      "titleNamed": "Tijd om tot rust te komen, {name}"
     },
     "move": {
       "name": "Bewegen",
       "help": "Een dagelijks seintje om te bewegen.",
       "title": "Tijd om te bewegen",
-      "body": "Stevig wandelen telt mee voor je 150 minuten deze week."
+      "body": "Stevig wandelen telt mee voor je 150 minuten deze week.",
+      "titleNamed": "Tijd om te bewegen, {name}"
     }
   },
   "backup": {
@@ -1069,5 +1080,46 @@
       "body": "Een sterke week bracht je een competitie hoger."
     },
     "rankCelebrate": "Nieuwe rang: {rank}"
+  },
+  "username": {
+    "title": "Kies tot slot een gebruikersnaam",
+    "subtitle": "Dan kunnen we je aanmoedigen.",
+    "editTitle": "Wijzig je gebruikersnaam",
+    "editSubtitle": "Je herinneringen gebruiken de nieuwe naam.",
+    "input": "Gebruikersnaam",
+    "rules": "3 tot 20 letters, cijfers of liggende streepjes.",
+    "suggestions": "Of kies er een van deze",
+    "dice": "Nieuwe suggesties",
+    "continue": "Bekijk mijn uitkomst",
+    "save": "Opslaan",
+    "errors": {
+      "short": "Iets langer graag: minstens 3 tekens.",
+      "long": "Die is wat lang: maximaal 20 tekens.",
+      "chars": "Gebruik alleen letters, cijfers en liggende streepjes.",
+      "blocked": "Kies liever iets vriendelijkers."
+    },
+    "greeting": {
+      "morning": "Goedemorgen, {name}",
+      "afternoon": "Goedemiddag, {name}",
+      "evening": "Goedenavond, {name}"
+    },
+    "themes": {
+      "sleep": {
+        "first": "Droom Maan Dut Sterren Soezel Nacht",
+        "second": "Uil Vos Beer Kat Panda Koala"
+      },
+      "steps": {
+        "first": "Pad Stap Wandel Struin Spoor Kuier",
+        "second": "Reiger Vos Geit Ree Haas Das"
+      },
+      "greens": {
+        "first": "Bes Blad Appel Kiwi Mango Knol",
+        "second": "Konijn Panda Papegaai Schildpad Vink Koala"
+      },
+      "calm": {
+        "first": "Kalm Zonnig Dapper Stil Vrolijk Snel Blij",
+        "second": "Otter Panda Roodborst Lynx Zeehond Winterkoning Das"
+      }
+    }
   }
 }

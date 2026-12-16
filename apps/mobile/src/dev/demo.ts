@@ -2,7 +2,8 @@
  * A demo profile for trying the app in the local browser: open the dev web
  * build with ?demo=5 to start as someone who finished the quiz and checked
  * in on the last 5 days (?demo=0 for a brand-new result). Add &plus=1 to
- * look as a Plus member. Only the dev build reads it; nothing is stored.
+ * look as a Plus member. The demo is called Mila; &noname=1 leaves the
+ * username unset. Only the dev build reads it; nothing is stored.
  */
 import { initialValue, visibleQuestions } from '../quiz/definition';
 import type { Answers } from '../quiz/definition';
@@ -52,6 +53,7 @@ export function demoFrom(search: string, now = new Date()): Demo | null {
   }
   const start = key(new Date(now.getTime() - days * 864e5));
   const settings: Partial<Record<SettingKey, string>> = { trackingStart: start, loopIntro: '1' };
+  if (!/[?&]noname=1/.test(search)) settings.username = 'Mila';
   if (/[?&]plus=1/.test(search)) (settings as Record<string, string>).plusDev = '1';
   return { answers, consents, settings, checkIns };
 }
