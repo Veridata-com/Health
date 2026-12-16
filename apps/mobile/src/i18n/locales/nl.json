@@ -1447,5 +1447,21 @@
       "trends": "Je hebt {count} dagen bijgehouden. Plus laat nu zien wat je schatting stuurt.",
       "trendsWindow": "Gratis toont de laatste 14 dagen trends."
     }
+  },
+  "avatar": {
+    "title": "Je avatar",
+    "sub": "Tik op een onderdeel om het te wisselen. Vlam-onderdelen krijg je met een reeks, kroon-onderdelen met Plus.",
+    "shuffle": "Husselen",
+    "plusHeadline": "Zeldzame avatar-onderdelen",
+    "streakHint": "Haal een reeks van {days} dagen om dit te dragen.",
+    "edit": "Avatar aanpassen",
+    "parts": {
+      "skin": "Huid",
+      "hair": "Haar",
+      "hairColor": "Haarkleur",
+      "top": "Shirt",
+      "extra": "Extra’s",
+      "bg": "Achtergrond"
+    }
   }
 }

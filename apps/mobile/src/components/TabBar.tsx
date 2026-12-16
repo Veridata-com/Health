@@ -10,6 +10,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GameIcon } from '@/components/GameIcon';
+import { AvatarView } from '@/avatar/AvatarView';
+import { useAvatar } from '@/avatar/useAvatar';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { useLockSheet } from '@/components/journey';
@@ -47,6 +49,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const journey = useJourney();
   const showLock = useLockSheet();
+  const avatar = useAvatar();
   const routes = state.routes.filter((r) => TABS[r.name] && (TRACKING || !TABS[r.name]?.trackingOnly));
   const active = routes.findIndex((r) => r.key === state.routes[state.index]?.key);
 
@@ -79,7 +82,11 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               style={styles.item}
             >
               <TabSlot focused={focused} color={tab.color ?? chapterColors[tab.chapter]}>
-                <Icon name={tab.icon} color={focused ? (tab.color ?? chapterColors[tab.chapter]) : colors.textTertiary} size={28} stroke={2.6} />
+                {route.name === 'results' && avatar ? (
+                  <AvatarView avatar={avatar} size={30} />
+                ) : (
+                  <Icon name={tab.icon} color={focused ? (tab.color ?? chapterColors[tab.chapter]) : colors.textTertiary} size={28} stroke={2.6} />
+                )}
                 {locked ? (
                   <View style={styles.lock}>
                     <GameIcon name="lock" size={16} />

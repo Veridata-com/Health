@@ -12,6 +12,7 @@ import { ChoiceList } from '@/components/inputs';
 import { BackBar } from '@/components/BackBar';
 import { Button, Card, IconTile, Label, Screen, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
+import { reloadAvatar } from '@/avatar/useAvatar';
 import { reloadUsername, useUsername } from '@/profile/useUsername';
 import { applyReminders, refreshReminders } from '@/reminders';
 import { DEFAULT_REMINDERS } from '@/reminders/settings';
@@ -68,6 +69,7 @@ export default function Settings() {
     forget();
     tracking.forget();
     await reloadUsername();
+    await reloadAvatar();
     router.replace('/onboarding');
   };
 

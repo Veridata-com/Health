@@ -21,6 +21,7 @@ export interface ConsentRecord {
  * dropsSpent: the log of Drops spent (freezes, Peeks). streakRepairs: the
  * Plus streak repairs used. plusMoments: which Plus moments were shown.
  * plusCache: the last Plus entitlement from the store, for offline starts.
+ * avatar: the pixel avatar's parts, as JSON.
  */
 export type SettingKey =
   | 'language'
@@ -38,7 +39,8 @@ export type SettingKey =
   | 'dropsSpent'
   | 'streakRepairs'
   | 'plusMoments'
-  | 'plusCache';
+  | 'plusCache'
+  | 'avatar';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {

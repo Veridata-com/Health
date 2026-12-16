@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { BackupError, formatCode, isCodeShaped, makeBackup, pickBackupFile, recoveryCode, restoreBackup } from '@/backup';
 import { Button, Card, GlowCard, IconTile, Label, Reveal, Screen, TextLink } from '@/components/ui';
+import { reloadAvatar } from '@/avatar/useAvatar';
 import { reloadUsername } from '@/profile/useUsername';
 import { setLanguage, t } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -73,7 +74,7 @@ export default function Backup() {
         choose(language);
       }
       if (units === 'metric' || units === 'imperial') chooseUnits(units);
-      await Promise.all([reloadQuiz(), reloadTracking(), reloadUsername()]);
+      await Promise.all([reloadQuiz(), reloadTracking(), reloadUsername(), reloadAvatar()]);
       setState('done');
       router.replace('/');
     } catch (e) {

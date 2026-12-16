@@ -1447,5 +1447,21 @@
       "trends": "You've logged {count} days. Plus can now show what's driving your estimate.",
       "trendsWindow": "Free shows the last 14 days of trends."
     }
+  },
+  "avatar": {
+    "title": "Your avatar",
+    "sub": "Tap a part to change it. Flame parts come with a streak; crown parts with Plus.",
+    "shuffle": "Shuffle",
+    "plusHeadline": "Rare avatar parts",
+    "streakHint": "Reach a {days}-day streak to wear this.",
+    "edit": "Edit avatar",
+    "parts": {
+      "skin": "Skin",
+      "hair": "Hair",
+      "hairColor": "Hair color",
+      "top": "Top",
+      "extra": "Extras",
+      "bg": "Background"
+    }
   }
 }

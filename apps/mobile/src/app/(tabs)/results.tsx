@@ -13,6 +13,8 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AgeAtDeathChart, CompareBar, SurvivalChart } from '@/components/charts';
 import { ChartCard } from '@/components/ChartCard';
 import { HeroGauge } from '@/components/HeroGauge';
+import { AvatarView } from '@/avatar/AvatarView';
+import { useAvatar } from '@/avatar/useAvatar';
 import { UNLOCK_CAUSES_HREF, UnlockCausesCard } from '@/components/UnlockCausesCard';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
@@ -88,6 +90,7 @@ export default function Results() {
   const journey = useJourney();
   const open = useOpenFeature();
   const { name } = useUsername();
+  const avatar = useAvatar();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const ready = estimate && hasCore(answers) && isCountry(answers.country) && typeof answers.age === 'number';
   const average = useMemo(
@@ -129,6 +132,11 @@ export default function Results() {
     <Screen tabs>
       {TRACKING ? <TopBar state={retention?.state ?? null} /> : null}
       <View style={styles.header}>
+        {avatar ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('avatar.edit')} onPress={() => router.push('/avatar' as Href)}>
+            <AvatarView avatar={avatar} size={52} />
+          </Pressable>
+        ) : null}
         <Label variant="title" style={{ flex: 1 }}>
           {name ? t('results.named', { name }) : t('tabs.results')}
         </Label>
