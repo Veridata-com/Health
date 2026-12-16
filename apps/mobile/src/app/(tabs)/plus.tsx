@@ -27,7 +27,7 @@ import type { HabitId } from '@/tracking/habits';
 import { habitHeadline, useWorths, Years } from '@/years';
 import type { Worth } from '@/years';
 
-const GRADIENT = [jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill] as const;
+const GRADIENT = [jobs.plus.fill, jobs.plus.fill] as const;
 /** Habit previews shown to free users. */
 const PREVIEWS = 4;
 

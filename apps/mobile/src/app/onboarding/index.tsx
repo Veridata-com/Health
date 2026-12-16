@@ -20,7 +20,7 @@ export default function WhatScreen() {
       <View style={styles.rows}>
         <IntroRow icon="stopwatch" text={t('onboarding.what.row1')} />
         <IntroRow icon="target" text={t('onboarding.what.row2')} />
-        <IntroRow icon="book" text={t('onboarding.what.row3')} />
+        <IntroRow icon="gradcap" text={t('onboarding.what.row3')} />
       </View>
       <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>
         {t('onboarding.what.note')}

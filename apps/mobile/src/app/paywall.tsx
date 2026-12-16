@@ -7,7 +7,6 @@
  * the top left. A free user who tapped a hidden number can Peek at it with
  * Drops instead. Without a store (dev builds, the web) nothing is sold.
  */
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -33,7 +32,21 @@ import { colors, jobs, radius, space, withAlpha } from '@/theme';
 const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
 
-const GRADIENT = [jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill] as const;
+
+/** Square pixel sparkles over the flat violet, in the hand of the pixel icons. */
+const SPARKLES = [
+  [8, 22, 6], [22, 60, 4], [14, 82, 6], [30, 12, 4], [46, 88, 4], [60, 30, 6], [72, 70, 4], [84, 16, 6], [90, 50, 4], [38, 40, 4], [66, 92, 6], [52, 6, 4],
+] as const;
+
+function PixelSparkles() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {SPARKLES.map(([top, left, size], i) => (
+        <View key={i} style={[styles.sparkle, { top: `${top}%`, left: `${left}%`, width: size, height: size, opacity: size > 4 ? 0.35 : 0.22 }]} />
+      ))}
+    </View>
+  );
+}
 
 export default function Paywall() {
   const params = useLocalSearchParams<{ source?: string; headline?: string; peek?: string }>();
@@ -97,7 +110,8 @@ export default function Paywall() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
-        <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.header}>
+        <View style={styles.header}>
+          <PixelSparkles />
           <SafeAreaView edges={['top']} style={styles.headerInner}>
             <View style={styles.headerTop}>
               <Pressable accessibilityRole="button" accessibilityLabel={t('plus.close')} hitSlop={8} onPress={close} style={styles.close}>
@@ -114,7 +128,7 @@ export default function Paywall() {
               {headline}
             </Label>
           </SafeAreaView>
-        </LinearGradient>
+        </View>
 
         <View style={styles.body}>
           {isPlus ? (
@@ -206,7 +220,7 @@ export default function Paywall() {
       {!isPlus ? (
         <SafeAreaView edges={['bottom']} style={styles.footer}>
           {sellable ? (
-            <Button label={busy ? t('plus.paywall.busy') : hasStore ? t('plus.paywall.buy') : t('plus.paywall.devBuy')} gradient={GRADIENT} disabled={busy} onPress={purchase} />
+            <Button label={busy ? t('plus.paywall.busy') : hasStore ? t('plus.paywall.buy') : t('plus.paywall.devBuy')} job="plus" disabled={busy} onPress={purchase} />
           ) : (
             <Label variant="body" style={styles.center}>
               {t('plus.paywall.web')}
@@ -252,7 +266,7 @@ function PlanCard({
     >
       {badge ? (
         <View style={styles.save}>
-          <Label variant="micro" color={jobs.plus.on} style={{ fontWeight: '900' }}>
+          <Label variant="micro" color={jobs.points.on} style={{ fontWeight: '900' }}>
             {badge.toLocaleUpperCase()}
           </Label>
         </View>
@@ -283,7 +297,8 @@ function PlanCard({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.base },
   scroll: { flexGrow: 1 },
-  header: { borderBottomLeftRadius: radius.hero, borderBottomRightRadius: radius.hero },
+  header: { borderBottomLeftRadius: radius.hero, borderBottomRightRadius: radius.hero, backgroundColor: jobs.plus.fill, borderBottomWidth: 6, borderBottomColor: jobs.plus.lip, overflow: 'hidden' },
+  sparkle: { position: 'absolute', backgroundColor: '#ffffff' },
   headerInner: { paddingHorizontal: space(3), paddingBottom: space(4), gap: space(1), alignItems: 'center', width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   headerTop: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'flex-start', paddingTop: space(1) },
   close: { width: 44, height: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha('#ffffff', 0.22) },
@@ -298,7 +313,7 @@ const styles = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: jobs.plus.fill },
   radioDot: { width: 12, height: 12, borderRadius: radius.pill, backgroundColor: jobs.plus.fill },
-  save: { position: 'absolute', top: -12, right: space(2), paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill, backgroundColor: jobs.plus.to ?? jobs.plus.fill },
+  save: { position: 'absolute', top: -12, right: space(2), paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill, backgroundColor: jobs.points.fill },
   footer: { paddingHorizontal: space(3), paddingTop: space(1.5), paddingBottom: space(1.5), borderTopWidth: 2, borderTopColor: colors.hairline, backgroundColor: colors.base, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(2), paddingBottom: space(2) },
 });

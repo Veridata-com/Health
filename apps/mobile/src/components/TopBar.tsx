@@ -1,16 +1,16 @@
 /**
- * The bar across the top of every main tab, as in a game: streak, points,
- * years and Drops, evenly spread, each opening its own page. Points are
- * shown short (1.2k) so the four fit a narrow phone; settings live on the
- * You tab. The years counter is always there: years added since the
- * start, blurred for free users.
+ * The bar across the top of every main tab: the years counter in the middle
+ * and larger, as the one reward only this app has, with the streak and
+ * Drops (which buy freezes and Peeks) at its sides. Points live with the
+ * League and milestones, not here. The years counter is years added since
+ * the start, blurred for free users.
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { LevelChip, StreakChip } from '@/components/retention';
+import { StreakChip } from '@/components/retention';
 import { Card, Label } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { DropsChip } from '@/plus/components';
@@ -33,11 +33,11 @@ export function TopBar({ state, extra }: { state: RetentionState | null; extra?:
     <View style={styles.wrap}>
       <View style={styles.bar}>
           {state ? <StreakChip state={state} onPress={() => router.navigate('/quests' as Href)} /> : null}
-          {state ? <LevelChip state={state} onPress={() => router.push('/milestones' as Href)} /> : null}
           {state ? (
             <Years
               value={earned}
               source="topbar"
+              size="inline"
               headline={t('years.headline.earned')}
               onPress={() => setExplain((e) => !e)}
               // Dev builds: hold the counter to switch Plus on or off.

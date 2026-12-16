@@ -21,7 +21,7 @@ import { habit, meetsTarget } from '@/tracking/habits';
 import { useTracking } from '@/tracking/TrackingProvider';
 import { useWorths, Years } from '@/years';
 
-const GRADIENT = [jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill] as const;
+const GRADIENT = [jobs.plus.fill, jobs.plus.fill] as const;
 
 export default function PlanPage() {
   const { isPlus } = usePlus();

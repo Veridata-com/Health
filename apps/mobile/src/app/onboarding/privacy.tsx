@@ -7,13 +7,11 @@ import { OnboardingProgress } from '@/components/OnboardingProgress';
 import { Button, Label, Screen } from '@/components/ui';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
-import { space } from '@/theme';
+import { colors, space } from '@/theme';
 
 const ITEMS: [GameIconName, StringKey][] = [
-  ['mask', 'onboarding.privacy.item1'],
-  ['phone', 'onboarding.privacy.item2'],
-  ['padlock', 'onboarding.privacy.item3'],
-  ['bin', 'onboarding.privacy.item4'],
+  ['padlock', 'onboarding.privacy.item1'],
+  ['bin', 'onboarding.privacy.item2'],
 ];
 
 export default function PrivacyScreen() {
@@ -31,6 +29,9 @@ export default function PrivacyScreen() {
           <IntroRow key={key} icon={icon} text={t(key)} />
         ))}
       </View>
+      <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+        {t('onboarding.privacy.note')}
+      </Label>
     </Screen>
   );
 }

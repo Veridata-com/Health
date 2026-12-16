@@ -111,7 +111,7 @@ function WhatIf() {
         isPlus ? (
           <Button label={t('common.back')} variant="outline" onPress={() => router.back()} />
         ) : (
-          <Button label={t('plus.tab.cta')} gradient={[jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill]} onPress={() => openPaywall({ source: 'whatIf', headline: t('years.headline.whatIf') })} />
+          <Button label={t('plus.tab.cta')} gradient={[jobs.plus.fill, jobs.plus.fill]} onPress={() => openPaywall({ source: 'whatIf', headline: t('years.headline.whatIf') })} />
         )
       }
     >

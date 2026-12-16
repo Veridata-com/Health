@@ -16,10 +16,9 @@
     },
     "privacy": {
       "title": "Your answers stay on this phone",
-      "item1": "No account needed",
-      "item2": "Answers never leave your phone",
-      "item3": "Encrypted, kept out of cloud backups",
-      "item4": "Delete everything at any time"
+      "item1": "Nothing you answer leaves your phone",
+      "item2": "Delete everything at any time",
+      "note": "Encrypted, and kept out of cloud backups."
     },
     "consent": {
       "title": "Two checks before you start",

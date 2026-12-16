@@ -88,7 +88,7 @@ export function Years({
   const pill = [styles.pill, { height: s.height, paddingHorizontal: s.padding, backgroundColor: jobs.plus.tint }];
   const content = (
     <>
-      {hero ? <LinearGradient colors={[jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+      {hero ? <LinearGradient colors={[jobs.plus.fill, jobs.plus.fill]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       {hero ? (
         <View style={styles.heroIcon}>
           <GameIcon name="hourglass" size={s.icon * 0.7} />

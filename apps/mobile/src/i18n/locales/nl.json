@@ -16,10 +16,9 @@
     },
     "privacy": {
       "title": "Je antwoorden blijven op deze telefoon",
-      "item1": "Geen account nodig",
-      "item2": "Antwoorden verlaten je telefoon nooit",
-      "item3": "Versleuteld, buiten cloudback-ups",
-      "item4": "Alles wissen kan altijd"
+      "item1": "Niets wat je invult verlaat je telefoon",
+      "item2": "Alles wissen kan altijd",
+      "note": "Versleuteld, en buiten cloudback-ups gehouden."
     },
     "consent": {
       "title": "Twee vragen voordat je begint",

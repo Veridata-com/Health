@@ -25,7 +25,7 @@ import { openPaywall } from '@/plus/paywall';
 import { usePlus } from '@/plus/usePlus';
 import { Years } from '@/years';
 
-const PLUS_GRADIENT = [jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill] as const;
+const PLUS_GRADIENT = [jobs.plus.fill, jobs.plus.fill] as const;
 
 export default function LeverDetail() {
   useMarkVisit('lever');

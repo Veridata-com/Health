@@ -145,7 +145,7 @@ export default function Results() {
         </Pressable>
       </View>
       <Reveal index={0}>
-        <GlowCard gradient={[jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill]} style={{ alignItems: 'center' }}>
+        <GlowCard gradient={[jobs.plus.fill, jobs.plus.fill]} style={{ alignItems: 'center' }}>
           <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}. ${range}`}>
             <View style={{ alignItems: 'center', gap: space(1), flex: 1 }}>
               <Label variant="body" color={colors.textSecondary} style={{ textAlign: 'center' }}>
