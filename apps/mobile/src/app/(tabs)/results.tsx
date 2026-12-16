@@ -17,7 +17,7 @@ import type { IconName } from '@/components/icons';
 import { featureName, featureTeaser, LockBadge, useOpenFeature } from '@/components/journey';
 import { factorColor, Legend, pct, Sourced } from '@/components/parts';
 import { useCountUp } from '@/components/CountUp';
-import { Button, Card, GlowCard, IconTile, Label, Reveal, Screen } from '@/components/ui';
+import { Button, Card, cardContentWidth, GlowCard, IconTile, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
 import { causeText } from '@/data/sources';
 import { TRACKING } from '@/features';
@@ -115,13 +115,13 @@ export default function Results() {
   const causes = [...result.causes].filter((c) => c.share.p50 >= 0.0005 || (averageShare.get(c.cause) ?? 0) >= 0.0005).sort((a, b) => (a.cause === 'other' ? 1 : b.cause === 'other' ? -1 : b.share.p50 - a.share.p50));
   const causeMax = Math.max(...causes.map((c) => Math.max(c.share.p90, averageShare.get(c.cause) ?? 0)));
   const accent = chapterColors.you;
-  const chartWidth = width - space(10);
+  const chartWidth = cardContentWidth(width);
   const countryName = t(`countries.${country}` as StringKey);
   const range = t('results.range', { low: num(le.p10, 1), high: num(le.p90, 1) });
   const nationalText = t('results.national', { country: countryName, age, value: num(national, 1) });
 
   const top = levers.ranked[0];
-  const gaugeSize = Math.min(width - space(10), 320);
+  const gaugeSize = Math.min(cardContentWidth(width) - space(1), 320);
 
   return (
     <Screen tabs>

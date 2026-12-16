@@ -13,7 +13,7 @@ import { openSources } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
 import { Gate } from '@/components/journey';
 import { factorColor } from '@/components/parts';
-import { Button, Card, GlowCard, Eyebrow, Label, Reveal, Screen, TextLink } from '@/components/ui';
+import { Button, Card, GlowCard, Eyebrow, IconTile, Label, Reveal, Screen, TextLink } from '@/components/ui';
 import { isModelFactor, levelText, MODEL_FACTORS } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -36,7 +36,9 @@ function GainBar({ lever, max, color }: { lever: LeverResult; max: number; color
   return (
     <View style={styles.track}>
       <View style={[styles.band, { left: pct(g.p10), width: pct(Math.max(0.02 * max, g.p90 - g.p10)), backgroundColor: color, opacity: bandOpacity * 1.6 }]} />
-      <View style={[styles.fill, { width: pct(g.p50), backgroundColor: color }]} />
+      <View style={[styles.fill, { width: pct(g.p50), backgroundColor: color }]}>
+        <View style={styles.stripe} />
+      </View>
     </View>
   );
 }
@@ -48,38 +50,33 @@ function LeverCard({ lever, rank, max, country }: { lever: LeverResult; rank: nu
   const to = isModelFactor(lever.factor) ? levelText(lever.factor, lever.toLevel) : lever.toLevel;
   const { isPlus } = usePlus();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}. ${gainText(lever, isPlus)}`}
-      onPress={() => router.push({ pathname: '/lever/[id]', params: { id: lever.factor } } as Href)}
-      style={({ pressed }) => [pressed && { opacity: 0.8 }]}
-    >
-      <Card>
+      <Card accessibilityLabel={`${name}. ${gainText(lever, isPlus)}`} onPress={() => router.push({ pathname: '/lever/[id]', params: { id: lever.factor } } as Href)}>
         <View style={styles.head}>
           {rank !== null ? (
-            <View style={[styles.rank, { borderColor: withAlpha(color, 0.6), backgroundColor: withAlpha(color, 0.14) }]}>
-              <Label variant="caption" color={color}>
+            <View style={[styles.rank, { backgroundColor: withAlpha(color, 0.12) }]}>
+              <Label variant="headline" color={color}>
                 {num(rank)}
               </Label>
             </View>
-          ) : null}
+          ) : (
+            <IconTile name="improve" color={colors.textTertiary} size={36} />
+          )}
           <Label variant="headline" style={{ flex: 1 }}>
             {name}
           </Label>
-          <Icon name="chevron" color={colors.textTertiary} size={18} />
+          <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} />
         </View>
         <GainBar lever={lever} max={max} color={color} />
         <View style={styles.meta}>
           <View style={{ flex: 1 }}>
             <Years value={lever.yearsGained} source="improve" headline={t('years.headline.ranking')} pressable={false} showRange />
           </View>
-          <Eyebrow label={t('results.grade', { grade: lever.grade })} color={colors.textSecondary} marker={false} />
+          <Eyebrow label={t('results.grade', { grade: lever.grade })} color={colors.textSecondary} />
         </View>
         <Label variant="caption" color={colors.textSecondary}>
           {lever.factor === 'smoking' && lever.fromLevel === 'current' ? t('lever.stopSmoking') : t('lever.nowTarget', { from, to })}
         </Label>
       </Card>
-    </Pressable>
   );
 }
 
@@ -130,11 +127,9 @@ function Improve() {
 
       {top ? (
         <Reveal index={1}>
-          <GlowCard gradient={[factorColor(country, top.factor), chapterColors.food]}>
+          <GlowCard gradient={[factorColor(country, top.factor), factorColor(country, top.factor)]}>
             <Pressable accessibilityRole="button" accessibilityLabel={`${t(`factors.${top.factor}.lever` as StringKey)}. ${gainText(top, isPlus)}`} onPress={() => router.push({ pathname: '/lever/[id]', params: { id: top.factor } } as Href)} style={{ gap: space(1.5) }}>
-              <Label variant="caption" color={factorColor(country, top.factor)}>
-                {t('improve.first')}
-              </Label>
+              <Eyebrow label={t('improve.first')} color={factorColor(country, top.factor)} />
               <Label variant="title">{t(`factors.${top.factor}.lever` as StringKey)}</Label>
               <Years value={top.yearsGained} source="improve" headline={t('years.headline.ranking')} size="hero" pressable={false} hint />
               {isPlus ? <Label variant="headline">{t('improve.years', { p10: num(top.yearsGained.p10, 1), p90: num(top.yearsGained.p90, 1) })}</Label> : null}
@@ -195,14 +190,12 @@ function Improve() {
 
       {fitnessKnown && !leverIds.has('physicalActivity') ? (
         <Reveal index={4 + ranked.length}>
-          <Pressable accessibilityRole="button" onPress={() => openSources('physicalActivity')}>
-            <Card>
-              <Label variant="headline">{t('factors.physicalActivity.name')}</Label>
-              <Label variant="caption" color={colors.textSecondary}>
-                {t('improve.throughFitness')}
-              </Label>
-            </Card>
-          </Pressable>
+          <Card onPress={() => openSources('physicalActivity')} accessibilityLabel={t('factors.physicalActivity.name')}>
+            <Label variant="headline">{t('factors.physicalActivity.name')}</Label>
+            <Label variant="caption" color={colors.textSecondary}>
+              {t('improve.throughFitness')}
+            </Label>
+          </Card>
         </Reveal>
       ) : null}
 
@@ -245,23 +238,21 @@ function Improve() {
       ) : null}
 
       <Reveal index={5 + ranked.length}>
-        <Pressable accessibilityRole="button" onPress={() => openSources('outside')}>
-          <Card>
-            <View style={styles.head}>
-              <Label variant="headline" style={{ flex: 1 }}>
-                {t('improve.outsideTitle')}
-              </Label>
-              <Icon name="chevron" color={colors.textTertiary} size={18} />
-            </View>
-            <Label variant="caption" color={colors.textSecondary}>
-              {t('improve.outsideBody')}
+        <Card onPress={() => openSources('outside')} accessibilityLabel={t('improve.outsideTitle')}>
+          <View style={styles.head}>
+            <Label variant="headline" style={{ flex: 1 }}>
+              {t('improve.outsideTitle')}
             </Label>
-          </Card>
-        </Pressable>
+            <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} />
+          </View>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('improve.outsideBody')}
+          </Label>
+        </Card>
       </Reveal>
 
       <Reveal index={6 + ranked.length}>
-        <Button label={t('results.whatIf')} gradient={[chapterColors.movement, chapterColors.food]} onPress={() => router.push('/what-if' as Href)} />
+        <Button label={t('results.whatIf')} variant="outline" job="drops" onPress={() => router.push('/what-if' as Href)} />
       </Reveal>
       <Label variant="caption" color={colors.textSecondary}>
         {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
@@ -272,12 +263,13 @@ function Improve() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
-  rank: { width: 32, height: 32, borderRadius: radius.control, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  rank: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  track: { height: 10, borderRadius: radius.control, backgroundColor: colors.surface2, overflow: 'hidden' },
-  band: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.control },
-  fill: { position: 'absolute', top: 2, bottom: 2, left: 0, borderRadius: radius.control },
+  track: { height: 14, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+  band: { position: 'absolute', top: 0, bottom: 0, borderRadius: radius.pill },
+  fill: { position: 'absolute', top: 0, bottom: 0, left: 0, minWidth: 14, borderRadius: radius.pill },
+  stripe: { position: 'absolute', top: 3, left: 7, right: 7, height: 3, borderRadius: radius.pill, backgroundColor: colors.highlight },
   actions: { flexDirection: 'row', gap: space(3) },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), minHeight: 36 },
-  dot: { width: 8, height: 8, borderRadius: 1 },
+  dot: { width: 12, height: 12, borderRadius: 6 },
 });

@@ -11,17 +11,19 @@ import { ChartCard } from '@/components/ChartCard';
 import { ChoiceList, Slider } from '@/components/inputs';
 import { Gate } from '@/components/journey';
 import { factorColor, Legend, Sourced } from '@/components/parts';
-import { Button, Card, Label, Screen } from '@/components/ui';
+import { BackBar } from '@/components/BackBar';
+import { Button, Card, cardContentWidth, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { FULL_RUNS, isCountry, LIVE_RUNS, resultsFor, whatIf } from '@/model/run';
 import { VO2_MAX, VO2_MIN } from '@/quiz/fitness';
 import { alcoholLevel, bmiOf, fitnessInput, fitnessSourceOf, GRAMS_PER_DRINK, IPAQ, metMinutesOf } from '@/quiz/profile';
 import type { Answers } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, space } from '@/theme';
+import { chapterColors, colors, jobs, space } from '@/theme';
 import { kgToPounds } from '@/units';
 import { useUnits } from '@/units/UnitsProvider';
 import { useMarkVisit } from '@/retention/useRetention';
+import { openPaywall } from '@/plus/paywall';
 import { usePlus } from '@/plus/usePlus';
 import { Years } from '@/years';
 
@@ -82,7 +84,7 @@ function WhatIf() {
 
   if (!base || !result || !isCountry(answers.country)) {
     return (
-      <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+      <Screen footer={<Button label={t('common.back')} variant="outline" onPress={() => router.back()} />}>
         <Label variant="body">{t('results.missing')}</Label>
       </Screen>
     );
@@ -105,9 +107,18 @@ function WhatIf() {
       : t('whatIf.weight', { kg: num(kg), bmi: num(bmi ?? 0, 1) });
 
   return (
-    <Screen footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen
+      footer={
+        isPlus ? (
+          <Button label={t('common.back')} variant="outline" onPress={() => router.back()} />
+        ) : (
+          <Button label={t('plus.tab.cta')} gradient={[jobs.plus.fill, jobs.plus.to ?? jobs.plus.fill]} onPress={() => openPaywall({ source: 'whatIf', headline: t('years.headline.whatIf') })} />
+        )
+      }
+    >
+      <BackBar />
       <Label variant="title">{t('whatIf.title')}</Label>
-      <Card>
+      <Card tint={jobs.plus.fill}>
         {/* Free users see their estimate as it is now: the changed one would give the gain away. */}
         <Sourced focus="method" label={`${t(isPlus ? 'results.label' : 'home.estimateTitle')} ${t('results.hero', { value: num(shown.p50) })}`}>
           <View style={{ gap: space(0.5) }}>
@@ -125,7 +136,7 @@ function WhatIf() {
 
       <ChartCard title={t('results.survivalTitle')} focus="method">
         <Legend color={accent} after />
-        <SurvivalChart you={base.result.survival} after={result.survival} average={base.result.survival} color={accent} width={width - space(10)} />
+        <SurvivalChart you={base.result.survival} after={result.survival} average={base.result.survival} color={accent} width={cardContentWidth(width)} />
       </ChartCard>
 
       {draft.smoking !== null ? (

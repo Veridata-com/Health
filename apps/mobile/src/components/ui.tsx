@@ -21,6 +21,11 @@ export const TAB_BAR_HEIGHT = 64;
 /** Widest a column of content gets, so lines stay readable on tablets and desktop browsers. */
 export const MAX_CONTENT = 640;
 
+/** The width inside a Card on a screen this wide: screen padding, card padding and border taken off. */
+export function cardContentWidth(screenWidth: number): number {
+  return Math.min(screenWidth, MAX_CONTENT) - space(6) - space(5) - 4;
+}
+
 type TextVariant = keyof typeof type;
 
 /** Letter spacing per size, in points: tighter as type gets bigger. */

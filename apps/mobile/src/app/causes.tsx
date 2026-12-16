@@ -16,7 +16,7 @@ import { openSources, SourcesButton } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
 import { Gate } from '@/components/journey';
 import { factorColor, Legend, pct } from '@/components/parts';
-import { Card, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
+import { Card, Eyebrow, IconTile, Label, Reveal, Screen } from '@/components/ui';
 import { driversFor } from '@/data/drivers';
 import type { Driver, DriverRisk } from '@/data/drivers';
 import { bundles } from '@/data/registry';
@@ -26,7 +26,7 @@ import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { averageFor, isCountry, resultsFor, userLevel } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, chapterOrder, colors, space, springs, withAlpha } from '@/theme';
+import { chapterColors, chapterOrder, colors, jobs, radius, space, springs, withAlpha } from '@/theme';
 import { useMarkVisit } from '@/retention/useRetention';
 
 /** The spectrum in sweep order, one color per cause from the most likely down. */
@@ -137,7 +137,7 @@ function Causes() {
                   style={{ gap: space(1) }}
                 >
                   <View style={styles.head}>
-                    <View style={[styles.swatch, { backgroundColor: color }]} />
+                    <IconTile name="causes" color={color} size={36} />
                     <Label variant="headline" style={{ flex: 1 }}>
                       {causeText(c.cause)}
                     </Label>
@@ -178,14 +178,14 @@ function Causes() {
                             onPress={() => router.push({ pathname: '/lever/[id]', params: { id: lever.factor } } as Href)}
                             style={styles.leverRow}
                           >
-                            <View style={[styles.mark, { backgroundColor: factorColor(country, lever.factor) }]} />
+                            <IconTile name="improve" color={factorColor(country, lever.factor)} size={36} />
                             <View style={{ flex: 1 }}>
                               <Label variant="body">{t(`factors.${lever.factor}.lever` as StringKey)}</Label>
                               <Label variant="caption" color={colors.textSecondary}>
                                 {t('lever.causeChange', { before: pct(change!.before), after: pct(change!.after) })}
                               </Label>
                             </View>
-                            <Icon name="chevron" color={colors.textTertiary} size={16} />
+                            <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} />
                           </Pressable>
                         ))}
                       </View>
@@ -194,7 +194,7 @@ function Causes() {
                       {t('causesPage.shareNote')}
                     </Label>
                     <Pressable accessibilityRole="button" onPress={() => openSources(`cause:${c.cause}`)}>
-                      <Label variant="caption" color={colors.textSecondary} style={{ textDecorationLine: 'underline' }}>
+                      <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
                         {t('causesPage.whereFrom')}
                       </Label>
                     </Pressable>
@@ -295,13 +295,12 @@ function Drivers({ drivers, cause, country, fitness }: { drivers: Driver[]; caus
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  stack: { flexDirection: 'row', height: 14, overflow: 'hidden', gap: 2 },
-  driver: { gap: space(0.75), paddingTop: space(1.5), borderTopWidth: 1, borderTopColor: withAlpha(colors.hairline, 0.8) },
-  spreadTrack: { height: 4, backgroundColor: colors.surface2 },
-  spreadFill: { height: 4 },
+  stack: { flexDirection: 'row', height: 20, overflow: 'hidden', gap: 3, borderRadius: radius.pill },
+  driver: { gap: space(0.75), paddingTop: space(1.5), borderTopWidth: 2, borderTopColor: colors.surface2 },
+  spreadTrack: { height: 10, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+  spreadFill: { height: 10, borderRadius: radius.pill },
   keys: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   key: { flexDirection: 'row', alignItems: 'center', gap: space(0.75) },
-  swatch: { width: 10, height: 10 },
-  leverRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingVertical: space(0.5) },
-  mark: { width: 3, alignSelf: 'stretch' },
+  swatch: { width: 10, height: 10, borderRadius: 5 },
+  leverRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(1), borderRadius: radius.control, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.hairline },
 });

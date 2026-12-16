@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { DeathDots } from '@/components/DeathDots';
-import { Button, Card, IconTile, Label, MAX_CONTENT, Screen } from '@/components/ui';
+import { Button, Card, cardContentWidth, IconTile, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { FULL_RUNS, fullEstimateStepwise, isCountry } from '@/model/run';
@@ -73,7 +73,7 @@ export default function Computing() {
 
   const country = isCountry(answers.country) ? t(`countries.${answers.country}` as StringKey) : '';
   const age = typeof answers.age === 'number' ? answers.age : 18;
-  const chartWidth = Math.min(width, MAX_CONTENT) - space(6) - space(5) - 4;
+  const chartWidth = cardContentWidth(width);
   const done = result !== null && shown >= FULL_RUNS;
   const accent = chapterColors.you;
 

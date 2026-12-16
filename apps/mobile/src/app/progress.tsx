@@ -14,12 +14,13 @@ import { Gate } from '@/components/journey';
 import { FREEZE_COLOR, FreezeRow, LevelBar, MasteryList, MonthCard, STREAK_COLOR } from '@/components/retention';
 import { DayGrid, Segmented, signed, TrendChart } from '@/components/tracking';
 import type { DayState } from '@/components/tracking';
-import { Card, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
+import { GameIcon } from '@/components/GameIcon';
+import { Card, cardContentWidth, Eyebrow, IconTile, Label, Reveal, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { factorOf, isCountry } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { useMarkVisit, useRetention } from '@/retention/useRetention';
-import { chapterColors, colors, space, withAlpha } from '@/theme';
+import { chapterColors, colors, jobs, space, withAlpha } from '@/theme';
 import { Years } from '@/years';
 import { PlusNudge } from '@/plus/components';
 import { FREE_TREND_DAYS } from '@/plus/features';
@@ -68,7 +69,7 @@ function Progress() {
     );
   }
   const country = answers.country;
-  const chartWidth = width - space(10);
+  const chartWidth = cardContentWidth(width);
   const streak = retention?.state.streak ?? 0;
   const best = retention?.state.best ?? 0;
   const byKey = new Map(checkIns.map((c) => [`${c.day}:${c.habit}`, c.value]));
@@ -86,7 +87,7 @@ function Progress() {
         <View style={{ gap: space(2) }}>
           <Label variant="title">{t('progress.title')}</Label>
           <Segmented
-            color={chapterColors.mind}
+            color={jobs.primary.text}
             value={period}
             onChange={(p) => {
               setPeriod(p);
@@ -105,7 +106,7 @@ function Progress() {
       <Reveal index={1}>
         <View style={styles.twoUp}>
           <Card style={styles.stat}>
-            <Icon name="flame" color={streak > 0 ? STREAK_COLOR : colors.textTertiary} size={24} stroke={1.8} />
+            <GameIcon name="flame" size={36} muted={streak === 0} />
             <Label variant="display" color={streak > 0 ? STREAK_COLOR : colors.text}>
               {num(streak)}
             </Label>
@@ -114,8 +115,10 @@ function Progress() {
             </Label>
           </Card>
           <Card style={styles.stat}>
-            <Icon name="check" color={chapterColors.mind} size={24} />
-            <Label variant="display">{num(best)}</Label>
+            <GameIcon name="star" size={36} muted={best === 0} />
+            <Label variant="display" color={best > 0 ? jobs.points.text : colors.text}>
+              {num(best)}
+            </Label>
             <Label variant="caption" color={colors.textSecondary}>
               {t('progress.streakBest')}
             </Label>
@@ -133,8 +136,8 @@ function Progress() {
             <FreezeRow freezes={retention.state.freezes} max={retention.state.maxFreezes} />
             <View style={styles.freezes}>
               {Array.from({ length: 2 }, (_, i) => (
-                <View key={i} style={[styles.freezeCell, i < retention.state.freezes && { backgroundColor: withAlpha(FREEZE_COLOR, 0.18), borderColor: FREEZE_COLOR }]}>
-                  <Icon name="freeze" color={i < retention.state.freezes ? FREEZE_COLOR : colors.textTertiary} size={18} stroke={1.8} />
+                <View key={i} style={[styles.freezeCell, i < retention.state.freezes && { backgroundColor: jobs.freeze.tint, borderColor: jobs.freeze.fill }]}>
+                  <GameIcon name="freeze" size={28} muted={i >= retention.state.freezes} />
                 </View>
               ))}
             </View>
@@ -145,7 +148,7 @@ function Progress() {
       {retention ? (
         <Reveal index={2}>
           <Card>
-            <Label variant="title">{t('retention.mastery.title')}</Label>
+            <Label variant="headline" style={styles.cardTitle}>{t('retention.mastery.title')}</Label>
             <Label variant="caption" color={colors.textSecondary}>
               {t('retention.mastery.help')}
             </Label>
@@ -157,7 +160,7 @@ function Progress() {
       <Reveal index={2}>
         <Card>
           <View style={styles.head}>
-            <Label variant="title" style={{ flex: 1 }}>
+            <Label variant="headline" style={styles.cardTitle}>
               {t('progress.gainTitle')}
             </Label>
             <SourcesButton focus="tracking" />
@@ -184,7 +187,7 @@ function Progress() {
       <Reveal index={3}>
         <Card>
           <View style={styles.head}>
-            <Label variant="title" style={{ flex: 1 }}>
+            <Label variant="headline" style={styles.cardTitle}>
               {t('progress.estimateTitle')}
             </Label>
             <SourcesButton focus="tracking" />
@@ -244,7 +247,7 @@ function Progress() {
           <Reveal key={h.id} index={4 + i}>
             <Card>
               <View style={styles.head}>
-                <View style={[styles.dot, { backgroundColor: color }]} />
+                <IconTile name="today" color={color} size={36} />
                 <Label variant="headline" style={{ flex: 1 }}>
                   {habitName(h.id)}
                 </Label>
@@ -298,13 +301,13 @@ function Progress() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  dot: { width: 8, height: 8, borderRadius: 1 },
+  cardTitle: { flex: 1, fontSize: 21, lineHeight: 27 },
   twoUp: { flexDirection: 'row', gap: space(2) },
-  rule: { height: 1, backgroundColor: colors.hairline },
+  rule: { height: 2, borderRadius: 1, backgroundColor: colors.surface2 },
   freezes: { flexDirection: 'row', gap: space(1) },
-  freezeCell: { width: 44, height: 44, borderWidth: 1.5, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
+  freezeCell: { width: 52, height: 52, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
   stat: { flex: 1, gap: space(0.5) },
   legend: { flexDirection: 'row', gap: space(2), flexWrap: 'wrap', marginBottom: space(1) },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: space(0.75) },
-  legendCell: { width: 14, height: 14, borderRadius: 2 },
+  legendCell: { width: 16, height: 16, borderRadius: 8 },
 });
