@@ -52,6 +52,6 @@ export function demoFrom(search: string, now = new Date()): Demo | null {
   }
   const start = key(new Date(now.getTime() - days * 864e5));
   const settings: Partial<Record<SettingKey, string>> = { trackingStart: start, loopIntro: '1' };
-  if (/[?&]plus=1/.test(search)) (settings as Record<string, string>).plusDev = '1';
+  if (/[?&]plus=1/.test(search)) settings.plusDev = '1';
   return { answers, consents, settings, checkIns };
 }
