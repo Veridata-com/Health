@@ -386,7 +386,12 @@
     "years": "jaar",
     "seeAllChanges": "Bekijk alle {count} veranderingen",
     "seeAllCauses": "Bekijk alle {count} oorzaken",
-    "named": "{name}, dit is je schatting"
+    "named": "{name}, dit is je schatting",
+    "unlockCauses": {
+      "title": "Open je oorzaken",
+      "body": "Log je eerste dag en zie waar je antwoorden op wijzen.",
+      "reward": "+{xp} punten"
+    }
   },
   "sources": {
     "title": "Bronnen",
@@ -859,7 +864,13 @@
     "otherNote2": "Bijvoorbeeld infecties, de ziekte van Parkinson, andere long- en darmziekten en ouderdomszwakte.",
     "fitnessYou": "Jouw fitheid: {level} voor je leeftijd.",
     "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe in de quiz om het mee te tellen.",
-    "throughFitness": "Telt mee via je fitheid, dus niet dubbel."
+    "throughFitness": "Telt mee via je fitheid, dus niet dubbel.",
+    "worst": {
+      "eyebrow": "Je grootste hefboom",
+      "years": "Jaren die deze gewoonte je kan kosten",
+      "cta": "Bekijk wat je kunt doen"
+    },
+    "open": "Bekijk mijn oorzaken"
   },
   "retention": {
     "streak": "{count} dagen op rij",

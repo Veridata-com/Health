@@ -17,7 +17,8 @@ import { openSources, SourcesButton } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
 import { Gate } from '@/components/journey';
 import { factorColor, Legend, pct } from '@/components/parts';
-import { Card, Eyebrow, IconTile, Label, Reveal, Screen } from '@/components/ui';
+import { Button, Card, Eyebrow, IconTile, Label, Reveal, Screen } from '@/components/ui';
+import { Years } from '@/years';
 import { driversFor } from '@/data/drivers';
 import type { Driver, DriverRisk } from '@/data/drivers';
 import { bundles } from '@/data/registry';
@@ -72,6 +73,8 @@ function Causes() {
   const levelOf = (factor: string) => userLevel(answers, factor);
   const levers = [...estimate.levers.ranked, ...estimate.levers.unranked];
   const total = causes.reduce((s, c) => s + c.share.p50, 0);
+  // The habit whose change adds the most years is the one costing the most now.
+  const worst = estimate.levers.ranked[0] ?? null;
 
   return (
     <Screen>
@@ -84,6 +87,27 @@ function Causes() {
           </Label>
         </View>
       </Reveal>
+
+      {worst ? (
+        <Reveal index={1}>
+          <Card tint={jobs.streak.fill}>
+            <Eyebrow label={t('causesPage.worst.eyebrow')} color={jobs.streak.text} />
+            <View style={styles.head}>
+              <IconTile name="improve" color={jobs.streak.fill} filled />
+              <Label variant="headline" style={{ flex: 1 }}>
+                {t(`factors.${worst.factor}.lever` as StringKey)}
+              </Label>
+            </View>
+            <View style={styles.head}>
+              <Label variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
+                {t('causesPage.worst.years')}
+              </Label>
+              <Years value={worst.yearsGained} source="causes" headline={t('years.headline.lever')} pressable={false} />
+            </View>
+            <Button label={t('causesPage.worst.cta')} job="streak" onPress={() => router.push({ pathname: '/lever/[id]', params: { id: worst.factor } } as Href)} />
+          </Card>
+        </Reveal>
+      ) : null}
 
       <Reveal index={1}>
         <Card>

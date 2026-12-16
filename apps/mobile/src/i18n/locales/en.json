@@ -386,7 +386,12 @@
     "years": "years",
     "seeAllChanges": "See all {count} changes",
     "seeAllCauses": "See all {count} causes",
-    "named": "{name}, here's your estimate"
+    "named": "{name}, here's your estimate",
+    "unlockCauses": {
+      "title": "Open your causes",
+      "body": "Log your first day to see what your answers point to.",
+      "reward": "+{xp} points"
+    }
   },
   "sources": {
     "title": "Sources",
@@ -859,7 +864,13 @@
     "otherNote2": "For example infections, Parkinson's disease, other lung and gut diseases, and frailty.",
     "fitnessYou": "Your fitness: {level} for your age.",
     "fitnessMissing": "Not in your estimate. Add a VO2max in the quiz to count it.",
-    "throughFitness": "Counted through your fitness, so it is not added twice."
+    "throughFitness": "Counted through your fitness, so it is not added twice.",
+    "worst": {
+      "eyebrow": "Your biggest lever",
+      "years": "Years this habit may cost you",
+      "cta": "See what you can do"
+    },
+    "open": "See my causes"
   },
   "retention": {
     "streak": "{count} day streak",

@@ -39,7 +39,7 @@ const PER_ROW = 10;
 type Direction = 'forward' | 'back';
 
 export default function CheckIn() {
-  const params = useLocalSearchParams<{ date?: string; habit?: string }>();
+  const params = useLocalSearchParams<{ date?: string; habit?: string; then?: string }>();
   const { answers } = useQuiz();
   const { units } = useUnits();
   const { today, checkIns, habits, log, clear } = useTracking();
@@ -293,6 +293,7 @@ function HabitInput({ habit, value, onChange, gradient }: { habit: Habit; value:
  * have a check-in. Missing a day is shown as normal, because it is.
  */
 function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: Habit[] }) {
+  const params = useLocalSearchParams<{ then?: string }>();
   const { answers } = useQuiz();
   const { units } = useUnits();
   const { today, checkIns, habits } = useTracking();
@@ -369,7 +370,11 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
         </ScrollView>
         <View style={styles.footer}>
           <View style={{ flex: 1 }}>
-            <Button label={t('checkin.done')} job="primary" onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+            <Button
+              label={params.then === 'causes' ? t('causesPage.open') : t('checkin.done')}
+              job="primary"
+              onPress={() => (params.then === 'causes' ? router.replace('/causes') : router.canGoBack() ? router.back() : router.replace('/home'))}
+            />
           </View>
         </View>
       </SafeAreaView>

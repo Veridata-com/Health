@@ -13,6 +13,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AgeAtDeathChart, CompareBar, SurvivalChart } from '@/components/charts';
 import { ChartCard } from '@/components/ChartCard';
 import { HeroGauge } from '@/components/HeroGauge';
+import { UNLOCK_CAUSES_HREF, UnlockCausesCard } from '@/components/UnlockCausesCard';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { featureName, featureTeaser, LockBadge, useOpenFeature } from '@/components/journey';
@@ -50,8 +51,10 @@ function Entry({ feature, icon, chapter }: { feature: FeatureId; icon: IconName;
   const journey = useJourney();
   const open = useOpenFeature();
   const locked = !journey.unlocked(feature);
+  // Causes open with the first logged day, so the locked card leads straight to it.
+  const onPress = () => (locked && feature === 'causes' && TRACKING ? router.push(UNLOCK_CAUSES_HREF) : open(feature));
   return (
-    <Card onPress={() => open(feature)} style={locked ? { ...styles.entry, ...styles.lockedEntry } : styles.entry} accessibilityLabel={featureName(feature)}>
+    <Card onPress={onPress} style={locked ? { ...styles.entry, ...styles.lockedEntry } : styles.entry} accessibilityLabel={featureName(feature)}>
       <View style={styles.rowHead}>
         <IconTile name={icon} color={locked ? jobs.locked.text : chapterColors[chapter]} />
         <View style={{ flex: 1 }} />
@@ -167,6 +170,12 @@ export default function Results() {
         </GlowCard>
       </Reveal>
 
+      {TRACKING && !journey.unlocked('causes') ? (
+        <Reveal index={1}>
+          <UnlockCausesCard />
+        </Reveal>
+      ) : null}
+
       <Reveal index={1}>
         <View style={{ gap: space(1.5) }}>
           <Label variant="title">{t('tabScreens.youMore')}</Label>
@@ -219,7 +228,7 @@ export default function Results() {
       </Reveal>
 
       <Reveal index={4}>
-          <Card onPress={() => open('causes')} accessibilityLabel={t('results.causesTitle')}>
+          <Card onPress={() => (!journey.unlocked('causes') && TRACKING ? router.push(UNLOCK_CAUSES_HREF) : open('causes'))} accessibilityLabel={t('results.causesTitle')}>
             <View style={styles.rowHead}>
               <Label variant="headline" style={styles.cardTitle}>
                 {t('results.causesTitle')}
