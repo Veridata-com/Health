@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
+import { store } from '@/storage/db';
 import { addDays, dayKey, parseDay } from '@/tracking/habits';
 import { fireTime, loadReminders, REMINDER_IDS } from './settings';
 import type { ReminderSettings } from './settings';
@@ -38,6 +39,11 @@ export function setStreakContext(next: StreakContext): void {
   streakContext = next;
 }
 
+/** The named text when there is a name, else the plain one. Notifications never show a years number. */
+function named(name: string | null, plain: StringKey, withName: StringKey, values: Record<string, string | number> = {}): string {
+  return name ? t(withName, { ...values, name }) : t(plain, values);
+}
+
 /** Replaces every scheduled reminder with the ones switched on. */
 export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denied' | 'unsupported'> {
   await Notifications.cancelAllScheduledNotificationsAsync();
@@ -49,6 +55,8 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, { name: t('reminders.channel'), importance: Notifications.AndroidImportance.DEFAULT });
   }
+  // Read on every apply, so a changed name shows from the next schedule on.
+  const name = await store.getSetting('username');
   for (const id of wanted) {
     const { hour, minute } = fireTime(id, s[id]);
     if (id === 'comeback') {
@@ -58,7 +66,10 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
         const at = parseDay(addDays(from, after));
         at.setHours(hour, minute, 0, 0);
         await Notifications.scheduleNotificationAsync({
-          content: { title: t('reminders.comeback.title'), body: t(after === COMEBACK_AFTER[0] ? 'reminders.comeback.body' : 'reminders.comeback.bodyLater') },
+          content: {
+            title: named(name, 'reminders.comeback.title', 'reminders.comeback.titleNamed'),
+            body: after === COMEBACK_AFTER[0] ? named(name, 'reminders.comeback.body', 'reminders.comeback.bodyNamed') : t('reminders.comeback.bodyLater'),
+          },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
         });
       }
@@ -77,8 +88,10 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
         const keep = k === 0 && streakContext.streak > 0;
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: keep ? t('reminders.streak.titleCount', { count: streakContext.streak }) : t('reminders.streak.title'),
-            body: t('reminders.streak.body'),
+            title: keep
+              ? named(name, 'reminders.streak.titleCount', 'reminders.streak.titleCountNamed', { count: streakContext.streak })
+              : named(name, 'reminders.streak.title', 'reminders.streak.titleNamed'),
+            body: named(name, 'reminders.streak.body', 'reminders.streak.bodyNamed'),
           },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
         });
@@ -86,7 +99,7 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
       continue;
     }
     await Notifications.scheduleNotificationAsync({
-      content: { title: t(`reminders.${id}.title` as StringKey), body: t(`reminders.${id}.body` as StringKey) },
+      content: { title: named(name, `reminders.${id}.title`, `reminders.${id}.titleNamed`), body: t(`reminders.${id}.body`) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL },
     });
   }

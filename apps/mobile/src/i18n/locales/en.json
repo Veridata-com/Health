@@ -377,7 +377,8 @@
     "settings": "Settings",
     "years": "years",
     "seeAllChanges": "See all {count} changes",
-    "seeAllCauses": "See all {count} causes"
+    "seeAllCauses": "See all {count} causes",
+    "named": "{name}, here's your estimate"
   },
   "sources": {
     "title": "Sources",
@@ -507,7 +508,9 @@
     "reminders": "Reminders",
     "remindersHelp": "Check-in, wind-down and move times.",
     "backup": "Backup and restore",
-    "backupHelp": "An encrypted file to move your data to a new phone."
+    "backupHelp": "An encrypted file to move your data to a new phone.",
+    "username": "Username",
+    "usernameNone": "Not chosen yet"
   },
   "legal": {
     "disclaimerTitle": "Medical disclaimer",
@@ -758,34 +761,42 @@
       "name": "Daily check-in",
       "help": "A nudge to log today.",
       "title": "Time to check in",
-      "body": "Log today's sleep, exercise and food. It takes seconds."
+      "body": "Log today's sleep, exercise and food. It takes seconds.",
+      "titleNamed": "{name}, today's quests are ready"
     },
     "streak": {
       "name": "Streak saver",
       "help": "Only on evenings when today is not logged yet.",
       "title": "Your streak is waiting",
       "titleCount": "Keep your {count} day streak",
-      "body": "Today's check-in is still open. It takes under a minute."
+      "body": "Today's check-in is still open. It takes under a minute.",
+      "titleNamed": "Your streak is waiting, {name}",
+      "titleCountNamed": "Your {count}-day streak is still open, {name}",
+      "bodyNamed": "One check-in keeps it."
     },
     "comeback": {
       "name": "Come back",
       "help": "A gentle note after two and five days away. Never during a pause.",
       "title": "Your habits miss you",
       "body": "A one-minute check-in picks things up again.",
-      "bodyLater": "Come back today for a comeback bonus."
+      "bodyLater": "Come back today for a comeback bonus.",
+      "titleNamed": "We kept your path warm, {name}",
+      "bodyNamed": "Pick up where you left off."
     },
     "windDown": {
       "name": "Wind down",
       "help": "Set your bedtime; the reminder comes before it.",
       "title": "Time to wind down",
       "body": "Your bedtime is in one hour.",
-      "at": "Reminder at {time}, {minutes} minutes before bed"
+      "at": "Reminder at {time}, {minutes} minutes before bed",
+      "titleNamed": "Time to wind down, {name}"
     },
     "move": {
       "name": "Move",
       "help": "A daily prompt to exercise.",
       "title": "Time to move",
-      "body": "A brisk walk counts toward your 150 minutes this week."
+      "body": "A brisk walk counts toward your 150 minutes this week.",
+      "titleNamed": "Time to move, {name}"
     }
   },
   "backup": {
@@ -1202,5 +1213,46 @@
     },
     "badgesHelp": "Every milestone with its tiers.",
     "youMore": "Go deeper"
+  },
+  "username": {
+    "title": "Lastly, choose a username",
+    "subtitle": "We'll use it to cheer you on.",
+    "editTitle": "Change your username",
+    "editSubtitle": "Your reminders will use the new name.",
+    "input": "Username",
+    "rules": "3 to 20 letters, digits or underscores.",
+    "suggestions": "Or pick one of these",
+    "dice": "New suggestions",
+    "continue": "See my result",
+    "save": "Save",
+    "errors": {
+      "short": "A little longer, please: at least 3 characters.",
+      "long": "That one is a bit long: 20 characters at most.",
+      "chars": "Use letters, digits and underscores only.",
+      "blocked": "Try something a little friendlier."
+    },
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "themes": {
+      "sleep": {
+        "first": "Dream Moon Snooze Starry Dozy Night Sleepy",
+        "second": "Owl Fox Bear Cat Panda Koala"
+      },
+      "steps": {
+        "first": "Trail Stride Stroll Ramble Step Path",
+        "second": "Walker Hiker Rover Heron Goat Fox"
+      },
+      "greens": {
+        "first": "Berry Leafy Crunchy Apple Kiwi Mango",
+        "second": "Rabbit Panda Parrot Tortoise Finch Koala"
+      },
+      "calm": {
+        "first": "Calm Sunny Brave Quiet Lucky Bright Swift",
+        "second": "Otter Panda Robin Lynx Seal Wren Badger"
+      }
+    }
   }
 }

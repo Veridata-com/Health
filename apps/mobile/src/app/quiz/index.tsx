@@ -19,6 +19,8 @@ import { Button, Eyebrow, Label, MAX_CONTENT } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
+import { nextAfter } from '@/profile/flow';
+import { useUsername } from '@/profile/useUsername';
 import { initialValue, OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
 import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
@@ -33,6 +35,7 @@ type Direction = 'forward' | 'back';
 export default function QuizScreen() {
   const { answers, loaded, setAnswer } = useQuiz();
   const { units } = useUnits();
+  const { name } = useUsername();
   const reduce = useReducedMotion();
   const visible = useMemo(() => visibleQuestions(answers), [answers]);
   const [index, setIndex] = useState<number | null>(null);
@@ -72,7 +75,7 @@ export default function QuizScreen() {
 
   const advance = () => {
     if (isLast) {
-      router.replace(positiveMoodScreen(answers) ? '/support' : '/computing');
+      router.replace(nextAfter('quiz', { needsSupport: positiveMoodScreen(answers), hasName: name !== null }));
       return;
     }
     const next = visible[position + 1] as Question;

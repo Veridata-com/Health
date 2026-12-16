@@ -1,5 +1,5 @@
 /**
- * Settings: language, country, retake, export, delete, consent and legal.
+ * Settings: username, language, country, retake, export, delete, consent and legal.
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
@@ -11,6 +11,7 @@ import type { IconName } from '@/components/icons';
 import { ChoiceList } from '@/components/inputs';
 import { Button, Card, Label, Screen, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
+import { reloadUsername, useUsername } from '@/profile/useUsername';
 import { applyReminders, refreshReminders } from '@/reminders';
 import { DEFAULT_REMINDERS } from '@/reminders/settings';
 import { useTracking } from '@/tracking/TrackingProvider';
@@ -44,6 +45,7 @@ export default function Settings() {
   const { units, chooseUnits } = useUnits();
   const { answers, setAnswer, reset, forget } = useQuiz();
   const tracking = useTracking();
+  const { name } = useUsername();
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [showCountries, setShowCountries] = useState(false);
@@ -64,6 +66,7 @@ export default function Settings() {
     await store.deleteEverything();
     forget();
     tracking.forget();
+    await reloadUsername();
     router.replace('/onboarding');
   };
 
@@ -72,6 +75,10 @@ export default function Settings() {
   return (
     <Screen chapter="you" corner="mind" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
       <Label variant="title">{t('settings.title')}</Label>
+
+      <Card>
+        <LinkRow icon="medal" color={chapterColors.you} label={t('settings.username')} help={name ?? t('settings.usernameNone')} onPress={() => router.push('/username?edit=1' as Href)} />
+      </Card>
 
       {TRACKING ? (
         <Card>

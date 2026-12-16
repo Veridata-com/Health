@@ -27,6 +27,7 @@ import { unlockDay } from '@/journey/engine';
 import type { FeatureId } from '@/journey/engine';
 import { useJourney } from '@/journey/useJourney';
 import { averageFor, isCountry, nationalAtAge, resultsFor } from '@/model/run';
+import { useUsername } from '@/profile/useUsername';
 import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import { useRetention } from '@/retention/useRetention';
@@ -80,6 +81,7 @@ export default function Results() {
   const retention = useRetention();
   const journey = useJourney();
   const open = useOpenFeature();
+  const { name } = useUsername();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const ready = estimate && hasCore(answers) && isCountry(answers.country) && typeof answers.age === 'number';
   const average = useMemo(
@@ -122,6 +124,7 @@ export default function Results() {
   return (
     <Screen tabs chapter="sleep" corner="you">
       {TRACKING ? <TopBar state={retention?.state ?? null} /> : null}
+      {name ? <Label variant="title">{t('results.named', { name })}</Label> : null}
       <Reveal index={0}>
         <GlowCard gradient={[chapterColors.sleep, chapterColors.you]} style={{ alignItems: 'center' }}>
           <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}. ${range}`}>
