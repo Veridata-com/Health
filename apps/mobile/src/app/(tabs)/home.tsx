@@ -26,7 +26,6 @@ import {
   UpNextCard,
   WeekStrip,
 } from '@/components/retention';
-import { factorColor } from '@/components/parts';
 import { signed, StepBar } from '@/components/tracking';
 import { Button, Card, Eyebrow, GlowCard, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
@@ -47,6 +46,8 @@ import { dateText, habitName, timeText, unitText, valueText } from '@/tracking/f
 import type { Units } from '@/units';
 import { useTracking, useTrackedEstimate } from '@/tracking/TrackingProvider';
 import { useUnits } from '@/units/UnitsProvider';
+import { usePlus } from '@/plus/usePlus';
+import { Years } from '@/years';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -86,6 +87,7 @@ export default function Today() {
   }, []);
 
   const gain = estimate?.gain ?? { p10: 0, p50: 0, p90: 0 };
+  const { isPlus } = usePlus();
   const counted = useCountUp(gain.p50);
   if (!isCountry(answers.country) || !base || !estimate || !tracked) {
     return (
@@ -131,21 +133,14 @@ export default function Today() {
     <GlowCard gradient={chapterGradient('you')}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${t('home.gained')} ${signed(gain.p50)}. ${t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) })}`}
+        accessibilityLabel={`${t('home.gained')} ${isPlus ? `${signed(gain.p50)}. ${t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) })}` : t('years.hiddenLabel')}`}
         onPress={() => openSources('tracking')}
         style={{ gap: space(1) }}
       >
         <Eyebrow label={t('home.gained')} color={chapterColors.you} />
-        <View style={styles.heroRow}>
-          <Label variant="hero" color={colors.text}>
-            {signed(counted)}
-          </Label>
-          <Label variant="headline" color={colors.textSecondary} style={{ marginBottom: space(1.5) }}>
-            {t('home.years')}
-          </Label>
-        </View>
+        <Years value={{ ...gain, p50: counted }} source="home" headline={t('years.headline.earned')} size="hero" pressable={false} />
         <Label variant="caption" color={colors.textSecondary}>
-          {anyCounts ? t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) }) : t('home.noGainYet')}
+          {!anyCounts ? t('home.noGainYet') : isPlus ? t('home.gainedRange', { low: signed(gain.p10), high: signed(gain.p90) }) : t('years.plusSees')}
         </Label>
       </Pressable>
       <View style={styles.stats}>
@@ -253,11 +248,7 @@ export default function Today() {
             <Label variant="caption" color={colors.textSecondary}>
               {t('results.range', { low: num(le.p10, 1), high: num(le.p90, 1) })}
             </Label>
-            {anyCounts ? (
-              <Label variant="caption" color={chapterColors.sleep}>
-                {t('home.vsQuiz', { value: signed(sinceQuiz) })}
-              </Label>
-            ) : null}
+            {anyCounts ? <Years value={{ p10: sinceQuiz, p50: sinceQuiz, p90: sinceQuiz }} source="home" headline={t('years.headline.earned')} label={t('home.vsQuiz')} pressable={false} /> : null}
           </Card>
         </Pressable>
       </Reveal>
@@ -273,9 +264,7 @@ export default function Today() {
                 <Icon name="chevron" color={colors.textTertiary} size={18} />
               </View>
               <Label variant="headline">{t(`factors.${top.factor}.lever` as StringKey)}</Label>
-              <Label variant="body" color={factorColor(country, top.factor)}>
-                {t('results.gain', { p50: num(top.yearsGained.p50, 1), p10: num(top.yearsGained.p10, 1), p90: num(top.yearsGained.p90, 1) })}
-              </Label>
+              <Years value={top.yearsGained} source="home" headline={t('years.headline.lever')} pressable={false} showRange />
             </Card>
           </Pressable>
         </Reveal>
@@ -465,7 +454,6 @@ function statusText(h: Habit, s: HabitStatus): string {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   iconButton: { width: 44, height: 44, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface1 },
-  heroRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space(1.5) },
   stats: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.hairline, paddingTop: space(2), marginTop: space(1) },
   stat: { flex: 1, gap: 2 },
   statRule: { width: 1, backgroundColor: colors.hairline, marginHorizontal: space(2) },

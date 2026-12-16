@@ -32,6 +32,7 @@ import type { Habit, HabitId } from '@/tracking/habits';
 import { dateText, habitName, shownStep, shownValue, storedValue, unitText, valueText } from '@/tracking/format';
 import { useTracking } from '@/tracking/TrackingProvider';
 import { useUnits } from '@/units/UnitsProvider';
+import { habitHeadline, useWorths, worthForHabit, worthLabel, Years } from '@/years';
 
 /** Counts above this many squares are rare; the grid still goes to the habit's maximum. */
 const PER_ROW = 10;
@@ -44,6 +45,7 @@ export default function CheckIn() {
   const { units } = useUnits();
   const { today, checkIns, habits, log, clear } = useTracking();
   const reduce = useReducedMotion();
+  const worths = useWorths();
 
   const day = typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date) && params.date <= today ? params.date : today;
   const isToday = day === today;
@@ -144,6 +146,7 @@ export default function CheckIn() {
               <Label variant="body" color={colors.textSecondary}>
                 {help}
               </Label>
+              <Years value={worthForHabit(h.id, worths)} source="checkin" headline={habitHeadline(h.id)} size="inline" label={worthLabel(worthForHabit(h.id, worths))} hint />
               <View style={styles.input}>
                 <HabitInput habit={h} value={value} onChange={setValue} gradient={gradient} />
               </View>
@@ -306,6 +309,7 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
   const daysLogged = new Set(checkIns.filter((c) => c.day >= from && c.day <= today).map((c) => c.day)).size;
   const saved = checkIns.filter((c) => c.day === day);
   const country = isCountry(answers.country) ? answers.country : null;
+  const worths = useWorths();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.base }}>
@@ -335,6 +339,7 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
                   <Label variant="body" style={{ flex: 1 }}>
                     {habitName(h.id)}
                   </Label>
+                  <Years value={worthForHabit(h.id, worths)} source="checkin" headline={habitHeadline(h.id)} />
                   <Label variant="body" color={c ? colors.text : colors.textTertiary}>
                     {c ? (h.kind === 'yesNo' ? valueText(h, c.value, units) : `${valueText(h, c.value, units)} ${unitText(h, units)}`) : t('checkin.skipped')}
                   </Label>

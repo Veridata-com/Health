@@ -470,7 +470,7 @@
   },
   "whatIf": {
     "title": "Wat als",
-    "diff": "{sign}{value} jaar ten opzichte van je antwoorden",
+    "changeLabel": "met deze veranderingen, tegenover je antwoorden",
     "weight": "{kg} kg, BMI {bmi}",
     "minutes": "{minutes} minuten matig intensief bewegen per week",
     "minutesHelp": "Eén minuut zwaar inspannen telt als twee.",
@@ -629,7 +629,6 @@
     "afternoon": "Goedemiddag",
     "evening": "Goedenavond",
     "settings": "Instellingen",
-    "years": "jaar",
     "gained": "Jaren gewonnen sinds je begon",
     "gainedRange": "Bandbreedte {low} tot {high}",
     "noGainYet": "Na 7 dagen bewegen je check-ins dit getal.",
@@ -638,7 +637,7 @@
     "smokeNeeds": "{days} van {min} rookvrije dagen op rij",
     "weightNeeds": "Telt mee vanaf je eerste weging",
     "estimateTitle": "Je schatting nu",
-    "vsQuiz": "{value} jaar sinds de vragenlijst",
+    "vsQuiz": "sinds de vragenlijst",
     "topTitle": "Je grootste verandering",
     "remindersTitle": "Herinneringen",
     "remindersOff": "Geen ingesteld",
@@ -732,7 +731,7 @@
     "onePoint": "Elke dag dat je de app opent komt er een punt bij.",
     "tapPoint": "Tik op een punt om de check-ins erachter te zien.",
     "pointTitle": "{date}",
-    "pointGain": "Jaren gewonnen {value}, bandbreedte {low} tot {high}",
+    "pointGain": "gewonnen op deze dag",
     "pointEstimate": "Schatting ~{value}",
     "basisCounts": "{habit}: {days} dagen, gemiddeld {value}",
     "basisQuiz": "{habit}: antwoord uit de vragenlijst, {days} dagen ingevuld",
@@ -1069,5 +1068,38 @@
       "body": "Een sterke week bracht je een competitie hoger."
     },
     "rankCelebrate": "Nieuwe rang: {rank}"
+  },
+  "years": {
+    "unit": "jr",
+    "range": "{low} tot {high} jaar, schatting",
+    "hiddenLabel": "Jaren verborgen. Plus-leden zien dit getal.",
+    "plusSees": "Plus-leden zien dit getal.",
+    "valueLabel": "{value} jaar, tussen {low} en {high}",
+    "ifKept": "als je het volhoudt",
+    "keeping": "als je het vasthoudt, tegenover het gemiddelde",
+    "earned": "tot nu toe erbij",
+    "topbarTitle": "Jaren erbij tot nu toe",
+    "topbarBody": "Uit je check-ins sinds je begon, tegenover je antwoorden in de vragenlijst.",
+    "topbarRange": "Tussen {low} en {high} jaar.",
+    "devOn": "Plus staat aan in deze ontwikkelversie",
+    "devOff": "Plus staat uit in deze ontwikkelversie",
+    "headline": {
+      "earned": "Zie hoeveel jaren je erbij hebt gewonnen",
+      "sleep": "Zie wat je slaap waard is",
+      "activity": "Zie wat je beweging waard is",
+      "fruitVeg": "Zie wat je groente en fruit waard zijn",
+      "alcohol": "Zie wat minder drinken waard is",
+      "smokeFree": "Zie wat rookvrij leven waard is",
+      "weight": "Zie wat je gewicht waard is",
+      "fitness": "Zie wat je fitheid waard is",
+      "lever": "Zie wat deze verandering waard is",
+      "whatIf": "Zie wat je veranderingen waard zijn",
+      "quest": "Zie wat de opdracht van vandaag waard is",
+      "ranking": "Zie wat elke verandering waard is"
+    }
+  },
+  "plus": {
+    "title": "Vitalic Plus",
+    "close": "Sluiten"
   }
 }

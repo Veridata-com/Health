@@ -22,6 +22,7 @@ import { averageFor, isCountry, nationalAtAge, resultsFor } from '@/model/run';
 import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, colors, radius, space, withAlpha } from '@/theme';
+import { Years } from '@/years';
 
 function Chip({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
@@ -139,9 +140,7 @@ export default function Results() {
                 <View style={[styles.leverMark, { backgroundColor: factorColor(country, top.factor) }]} />
                 <View style={{ flex: 1, gap: space(0.5) }}>
                   <Label variant="headline">{t(`factors.${top.factor}.lever` as StringKey)}</Label>
-                  <Label variant="body" color={factorColor(country, top.factor)}>
-                    {t('results.gain', { p50: num(top.yearsGained.p50, 1), p10: num(top.yearsGained.p10, 1), p90: num(top.yearsGained.p90, 1) })}
-                  </Label>
+                  <Years value={top.yearsGained} source="result" headline={t('years.headline.lever')} pressable={false} showRange />
                 </View>
               </View>
             ) : (

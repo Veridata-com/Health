@@ -20,8 +20,12 @@ import { useQuiz } from '@/quiz/store';
 import { bandOpacity, chapterColors, colors, radius, space, withAlpha } from '@/theme';
 import { TRACKING } from '@/features';
 import { HABITS } from '@/tracking/habits';
+import { usePlus } from '@/plus/usePlus';
+import { Years } from '@/years';
 
-const gainText = (l: LeverResult) => t('results.gain', { p50: num(l.yearsGained.p50, 1), p10: num(l.yearsGained.p10, 1), p90: num(l.yearsGained.p90, 1) });
+/** The gain for screen readers: the value for Plus, never for free users. */
+const gainText = (l: LeverResult, isPlus: boolean) =>
+  isPlus ? t('results.gain', { p50: num(l.yearsGained.p50, 1), p10: num(l.yearsGained.p10, 1), p90: num(l.yearsGained.p90, 1) }) : t('years.hiddenLabel');
 
 /** A bar for the gain with its range, on a shared scale so levers compare. */
 function GainBar({ lever, max, color }: { lever: LeverResult; max: number; color: string }) {
@@ -40,10 +44,11 @@ function LeverCard({ lever, rank, max, country }: { lever: LeverResult; rank: nu
   const name = t(`factors.${lever.factor}.lever` as StringKey);
   const from = isModelFactor(lever.factor) ? levelText(lever.factor, lever.fromLevel) : lever.fromLevel;
   const to = isModelFactor(lever.factor) ? levelText(lever.factor, lever.toLevel) : lever.toLevel;
+  const { isPlus } = usePlus();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}. ${gainText(lever)}`}
+      accessibilityLabel={`${name}. ${gainText(lever, isPlus)}`}
       onPress={() => router.push({ pathname: '/lever/[id]', params: { id: lever.factor } } as Href)}
       style={({ pressed }) => [pressed && { opacity: 0.8 }]}
     >
@@ -63,9 +68,9 @@ function LeverCard({ lever, rank, max, country }: { lever: LeverResult; rank: nu
         </View>
         <GainBar lever={lever} max={max} color={color} />
         <View style={styles.meta}>
-          <Label variant="body" color={color} style={{ flex: 1 }}>
-            {gainText(lever)}
-          </Label>
+          <View style={{ flex: 1 }}>
+            <Years value={lever.yearsGained} source="improve" headline={t('years.headline.ranking')} pressable={false} showRange />
+          </View>
           <Eyebrow label={t('results.grade', { grade: lever.grade })} color={colors.textSecondary} marker={false} />
         </View>
         <Label variant="caption" color={colors.textSecondary}>
@@ -79,6 +84,7 @@ function LeverCard({ lever, rank, max, country }: { lever: LeverResult; rank: nu
 export default function Improve() {
   const { answers, loaded } = useQuiz();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
+  const { isPlus } = usePlus();
   if (!estimate || !isCountry(answers.country)) {
     return (
       <Screen tabs>
@@ -113,15 +119,13 @@ export default function Improve() {
       {top ? (
         <Reveal index={1}>
           <GlowCard gradient={[factorColor(country, top.factor), chapterColors.food]}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`${t(`factors.${top.factor}.lever` as StringKey)}. ${gainText(top)}`} onPress={() => router.push({ pathname: '/lever/[id]', params: { id: top.factor } } as Href)} style={{ gap: space(1.5) }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${t(`factors.${top.factor}.lever` as StringKey)}. ${gainText(top, isPlus)}`} onPress={() => router.push({ pathname: '/lever/[id]', params: { id: top.factor } } as Href)} style={{ gap: space(1.5) }}>
               <Label variant="caption" color={factorColor(country, top.factor)}>
                 {t('improve.first')}
               </Label>
               <Label variant="title">{t(`factors.${top.factor}.lever` as StringKey)}</Label>
-              <Label variant="hero" color={factorColor(country, top.factor)} style={{ fontSize: 64, lineHeight: 70 }}>
-                {`+${num(top.yearsGained.p50, 1)}`}
-              </Label>
-              <Label variant="headline">{t('improve.years', { p10: num(top.yearsGained.p10, 1), p90: num(top.yearsGained.p90, 1) })}</Label>
+              <Years value={top.yearsGained} source="improve" headline={t('years.headline.ranking')} size="hero" pressable={false} hint />
+              {isPlus ? <Label variant="headline">{t('improve.years', { p10: num(top.yearsGained.p10, 1), p90: num(top.yearsGained.p90, 1) })}</Label> : null}
               <GainBar lever={top} max={max} color={factorColor(country, top.factor)} />
             </Pressable>
             <View style={styles.actions}>

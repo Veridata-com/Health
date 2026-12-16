@@ -18,6 +18,8 @@ import { useQuiz } from '@/quiz/store';
 import { chapterGradient, colors, space } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { useMarkVisit } from '@/retention/useRetention';
+import { usePlus } from '@/plus/usePlus';
+import { Years } from '@/years';
 
 export default function LeverDetail() {
   useMarkVisit('lever');
@@ -27,6 +29,7 @@ export default function LeverDetail() {
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const lever = estimate ? [...estimate.levers.ranked, ...estimate.levers.unranked].find((l) => l.factor === id) : undefined;
   const gain = useCountUp(lever?.yearsGained.p50 ?? 0);
+  const { isPlus } = usePlus();
 
   if (!estimate || !lever || !isCountry(answers.country) || typeof answers.age !== 'number' || !isModelFactor(lever.factor)) {
     return (
@@ -54,12 +57,10 @@ export default function LeverDetail() {
       </Reveal>
       <Reveal index={1}>
       <GlowCard gradient={chapterGradient(chapter)}>
-      <Sourced focus={lever.factor} label={gainText}>
+      <Years value={{ ...lever.yearsGained, p50: gain }} source="lever" headline={t('years.headline.lever')} size="hero" hint />
+      <Sourced focus={lever.factor} label={isPlus ? gainText : t('years.hiddenLabel')}>
         <View style={{ gap: space(0.5) }}>
-          <Label variant="hero" color={color}>
-            {`+${num(gain, 1)}`}
-          </Label>
-          <Label variant="headline">{gainText}</Label>
+          {isPlus ? <Label variant="headline">{gainText}</Label> : null}
           <Label variant="caption" color={colors.textSecondary}>
             {lever.factor === 'smoking' && lever.fromLevel === 'current'
               ? t('lever.stopSmoking')

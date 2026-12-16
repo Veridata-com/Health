@@ -7,7 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -36,6 +36,7 @@ import type { ChapterId } from '@/theme';
 import { MIN_DAYS, parseDay, SMOKE_FREE_DAYS } from '@/tracking/habits';
 import type { Habit, HabitStatus } from '@/tracking/habits';
 import { habitName } from '@/tracking/format';
+import { questHeadline, useWorths, worthForQuest, worthLabel, Years } from '@/years';
 
 /** The streak color: warm, the color of a flame (the text tone, so it reads on white). */
 export const STREAK_COLOR = jobs.streak.text;
@@ -309,6 +310,9 @@ export function QuestList({
   compact?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const worths = useWorths();
+  // Heights of the worth chips, so each row leaves room for the chip laid over it.
+  const [worthHeights, setWorthHeights] = useState<Record<string, number>>({});
   const done = quests.filter((q) => q.done).length;
   const all = quests.length > 0 && done === quests.length;
   return (
@@ -325,6 +329,7 @@ export function QuestList({
       {quests.map((q, i) => {
         const color = questColor(q, habits);
         const href = questHref(q, topLever);
+        const worth = worthForQuest(q, worths);
         return (
           <Animated.View key={q.id} entering={reduce || compact ? undefined : FadeInDown.delay(i * 60).springify().damping(springs.move.damping)}>
             <Pressable
@@ -345,6 +350,7 @@ export function QuestList({
                   {questText(q)}
                 </Label>
                 {q.goal > 1 && !q.done ? <FillBar value={q.progress / q.goal} colors={[color, color]} height={4} /> : null}
+                {worth ? <View style={{ height: worthHeights[q.id] ?? 28 }} /> : null}
               </View>
               <View style={[styles.pill, { backgroundColor: withAlpha(q.done ? color : LEVEL_COLOR, 0.14), borderColor: withAlpha(q.done ? color : LEVEL_COLOR, 0.45) }]}>
                 <Label variant="caption" color={q.done ? color : LEVEL_COLOR}>
@@ -352,6 +358,18 @@ export function QuestList({
                 </Label>
               </View>
             </Pressable>
+            {/* A sibling over the row, since a button cannot sit inside another. */}
+            {worth ? (
+              <View
+                style={styles.questWorth}
+                onLayout={(e) => {
+                  const h = Math.ceil(e.nativeEvent.layout.height);
+                  setWorthHeights((prev) => (prev[q.id] === h ? prev : { ...prev, [q.id]: h }));
+                }}
+              >
+                <Years value={worth} source="quest" headline={questHeadline(q)} label={worthLabel(worth)} />
+              </View>
+            ) : null}
           </Animated.View>
         );
       })}
@@ -873,6 +891,8 @@ const styles = StyleSheet.create({
   weekCol: { flex: 1, alignItems: 'center', gap: space(0.75) },
   cell: { width: '100%', maxWidth: 40, aspectRatio: 1, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   quest: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(1.5), paddingLeft: space(2), overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, backgroundColor: withAlpha(colors.surface2, 0.5) },
+  // The worth chip sits under the quest text: padding, icon and gap from the row's left edge.
+  questWorth: { position: 'absolute', left: space(2) + 30 + space(1.5), right: space(12), bottom: space(1.5) },
   questIcon: { width: 30, height: 30, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   struck: { textDecorationLine: 'line-through' },
   bonus: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(1.5), borderWidth: 1, borderStyle: 'dashed', borderColor: colors.hairline },
