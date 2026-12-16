@@ -244,6 +244,16 @@ describe('quests over time', () => {
     }
   });
 
+  it('hands an explore quest on to a page that is open', () => {
+    for (let i = 0; i < 10; i++) {
+      const day = addDays(TODAY, -i);
+      const action = questsFor(day, DAILY, { explore: ['lever', 'sources'] })[2]?.action;
+      expect(['lever', 'sources']).toContain(action);
+      const open = questsFor(day, DAILY)[2]?.action;
+      if (open === 'lever' || open === 'sources') expect(action).toBe(open);
+    }
+  });
+
   it('adds harder targets at higher levels and a weigh-in on Mondays', () => {
     const kinds = (level: number) => new Set(Array.from({ length: 80 }, (_, i) => questsFor(addDays(TODAY, -i), DAILY, { level })[1]?.kind));
     expect(kinds(1).has('perfect')).toBe(false);

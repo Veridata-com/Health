@@ -4,6 +4,7 @@
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo } from 'react';
+import { exploreOpenOn, journeyDays } from '@/journey/engine';
 import { factorOf, isCountry } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { habit, meetsTarget } from '@/tracking/habits';
@@ -26,7 +27,10 @@ export function useRetention(): Retention | null {
     const meets = (c: CheckIn) => meetsTarget(c.habit, c.value, factorOf(country, habit(c.habit).factor), answers);
     const daily = habits.filter((h) => h.daily).map((h) => h.id);
     const occasional = habits.filter((h) => !h.daily).map((h) => h.id);
-    const state = computeRetention({ checkIns, daily, dailyHistory, occasional, meets, activity, pauses, start, today });
+    // Explore quests only send people to pages the path has opened.
+    const days = journeyDays({ checkIns, start, today, pauses });
+    const exploreOn = (day: string) => exploreOpenOn(days, day);
+    const state = computeRetention({ checkIns, daily, dailyHistory, occasional, meets, activity, pauses, start, today, exploreOn });
     const smoker = habits.some((h) => h.id === 'smokeFree');
     return { state, badges: badgesFor(state.stats, smoker) };
   }, [loaded, country, habits, checkIns, activity, start, today, answers, pauses, dailyHistory]);

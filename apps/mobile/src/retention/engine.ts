@@ -156,15 +156,23 @@ export interface QuestContext {
   level?: number;
   /** Habits that are logged when you like, such as weight. */
   occasional?: HabitId[];
+  /** Pages open on the day, in the first week of the path; all of them when left out. */
+  explore?: ActionId[];
 }
 
 /**
  * The explore page for a day. Stepping three places a day through the five
  * pages visits each one every five days and never repeats the day before.
+ * A page that is not open yet hands over to the next one that is.
  */
-function exploreFor(day: string): ActionId {
+function exploreFor(day: string, open: ActionId[] = EXPLORE): ActionId {
   const n = Math.round(parseDay(day).getTime() / 86_400_000);
-  return EXPLORE[(((n * 3) % EXPLORE.length) + EXPLORE.length) % EXPLORE.length] as ActionId;
+  const first = (((n * 3) % EXPLORE.length) + EXPLORE.length) % EXPLORE.length;
+  for (let i = 0; i < EXPLORE.length; i++) {
+    const action = EXPLORE[(first + i) % EXPLORE.length] as ActionId;
+    if (open.includes(action)) return action;
+  }
+  return EXPLORE[first] as ActionId;
 }
 
 /**
@@ -187,7 +195,7 @@ export function questsFor(day: string, daily: HabitId[], ctx: QuestContext = {})
     if (daily.length >= 2 && level >= 8) targets.push({ id: 'perfect', kind: 'perfect', goal: daily.length });
     quests.push(targets[seed(day, 1) % targets.length] as Quest);
   }
-  const action = exploreFor(day);
+  const action = exploreFor(day, ctx.explore);
   quests.push({ id: `explore:${action}`, kind: 'explore', action, goal: 1 });
   return quests;
 }
@@ -350,6 +358,8 @@ export interface RetentionInput {
   /** The day tracking started; days before it are not counted. */
   start: string | null;
   today: string;
+  /** Pages open on a day, for the explore quests; all of them when left out. */
+  exploreOn?: (day: string) => ActionId[];
 }
 
 export interface Stats {
@@ -541,7 +551,7 @@ export function computeRetention(input: RetentionInput): RetentionState {
     else if (day !== today || smoke) smokeRun = 0;
     stats.smokeFree = Math.max(stats.smokeFree, smokeRun);
 
-    const qs = questsFor(day, daily, { level: levelAtStart, occasional }).map((q) => questProgress(q, f, daily));
+    const qs = questsFor(day, daily, { level: levelAtStart, occasional, explore: input.exploreOn?.(day) }).map((q) => questProgress(q, f, daily));
     const doneCount = qs.filter((q) => q.done).length;
     xp += doneCount * XP.quest;
     stats.quests += doneCount;
@@ -775,6 +785,8 @@ export interface Celebrated {
   league?: number;
   /** Mastery level shown per habit. */
   mastery?: Partial<Record<HabitId, number>>;
+  /** Highest journey day whose newly opened features were shown. */
+  journey?: number;
 }
 
 export type Celebration =
@@ -812,5 +824,7 @@ export function celebratedNow(state: RetentionState, badges: BadgeState[], seen?
     badges: badgeTiers,
     league: Math.max(seen?.league ?? 0, state.league.tier),
     mastery,
+    // The journey day is set where its unlocks are shown; here it only carries over.
+    ...(seen?.journey !== undefined ? { journey: seen.journey } : {}),
   };
 }
