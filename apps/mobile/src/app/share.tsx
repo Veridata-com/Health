@@ -25,6 +25,7 @@ import { useQuiz } from '@/quiz/store';
 import { chapterColors, chapterVivid, colors, nextChapter, shareColors, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { useMarkVisit } from '@/retention/useRetention';
+import { usePlus } from '@/plus/usePlus';
 
 const FORMATS = {
   story: { w: 1080, h: 1920, label: '9:16', number: 300 },
@@ -65,6 +66,8 @@ function Share() {
   const [format, setFormat] = useState<Format>('story');
   const [theme, setTheme] = useState<Theme>('ink');
   const [showNumber, setShowNumber] = useState(true);
+  // The card is a picture, so a hidden number cannot be blurred on it: free cards leave it out.
+  const { isPlus } = usePlus();
   const [busy, setBusy] = useState(false);
   const card = useRef<ComponentRef<typeof View>>(null);
   const ring = useMemo(() => ringImage(240, 30), []);
@@ -172,7 +175,7 @@ function Share() {
           options={(Object.keys(FORMATS) as Format[]).map((k) => ({ value: k, label: FORMATS[k].label }))}
         />
       </View>
-      <Checkbox label={t('share.showNumber')} checked={showNumber} onChange={setShowNumber} accent={accent} />
+      {isPlus ? <Checkbox label={t('share.showNumber')} checked={showNumber} onChange={setShowNumber} accent={accent} /> : null}
 
       <View style={{ alignItems: 'center' }}>
         <Sourced focus={lever.factor} label={t('share.preview')}>
@@ -197,7 +200,7 @@ function Share() {
               <Label variant="title" color={p.text} style={type(78, '600', { letterSpacing: px(-1.5), marginTop: px(20) })}>
                 {t(`factors.${lever.factor}.lever` as StringKey)}
               </Label>
-              {showNumber ? (
+              {isPlus && showNumber ? (
                 <View style={{ marginTop: px(56) }}>
                   <Label variant="hero" color={p.number} style={type(f.number, '700', { letterSpacing: px(-f.number * 0.045), lineHeight: px(f.number * 1.02) })}>
                     {signed(g.p50)}

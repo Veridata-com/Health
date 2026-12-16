@@ -33,6 +33,7 @@ import { useQuiz } from '@/quiz/store';
 import { useRetention } from '@/retention/useRetention';
 import { chapterColors, colors, jobs, radius, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
+import { Years } from '@/years';
 
 /** The ways deeper from the estimate; trends need tracking, so the web leaves them out. */
 const ENTRIES: { feature: FeatureId; icon: IconName; chapter: ChapterId; tracking?: boolean }[] = [
@@ -199,9 +200,7 @@ export default function Results() {
                 <View style={[styles.leverMark, { backgroundColor: factorColor(country, top.factor) }]} />
                 <View style={{ flex: 1, gap: space(0.5) }}>
                   <Label variant="headline">{t(`factors.${top.factor}.lever` as StringKey)}</Label>
-                  <Label variant="body" color={factorColor(country, top.factor)}>
-                    {t('results.gain', { p50: num(top.yearsGained.p50, 1), p10: num(top.yearsGained.p10, 1), p90: num(top.yearsGained.p90, 1) })}
-                  </Label>
+                  <Years value={top.yearsGained} source="result" headline={t('years.headline.lever')} pressable={false} showRange />
                 </View>
               </View>
             ) : (

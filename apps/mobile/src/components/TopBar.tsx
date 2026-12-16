@@ -1,33 +1,70 @@
 /**
  * The bar across the top of every main tab, as in a game: streak, points
  * and the other counters, each opening its own page. Workstreams add their
- * counters (Drops, years gained) through `extra`.
+ * counters (Drops) through `extra`. The years counter is always there:
+ * years added since the start, blurred for free users.
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { LevelChip, StreakChip } from '@/components/retention';
-import { t } from '@/i18n';
+import { Card, Label } from '@/components/ui';
+import { num, t } from '@/i18n';
+import { setDevEntitlement } from '@/plus/entitlementSource';
+import { usePlus } from '@/plus/usePlus';
 import type { RetentionState } from '@/retention/engine';
-import { colors, space } from '@/theme';
+import { colors, jobs, space } from '@/theme';
+import { useTracking } from '@/tracking/TrackingProvider';
+import { earnedSoFar, Years } from '@/years';
+
+/** Before the first snapshot nothing has been added yet: the model's gain is exactly zero. */
+const NONE = { p10: 0, p50: 0, p90: 0 };
 
 export function TopBar({ state, extra }: { state: RetentionState | null; extra?: ReactNode }) {
+  const { snapshots } = useTracking();
+  const { isPlus } = usePlus();
+  const [explain, setExplain] = useState(false);
+  const earned = earnedSoFar(snapshots) ?? NONE;
   return (
-    <View style={styles.bar}>
-      {state ? <StreakChip state={state} onPress={() => router.navigate('/progress' as Href)} /> : null}
-      {state ? <LevelChip state={state} onPress={() => router.push('/milestones' as Href)} /> : null}
-      {extra}
-      <View style={{ flex: 1 }} />
-      <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.iconButton}>
-        <Icon name="settings" color={colors.textTertiary} size={24} stroke={2.4} />
-      </Pressable>
+    <View style={styles.wrap}>
+      <View style={styles.bar}>
+        {state ? <StreakChip state={state} onPress={() => router.navigate('/quests' as Href)} /> : null}
+        {state ? <LevelChip state={state} onPress={() => router.push('/milestones' as Href)} /> : null}
+        {state ? (
+          <Years
+            value={earned}
+            source="topbar"
+            headline={t('years.headline.earned')}
+            onPress={() => setExplain((e) => !e)}
+            // Dev builds: hold the counter to switch Plus on or off.
+            onLongPress={__DEV__ ? () => setDevEntitlement(!isPlus) : undefined}
+          />
+        ) : null}
+        {extra}
+        <View style={{ flex: 1 }} />
+        <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.iconButton}>
+          <Icon name="settings" color={colors.textTertiary} size={24} stroke={2.4} />
+        </Pressable>
+      </View>
+      {isPlus && explain ? (
+        <Card tint={jobs.plus.fill}>
+          <Label variant="headline" color={jobs.plus.text}>
+            {t('years.topbarTitle')}
+          </Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {`${t('years.topbarBody')} ${t('years.topbarRange', { low: num(Number(earned.p10.toFixed(1)) || 0, 1), high: num(Number(earned.p90.toFixed(1)) || 0, 1) })}`}
+          </Label>
+        </Card>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: { gap: space(1) },
   bar: { flexDirection: 'row', alignItems: 'center', gap: space(0.5), marginHorizontal: -space(0.75) },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

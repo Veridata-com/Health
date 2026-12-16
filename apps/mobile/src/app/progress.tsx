@@ -20,6 +20,7 @@ import { factorOf, isCountry } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { useMarkVisit, useRetention } from '@/retention/useRetention';
 import { chapterColors, colors, space, withAlpha } from '@/theme';
+import { Years } from '@/years';
 import { addDays, meetsTarget, parseDay, WINDOW_DAYS } from '@/tracking/habits';
 import { dateText, habitName, unitText, valueText } from '@/tracking/format';
 import { useTracking, useTrackedEstimate } from '@/tracking/TrackingProvider';
@@ -198,9 +199,7 @@ function Progress() {
         <Reveal index={0}>
           <Card style={{ borderColor: chapterColors.you }}>
             <Label variant="headline">{t('progress.pointTitle', { date: dateText(shownPoint.day) })}</Label>
-            <Label variant="body" color={chapterColors.you}>
-              {t('progress.pointGain', { value: signed(shownPoint.gain.p50), low: signed(shownPoint.gain.p10), high: signed(shownPoint.gain.p90) })}
-            </Label>
+            <Years value={shownPoint.gain} source="progress" headline={t('years.headline.earned')} label={t('progress.pointGain')} showRange />
             <Label variant="body" color={chapterColors.sleep}>
               {t('progress.pointEstimate', { value: num(shownPoint.lifeExpectancy.p50, 1) })}
             </Label>

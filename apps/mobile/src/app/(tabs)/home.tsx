@@ -21,31 +21,51 @@ import { buildPath, LAST_UNLOCK_DAY, newlyUnlocked } from '@/journey/engine';
 import type { PathNode } from '@/journey/engine';
 import { useJourney } from '@/journey/useJourney';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
+import { greetingFor, useUsername } from '@/profile/useUsername';
 import { useQuiz } from '@/quiz/store';
 import { lastWeek } from '@/retention/engine';
 import { useRetention } from '@/retention/useRetention';
 import { store } from '@/storage/db';
 import { chapterColors, chapterGradient, colors, jobs, space, withAlpha } from '@/theme';
 import { addDays, daysBetween, dayKey, meetsTarget } from '@/tracking/habits';
-import type { Habit, HabitStatus } from '@/tracking/habits';
+import type { Habit, HabitId, HabitStatus } from '@/tracking/habits';
 import { dateText, habitName, unitText, valueText } from '@/tracking/format';
 import { useTracking, useTrackedEstimate } from '@/tracking/TrackingProvider';
 import type { Units } from '@/units';
 import { useUnits } from '@/units/UnitsProvider';
+import { habitHeadline, useWorths, worthForHabit, Years } from '@/years';
+import type { WorthContext } from '@/years';
+import type { Percentiles } from '@vitalic/engine';
 
 /** Days after the last backup before the nudge comes back. */
 const BACKUP_NUDGE_DAYS = 30;
 
-/** Called from one place, so a greeting with the user's name can take its spot. */
-function greeting(date: Date): string {
-  const h = date.getHours();
-  return t(h < 12 ? 'home.morning' : h < 18 ? 'home.afternoon' : 'home.evening');
+/**
+ * What a path task is worth: a themed week's habit, the top change, or for a
+ * check-in the daily habit worth the most. Tasks with no habit behind them
+ * (chests, recap, share) have none.
+ */
+function taskWorth(node: PathNode, theme: HabitId | undefined, top: Percentiles | null, ctx: WorthContext): { value: Percentiles; habit?: HabitId } | null {
+  if (theme) {
+    const w = worthForHabit(theme, ctx);
+    return w ? { value: w, habit: theme } : null;
+  }
+  if (node.task === 'topChange') return top ? { value: top } : null;
+  if (node.task !== 'checkIn' && node.task !== 'logOne') return null;
+  let best: { value: Percentiles; habit: HabitId } | null = null;
+  for (const id of ctx.daily) {
+    const w = worthForHabit(id, ctx);
+    if (w && (!best || w.p50 > best.value.p50)) best = { value: w, habit: id };
+  }
+  return best;
 }
 
 export default function Home() {
   const { answers } = useQuiz();
   const { units } = useUnits();
   const { today, checkIns, habits, tracked, activity } = useTracking();
+  const { name } = useUsername();
+  const worths = useWorths();
   useTrackedEstimate();
   const retention = useRetention();
   const journey = useJourney();
@@ -127,13 +147,21 @@ export default function Home() {
             <Label variant="caption" color={colors.textSecondary}>
               {dateText(today)}
             </Label>
-            <Label variant="title">{greeting(new Date())}</Label>
+            <Label variant="title">{greetingFor(name, new Date())}</Label>
           </View>
         </View>
       </Reveal>
 
       <Reveal index={1}>
-        <Path path={path} onPress={onNode} />
+        <Path
+          path={path}
+          onPress={onNode}
+          renderWorth={(n) => {
+            const theme = path.sections.find((sec) => sec.nodes.includes(n))?.theme;
+            const w = worths.ready ? taskWorth(n, theme, top?.yearsGained ?? null, worths) : null;
+            return w ? <Years value={w.value} source="path" headline={w.habit ? habitHeadline(w.habit) : t('years.headline.lever')} pressable={false} /> : null;
+          }}
+        />
       </Reveal>
 
       {state?.comebackReady && !dayDone ? (

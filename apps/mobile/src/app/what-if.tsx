@@ -22,6 +22,8 @@ import { chapterColors, colors, space } from '@/theme';
 import { kgToPounds } from '@/units';
 import { useUnits } from '@/units/UnitsProvider';
 import { useMarkVisit } from '@/retention/useRetention';
+import { usePlus } from '@/plus/usePlus';
+import { Years } from '@/years';
 
 interface Draft {
   smoking: string | null;
@@ -61,6 +63,7 @@ function WhatIf() {
   const { answers, loaded } = useQuiz();
   const { units } = useUnits();
   const { width } = useWindowDimensions();
+  const { isPlus } = usePlus();
   const base = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const height = typeof answers.height === 'number' ? answers.height : null;
   const met = metMinutesOf(answers);
@@ -88,7 +91,9 @@ function WhatIf() {
   const country = answers.country;
   const accent = chapterColors.you;
   const le = result.lifeExpectancy;
+  // A difference of two medians, not a paired gain, so it has no range of its own.
   const diff = le.p50 - base.result.lifeExpectancy.p50;
+  const shown = isPlus ? le : base.result.lifeExpectancy;
   const update = (patch: Partial<Draft>, live: boolean) => {
     setRuns(live ? LIVE_RUNS : FULL_RUNS);
     setDraft((d) => ({ ...d, ...patch }));
@@ -103,20 +108,19 @@ function WhatIf() {
     <Screen chapter="movement" corner="you" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
       <Label variant="title">{t('whatIf.title')}</Label>
       <Card>
-        <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}`}>
+        {/* Free users see their estimate as it is now: the changed one would give the gain away. */}
+        <Sourced focus="method" label={`${t(isPlus ? 'results.label' : 'home.estimateTitle')} ${t('results.hero', { value: num(shown.p50) })}`}>
           <View style={{ gap: space(0.5) }}>
             <Label variant="body" color={colors.textSecondary}>
-              {t('results.label')}
+              {t(isPlus ? 'results.label' : 'home.estimateTitle')}
             </Label>
             <Label variant="display" color={accent}>
-              {t('results.hero', { value: num(le.p50) })}
+              {t('results.hero', { value: num(shown.p50) })}
             </Label>
-            <Label variant="body">{t('results.range', { low: num(le.p10, 1), high: num(le.p90, 1) })}</Label>
-            <Label variant="headline" color={accent}>
-              {t('whatIf.diff', { sign: diff >= 0 ? '+' : '−', value: num(Math.abs(diff), 1) })}
-            </Label>
+            <Label variant="body">{t('results.range', { low: num(shown.p10, 1), high: num(shown.p90, 1) })}</Label>
           </View>
         </Sourced>
+        <Years value={{ p10: diff, p50: diff, p90: diff }} source="whatIf" headline={t('years.headline.whatIf')} size="inline" label={t('whatIf.changeLabel')} hint />
       </Card>
 
       <ChartCard title={t('results.survivalTitle')} focus="method">

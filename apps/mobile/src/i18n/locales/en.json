@@ -471,7 +471,6 @@
   },
   "whatIf": {
     "title": "What if",
-    "diff": "{sign}{value} years compared with your answers",
     "weight": "{kg} kg, BMI {bmi}",
     "minutes": "{minutes} minutes of moderate exercise a week",
     "minutesHelp": "One minute of hard exercise counts as two.",
@@ -479,7 +478,8 @@
     "drinks": "{drinks} drinks a week",
     "weightLb": "{lb} lb, BMI {bmi}",
     "vo2": "VO2max {value} ml/kg/min",
-    "vo2Help": "With a fitness value, exercise counts through fitness."
+    "vo2Help": "With a fitness value, exercise counts through fitness.",
+    "changeLabel": "with these changes, against your answers"
   },
   "settings": {
     "title": "Settings",
@@ -631,7 +631,6 @@
     "afternoon": "Good afternoon",
     "evening": "Good evening",
     "settings": "Settings",
-    "years": "years",
     "gained": "Years gained since you started",
     "gainedRange": "Range {low} to {high}",
     "noGainYet": "Your check-ins move this number after 7 days.",
@@ -640,7 +639,7 @@
     "smokeNeeds": "{days} of {min} smoke-free days in a row",
     "weightNeeds": "Counts from your first weigh-in",
     "estimateTitle": "Your estimate now",
-    "vsQuiz": "{value} years since the quiz",
+    "vsQuiz": "since the quiz",
     "topTitle": "Your biggest change",
     "remindersTitle": "Reminders",
     "remindersOff": "None set",
@@ -734,7 +733,7 @@
     "onePoint": "A new point appears each day you open the app.",
     "tapPoint": "Tap a point to see the check-ins behind it.",
     "pointTitle": "{date}",
-    "pointGain": "Years gained {value}, range {low} to {high}",
+    "pointGain": "gained by this day",
     "pointEstimate": "Estimate ~{value}",
     "basisCounts": "{habit}: {days} days, average {value}",
     "basisQuiz": "{habit}: quiz answer, {days} days logged",
@@ -1254,5 +1253,38 @@
         "second": "Otter Panda Robin Lynx Seal Wren Badger"
       }
     }
+  },
+  "years": {
+    "unit": "yrs",
+    "range": "{low} to {high} years, estimate",
+    "hiddenLabel": "Years hidden. Plus members see this number.",
+    "plusSees": "Plus members see this number.",
+    "valueLabel": "{value} years, range {low} to {high}",
+    "ifKept": "if you keep it up",
+    "keeping": "keeping it, against the average",
+    "earned": "earned so far",
+    "topbarTitle": "Years added so far",
+    "topbarBody": "From your check-ins since you started, against your quiz answers.",
+    "topbarRange": "Range {low} to {high} years.",
+    "devOn": "Plus is on in this dev build",
+    "devOff": "Plus is off in this dev build",
+    "headline": {
+      "earned": "See how many years you've added",
+      "sleep": "See what your sleep is worth",
+      "activity": "See what your exercise is worth",
+      "fruitVeg": "See what your fruit and vegetables are worth",
+      "alcohol": "See what drinking less is worth",
+      "smokeFree": "See what a smoke-free life is worth",
+      "weight": "See what your weight is worth",
+      "fitness": "See what your fitness is worth",
+      "lever": "See what this change is worth",
+      "whatIf": "See what your changes are worth",
+      "quest": "See what today's quest is worth",
+      "ranking": "See what each change is worth"
+    }
+  },
+  "plus": {
+    "title": "Vitalic Plus",
+    "close": "Close"
   }
 }

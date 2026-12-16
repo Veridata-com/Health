@@ -55,7 +55,7 @@ export function demoFrom(search: string, now = new Date()): Demo | null {
   const start = key(new Date(now.getTime() - days * 864e5));
   const settings: Partial<Record<SettingKey, string>> = { trackingStart: start, loopIntro: '1' };
   if (!/[?&]noname=1/.test(search)) settings.username = 'Mila';
-  if (/[?&]plus=1/.test(search)) (settings as Record<string, string>).plusDev = '1';
+  if (/[?&]plus=1/.test(search)) settings.plusDev = '1';
   // Shown up to the day before, so the day the demo reached is celebrated as it opens.
   if (/[?&]unlock=1/.test(search)) settings.celebrated = JSON.stringify({ level: 1, streak: 0, badges: {}, journey: days });
   return { answers, consents, settings, checkIns };
