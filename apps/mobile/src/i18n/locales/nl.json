@@ -179,7 +179,7 @@
       "daily": "(Bijna) elke dag"
     },
     "outside": {
-      "mind": "Niet in je schatting. Deze antwoorden bepalen alleen of we hulplijnen tonen.",
+      "mind": "Niet in je schatting. Deze antwoorden bepalen alleen of we laten zien dat er hulp is.",
       "vaping": "Nog niet in je schatting. Langlopende studies naar vapen en sterfte ontbreken.",
       "cannabis": "Nog niet in je schatting. Studies kunnen cannabis nog niet scheiden van andere gewoontes.",
       "why": "Waarom?"
@@ -425,8 +425,8 @@
     "outsideBody": "Deze vragen hebben geen studies die aan onze lat voldoen, of sturen alleen hulp.",
     "sleepMix": "Slaap: geen Europese officiële enquête meet slaapuren. De bevolkingsmix komt uit de Amerikaanse National Health Interview Survey 2004 tot 2006.",
     "outside": {
-      "phq2-instrument": "PHQ-2 vraagt naar somberheid. Bij een score van 3 of meer tonen we hulplijnen.",
-      "gad2-instrument": "GAD-2 vraagt naar angst. Bij een score van 3 of meer tonen we hulplijnen.",
+      "phq2-instrument": "PHQ-2 vraagt naar somberheid. Bij een score van 3 of meer wijzen we op hulp.",
+      "gad2-instrument": "GAD-2 vraagt naar angst. Bij een score van 3 of meer wijzen we op hulp.",
       "vape-banks-2023": "Een overzicht van 400 publicaties. Bewijs over hartziekte en kanker ontbreekt of is onvoldoende.",
       "cannabis-mortality-2025": "14 cohorten: risicoverhouding 1,53 (1,09 tot 2,14). De uitkomsten waren niet gecorrigeerd en de zekerheid is laag."
     },
@@ -575,11 +575,10 @@
   "support": {
     "title": "Je antwoorden wijzen op een zware periode",
     "body1": "Veel mensen voelen zich soms zo. Praten met iemand helpt vaak.",
+    "available": "Er is hulp beschikbaar.",
+    "trusted": "Vertel iemand die je vertrouwt hoe je je voelt.",
     "body2": "Vitalic gebruikt deze antwoorden in geen enkele schatting.",
     "doctor": "Je huisarts kan helpen, ook bij somberheid of angst.",
-    "call": "Bel {number}",
-    "emergency": "Nu in gevaar? Bel {number}.",
-    "checked": "Nummers gecontroleerd op {date}.",
     "continue": "Door naar mijn schatting"
   },
   "share": {
@@ -1477,5 +1476,261 @@
     "row2": "Dag 2 van je pad gaat ermee open",
     "start": "Start mijn eerste check-in",
     "later": "Later"
+  },
+  "ranks": {
+    "title": "Jouw rangen",
+    "help": "Eén ladder per gewoonte. Bewijs een stap om te klimmen.",
+    "private": "Rangen zijn privé. Een slechte week remt je voortgang, maar je rang blijft.",
+    "open": "Jouw rangen",
+    "openHelp": "Klim een ladder voor elke gewoonte.",
+    "names": {
+      "seed": "Zaadje",
+      "sprout": "Kiemplant",
+      "sapling": "Jong boompje",
+      "tree": "Boom",
+      "roots": "Diepe wortels"
+    },
+    "markers": {
+      "sleep": "Slaap",
+      "movement": "Bewegen",
+      "fitness": "Fitheid",
+      "diet": "Groente en fruit",
+      "alcohol": "Alcohol",
+      "smoking": "Roken"
+    },
+    "rankOf": "Rang {n} van 5",
+    "next": "Volgende: {rank}",
+    "top": "Hoogste rang. Laat hem groeien.",
+    "fromQuiz": "Je antwoorden zetten je hier.",
+    "progress": {
+      "days": "{have} van {need} dagen, laatste {window} dagen",
+      "weeks": "{have} van {need} weken, laatste {window} weken",
+      "readings": "{have} van 2 metingen",
+      "streak": "{have} van {need} rookvrije dagen op rij"
+    },
+    "headline": "Zie wat je volgende rang waard is",
+    "atNext": "bij {rank}",
+    "noYears": "Deze stap bouwt de gewoonte. De jaren komen bij een latere rang.",
+    "challengeTitle": "Uitdaging om te klimmen",
+    "rankUpXp": "+{xp} XP als je klimt",
+    "challenge": {
+      "sleep": "Slaap ongeveer {value} uur op {need} van {window} nachten.",
+      "movement": "Beweeg {value} minuten per dag op {need} van {window} dagen.",
+      "fitness": "Log twee VO2max-metingen van {value} of meer, twee weken uit elkaar.",
+      "diet": "Eet {value} porties groente en fruit op {need} van {window} dagen.",
+      "alcohol": "Blijf op {value} glazen of minder in {need} van {window} weken.",
+      "smoking": "Heb {value} rookvrije dagen in {need} van {window} weken.",
+      "rootDaily": "Houd de Boom-stap vast op {need} van {window} dagen.",
+      "rootWeekly": "Houd de Boom-stap vast in {need} van {window} weken.",
+      "rootFitness": "Log twee Boom-metingen minstens vier weken uit elkaar.",
+      "rootSmoking": "Blijf {need} dagen op rij rookvrij."
+    },
+    "steps": {
+      "start": "Waar iedereen kan beginnen",
+      "sleep": "Ongeveer {value} uur per nacht",
+      "movement": "{value} minuten per dag",
+      "fitness": "VO2max {value} of meer",
+      "diet": "{value} porties per dag",
+      "alcohol": "{value} glazen per week of minder",
+      "smoking": "{value} rookvrije dagen per week",
+      "rootDaily": "Boom op de meeste dagen, vier weken lang",
+      "rootWeekly": "Boom in vier van vijf weken",
+      "rootFitness": "Boom-metingen vier weken uit elkaar",
+      "rootSmoking": "30 rookvrije dagen op rij"
+    },
+    "ladder": "De ladder",
+    "tasksTitle": "Taken voor deze rang",
+    "taskXp": "+{xp} XP",
+    "taskDone": "Klaar",
+    "latest": "Laatst: {value}",
+    "rankUp": "{marker} is nu {rank}",
+    "weekly": {
+      "title": "Wekelijkse check-in",
+      "help": "Eén blik terug op deze week. Dagelijkse logs vullen hem voor je in.",
+      "drinks": "Glazen deze week",
+      "smokeFree": "Rookvrije dagen deze week",
+      "save": "Bewaar deze week",
+      "card": "Hoe ging deze week?",
+      "cardBody": "Log glazen en rookvrije dagen voor je rangen.",
+      "done": "Deze week is gelogd."
+    },
+    "advice": {
+      "sleep": {
+        "r0": "Begin met een vaste opstaattijd, ook in het weekend.",
+        "r1": "Schuif je bedtijd een beetje richting 7 uur.",
+        "r2": "Houd hetzelfde ritme een hele week vast.",
+        "r3": "Je slaapt bijna 7 uur. Maak het nu stabiel.",
+        "r4": "Diepe wortels. Je slaapritme hoort bij je."
+      },
+      "movement": {
+        "r0": "Elke beweging telt. Begin met een korte wandeling.",
+        "r1": "Bouw op naar 150 minuten per week, het WHO-advies.",
+        "r2": "Je haalt het WHO-advies. Doe er iets bij.",
+        "r3": "Meer dan 30 minuten per dag. Houd het gevarieerd.",
+        "r4": "Diepe wortels. Bewegen is gewoon wat je doet."
+      },
+      "fitness": {
+        "r0": "Wandel wat sneller dan normaal, en vaak.",
+        "r1": "Voeg korte stukjes zwaardere inspanning toe.",
+        "r2": "Je zit op het gemiddelde voor je leeftijd. Ga iets hoger.",
+        "r3": "Boven gemiddeld voor je leeftijd. Houd de zware sessies vast.",
+        "r4": "Diepe wortels. Je fitheid houdt stand."
+      },
+      "diet": {
+        "r0": "Voeg één portie groente of fruit per dag toe.",
+        "r1": "Mik op drie porties op de meeste dagen.",
+        "r2": "Vijf per dag is het doel. Je bent dichtbij.",
+        "r3": "Vijf per dag. Houd het nu vast.",
+        "r4": "Diepe wortels. Groente en fruit vullen je dagen."
+      },
+      "alcohol": {
+        "r0": "Tel je glazen deze week, zonder oordeel.",
+        "r1": "Ruil één glas in voor een alcoholvrij drankje.",
+        "r2": "Nog een paar alcoholvrije dagen en je bent Boom.",
+        "r3": "Je drinkt in de laagste groep van het model. Houd dat zo.",
+        "r4": "Diepe wortels. Je drinkgewoonte is stabiel."
+      },
+      "smoking": {
+        "r0": "Eén rookvrije dag is een echte start.",
+        "r1": "Rek het op naar meer rookvrije dagen per week.",
+        "r2": "Het grootste deel van de week rookvrij. Mik op de hele week.",
+        "r3": "Een hele rookvrije week. Blijf de dagen tellen.",
+        "r4": "Diepe wortels. Het model ziet je nu als ex-roker."
+      }
+    },
+    "tasks": {
+      "sleep": {
+        "r0": {
+          "t1": "Kies één opstaattijd en zet een wekker.",
+          "t2": "Leg je telefoon vannacht buiten de slaapkamer."
+        },
+        "r1": {
+          "t1": "Zet een herinnering een uur voor bedtijd.",
+          "t2": "Dim de lichten na het avondeten."
+        },
+        "r2": {
+          "t1": "Sla drie dagen cafeïne over na de lunch.",
+          "t2": "Schrijf je taken voor morgen op voor het slapen."
+        },
+        "r3": {
+          "t1": "Houd opstaan in het weekend dicht bij doordeweeks.",
+          "t2": "Pak daglicht in het eerste uur na het opstaan."
+        },
+        "r4": {
+          "t1": "Deel je avondroutine met iemand.",
+          "t2": "Plan je slaap rond je volgende reis."
+        }
+      },
+      "movement": {
+        "r0": {
+          "t1": "Maak vandaag een korte wandeling.",
+          "t2": "Neem vandaag één keer de trap."
+        },
+        "r1": {
+          "t1": "Wandel stevig na één maaltijd.",
+          "t2": "Plan drie wandelingen in je agenda."
+        },
+        "r2": {
+          "t1": "Probeer deze week één langere wandeling of rit.",
+          "t2": "Voeg één krachttraining toe."
+        },
+        "r3": {
+          "t1": "Probeer een nieuwe sport of route.",
+          "t2": "Nodig een vriend uit om samen te sporten."
+        },
+        "r4": {
+          "t1": "Kies een doel voor een leuk evenement.",
+          "t2": "Laat iemand je routine zien."
+        }
+      },
+      "fitness": {
+        "r0": {
+          "t1": "Maak één stevige wandeling waarbij praten lastiger wordt.",
+          "t2": "Log je volgende VO2max-meting."
+        },
+        "r1": {
+          "t1": "Voeg een paar snelle minuten toe aan een wandeling of rit.",
+          "t2": "Log over twee weken weer een meting."
+        },
+        "r2": {
+          "t1": "Voeg deze week één intervaltraining toe.",
+          "t2": "Neem de trap in een sneller tempo."
+        },
+        "r3": {
+          "t1": "Houd één zware sessie per week vast.",
+          "t2": "Log om de paar weken een meting."
+        },
+        "r4": {
+          "t1": "Test jezelf op een route die je kent.",
+          "t2": "Plan een rustige week na zware weken."
+        }
+      },
+      "diet": {
+        "r0": {
+          "t1": "Stop een stuk fruit in je tas.",
+          "t2": "Voeg vandaag groente toe aan één maaltijd."
+        },
+        "r1": {
+          "t1": "Eet een salade bij het avondeten.",
+          "t2": "Houd gesneden groente klaar in de koelkast."
+        },
+        "r2": {
+          "t1": "Eet fruit bij het ontbijt.",
+          "t2": "Vul één keer per dag je halve bord met groente."
+        },
+        "r3": {
+          "t1": "Probeer deze week een nieuwe groente.",
+          "t2": "Plan de maaltijden van de week rond groente."
+        },
+        "r4": {
+          "t1": "Kook een groentegerecht voor iemand.",
+          "t2": "Probeer een fruitsoort die je nog nooit had."
+        }
+      },
+      "alcohol": {
+        "r0": {
+          "t1": "Log een week lang elk glas.",
+          "t2": "Kies twee dagen zonder alcohol."
+        },
+        "r1": {
+          "t1": "Probeer een alcoholvrij biertje of mocktail.",
+          "t2": "Drink water tussen de glazen door."
+        },
+        "r2": {
+          "t1": "Plan deze week drie alcoholvrije dagen.",
+          "t2": "Gebruik thuis kleinere glazen."
+        },
+        "r3": {
+          "t1": "Houd minstens twee alcoholvrije dagen per week.",
+          "t2": "Zeg een keer nee zonder reden te geven."
+        },
+        "r4": {
+          "t1": "Organiseer een avond met alcoholvrije drankjes.",
+          "t2": "Let op hoe je slaapt na alcoholvrije dagen."
+        }
+      },
+      "smoking": {
+        "r0": {
+          "t1": "Kies je eerste rookvrije dag.",
+          "t2": "Vertel iemand die je vertrouwt over je plan."
+        },
+        "r1": {
+          "t1": "Noteer wanneer de trek komt en waarom.",
+          "t2": "Bedenk één ding om in plaats daarvan te doen."
+        },
+        "r2": {
+          "t1": "Haal asbakken en aanstekers uit huis.",
+          "t2": "Vraag je huisarts of apotheker naar stopmiddelen."
+        },
+        "r3": {
+          "t1": "Trakteer jezelf op het geld dat je bespaarde.",
+          "t2": "Maak een plan voor het lastigste moment van je dag."
+        },
+        "r4": {
+          "t1": "Schrijf op wat er veranderde sinds je stopte.",
+          "t2": "Houd een plan klaar voor een zware dag."
+        }
+      }
+    }
   }
 }

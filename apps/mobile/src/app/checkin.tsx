@@ -16,6 +16,8 @@ import { openSources } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
 import { ChestRow, LEVEL_COLOR, LevelBar, QuestList, STREAK_COLOR } from '@/components/retention';
 import { CountGrid } from '@/components/pickers';
+import { RankUpLines } from '@/components/ranks';
+import { useRankList } from '@/ranks/useRanks';
 import { BigSlider, BigValue } from '@/components/quizInputs';
 import { StepBar } from '@/components/tracking';
 import { useCountUp } from '@/components/CountUp';
@@ -399,6 +401,7 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
 function Rewards({ day, isToday, retention, habits }: { day: string; isToday: boolean; retention: NonNullable<ReturnType<typeof useRetention>>; habits: Habit[] }) {
   const reduce = useReducedMotion();
   const { state } = retention;
+  const ranks = useRankList();
   const result = state.days.find((d) => d.day === day);
   const points = useCountUp(result?.xp ?? 0, 900);
   const flame = useSharedValue(reduce ? 1 : 0.2);
@@ -460,6 +463,7 @@ function Rewards({ day, isToday, retention, habits }: { day: string; isToday: bo
           </Label>
         </View>
       ))}
+      {ranks ? <RankUpLines ranks={ranks} day={day} /> : null}
       {done.length > 0 ? <QuestList quests={done} habits={habits} topLever={null} compact /> : null}
       {result.chest ? <ChestRow chest={result.chest} /> : null}
       <LevelBar state={state} delay={500} />

@@ -25,7 +25,7 @@ import { hiddenYearsText, yearsText } from './format';
 export type YearsSize = 'chip' | 'inline' | 'hero';
 
 /** Where a years number is shown, for the placeholder digits and the Plus page. */
-export type YearsSource = 'quest' | 'checkin' | 'lever' | 'whatIf' | 'topbar' | 'result' | 'improve' | 'recap' | 'home' | 'progress' | 'path' | 'plus' | 'plan' | 'causes';
+export type YearsSource = 'quest' | 'checkin' | 'lever' | 'whatIf' | 'topbar' | 'result' | 'improve' | 'recap' | 'home' | 'progress' | 'path' | 'plus' | 'plan' | 'causes' | 'ranks';
 
 const SIZES: Record<YearsSize, { digits: number; icon: number; height: number; padding: number; unit: 'micro' | 'caption' | 'headline' }> = {
   chip: { digits: 15, icon: 18, height: 28, padding: space(1), unit: 'micro' },

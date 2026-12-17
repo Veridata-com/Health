@@ -9,6 +9,8 @@ import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { LockedCard } from '@/components/journey';
 import { LevelBar, MonthCard, QuestList, WeekStrip } from '@/components/retention';
+import { RanksLinkCard } from '@/components/ranks';
+import { useRankList } from '@/ranks/useRanks';
 import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
 import { PlusNudge } from '@/plus/components';
@@ -29,6 +31,7 @@ export default function Quests() {
   const top = useMemo(() => resultsFor(answers)?.levers.ranked[0]?.factor ?? null, [answers]);
   const state = retention?.state ?? null;
   const chests = journey.unlocked('chests');
+  const ranks = useRankList();
 
   return (
     <Screen tabs>
@@ -51,6 +54,7 @@ export default function Quests() {
               {/* Before chests open, the list leaves its chest out and the lock stands below. */}
               <QuestList quests={state.today.quests} habits={habits} topLever={top} chest={state.today.chest} compact={!chests} />
             </Card>
+            {ranks && ranks.length > 0 ? <RanksLinkCard ranks={ranks} /> : null}
             <PlusNudge text={t('plus.nudges.quests')} source="quests" headline={t('years.headline.quest')} />
           </Reveal>
           {!chests ? (

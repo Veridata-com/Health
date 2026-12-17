@@ -370,6 +370,8 @@ export interface RetentionInput {
   boughtFreezes?: string[];
   /** Missed days a streak repair covers, as if a freeze had. */
   repairs?: string[];
+  /** Extra points per day, from rank-ups and rank tasks. */
+  bonus?: Record<string, number>;
 }
 
 export interface Stats {
@@ -592,6 +594,7 @@ export function computeRetention(input: RetentionInput): RetentionState {
       xp += points;
       stats.perfectDays++;
     }
+    xp += input.bonus?.[day] ?? 0;
     xpTotal += xp;
     days.push({ day, daily, full, perfect, frozen, paused, comeback, streak, xp, quests: qs, chest, masteryUps });
   }

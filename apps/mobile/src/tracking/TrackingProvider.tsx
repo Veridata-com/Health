@@ -20,6 +20,7 @@ import { withAction, withDailySet } from '@/retention/engine';
 import { estimateDayFor } from '@/plus/rescore';
 import { usePlus } from '@/plus/usePlus';
 import type { ActionId, Activity, Celebrated, DailySet, Pause } from '@/retention/engine';
+import type { TaskTick, WeekEntry } from '@/ranks/engine';
 import { dayKey, habitsFor, trackedInputs } from './habits';
 import type { CheckIn, Habit, HabitId, Tracked } from './habits';
 
@@ -57,6 +58,12 @@ interface TrackingState {
   /** Plus streak repairs used. */
   repairs: Repair[];
   addRepair: (r: Repair) => void;
+  /** Weekly check-ins for substances. */
+  weeks: WeekEntry[];
+  saveWeek: (e: Omit<WeekEntry, 'day'>) => void;
+  /** Rank tasks ticked off. */
+  ticks: TaskTick[];
+  tick: (id: string) => void;
 }
 
 const Ctx = createContext<TrackingState | null>(null);
@@ -74,9 +81,11 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   const [dailyHistory, setDailyHistory] = useState<DailySet[]>([]);
   const [spends, setSpends] = useState<Spend[]>([]);
   const [repairs, setRepairs] = useState<Repair[]>([]);
+  const [weeks, setWeeks] = useState<WeekEntry[]>([]);
+  const [ticks, setTicks] = useState<TaskTick[]>([]);
 
   const reload = useCallback(async () => {
-    const [c, s, st, act, cel, pa, dh, sp, rp] = await Promise.all([
+    const [c, s, st, act, cel, pa, dh, sp, rp, wk, tk] = await Promise.all([
       store.loadCheckIns(),
       store.loadSnapshots(),
       store.getSetting('trackingStart'),
@@ -86,6 +95,8 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
       store.getSetting('dailyHistory'),
       store.getSetting('dropsSpent'),
       store.getSetting('streakRepairs'),
+      store.getSetting('weeklyCheckIns'),
+      store.getSetting('rankTasks'),
     ]);
     setCheckIns(c);
     setSnapshots(s);
@@ -96,6 +107,8 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
     setDailyHistory(parse<DailySet[]>(dh) ?? []);
     setSpends(parseSpends(sp));
     setRepairs(parseRepairs(rp));
+    setWeeks(parse<WeekEntry[]>(wk) ?? []);
+    setTicks(parse<TaskTick[]>(tk) ?? []);
     setLoaded(true);
   }, []);
 
@@ -173,7 +186,33 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
     setDailyHistory([]);
     setSpends([]);
     setRepairs([]);
+    setWeeks([]);
+    setTicks([]);
   }, []);
+
+  const saveWeek = useCallback(
+    (e: Omit<WeekEntry, 'day'>) => {
+      setWeeks((prev) => {
+        const old = prev.find((x) => x.week === e.week);
+        const next = [...prev.filter((x) => x.week !== e.week), { ...old, ...e, day: today }].sort((a, b) => a.week.localeCompare(b.week));
+        store.setSetting('weeklyCheckIns', JSON.stringify(next));
+        return next;
+      });
+    },
+    [today],
+  );
+
+  const tick = useCallback(
+    (id: string) => {
+      setTicks((prev) => {
+        if (prev.some((x) => x.id === id)) return prev;
+        const next = [...prev, { id, day: today }];
+        store.setSetting('rankTasks', JSON.stringify(next));
+        return next;
+      });
+    },
+    [today],
+  );
 
   const addSpend = useCallback((spend: Spend) => {
     setSpends((prev) => {
@@ -213,8 +252,8 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory, spends, addSpend, repairs, addRepair }),
-    [loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory, spends, addSpend, repairs, addRepair],
+    () => ({ loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory, spends, addSpend, repairs, addRepair, weeks, saveWeek, ticks, tick }),
+    [loaded, today, checkIns, snapshots, start, habits, tracked, log, clear, reload, forget, recordSnapshot, activity, mark, celebrated, setCelebrated, pauses, setPauses, dailyHistory, spends, addSpend, repairs, addRepair, weeks, saveWeek, ticks, tick],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

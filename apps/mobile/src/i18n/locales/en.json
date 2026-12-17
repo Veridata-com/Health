@@ -179,7 +179,7 @@
       "daily": "Every day or nearly"
     },
     "outside": {
-      "mind": "Not in your estimate. These answers only decide if we show support lines.",
+      "mind": "Not in your estimate. These answers only decide if we show a note that help is available.",
       "vaping": "Not in your estimate yet. Long-term studies on vaping and death are lacking.",
       "cannabis": "Not in your estimate yet. Studies so far cannot separate cannabis from other habits.",
       "why": "Why?"
@@ -425,8 +425,8 @@
     "outsideBody": "These questions have no studies that meet our bar, or they only guide support.",
     "sleepMix": "Sleep: no European official survey reports sleep hours. The population mix comes from the US National Health Interview Survey 2004 to 2006.",
     "outside": {
-      "phq2-instrument": "PHQ-2 asks about low mood. A score of 3 or more shows support lines.",
-      "gad2-instrument": "GAD-2 asks about anxiety. A score of 3 or more shows support lines.",
+      "phq2-instrument": "PHQ-2 asks about low mood. A score of 3 or more shows a note on help.",
+      "gad2-instrument": "GAD-2 asks about anxiety. A score of 3 or more shows a note on help.",
       "vape-banks-2023": "A review of 400 publications. Evidence on heart disease and cancer is insufficient or missing.",
       "cannabis-mortality-2025": "14 cohorts: risk ratio 1.53 (1.09 to 2.14). The results were not adjusted and certainty is low."
     },
@@ -575,11 +575,10 @@
   "support": {
     "title": "Your answers suggest a hard stretch",
     "body1": "Many people feel this way at times. Talking to someone often helps.",
+    "available": "Help is available.",
+    "trusted": "Share how you feel with someone you trust.",
     "body2": "Vitalic does not use these answers in any estimate.",
     "doctor": "Your doctor can help, also with feeling low or anxious.",
-    "call": "Call {number}",
-    "emergency": "In danger right now? Call {number}.",
-    "checked": "Numbers checked on {date}.",
     "continue": "Continue to my estimate"
   },
   "share": {
@@ -1477,5 +1476,261 @@
     "row2": "Day 2 of your path opens with it",
     "start": "Start my first check-in",
     "later": "Later"
+  },
+  "ranks": {
+    "title": "Your ranks",
+    "help": "One ladder per habit. Prove a step to climb.",
+    "private": "Ranks are private. A bad week slows progress but never takes a rank away.",
+    "open": "Your ranks",
+    "openHelp": "Climb a ladder for each habit.",
+    "names": {
+      "seed": "Seed",
+      "sprout": "Sprout",
+      "sapling": "Sapling",
+      "tree": "Tree",
+      "roots": "Deep roots"
+    },
+    "markers": {
+      "sleep": "Sleep",
+      "movement": "Movement",
+      "fitness": "Fitness",
+      "diet": "Fruit and veg",
+      "alcohol": "Alcohol",
+      "smoking": "Smoking"
+    },
+    "rankOf": "Rank {n} of 5",
+    "next": "Next: {rank}",
+    "top": "Top rank. Keep it growing.",
+    "fromQuiz": "Your answers placed you here.",
+    "progress": {
+      "days": "{have} of {need} days, last {window} days",
+      "weeks": "{have} of {need} weeks, last {window} weeks",
+      "readings": "{have} of 2 readings",
+      "streak": "{have} of {need} smoke-free days in a row"
+    },
+    "headline": "See what your next rank is worth",
+    "atNext": "at {rank}",
+    "noYears": "This step builds the habit. The years come with a later rank.",
+    "challengeTitle": "Challenge to climb",
+    "rankUpXp": "+{xp} XP when you climb",
+    "challenge": {
+      "sleep": "Sleep about {value} hours on {need} of {window} nights.",
+      "movement": "Move {value} minutes a day on {need} of {window} days.",
+      "fitness": "Log two VO2max readings of {value} or more, two weeks apart.",
+      "diet": "Eat {value} portions of fruit and veg on {need} of {window} days.",
+      "alcohol": "Keep to {value} drinks or fewer in {need} of {window} weeks.",
+      "smoking": "Have {value} smoke-free days in {need} of {window} weeks.",
+      "rootDaily": "Hold the Tree step on {need} of {window} days.",
+      "rootWeekly": "Hold the Tree step in {need} of {window} weeks.",
+      "rootFitness": "Log two Tree readings at least four weeks apart.",
+      "rootSmoking": "Stay smoke-free for {need} days in a row."
+    },
+    "steps": {
+      "start": "Where everyone can start",
+      "sleep": "About {value} hours a night",
+      "movement": "{value} minutes a day",
+      "fitness": "VO2max {value} or more",
+      "diet": "{value} portions a day",
+      "alcohol": "{value} drinks a week or fewer",
+      "smoking": "{value} smoke-free days a week",
+      "rootDaily": "Tree on most days for four weeks",
+      "rootWeekly": "Tree in four of five weeks",
+      "rootFitness": "Tree readings four weeks apart",
+      "rootSmoking": "30 smoke-free days in a row"
+    },
+    "ladder": "The ladder",
+    "tasksTitle": "Tasks for this rank",
+    "taskXp": "+{xp} XP",
+    "taskDone": "Done",
+    "latest": "Lately: {value}",
+    "rankUp": "{marker} is now {rank}",
+    "weekly": {
+      "title": "Weekly check-in",
+      "help": "One look back at this week. Daily logs fill it in for you.",
+      "drinks": "Drinks this week",
+      "smokeFree": "Smoke-free days this week",
+      "save": "Save this week",
+      "card": "How did this week go?",
+      "cardBody": "Log drinks and smoke-free days for your ranks.",
+      "done": "This week is logged."
+    },
+    "advice": {
+      "sleep": {
+        "r0": "Start with a fixed wake-up time, even on weekends.",
+        "r1": "Move your bedtime a little toward 7 hours.",
+        "r2": "Keep the same rhythm for a full week.",
+        "r3": "You sleep close to 7 hours. Now make it steady.",
+        "r4": "Deep roots. Your sleep rhythm is part of you."
+      },
+      "movement": {
+        "r0": "Any movement counts. Start with a short walk.",
+        "r1": "Build toward 150 minutes a week, the WHO advice.",
+        "r2": "You meet the WHO advice. Add a little more.",
+        "r3": "Over 30 minutes a day. Keep it varied.",
+        "r4": "Deep roots. Moving is simply what you do."
+      },
+      "fitness": {
+        "r0": "Walk a little faster than usual, and often.",
+        "r1": "Add short bouts of harder effort.",
+        "r2": "You are at the average for your age. Push a little higher.",
+        "r3": "Above average for your age. Keep the hard sessions.",
+        "r4": "Deep roots. Your fitness holds over time."
+      },
+      "diet": {
+        "r0": "Add one portion of fruit or veg a day.",
+        "r1": "Aim for three portions on most days.",
+        "r2": "Five a day is the target. You are close.",
+        "r3": "Five a day. Now hold it.",
+        "r4": "Deep roots. Fruit and veg fill your days."
+      },
+      "alcohol": {
+        "r0": "Count your drinks this week, without judging.",
+        "r1": "Swap one drink for an alcohol-free one.",
+        "r2": "A few more drink-free days get you to Tree.",
+        "r3": "Your drinking is in the model's lowest band. Keep it there.",
+        "r4": "Deep roots. Your drinking habit is steady."
+      },
+      "smoking": {
+        "r0": "One smoke-free day is a real start.",
+        "r1": "Stretch to more smoke-free days each week.",
+        "r2": "Most of the week smoke-free. Aim for all of it.",
+        "r3": "A full smoke-free week. Keep counting the days.",
+        "r4": "Deep roots. The model now counts you as a former smoker."
+      }
+    },
+    "tasks": {
+      "sleep": {
+        "r0": {
+          "t1": "Pick one wake-up time and set an alarm.",
+          "t2": "Put your phone outside the bedroom tonight."
+        },
+        "r1": {
+          "t1": "Set a reminder one hour before bed.",
+          "t2": "Dim the lights after dinner."
+        },
+        "r2": {
+          "t1": "Skip caffeine after lunch for three days.",
+          "t2": "Write down tomorrow's to-dos before bed."
+        },
+        "r3": {
+          "t1": "Keep weekend wake-ups close to weekdays.",
+          "t2": "Get daylight in the first hour after waking."
+        },
+        "r4": {
+          "t1": "Share your evening routine with someone.",
+          "t2": "Plan your sleep around your next trip."
+        }
+      },
+      "movement": {
+        "r0": {
+          "t1": "Take a short walk today.",
+          "t2": "Use the stairs once today."
+        },
+        "r1": {
+          "t1": "Walk briskly after one meal.",
+          "t2": "Plan three walks in your calendar."
+        },
+        "r2": {
+          "t1": "Try one longer walk or ride this week.",
+          "t2": "Add one session of strength work."
+        },
+        "r3": {
+          "t1": "Try a new sport or route.",
+          "t2": "Invite a friend for a workout."
+        },
+        "r4": {
+          "t1": "Set a goal for a fun event.",
+          "t2": "Show someone your routine."
+        }
+      },
+      "fitness": {
+        "r0": {
+          "t1": "Do one brisk walk where talking gets harder.",
+          "t2": "Log your next VO2max reading."
+        },
+        "r1": {
+          "t1": "Add a few fast minutes to a walk or ride.",
+          "t2": "Log a reading again in two weeks."
+        },
+        "r2": {
+          "t1": "Add one interval session this week.",
+          "t2": "Take the stairs at a quicker pace."
+        },
+        "r3": {
+          "t1": "Keep one hard session each week.",
+          "t2": "Log a reading every few weeks."
+        },
+        "r4": {
+          "t1": "Test yourself on a route you know.",
+          "t2": "Plan an easy week after hard ones."
+        }
+      },
+      "diet": {
+        "r0": {
+          "t1": "Put a piece of fruit in your bag.",
+          "t2": "Add veg to one meal today."
+        },
+        "r1": {
+          "t1": "Add a side salad to dinner.",
+          "t2": "Keep cut veg ready in the fridge."
+        },
+        "r2": {
+          "t1": "Have fruit with breakfast.",
+          "t2": "Fill half your plate with veg once a day."
+        },
+        "r3": {
+          "t1": "Try one new vegetable this week.",
+          "t2": "Plan the week's meals around veg."
+        },
+        "r4": {
+          "t1": "Cook a veg dish for someone.",
+          "t2": "Try a fruit you have never had."
+        }
+      },
+      "alcohol": {
+        "r0": {
+          "t1": "Log every drink for one week.",
+          "t2": "Pick two days without alcohol."
+        },
+        "r1": {
+          "t1": "Try an alcohol-free beer or mocktail.",
+          "t2": "Have water between drinks."
+        },
+        "r2": {
+          "t1": "Plan three drink-free days this week.",
+          "t2": "Use smaller glasses at home."
+        },
+        "r3": {
+          "t1": "Keep at least two drink-free days a week.",
+          "t2": "Say no once without giving a reason."
+        },
+        "r4": {
+          "t1": "Host an evening with alcohol-free drinks.",
+          "t2": "Notice how you sleep after drink-free days."
+        }
+      },
+      "smoking": {
+        "r0": {
+          "t1": "Pick your first smoke-free day.",
+          "t2": "Tell someone you trust about your plan."
+        },
+        "r1": {
+          "t1": "Note when cravings hit and why.",
+          "t2": "Plan one thing to do instead."
+        },
+        "r2": {
+          "t1": "Remove ashtrays and lighters at home.",
+          "t2": "Ask your doctor or pharmacist about quit aids."
+        },
+        "r3": {
+          "t1": "Treat yourself with the money you saved.",
+          "t2": "Plan for the hardest moment of your day."
+        },
+        "r4": {
+          "t1": "Write down what changed since you quit.",
+          "t2": "Keep a plan ready for a tough day."
+        }
+      }
+    }
   }
 }

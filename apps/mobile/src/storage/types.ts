@@ -40,7 +40,9 @@ export type SettingKey =
   | 'streakRepairs'
   | 'plusMoments'
   | 'plusCache'
-  | 'avatar';
+  | 'avatar'
+  | 'weeklyCheckIns'
+  | 'rankTasks';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {
