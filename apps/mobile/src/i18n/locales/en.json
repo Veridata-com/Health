@@ -388,7 +388,7 @@
     "seeAllCauses": "See all {count} causes",
     "named": "{name}, here's your estimate",
     "unlockCauses": {
-      "title": "Open your causes",
+      "title": "Reveal my causes of death",
       "body": "Log your first day to see what your answers point to.",
       "reward": "+{xp} points"
     }
@@ -1469,5 +1469,13 @@
       "extra": "Extras",
       "bg": "Background"
     }
+  },
+  "causesIntro": {
+    "title": "Your causes open after your first check-in",
+    "body": "Log today once, and your causes of death are revealed right after.",
+    "row1": "About a minute: sleep, movement, food and drinks",
+    "row2": "Day 2 of your path opens with it",
+    "start": "Start my first check-in",
+    "later": "Later"
   }
 }

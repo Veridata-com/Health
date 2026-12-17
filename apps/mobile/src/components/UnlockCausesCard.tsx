@@ -19,6 +19,9 @@ const GOLD = jobs.points;
 /** The check-in that unlocks the causes and then opens them. */
 export const UNLOCK_CAUSES_HREF = { pathname: '/checkin', params: { then: 'causes' } } as Href;
 
+/** The screen that says why the causes wait for the first check-in, for links that do not say so themselves. */
+export const CAUSES_INTRO_HREF = '/causes-intro' as Href;
+
 export function UnlockCausesCard() {
   const reduce = useReducedMotion();
   const pulse = useSharedValue(0);

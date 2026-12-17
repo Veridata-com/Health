@@ -388,7 +388,7 @@
     "seeAllCauses": "Bekijk alle {count} oorzaken",
     "named": "{name}, dit is je schatting",
     "unlockCauses": {
-      "title": "Open je oorzaken",
+      "title": "Onthul mijn doodsoorzaken",
       "body": "Log je eerste dag en zie waar je antwoorden op wijzen.",
       "reward": "+{xp} punten"
     }
@@ -1469,5 +1469,13 @@
       "extra": "Extra’s",
       "bg": "Achtergrond"
     }
+  },
+  "causesIntro": {
+    "title": "Je oorzaken gaan open na je eerste check-in",
+    "body": "Log vandaag één keer, en direct daarna zie je je doodsoorzaken.",
+    "row1": "Ongeveer een minuut: slaap, beweging, eten en drinken",
+    "row2": "Dag 2 van je pad gaat ermee open",
+    "start": "Start mijn eerste check-in",
+    "later": "Later"
   }
 }

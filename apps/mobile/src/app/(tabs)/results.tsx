@@ -15,7 +15,7 @@ import { ChartCard } from '@/components/ChartCard';
 import { HeroGauge } from '@/components/HeroGauge';
 import { AvatarView } from '@/avatar/AvatarView';
 import { useAvatar } from '@/avatar/useAvatar';
-import { UNLOCK_CAUSES_HREF, UnlockCausesCard } from '@/components/UnlockCausesCard';
+import { CAUSES_INTRO_HREF, UnlockCausesCard } from '@/components/UnlockCausesCard';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { featureName, featureTeaser, LockBadge, useOpenFeature } from '@/components/journey';
@@ -54,7 +54,7 @@ function Entry({ feature, icon, chapter }: { feature: FeatureId; icon: IconName;
   const open = useOpenFeature();
   const locked = !journey.unlocked(feature);
   // Causes open with the first logged day, so the locked card leads straight to it.
-  const onPress = () => (locked && feature === 'causes' && TRACKING ? router.push(UNLOCK_CAUSES_HREF) : open(feature));
+  const onPress = () => (locked && feature === 'causes' && TRACKING ? router.push(CAUSES_INTRO_HREF) : open(feature));
   return (
     <Card onPress={onPress} style={locked ? { ...styles.entry, ...styles.lockedEntry } : styles.entry} accessibilityLabel={featureName(feature)}>
       <View style={styles.rowHead}>
@@ -236,7 +236,7 @@ export default function Results() {
       </Reveal>
 
       <Reveal index={4}>
-          <Card onPress={() => (!journey.unlocked('causes') && TRACKING ? router.push(UNLOCK_CAUSES_HREF) : open('causes'))} accessibilityLabel={t('results.causesTitle')}>
+          <Card onPress={() => (!journey.unlocked('causes') && TRACKING ? router.push(CAUSES_INTRO_HREF) : open('causes'))} accessibilityLabel={t('results.causesTitle')}>
             <View style={styles.rowHead}>
               <Label variant="headline" style={styles.cardTitle}>
                 {t('results.causesTitle')}
