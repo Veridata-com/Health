@@ -42,7 +42,8 @@ export type SettingKey =
   | 'plusCache'
   | 'avatar'
   | 'weeklyCheckIns'
-  | 'rankTasks';
+  | 'rankTasks'
+  | 'rewardsCollected';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {

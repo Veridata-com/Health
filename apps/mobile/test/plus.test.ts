@@ -44,22 +44,25 @@ function run(checkIns: CheckIn[], extra: Partial<RetentionInput> = {}) {
 describe('drops', () => {
   it('earns per full day and per 7 days of streak', () => {
     const r = run(full(7));
-    expect(dropsEarned(r)).toBe(7 * DROPS.fullDay + DROPS.streakWeek);
+    const quests = r.days.reduce((n, d) => n + d.quests.filter((q) => q.done).length, 0);
+    expect(dropsEarned(r)).toBe(7 * DROPS.fullDay + DROPS.streakWeek + quests * DROPS.quest);
   });
 
   it('earns for chests and league promotions', () => {
     const r = run(full(2), { meets: () => true, activity: { [TODAY]: ['lever', 'whatIf', 'causes', 'sources', 'progress'], [addDays(TODAY, -1)]: ['lever', 'whatIf', 'causes', 'sources', 'progress'] } });
     const chests = r.days.filter((d) => d.chest).length;
     expect(chests).toBeGreaterThan(0);
-    expect(dropsEarned(r)).toBe(2 * DROPS.fullDay + chests * DROPS.chest);
+    const quests = r.days.reduce((n, d) => n + d.quests.filter((q) => q.done).length, 0);
+    expect(dropsEarned(r)).toBe(2 * DROPS.fullDay + chests * DROPS.chest + quests * DROPS.quest);
     const promoted = { days: [], league: { history: [{ move: 'up' }, { move: 'stay' }, { move: 'up' }] } } as unknown as Parameters<typeof dropsEarned>[0];
     expect(dropsEarned(promoted)).toBe(2 * DROPS.promotion);
   });
 
   it('takes Drops back when a check-in goes, and never shows a negative balance', () => {
-    const before = dropsEarned(run(full(3)));
-    const after = dropsEarned(run(full(3).filter((c) => c.day !== TODAY)));
-    expect(after).toBe(before - DROPS.fullDay);
+    const a = run(full(3));
+    const b = run(full(3).filter((c) => c.day !== TODAY));
+    const questsToday = a.today.quests.filter((q) => q.done).length - b.today.quests.filter((q) => q.done).length;
+    expect(dropsEarned(b)).toBe(dropsEarned(a) - DROPS.fullDay - questsToday * DROPS.quest);
     const spends: Spend[] = [{ kind: 'freeze', day: TODAY, cost: FREEZE_COST }];
     expect(dropsBalance(150, spends)).toBe(50);
     expect(dropsBalance(20, spends)).toBe(0);

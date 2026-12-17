@@ -7,7 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -31,6 +31,9 @@ import { Button, Eyebrow, IconTile, Label, shade } from '@/components/ui';
 import { language, num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { compactCount } from '@/retention/compact';
+import { DROPS } from '@/retention/drops';
+import { useFlyFrom } from '@/components/RewardFlight';
+import type { Measurable } from '@/components/RewardFlight';
 import { LEAGUES, MASTERY, MAX_FREEZES, XP } from '@/retention/engine';
 import type { BadgeState, Celebration, Chest, HabitMastery, QuestProgress, RetentionState } from '@/retention/engine';
 import { chapterColors, chapterGradient, chapterOrder, colors, jobs, radius, space, springs, withAlpha } from '@/theme';
@@ -268,28 +271,34 @@ export function questText(q: QuestProgress): string {
 }
 
 /** Where a quest is done. */
-function questHref(q: QuestProgress, topLever: string | null): Href | null {
+export function questHref(q: QuestProgress, topLever: string | null): Href | null {
+  const base = questPath(q, topLever);
+  if (!base) return null;
+  return (typeof base === 'string' ? { pathname: base, params: { quest: q.id } } : { ...base, params: { ...base.params, quest: q.id } }) as Href;
+}
+
+function questPath(q: QuestProgress, topLever: string | null): string | { pathname: string; params: Record<string, string> } | null {
   switch (q.kind) {
     case 'logAll':
     case 'twoTargets':
     case 'perfect':
     case 'morningSleep':
-      return '/checkin' as Href;
+      return '/checkin';
     case 'weighIn':
     case 'target':
-      return { pathname: '/checkin', params: { habit: q.habit } } as Href;
+      return { pathname: '/checkin', params: { habit: q.habit ?? '' } };
     case 'explore':
       switch (q.action) {
         case 'lever':
-          return topLever ? ({ pathname: '/lever/[id]', params: { id: topLever } } as Href) : ('/improve' as Href);
+          return topLever ? { pathname: '/lever/[id]', params: { id: topLever } } : '/improve';
         case 'whatIf':
-          return '/what-if' as Href;
+          return '/what-if';
         case 'causes':
-          return '/causes' as Href;
+          return '/causes';
         case 'sources':
-          return '/library' as Href;
+          return '/library';
         case 'progress':
-          return '/progress' as Href;
+          return '/progress';
         default:
           return null;
       }
@@ -303,14 +312,30 @@ export function QuestList({
   topLever,
   chest = null,
   compact = false,
+  day,
 }: {
   quests: QuestProgress[];
   habits: Habit[];
   topLever: string | null;
   chest?: Chest | null;
   compact?: boolean;
+  /** The quests' day: done quests not yet collected fly their Drops to the counter. */
+  day?: string;
 }) {
   const reduce = useReducedMotion();
+  const flyFrom = useFlyFrom();
+  const pills = useRef<Record<string, Measurable>>({});
+  const doneKey = quests.filter((q) => q.done).map((q) => q.id).join(',');
+  useEffect(() => {
+    if (!day) return;
+    // Wait for the rows to settle so the drops start from the right place.
+    const timer = setTimeout(() => {
+      quests.filter((q) => q.done).forEach((q, i) => setTimeout(() => flyFrom(pills.current[q.id] ?? null, `${day}|${q.id}`, DROPS.quest), i * 250));
+    }, 450);
+    return () => clearTimeout(timer);
+    // The done list stands for the quests.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, doneKey, flyFrom]);
   const worths = useWorths();
   // Heights of the worth chips, so each row leaves room for the chip laid over it.
   const [worthHeights, setWorthHeights] = useState<Record<string, number>>({});
@@ -349,10 +374,16 @@ export function QuestList({
                 {q.goal > 1 && !q.done ? <FillBar value={q.progress / q.goal} colors={[jobs.primary.fill, jobs.primary.fill]} height={10} /> : null}
                 {worth ? <View style={{ height: worthHeights[q.id] ?? 28 }} /> : null}
               </View>
-              <View style={[styles.pill, { backgroundColor: q.done ? withAlpha(jobs.primary.fill, 0.14) : jobs.points.tint }]}>
-                <GameIcon name="bolt" size={16} muted={q.done} />
-                <Label variant="caption" color={q.done ? jobs.primary.text : LEVEL_COLOR} style={styles.pillText}>
-                  {t('retention.pointsEarned', { xp: XP.quest })}
+              <View
+                ref={(r) => {
+                  pills.current[q.id] = r as Measurable;
+                }}
+                collapsable={false}
+                style={[styles.pill, { backgroundColor: q.done ? withAlpha(jobs.primary.fill, 0.14) : jobs.drops.tint }]}
+              >
+                <GameIcon name="drop" size={16} muted={q.done} />
+                <Label variant="caption" color={q.done ? jobs.primary.text : jobs.drops.text} style={styles.pillText}>
+                  {`+${num(DROPS.quest)}`}
                 </Label>
               </View>
             </Pressable>

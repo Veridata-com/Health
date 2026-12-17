@@ -7,7 +7,7 @@ import { Blur, Canvas, Text, useFont } from '@shopify/react-native-skia';
 import { View } from 'react-native';
 
 /** Enough blur that no digit can be read; big type needs relatively less. */
-const blurFor = (size: number) => Math.max(3, Math.min(size * 0.22, 5.5));
+const blurFor = (size: number) => Math.max(5, Math.min(size * 0.34, 12));
 
 export function BlurredDigits({ text, size, color }: { text: string; size: number; color: string }) {
   const font = useFont(Nunito_900Black, size);

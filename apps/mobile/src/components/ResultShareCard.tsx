@@ -69,7 +69,7 @@ export function ResultShareCard({ data, width, height, theme = 'ink' }: { data: 
               {data.hero}
             </Label>
           ) : (
-            <BlurredDigits text="~88" size={px(heroSize)} color={p.accent} />
+            <BlurredDigits text="~102" size={px(heroSize)} color={p.accent} />
           )}
           <Label variant="headline" color={p.secondary} style={type(48, '700', { marginBottom: px(heroSize * 0.16) })}>
             {t('results.years')}

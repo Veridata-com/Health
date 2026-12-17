@@ -52,7 +52,7 @@ export default function Quests() {
           <Reveal index={1} style={{ gap: space(1.5) }}>
             <Card>
               {/* Before chests open, the list leaves its chest out and the lock stands below. */}
-              <QuestList quests={state.today.quests} habits={habits} topLever={top} chest={state.today.chest} compact={!chests} />
+              <QuestList quests={state.today.quests} habits={habits} topLever={top} chest={state.today.chest} compact={!chests} day={today} />
             </Card>
             {ranks && ranks.length > 0 ? <RanksLinkCard ranks={ranks} /> : null}
             <PlusNudge text={t('plus.nudges.quests')} source="quests" headline={t('years.headline.quest')} />

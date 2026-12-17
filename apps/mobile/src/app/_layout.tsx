@@ -10,6 +10,7 @@ import { useSkiaReady } from '@/skia/ready';
 import { UnitsProvider } from '@/units/UnitsProvider';
 import { colors } from '@/theme';
 import { DevMenu } from '@/dev/DevMenu';
+import { RewardFlightProvider } from '@/components/RewardFlight';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -30,6 +31,7 @@ export default function RootLayout() {
           <UnitsProvider>
           <QuizProvider>
           <TrackingProvider>
+            <RewardFlightProvider>
             <StatusBar style="dark" />
             {/* Keyed by language so every screen redraws in the new language. */}
             <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
@@ -40,6 +42,7 @@ export default function RootLayout() {
               <Stack.Screen name="drops" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             </Stack>
             {__DEV__ ? <DevMenu /> : null}
+            </RewardFlightProvider>
           </TrackingProvider>
           </QuizProvider>
           </UnitsProvider>

@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Linking, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { QuestBanner } from '@/components/QuestBanner';
 import { BackBar } from '@/components/BackBar';
 import { factorColor } from '@/components/parts';
 import { IconTile, Label, TextLink } from '@/components/ui';
@@ -38,6 +39,7 @@ export default function Library() {
     <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
         <BackBar fallback="/results" />
+        <QuestBanner />
         <Label variant="title">{t('library.title')}</Label>
         <TextInput
           value={query}

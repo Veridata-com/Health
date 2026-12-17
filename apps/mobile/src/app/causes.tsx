@@ -11,6 +11,7 @@ import type { Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition, useReducedMotion } from 'react-native-reanimated';
+import { QuestBanner } from '@/components/QuestBanner';
 import { BackBar } from '@/components/BackBar';
 import { CompareBar } from '@/components/charts';
 import { openSources, SourcesButton } from '@/components/ChartCard';
@@ -30,7 +31,7 @@ import { averageFor, isCountry, resultsFor, userLevel } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
 import { chapterColors, chapterOrder, colors, jobs, radius, space, springs, withAlpha } from '@/theme';
 import { useMarkVisit, useRetention } from '@/retention/useRetention';
-import { XP } from '@/retention/engine';
+import { DROPS } from '@/retention/drops';
 import { GameIcon } from '@/components/GameIcon';
 import { questText } from '@/components/retention';
 
@@ -85,6 +86,7 @@ function Causes() {
   return (
     <Screen>
       <BackBar />
+      <QuestBanner />
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>
           <Label variant="title">{t('causesPage.title')}</Label>
@@ -152,9 +154,9 @@ function Causes() {
                 {questText(nextQuest)}
               </Label>
               <View style={styles.xp}>
-                <GameIcon name="bolt" size={16} />
-                <Label variant="caption" color={jobs.points.text} style={{ fontWeight: '900' }}>
-                  {`+${XP.quest}`}
+                <GameIcon name="drop" size={16} />
+                <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '900' }}>
+                  {`+${DROPS.quest}`}
                 </Label>
               </View>
             </View>
@@ -174,7 +176,9 @@ function Causes() {
       {causes.map((c, i) => {
         const avg = averageShare.get(c.cause) ?? 0;
         const color = colorOf(i);
-        const text = t('results.share', { p50: pct(c.share.p50), p10: pct(c.share.p10), p90: pct(c.share.p90) });
+        // Natural frequencies with one shared denominator read easier than percentages (Zipkin 2014).
+        const per = perFor(Math.max(c.share.p50, avg));
+        const text = t('causesPage.inN', { n: freq(c.share.p50, per), per: num(per) });
         const lowers = levers
           .map((l) => ({ lever: l, change: l.causeChanges.find((x) => x.cause === c.cause) }))
           .filter((x) => x.change && x.change.after < x.change.before - 0.0005)
@@ -206,7 +210,7 @@ function Causes() {
                       {text}
                     </Label>
                     <Label variant="caption" color={colors.textTertiary}>
-                      {t('results.averageShare', { value: pct(avg) })}
+                      {t('causesPage.averageInN', { n: freq(avg, per), per: num(per) })}
                     </Label>
                   </View>
                 </Pressable>
@@ -275,15 +279,53 @@ function driverExposure(factor: ModelFactor, risk: DriverRisk): string {
   return t('sources.exposure', { level: levelText(factor, risk.level), reference: lowerFirst(levelText(factor, reference)) });
 }
 
+/** The habit level alone, for plain sentences; fruit and veg has no level, so it keeps its row text. */
+function driverLevel(factor: ModelFactor, risk: DriverRisk): string {
+  if (REFERENCE[factor] === null) return risk.row ? exposureText(risk.row) : t('factors.fruitVeg.per200g');
+  return levelText(factor, risk.level);
+}
+
+/** What the risks are compared with, or null when the row says it. */
+function driverReference(factor: ModelFactor): string | null {
+  const reference = REFERENCE[factor];
+  return reference === null || reference === undefined ? null : lowerFirst(levelText(factor, reference));
+}
+
+/** One denominator for a cause: per 100 when common, per 1,000 or 10,000 when rare. */
+function perFor(p: number): number {
+  return p >= 0.01 ? 100 : p >= 0.001 ? 1000 : 10000;
+}
+
+/** "3" for 0.3% per 1,000; "less than 1" when it rounds to zero. */
+function freq(p: number, per: number): string {
+  const n = Math.round(p * per);
+  return n < 1 ? t('causesPage.lessThanOne') : num(n);
+}
+
+/** A risk ratio in words: "about 16 times the risk", "40% more risk", "13% less risk". */
+function rrWords(rr: number): string {
+  if (rr >= 2) return t('causesPage.timesWords', { n: num(rr, rr < 10 ? 1 : 0) });
+  if (rr >= 1.05) return t('causesPage.moreWords', { n: num(Math.round((rr - 1) * 100)) });
+  if (rr <= 0.95) return t('causesPage.lessWords', { n: num(Math.round((1 - rr) * 100)) });
+  return t('causesPage.sameWords');
+}
+
+type Verdict = 'lowers' | 'raises' | 'neutral' | 'baseline' | 'unknown';
+
+function verdictOf(d: Driver): Verdict {
+  if (d.atReference) return 'baseline';
+  if (!d.mine) return 'unknown';
+  return d.mine.rr <= 0.95 ? 'lowers' : d.mine.rr >= 1.05 ? 'raises' : 'neutral';
+}
+
 /**
- * The habits that change one cause's risk, strongest first. The bar shows
- * how far apart the habit's levels are in the model; the text gives the
- * largest difference the paper reports and where your answer sits.
+ * The habits that change one cause's risk, strongest first, in plain words:
+ * for each, whether your answer lowers or raises the risk, by how much, and
+ * the most any level of that habit changes it. Ranges and study details
+ * stay in the sources, one tap away.
  */
-function Drivers({ drivers, cause, country, fitness }: { drivers: Driver[]; cause: string; country: string; fitness: string | null }) {
-  const top = Math.max(...drivers.map((d) => d.spread), 0.0001);
+function Drivers({ drivers, cause, fitness }: { drivers: Driver[]; cause: string; country: string; fitness: string | null }) {
   const anySpecific = drivers.some((d) => d.specific);
-  const rr = (v: number) => num(v, rrDigits(v));
   return (
     <View style={{ gap: space(1.5) }}>
       <View style={{ gap: space(0.5) }}>
@@ -293,8 +335,8 @@ function Drivers({ drivers, cause, country, fitness }: { drivers: Driver[]; caus
         </Label>
       </View>
       {drivers.map((d) => {
-        const color = factorColor(country, d.factor);
-        const s = d.strongest;
+        const verdict = d.factor === 'fitness' && !fitness ? 'unknown' : verdictOf(d);
+        const tone = verdict === 'lowers' ? jobs.primary : verdict === 'raises' ? jobs.risk : jobs.locked;
         return (
           <Pressable
             key={d.factor}
@@ -304,38 +346,27 @@ function Drivers({ drivers, cause, country, fitness }: { drivers: Driver[]; caus
             style={styles.driver}
           >
             <View style={styles.head}>
-              <Label variant="body" style={{ flex: 1 }}>
+              <Label variant="body" style={{ flex: 1, fontWeight: '800' }}>
                 {t(`factors.${d.factor}.name` as StringKey)}
               </Label>
-              <Eyebrow label={d.specific ? t('causesPage.specific') : t('causesPage.allCause')} color={d.specific ? color : colors.textTertiary} marker={false} />
+              <View style={[styles.verdict, { backgroundColor: tone.tint }]}>
+                <Label variant="caption" color={tone.text} style={{ fontWeight: '900' }}>
+                  {t(`causesPage.verdict.${verdict}` as StringKey)}
+                </Label>
+              </View>
             </View>
-            <View style={styles.spreadTrack}>
-              <View style={[styles.spreadFill, { width: `${Math.max(4, (d.spread / top) * 100)}%`, backgroundColor: d.specific ? color : withAlpha(color, 0.55) }]} />
-            </View>
-            <Label variant="caption" color={colors.textSecondary}>
-              {`${t('causesPage.biggest')} ${driverExposure(d.factor, s)}`}
-            </Label>
-            <Label variant="body" color={color}>
-              {s.low !== null && s.high !== null && s.low !== s.high ? t('causesPage.times', { rr: rr(s.rr), low: rr(s.low), high: rr(s.high) }) : t('causesPage.timesOnly', { rr: rr(s.rr) })}
-            </Label>
-            {d.atReference ? (
-              <Label variant="caption" color={colors.text}>
-                {t('causesPage.youReference')}
-              </Label>
-            ) : d.mine ? (
-              <Label variant="caption" color={colors.text}>
-                {`${t('causesPage.you', { exposure: driverExposure(d.factor, d.mine) })} ${
-                  d.mine.low !== null && d.mine.high !== null && d.mine.low !== d.mine.high
-                    ? t('causesPage.times', { rr: rr(d.mine.rr), low: rr(d.mine.low), high: rr(d.mine.high) })
-                    : t('causesPage.timesOnly', { rr: rr(d.mine.rr) })
-                }.`}
+            {d.mine && !d.atReference && verdict !== 'unknown' ? (
+              <Label variant="body">
+                {t('causesPage.youWords', { exposure: lowerFirst(driverLevel(d.factor, d.mine)), effect: rrWords(d.mine.rr) })}
               </Label>
             ) : null}
             {d.factor === 'fitness' ? (
-              <Label variant="caption" color={colors.text}>
-                {fitness ? t('causesPage.fitnessYou', { level: lowerFirst(levelText('fitness', fitness)) }) : t('causesPage.fitnessMissing')}
-              </Label>
+              <Label variant="body">{fitness ? t('causesPage.fitnessYou', { level: lowerFirst(levelText('fitness', fitness)) }) : t('causesPage.fitnessMissing')}</Label>
             ) : null}
+            <Label variant="caption" color={colors.textSecondary}>
+              {t('causesPage.mostWords', { exposure: lowerFirst(driverLevel(d.factor, d.strongest)), effect: rrWords(d.strongest.rr) })}
+              {driverReference(d.factor) ? ` ${t('causesPage.compared', { reference: driverReference(d.factor) as string })}` : ''}
+            </Label>
             {d.factor === 'physicalActivity' && fitness ? (
               <Label variant="caption" color={colors.textSecondary}>
                 {t('causesPage.throughFitness')}
@@ -349,12 +380,11 @@ function Drivers({ drivers, cause, country, fitness }: { drivers: Driver[]; caus
 }
 
 const styles = StyleSheet.create({
-  xp: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill, backgroundColor: jobs.points.tint },
+  xp: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill, backgroundColor: jobs.drops.tint },
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   stack: { flexDirection: 'row', height: 20, overflow: 'hidden', gap: 3, borderRadius: radius.pill },
   driver: { gap: space(0.75), paddingTop: space(1.5), borderTopWidth: 2, borderTopColor: colors.surface2 },
-  spreadTrack: { height: 10, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
-  spreadFill: { height: 10, borderRadius: radius.pill },
+  verdict: { paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill },
   keys: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   key: { flexDirection: 'row', alignItems: 'center', gap: space(0.75) },
   swatch: { width: 10, height: 10, borderRadius: 5 },

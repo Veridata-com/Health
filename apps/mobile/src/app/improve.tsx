@@ -9,6 +9,7 @@ import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { QuestBanner } from '@/components/QuestBanner';
 import { BackBar } from '@/components/BackBar';
 import { openSources } from '@/components/ChartCard';
 import { Icon } from '@/components/icons';
@@ -72,7 +73,7 @@ function LeverCard({ lever, rank, max, country }: { lever: LeverResult; rank: nu
           <View style={{ flex: 1 }}>
             <Years value={lever.yearsGained} source="improve" headline={t('years.headline.ranking')} pressable={false} showRange />
           </View>
-          <Eyebrow label={t('results.grade', { grade: lever.grade })} color={colors.textSecondary} />
+          
         </View>
         <Label variant="caption" color={colors.textSecondary}>
           {lever.factor === 'smoking' && lever.fromLevel === 'current' ? t('lever.stopSmoking') : t('lever.nowTarget', { from, to })}
@@ -115,6 +116,7 @@ function Improve() {
   return (
     <Screen>
       <BackBar />
+      <QuestBanner />
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>
           <Label variant="title">{t('improve.title')}</Label>

@@ -7,6 +7,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { QuestBanner } from '@/components/QuestBanner';
 import { BackBar } from '@/components/BackBar';
 import { CompareBar, SurvivalChart } from '@/components/charts';
 import { ChartCard } from '@/components/ChartCard';
@@ -61,6 +62,7 @@ export default function LeverDetail() {
   return (
     <Screen footer={footer}>
       <BackBar />
+      <QuestBanner />
       <Reveal index={0} style={{ gap: space(1) }}>
         <View style={styles.head}>
           <IconTile name="improve" color={color} size={44} />
@@ -79,7 +81,7 @@ export default function LeverDetail() {
               ? t('lever.stopSmoking')
               : t('lever.nowTarget', { from: levelText(lever.factor, lever.fromLevel), to: levelText(lever.factor, lever.toLevel) })}
           </Label>
-          <Eyebrow label={t('results.grade', { grade: lever.grade })} color={colors.textSecondary} />
+          
         </View>
       </Sourced>
       </GlowCard>

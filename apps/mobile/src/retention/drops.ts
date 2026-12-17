@@ -4,8 +4,8 @@
  * Drops back and a restored backup gives the same balance. What was spent
  * is a short log kept in settings (`dropsSpent`).
  *
- * Earning: a full day, a quest chest, every seven days of a streak and a
- * league promotion. Spending: a streak freeze (within the cap of the plan),
+ * Earning: each quest done, a full day, a quest chest, every seven days of a
+ * streak and a league promotion. Spending: a streak freeze (within the cap of the plan),
  * and for free users one Peek a week, which shows one hidden years number
  * for a day.
  */
@@ -14,6 +14,7 @@ import { monthOf, weekStart } from './engine';
 import type { RetentionState } from './engine';
 
 export const DROPS = {
+  quest: 5,
   fullDay: 5,
   chest: 10,
   streakWeek: 20,
@@ -35,6 +36,7 @@ export type Spend =
 export function dropsEarned(state: Pick<RetentionState, 'days' | 'league'>): number {
   let n = 0;
   for (const d of state.days) {
+    n += d.quests.filter((q) => q.done).length * DROPS.quest;
     if (d.full) n += DROPS.fullDay;
     if (d.chest) n += DROPS.chest;
     if (d.full && d.streak > 0 && d.streak % 7 === 0) n += DROPS.streakWeek;

@@ -12,6 +12,7 @@ import { ChartCard } from '@/components/ChartCard';
 import { ChoiceList, Slider } from '@/components/inputs';
 import { Gate } from '@/components/journey';
 import { factorColor, Legend, Sourced } from '@/components/parts';
+import { QuestBanner } from '@/components/QuestBanner';
 import { BackBar } from '@/components/BackBar';
 import { Button, Card, cardContentWidth, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
@@ -116,6 +117,7 @@ function WhatIf() {
       }
     >
       <BackBar />
+      <QuestBanner />
       <Label variant="title">{t('whatIf.title')}</Label>
       <Card tint={jobs.plus.fill}>
         {/* Free users see their estimate as it is now: the changed one would give the gain away. */}

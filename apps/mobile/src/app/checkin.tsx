@@ -4,6 +4,7 @@
  * squares you tap, smoke-free is two large choices. The last screen confirms
  * what was saved and how many of the last 30 days are logged.
  */
+import { QuestBanner } from '@/components/QuestBanner';
 import { router, useLocalSearchParams } from 'expo-router';
 import { UNLOCKS } from '@/journey/engine';
 import { useJourney } from '@/journey/useJourney';
@@ -142,6 +143,7 @@ export default function CheckIn() {
         <View style={{ flex: 1 }}>
           <Animated.View key={h.id} entering={entering} exiting={exiting} style={StyleSheet.absoluteFill}>
             <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+              <QuestBanner />
               <View style={styles.eyebrowRow}>
                 <Eyebrow label={`${habitName(h.id)}  ${num(index + 1)}/${num(steps.length)}`} color={color} />
                 <Label variant="caption" color={colors.textTertiary} style={{ fontWeight: '800' }}>
@@ -341,6 +343,7 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
               {isToday ? t('checkin.savedToday') : t('checkin.savedDay', { date: dateText(day) })}
             </Label>
           </Animated.View>
+          <QuestBanner />
 
           <Animated.View entering={reduce ? undefined : FadeInDown.delay(200).springify().damping(springs.move.damping)} style={styles.savedList}>
             {steps.map((h) => {
@@ -464,7 +467,7 @@ function Rewards({ day, isToday, retention, habits }: { day: string; isToday: bo
         </View>
       ))}
       {ranks ? <RankUpLines ranks={ranks} day={day} /> : null}
-      {done.length > 0 ? <QuestList quests={done} habits={habits} topLever={null} compact /> : null}
+      {done.length > 0 ? <QuestList quests={done} habits={habits} topLever={null} compact day={isToday ? day : undefined} /> : null}
       {result.chest ? <ChestRow chest={result.chest} /> : null}
       <LevelBar state={state} delay={500} />
     </Animated.View>

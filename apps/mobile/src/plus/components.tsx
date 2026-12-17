@@ -5,7 +5,12 @@
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import type { ComponentRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useRewardFlight } from '@/components/RewardFlight';
+import type { Measurable } from '@/components/RewardFlight';
 import { GameIcon } from '@/components/GameIcon';
 import { Icon } from '@/components/icons';
 import { Label } from '@/components/ui';
@@ -79,7 +84,19 @@ export function CompareTable({ rows = PLUS_FEATURES }: { rows?: PlusFeature[] })
 /** Drops in the top bar; opens the Drops page. */
 export function DropsChip({ state }: { state: RetentionState }) {
   const { balance } = useDrops(state);
+  const { setTarget, landed } = useRewardFlight();
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const bump = useSharedValue(1);
+  useEffect(() => {
+    setTarget(ref.current as Measurable);
+  }, [setTarget]);
+  useEffect(() => {
+    if (landed > 0) bump.value = withSequence(withTiming(1.25, { duration: 90 }), withSpring(1, { damping: 7, stiffness: 300 }));
+  }, [landed, bump]);
+  const bumpStyle = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
   return (
+    <Animated.View style={bumpStyle}>
+    <View ref={ref} collapsable={false}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('plus.drops.label', { count: balance })}
@@ -92,6 +109,8 @@ export function DropsChip({ state }: { state: RetentionState }) {
         {num(balance)}
       </Label>
     </Pressable>
+    </View>
+    </Animated.View>
   );
 }
 

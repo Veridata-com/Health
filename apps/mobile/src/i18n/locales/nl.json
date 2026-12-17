@@ -854,7 +854,7 @@
     "lowers": "Veranderingen die het verlagen",
     "whereFrom": "Waar dit getal vandaan komt",
     "drivers": "Wat dit risico verandert",
-    "driversHelp": "Gewoontes op volgorde van hoe ver hun niveaus uiteenliggen in de studies.",
+    "driversHelp": "Je gewoontes die dit risico veranderen, sterkste eerst. Tik voor de studie.",
     "noSpecific": "Geen studie in de tabel mat deze oorzaak apart. Deze risico’s voor alle oorzaken gelden ervoor.",
     "specific": "Voor deze oorzaak",
     "allCause": "Voor alle oorzaken",
@@ -880,6 +880,23 @@
       "title": "Verlaag je risico op {cause}, vanaf vandaag",
       "allDone": "Alle quests van vandaag zijn klaar. Morgen staan er nieuwe klaar.",
       "cta": "Naar de quests van vandaag"
+    },
+    "inN": "{n} op {per} mensen zoals jij",
+    "averageInN": "Gemiddeld persoon: {n} op {per}",
+    "lessThanOne": "minder dan 1",
+    "timesWords": "ongeveer {n} keer het risico",
+    "moreWords": "{n}% meer risico",
+    "lessWords": "{n}% minder risico",
+    "sameWords": "ongeveer hetzelfde risico",
+    "youWords": "Jij, {exposure}: {effect}.",
+    "mostWords": "Het grootste effect: {exposure}, {effect}.",
+    "compared": "Vergeleken met {reference}.",
+    "verdict": {
+      "lowers": "Verlaagt je risico",
+      "raises": "Verhoogt je risico",
+      "neutral": "Geen echt effect",
+      "baseline": "Jij bent de basis",
+      "unknown": "Niet in je antwoorden"
     }
   },
   "retention": {
@@ -1107,7 +1124,31 @@
       "title": "{name}-competitie",
       "body": "Een sterke week bracht je een competitie hoger."
     },
-    "rankCelebrate": "Nieuwe rang: {rank}"
+    "rankCelebrate": "Nieuwe rang: {rank}",
+    "questEyebrow": "Quest van vandaag",
+    "questDone": "Quest klaar",
+    "questGoal": {
+      "sleep": "Log 6,5 of 7 uur slaap om hem te halen.",
+      "activity": "Log 22 minuten beweging of meer om hem te halen.",
+      "fruitVeg": "Log 5 porties groente en fruit of meer om hem te halen.",
+      "alcohol": "Log vandaag 2 glazen of minder om hem te halen.",
+      "smokeFree": "Log een rookvrije dag om hem te halen.",
+      "weight": "Log vandaag je gewicht om hem te halen.",
+      "fitness": "Log een nieuwe VO2max-meting om hem te halen.",
+      "logAll": "Log vandaag elke dagelijkse gewoonte.",
+      "twoTargets": "Haal vandaag het doel bij twee gewoontes.",
+      "perfect": "Haal vandaag het doel bij elke gewoonte.",
+      "morningSleep": "Log je slaap voor 10:00.",
+      "explore": {
+        "lever": "De verandering die jou de meeste jaren geeft. Openen is de quest.",
+        "whatIf": "Schuif een schuifje en zie je getal veranderen.",
+        "causes": "Open een oorzaak om te zien wat hem verandert.",
+        "sources": "Elk getal komt uit een studie. Deze lijst openen is de quest.",
+        "progress": "Zie hoe je schatting bewoog met je check-ins.",
+        "share": "Maak een kaart om te delen.",
+        "recap": "Open het overzicht van vorige week."
+      }
+    }
   },
   "path": {
     "start": "Start",

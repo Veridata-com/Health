@@ -36,7 +36,7 @@ export default function ShareResult() {
   const journey = useJourney();
   const { width } = useWindowDimensions();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
-  const [format, setFormat] = useState<Format>('story');
+  const [format, setFormat] = useState<Format>('square');
   const [theme, setTheme] = useState<CardTheme>('ink');
   const [busy, setBusy] = useState(false);
   const card = useRef<ComponentRef<typeof View>>(null);

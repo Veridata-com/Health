@@ -854,7 +854,7 @@
     "lowers": "Changes that lower it",
     "whereFrom": "Where this number comes from",
     "drivers": "What changes this risk",
-    "driversHelp": "Habits ranked by how far apart their levels are in the studies.",
+    "driversHelp": "Your habits that move this risk, strongest first. Tap one for the study.",
     "noSpecific": "No study in the table measured this cause alone. These all-cause risks apply to it.",
     "specific": "For this cause",
     "allCause": "For all causes",
@@ -880,6 +880,23 @@
       "title": "Lower your risk of {cause}, starting today",
       "allDone": "Every quest for today is done. Come back tomorrow for new ones.",
       "cta": "Go to today's quests"
+    },
+    "inN": "{n} in {per} people like you",
+    "averageInN": "Average person: {n} in {per}",
+    "lessThanOne": "less than 1",
+    "timesWords": "about {n} times the risk",
+    "moreWords": "{n}% more risk",
+    "lessWords": "{n}% less risk",
+    "sameWords": "about the same risk",
+    "youWords": "You, {exposure}: {effect}.",
+    "mostWords": "The biggest effect: {exposure}, {effect}.",
+    "compared": "Compared with {reference}.",
+    "verdict": {
+      "lowers": "Lowers your risk",
+      "raises": "Raises your risk",
+      "neutral": "No real effect",
+      "baseline": "You are the baseline",
+      "unknown": "Not in your answers"
     }
   },
   "retention": {
@@ -1107,7 +1124,31 @@
       "title": "{name} league",
       "body": "A strong week moved you up a league."
     },
-    "rankCelebrate": "New rank: {rank}"
+    "rankCelebrate": "New rank: {rank}",
+    "questEyebrow": "Today's quest",
+    "questDone": "Quest done",
+    "questGoal": {
+      "sleep": "Log 6.5 or 7 hours of sleep to finish it.",
+      "activity": "Log 22 minutes of movement or more to finish it.",
+      "fruitVeg": "Log 5 portions of fruit and veg or more to finish it.",
+      "alcohol": "Log 2 drinks or fewer today to finish it.",
+      "smokeFree": "Log a smoke-free day to finish it.",
+      "weight": "Log your weight today to finish it.",
+      "fitness": "Log a new VO2max reading to finish it.",
+      "logAll": "Log every daily habit today.",
+      "twoTargets": "Meet the goal on two habits today.",
+      "perfect": "Meet the goal on every habit today.",
+      "morningSleep": "Log your sleep before 10:00.",
+      "explore": {
+        "lever": "The change that adds the most years for you. Opening it is the quest.",
+        "whatIf": "Move a slider and watch your number change.",
+        "causes": "Open any cause to see what moves it.",
+        "sources": "Every number comes from a study. Opening this list is the quest.",
+        "progress": "See how your estimate moved with your check-ins.",
+        "share": "Make a card to share.",
+        "recap": "Open last week's recap."
+      }
+    }
   },
   "path": {
     "start": "Start",

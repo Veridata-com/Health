@@ -14,8 +14,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icons';
 import { goToFeature, useLockSheet, useOpenFeature } from '@/components/journey';
 import { Path } from '@/components/Path';
-import { ComebackCard, STREAK_COLOR, upNext, UpNextCard } from '@/components/retention';
-import { StepBar } from '@/components/tracking';
+import { ComebackCard, STREAK_COLOR } from '@/components/retention';
 import { Button, Card, Eyebrow, GlowCard, Label, Reveal, Screen } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
 import { t } from '@/i18n';
@@ -104,7 +103,6 @@ export default function Home() {
   const dayDone = daily.length > 0 && doneCount === daily.length;
   const top = base.levers.ranked[0] ?? base.levers.unranked[0];
   const state = retention?.state ?? null;
-  const coming = upNext(habits, tracked.status);
   // Last week's recap shows from Monday to Wednesday until it is opened.
   const weekday = (now().getDay() + 6) % 7;
   const recapSeen = state ? Object.entries(activity).some(([d, a]) => d >= state.week.start && a.includes('recap')) : true;
@@ -121,6 +119,8 @@ export default function Home() {
     switch (node.task) {
       case 'logOne':
       case 'checkIn':
+        // Today is logged: the next check-in opens tomorrow, so there is nothing to log yet.
+        if (node.waiting) return showLock({ day: journey.day + 1 });
         return router.push('/checkin' as Href);
       case 'topChange':
         return top ? router.push({ pathname: '/lever/[id]', params: { id: top.factor } } as Href) : goToFeature('result');
@@ -192,12 +192,6 @@ export default function Home() {
         />
       </Reveal>
 
-      {coming ? (
-        <Reveal index={3}>
-          <UpNextCard next={coming} />
-        </Reveal>
-      ) : null}
-
       {showRecap ? (
         <Reveal index={3}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/recap' as Href)}>
@@ -258,7 +252,6 @@ function CheckInCard({
   return (
     <Card style={!dayDone ? { borderColor: withAlpha(chapterColors.you, 0.55) } : undefined}>
       <View style={{ gap: space(1) }}>
-        <Eyebrow label={t('home.checkinEyebrow')} color={chapterColors.you} />
         <Label variant="title">{title}</Label>
         {!dayDone ? (
           <Label variant="caption" color={colors.textSecondary}>
@@ -266,7 +259,6 @@ function CheckInCard({
           </Label>
         ) : null}
       </View>
-      <StepBar segments={habits.filter((h) => h.daily).map((h) => ({ key: h.id, color: chapterColors[h.chapter], done: todays.has(h.id) }))} />
       <View>
         {habits.map((h) => {
           const v = todays.get(h.id);

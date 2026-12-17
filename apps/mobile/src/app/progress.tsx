@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { QuestBanner } from '@/components/QuestBanner';
 import { BackBar } from '@/components/BackBar';
 import { SourcesButton } from '@/components/ChartCard';
 import { Gate } from '@/components/journey';
@@ -81,6 +82,7 @@ function Progress() {
   return (
     <Screen>
       <BackBar />
+      <QuestBanner />
       <Reveal index={0}>
         <View style={{ gap: space(2) }}>
           <Label variant="title">{t('progress.title')}</Label>
