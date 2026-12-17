@@ -31,7 +31,17 @@ export const PEEK_HOURS = 24;
 
 export type Spend =
   | { kind: 'freeze'; day: string; cost: number }
-  | { kind: 'peek'; day: string; cost: number; key: string; until: string };
+  | { kind: 'peek'; day: string; cost: number; key: string; until: string }
+  /** A gift of Drops, such as the Plus welcome; its cost is the Drops given, below zero. */
+  | { kind: 'gift'; day: string; cost: number };
+
+/** The Plus welcome gift. */
+export const WELCOME_GIFT = { drops: 100, freezes: 2 } as const;
+
+/** The spends that give the welcome gift: Drops, and freezes that cost nothing. */
+export function welcomeGift(day: string): Spend[] {
+  return [{ kind: 'gift', day, cost: -WELCOME_GIFT.drops }, ...Array.from({ length: WELCOME_GIFT.freezes }, () => ({ kind: 'freeze' as const, day, cost: 0 }))];
+}
 
 /** Drops earned from the start to today. */
 export function dropsEarned(state: Pick<RetentionState, 'days' | 'league'>, tasksDone = 0): number {

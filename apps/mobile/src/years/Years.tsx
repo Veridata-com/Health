@@ -77,7 +77,8 @@ export function Years({
   const s = SIZES[size];
   const hero = size === 'hero';
   const ink = hero ? jobs.plus.on : jobs.plus.text;
-  const range = t('years.range', { low: oneDecimal(value.p10), high: oneDecimal(value.p90) });
+  // A range whose ends round to the same number is one number.
+  const range = oneDecimal(value.p10) === oneDecimal(value.p90) ? t('years.rangeOne', { value: oneDecimal(value.p50) }) : t('years.range', { low: oneDecimal(value.p10), high: oneDecimal(value.p90) });
   const press = () => {
     if (!isPlus) openPaywall({ source, headline, peek: key });
     else if (onPress) onPress();

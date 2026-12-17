@@ -39,6 +39,7 @@ export default function RootLayout() {
               <Stack.Screen name="checkin" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
               <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
               <Stack.Screen name="paywall" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="plus-welcome" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
               <Stack.Screen name="drops" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             </Stack>
             {__DEV__ ? <DevMenu /> : null}

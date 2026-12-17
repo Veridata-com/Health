@@ -44,6 +44,8 @@ export type SettingKey =
   | 'weeklyCheckIns'
   | 'rankTasks'
   | 'taskDays'
+  | 'planProgram'
+  | 'plusWelcomed'
   | 'rewardsCollected';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */

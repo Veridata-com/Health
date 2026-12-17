@@ -1359,7 +1359,8 @@
       "whatIf": "Zie wat je veranderingen waard zijn",
       "quest": "Zie wat de opdracht van vandaag waard is",
       "ranking": "Zie wat elke verandering waard is"
-    }
+    },
+    "rangeOne": "Ongeveer {value} jaar, schatting"
   },
   "plus": {
     "title": "Vitalic Plus",
@@ -1461,9 +1462,8 @@
       "cta": "Bekijk Plus",
       "memberTitle": "Jouw Plus",
       "plan": "Jouw plan",
-      "planHelp": "De doelen van vandaag uit je belangrijkste verandering.",
+      "planHelp": "12 weken, elke week een stap.",
       "freezes": "Reeksbevriezingen",
-      "freezesHeld": "{count} van {max}",
       "repair": "Reeksherstel",
       "repairReady": "Nog één gratis herstel deze maand.",
       "repairUsed": "Deze maand gebruikt. Volgende maand komt er een nieuwe.",
@@ -1471,7 +1471,10 @@
       "repairNow": "Herstel mijn reeks",
       "repairDone": "Reeks hersteld.",
       "manage": "Abonnement beheren",
-      "manageHelp": "Wijzig of stop je abonnement in je winkelinstellingen."
+      "manageHelp": "Wijzig of stop je abonnement in je winkelinstellingen.",
+      "freezesNone": "Geen bewaard. Plus houdt er tot {max}.",
+      "freezesRoom": "{count} bewaard, ruimte voor {room} meer",
+      "planFree": "12 weken, elke week een stap. Week 1 is gratis."
     },
     "plan": {
       "title": "Jouw plan",
@@ -1480,7 +1483,35 @@
       "locked": "Een plan uit je eigen gewoontes hoort bij Plus.",
       "top": "Je belangrijkste verandering",
       "done": "Vandaag gedaan",
-      "empty": "Maak de vragenlijst af voor een plan."
+      "empty": "Maak de vragenlijst af voor een plan.",
+      "weekOf": "Week {week} van {total}",
+      "finished": "Alle 12 weken klaar",
+      "finishedBody": "Je hebt het programma afgerond. Je rangen tellen door, en een nieuw plan start vanaf nu.",
+      "worthEyebrow": "Het hele plan",
+      "worthHeadline": "Wat het hele plan waard is",
+      "worthNone": "Je gewoontes staan al bovenaan elke ladder die het model telt.",
+      "working": "Even rekenen",
+      "worthBody": "Elke marker op Boom, tegenover jou nu. Zelfde model, zelfde runs.",
+      "ahead": "Jaren die je gewoontes je geven boven een gemiddeld iemand zoals jij",
+      "aheadHeadline": "Jaren voor op het gemiddelde",
+      "weeks": "Week {from} tot {to}",
+      "holdAll": "Alles vasthouden",
+      "lockedTitle": "Week {week} hoort bij Plus",
+      "lockedBody": "Week 1 was om te proberen. Plus houdt het programma alle 12 weken gaande.",
+      "lockedHeadline": "Houd je plan gaande",
+      "thisWeek": "Deze week",
+      "toward": "Op weg naar {rank}",
+      "holdTop": "Houd deze week de top van de ladder vast.",
+      "daysGoal": "{have} van {goal} dagen deze week",
+      "weeklyMarker": "Je wekelijkse check-in telt hiervoor.",
+      "holdingTitle": "Vasthouden",
+      "keep": "Ga zo door",
+      "reviewTitle": "Vorige week",
+      "reviewGood": "Je haalde je doel op {days} dagen. De volgende stap blijft 5 dagen.",
+      "reviewShort": "Je haalde het op {days} dagen. Deze week vraagt {goal}.",
+      "reviewChange": "Verandering in je schatting",
+      "reviewYears": "{value} jaar",
+      "readingMarker": "Log een VO2max-meting telkens als je test."
     },
     "triggers": {
       "day3": "Je schatting is veranderd. Plus laat zien welke gewoonte dat deed.",
@@ -1496,6 +1527,14 @@
       "quests": "Plus-leden zien wat elke opdracht waard is.",
       "trends": "Je hebt {count} dagen bijgehouden. Plus laat nu zien wat je schatting stuurt.",
       "trendsWindow": "Gratis toont de laatste 14 dagen trends."
+    },
+    "welcome": {
+      "title": "Welkom bij Plus",
+      "numbers": "Elk getal is nu van jou",
+      "gift": "Je welkomstcadeau",
+      "drops": "{count} Drops",
+      "freezes": "{count} reeksbevriezingen",
+      "start": "Start week 1 van je plan"
     }
   },
   "avatar": {

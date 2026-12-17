@@ -62,6 +62,20 @@ function Free() {
   return (
     <>
       <Reveal index={1}>
+        <Card onPress={() => router.push('/plan' as Href)} accessibilityLabel={t('plus.tab.plan')}>
+          <View style={styles.titleRow}>
+            <GameIcon name="star" size={28} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Label variant="headline">{t('plus.tab.plan')}</Label>
+              <Label variant="caption" color={colors.textSecondary}>
+                {t('plus.tab.planFree')}
+              </Label>
+            </View>
+            <Icon name="chevron" color={colors.textTertiary} size={18} />
+          </View>
+        </Card>
+      </Reveal>
+      <Reveal index={1}>
         <GlowCard gradient={GRADIENT}>
           <Label variant="headline">{t('plus.tab.heroTitle')}</Label>
           <Years value={earned ?? { p10: 0, p50: 0, p90: 0 }} source="plus" headline={t('years.headline.earned')} size="hero" />
@@ -130,7 +144,7 @@ function Member({ state }: { state: RetentionState | null }) {
                 {t('plus.tab.freezes')}
               </Label>
               <Label variant="caption" color={colors.textSecondary}>
-                {t('plus.tab.freezesHeld', { count: state.freezes, max: state.maxFreezes })}
+                {state.freezes === 0 ? t('plus.tab.freezesNone', { max: state.maxFreezes }) : t('plus.tab.freezesRoom', { count: state.freezes, room: state.maxFreezes - state.freezes })}
               </Label>
             </View>
             <View style={styles.rule} />

@@ -1359,7 +1359,8 @@
       "whatIf": "See what your changes are worth",
       "quest": "See what today's quest is worth",
       "ranking": "See what each change is worth"
-    }
+    },
+    "rangeOne": "About {value} years, estimate"
   },
   "plus": {
     "title": "Vitalic Plus",
@@ -1461,9 +1462,8 @@
       "cta": "See Plus",
       "memberTitle": "Your Plus",
       "plan": "Your plan",
-      "planHelp": "Today's targets from your top change.",
+      "planHelp": "12 weeks, one step a week.",
       "freezes": "Streak freezes",
-      "freezesHeld": "{count} of {max} held",
       "repair": "Streak repair",
       "repairReady": "One free repair left this month.",
       "repairUsed": "Used this month. A new one comes next month.",
@@ -1471,7 +1471,10 @@
       "repairNow": "Repair my streak",
       "repairDone": "Streak repaired.",
       "manage": "Manage subscription",
-      "manageHelp": "Change or cancel your plan in your store settings."
+      "manageHelp": "Change or cancel your plan in your store settings.",
+      "freezesNone": "None saved. Plus holds up to {max}.",
+      "freezesRoom": "{count} saved, room for {room} more",
+      "planFree": "12 weeks, one step a week. Week 1 is free."
     },
     "plan": {
       "title": "Your plan",
@@ -1480,7 +1483,35 @@
       "locked": "A plan built from your own habits is part of Plus.",
       "top": "Your top change",
       "done": "Done today",
-      "empty": "Finish the quiz to get a plan."
+      "empty": "Finish the quiz to get a plan.",
+      "weekOf": "Week {week} of {total}",
+      "finished": "All 12 weeks done",
+      "finishedBody": "You finished the program. Your ranks keep counting, and a new plan starts from where you are now.",
+      "worthEyebrow": "The whole plan",
+      "worthHeadline": "What the whole plan is worth",
+      "worthNone": "Your habits are already at the top of every ladder the model counts.",
+      "working": "Working it out",
+      "worthBody": "Every marker at Tree, against you now. Same model, same runs.",
+      "ahead": "Years your habits give you over an average person like you",
+      "aheadHeadline": "Years ahead of the average",
+      "weeks": "Weeks {from} to {to}",
+      "holdAll": "Hold it all",
+      "lockedTitle": "Week {week} is part of Plus",
+      "lockedBody": "Week 1 was yours to try. Plus keeps the program going for all 12 weeks.",
+      "lockedHeadline": "Keep your plan going",
+      "thisWeek": "This week",
+      "toward": "Climbing toward {rank}",
+      "holdTop": "Hold the top of the ladder this week.",
+      "daysGoal": "{have} of {goal} days this week",
+      "weeklyMarker": "Your weekly check-in counts for this one.",
+      "holdingTitle": "Holding",
+      "keep": "Keep it up",
+      "reviewTitle": "Last week",
+      "reviewGood": "You hit your target on {days} days. Next step stays at 5 days.",
+      "reviewShort": "You hit it on {days} days. This week asks for {goal}.",
+      "reviewChange": "Change in your estimate",
+      "reviewYears": "{value} years",
+      "readingMarker": "Log a VO2max reading each time you test it."
     },
     "triggers": {
       "day3": "Your estimate moved. Plus shows which habit moved it.",
@@ -1496,6 +1527,14 @@
       "quests": "Plus members see what each quest is worth.",
       "trends": "You've logged {count} days. Plus can now show what's driving your estimate.",
       "trendsWindow": "Free shows the last 14 days of trends."
+    },
+    "welcome": {
+      "title": "Welcome to Plus",
+      "numbers": "Every number is yours now",
+      "gift": "Your welcome gift",
+      "drops": "{count} Drops",
+      "freezes": "{count} streak freezes",
+      "start": "Start week 1 of your plan"
     }
   },
   "avatar": {

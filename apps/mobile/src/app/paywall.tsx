@@ -76,7 +76,7 @@ export default function Paywall() {
     if (!hasStore) {
       // Dev builds without a store key: the button only switches the dev flag.
       await setDevEntitlement(true);
-      close();
+      router.replace('/plus-welcome' as Href);
       return;
     }
     setBusy(true);
@@ -85,7 +85,7 @@ export default function Paywall() {
     setBusy(false);
     if (result === 'plus') {
       await setStoreEntitlement(true);
-      close();
+      router.replace('/plus-welcome' as Href);
     } else if (result === 'failed') setNote(t('plus.paywall.failed'));
   };
 
