@@ -14,8 +14,9 @@ import { EstimateBar } from '@/components/EstimateBar';
 import { ChoiceList, NotSure } from '@/components/inputs';
 import { BigSlider, DayStrip, HourDial } from '@/components/quizInputs';
 import { Icon } from '@/components/icons';
+import { QuizBar } from '@/components/QuizBar';
 import { RoadmapFull, travelled } from '@/components/Roadmap';
-import { Button, Eyebrow, Label, MAX_CONTENT, Meter } from '@/components/ui';
+import { Button, Eyebrow, Label, MAX_CONTENT } from '@/components/ui';
 import { countryOptions } from '@/data/countries';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -64,7 +65,8 @@ export default function QuizScreen() {
     return { answered: qs.filter((x) => answers[x.id] !== undefined).length, total: qs.length };
   });
   const progress = counts.map((c) => (c.total ? c.answered / c.total : 1));
-  const overall = counts.reduce((sum, c) => sum + c.answered, 0) / Math.max(1, counts.reduce((sum, c) => sum + c.total, 0));
+  const answeredCount = counts.reduce((sum, c) => sum + c.answered, 0);
+  const totalCount = counts.reduce((sum, c) => sum + c.total, 0);
 
   if (!loaded || index === null || !q) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
 
@@ -111,7 +113,7 @@ export default function QuizScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.roadmap.title')} onPress={() => setMapOpen(true)} hitSlop={8} style={styles.lesson}>
             <Icon name="path" color={colors.textTertiary} size={24} stroke={2.4} />
             <View style={{ flex: 1 }}>
-              <Meter value={overall} color={jobs.primary.fill} height={16} />
+              <QuizBar answered={answeredCount} total={totalCount} />
             </View>
           </Pressable>
           <EstimateBar estimate={estimate?.lifeExpectancy ?? null} color={color} />

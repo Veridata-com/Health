@@ -1,26 +1,34 @@
+/**
+ * The first screen leads with the promise: your own number, shown as the
+ * result card with the age and the biggest risk blurred. The questions are
+ * what unblurs it.
+ */
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
-import { GameIcon } from '@/components/GameIcon';
-import { IntroRow } from '@/components/IntroRow';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { OnboardingProgress } from '@/components/OnboardingProgress';
-import { Button, Label, Screen } from '@/components/ui';
+import { ResultShareCard } from '@/components/ResultShareCard';
+import { Button, cardContentWidth, Label, Screen } from '@/components/ui';
 import { t } from '@/i18n';
-import { colors, space } from '@/theme';
+import { colors, radius, space } from '@/theme';
 
 export default function WhatScreen() {
+  const { width } = useWindowDimensions();
+  const cardW = Math.min(cardContentWidth(width) + space(4), 320);
   return (
-    <Screen footer={<Button label={t('common.continue')} job="primary" onPress={() => router.push('/onboarding/privacy')} />}>
+    <Screen footer={<Button label={t('onboarding.what.cta')} job="primary" onPress={() => router.push('/onboarding/privacy')} />}>
       <OnboardingProgress step={1} />
-      <View style={styles.hero}>
-        <GameIcon name="hourglass" size={112} />
+      <View style={{ gap: space(1) }}>
+        <Label variant="title" style={{ textAlign: 'center' }}>
+          {t('onboarding.what.title')}
+        </Label>
+        <Label variant="body" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+          {t('onboarding.what.sub')}
+        </Label>
       </View>
-      <Label variant="title" style={{ textAlign: 'center' }}>
-        {t('onboarding.what.title')}
-      </Label>
-      <View style={styles.rows}>
-        <IntroRow icon="stopwatch" text={t('onboarding.what.row1')} />
-        <IntroRow icon="target" text={t('onboarding.what.row2')} />
-        <IntroRow icon="gradcap" text={t('onboarding.what.row3')} />
+      <View style={styles.cardWrap} accessibilityLabel={t('onboarding.what.cardLabel')}>
+        <View style={styles.card}>
+          <ResultShareCard data={{ hero: null, range: null, detailLabel: t('shareResult.biggestRisk'), detail: null }} width={cardW} height={cardW * 1.25} />
+        </View>
       </View>
       <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>
         {t('onboarding.what.note')}
@@ -30,6 +38,6 @@ export default function WhatScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', marginTop: space(1) },
-  rows: { gap: space(2), marginVertical: space(1) },
+  cardWrap: { alignItems: 'center' },
+  card: { borderRadius: radius.card, overflow: 'hidden', borderWidth: 2, borderColor: colors.hairline, transform: [{ rotate: '-2deg' }] },
 });

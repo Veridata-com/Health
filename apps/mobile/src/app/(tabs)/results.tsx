@@ -176,6 +176,9 @@ export default function Results() {
             </View>
           </Sourced>
         </GlowCard>
+        <View style={{ marginTop: space(1.5) }}>
+          <Button label={t('shareResult.open')} variant="outline" job="drops" onPress={() => router.push('/share-result' as Href)} />
+        </View>
       </Reveal>
 
       {TRACKING && !journey.unlocked('causes') ? (

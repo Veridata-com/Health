@@ -8,11 +8,11 @@
   "onboarding": {
     "progress": "Step {step} of {total}",
     "what": {
-      "title": "How long could your habits let you live?",
-      "row1": "About 5 minutes of questions",
-      "row2": "Your range and the top causes",
-      "row3": "Every number has a source",
-      "note": "It describes people like you. It is not a diagnosis."
+      "title": "How long will you live?",
+      "note": "It describes people like you. It is not a diagnosis.",
+      "sub": "Answer about 3 minutes of questions to reveal your number.",
+      "cta": "Reveal my number",
+      "cardLabel": "Your result card, blurred until you answer."
     },
     "privacy": {
       "title": "Your answers stay on this phone",
@@ -207,6 +207,11 @@
     "vo2max": {
       "title": "What is your VO2max?",
       "help": "In ml/kg/min. The ruler starts at the average for your age and sex."
+    },
+    "pace": {
+      "last": "Last question",
+      "underMinute": "Under a minute left",
+      "minutes": "About {n} min left"
     }
   },
   "countries": {
@@ -421,7 +426,7 @@
     "yourLevel": "Your answer",
     "causeFactors": "Habits that change this cause",
     "disclaimer": "Estimates from population studies, not medical advice.",
-    "outsideTitle": "Asked, but not in your estimate",
+    "outsideTitle": "Not in your estimate",
     "outsideBody": "These questions have no studies that meet our bar, or they only guide support.",
     "sleepMix": "Sleep: no European official survey reports sleep hours. The population mix comes from the US National Health Interview Survey 2004 to 2006.",
     "outside": {
@@ -737,7 +742,7 @@
     "noChangeBody": "You meet the target, or the studies do not back a change.",
     "unsureTitle": "Answered not sure",
     "unsureBody": "Answer these to see what a change is worth.",
-    "outsideTitle": "Asked, but not in your estimate",
+    "outsideTitle": "Not in your estimate",
     "outsideBody": "Mood, vaping and cannabis. See why the evidence is not strong enough.",
     "throughFitness": "Counted through your fitness. Studies find exercise adds little once fitness is known.",
     "addFitness": "Not in your estimate yet. Add a VO2max from a watch or test to count it."
@@ -1732,5 +1737,17 @@
         }
       }
     }
+  },
+  "shareResult": {
+    "title": "Share my result",
+    "help": "A card for your stories. It shows your result, never your answers.",
+    "label": "People with my habits live to about",
+    "footer": "How long could your habits let you live? Find out in Vitalic.",
+    "biggestRisk": "My biggest risk",
+    "topChange": "My top change",
+    "onTarget": "Already on every target",
+    "above": "{value} years above the {country} average",
+    "causesLater": "Your biggest risk joins the card once your causes are revealed.",
+    "open": "Share my result"
   }
 }

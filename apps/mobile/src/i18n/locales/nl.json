@@ -8,11 +8,11 @@
   "onboarding": {
     "progress": "Stap {step} van {total}",
     "what": {
-      "title": "Hoe lang laten jouw gewoontes je leven?",
-      "row1": "Ongeveer 5 minuten vragen",
-      "row2": "Je bereik en de grootste oorzaken",
-      "row3": "Elk getal heeft een bron",
-      "note": "Het beschrijft mensen zoals jij. Het is geen diagnose."
+      "title": "Hoe lang ga jij leven?",
+      "note": "Het beschrijft mensen zoals jij. Het is geen diagnose.",
+      "sub": "Beantwoord ongeveer 3 minuten vragen om jouw getal te onthullen.",
+      "cta": "Onthul mijn getal",
+      "cardLabel": "Je resultaatkaart, wazig tot je antwoordt."
     },
     "privacy": {
       "title": "Je antwoorden blijven op deze telefoon",
@@ -207,6 +207,11 @@
     "vo2max": {
       "title": "Wat is je VO2max?",
       "help": "In ml/kg/min. De liniaal begint bij het gemiddelde voor jouw leeftijd en geslacht."
+    },
+    "pace": {
+      "last": "Laatste vraag",
+      "underMinute": "Nog minder dan een minuut",
+      "minutes": "Nog ongeveer {n} min"
     }
   },
   "countries": {
@@ -421,7 +426,7 @@
     "yourLevel": "Jouw antwoord",
     "causeFactors": "Gewoonten die deze oorzaak veranderen",
     "disclaimer": "Schattingen uit bevolkingsstudies, geen medisch advies.",
-    "outsideTitle": "Gevraagd, maar niet in je schatting",
+    "outsideTitle": "Niet in je schatting",
     "outsideBody": "Deze vragen hebben geen studies die aan onze lat voldoen, of sturen alleen hulp.",
     "sleepMix": "Slaap: geen Europese officiële enquête meet slaapuren. De bevolkingsmix komt uit de Amerikaanse National Health Interview Survey 2004 tot 2006.",
     "outside": {
@@ -737,7 +742,7 @@
     "noChangeBody": "Je haalt het doel, of de studies steunen geen verandering.",
     "unsureTitle": "Beantwoord met weet ik niet",
     "unsureBody": "Beantwoord deze om te zien wat een verandering oplevert.",
-    "outsideTitle": "Gevraagd, maar niet in je schatting",
+    "outsideTitle": "Niet in je schatting",
     "outsideBody": "Stemming, vapen en cannabis. Lees waarom het bewijs te zwak is.",
     "throughFitness": "Telt mee via je fitheid. Studies vinden dat beweging weinig toevoegt als je fitheid bekend is.",
     "addFitness": "Nog niet in je schatting. Voeg een VO2max van een horloge of test toe."
@@ -1732,5 +1737,17 @@
         }
       }
     }
+  },
+  "shareResult": {
+    "title": "Deel mijn resultaat",
+    "help": "Een kaart voor je stories. Hij toont je resultaat, nooit je antwoorden.",
+    "label": "Mensen met mijn gewoontes worden ongeveer",
+    "footer": "Hoe lang laten jouw gewoontes je leven? Ontdek het in Vitalic.",
+    "biggestRisk": "Mijn grootste risico",
+    "topChange": "Mijn grootste verandering",
+    "onTarget": "Al op elk doel",
+    "above": "{value} jaar boven het gemiddelde van {country}",
+    "causesLater": "Je grootste risico komt op de kaart zodra je doodsoorzaken onthuld zijn.",
+    "open": "Deel mijn resultaat"
   }
 }

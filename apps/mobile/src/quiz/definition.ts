@@ -2,9 +2,10 @@
  * The quiz. A question stays only if it maps to a row in the evidence table:
  * the evidence ids below point into packages/evidence/evidence.csv or to a
  * baseline source. Questions in OUTSIDE_ESTIMATE are asked but feed no
- * number: the mind questions only decide whether the support screen shows,
- * and vaping and cannabis have no studies that meet the evidence bar. The
- * app says so next to each of them.
+ * number: the mind questions only decide whether the support screen shows.
+ * The app says so next to each of them. Vaping and cannabis were asked until
+ * December 2026; no study for them met the evidence bar, so they were cut to
+ * shorten the quiz.
  */
 import type { StringKey } from '@/i18n';
 import type { ChapterId } from '@/theme';
@@ -221,20 +222,6 @@ export const QUESTIONS: Question[] = [
     showIf: (a: Answers) => a.smoking === 'former',
   },
   {
-    id: 'vaping',
-    chapter: 'substances',
-    kind: 'choice',
-    title: 'quiz.vaping.title',
-    options: [
-      { value: 'never', label: 'quiz.vaping.never' },
-      { value: 'former', label: 'quiz.vaping.former' },
-      { value: 'sometimes', label: 'quiz.vaping.sometimes' },
-      { value: 'daily', label: 'quiz.vaping.daily' },
-    ],
-    allowUnsure: true,
-    evidence: ['vape-banks-2023'],
-  },
-  {
     id: 'alcohol',
     chapter: 'substances',
     kind: 'choice',
@@ -261,20 +248,6 @@ export const QUESTIONS: Question[] = [
     allowUnsure: true,
     evidence: ['alc-zhao-m-3', 'alc-zhao-f-3'],
     showIf: (a: Answers) => a.alcohol === 'current',
-  },
-  {
-    id: 'cannabis',
-    chapter: 'substances',
-    kind: 'choice',
-    title: 'quiz.cannabis.title',
-    options: [
-      { value: 'none', label: 'quiz.cannabis.none' },
-      { value: 'monthly', label: 'quiz.cannabis.monthly' },
-      { value: 'weekly', label: 'quiz.cannabis.weekly' },
-      { value: 'daily', label: 'quiz.cannabis.daily' },
-    ],
-    allowUnsure: true,
-    evidence: ['cannabis-mortality-2025'],
   },
   // Two gentle mood questions close the quiz: they feed no number, only the support screen.
   {
@@ -308,8 +281,6 @@ export const QUESTIONS: Question[] = [
 export const OUTSIDE_ESTIMATE: Record<string, { note: StringKey; focus: string }> = {
   phq1: { note: 'quiz.outside.mind', focus: 'outside' },
   phq2: { note: 'quiz.outside.mind', focus: 'outside' },
-  vaping: { note: 'quiz.outside.vaping', focus: 'outside' },
-  cannabis: { note: 'quiz.outside.cannabis', focus: 'outside' },
 };
 
 /** Where a number question starts: VO2max starts at the average for the user's age and sex. */
