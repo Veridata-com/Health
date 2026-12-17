@@ -16,6 +16,7 @@
     },
     "privacy": {
       "title": "Je antwoorden blijven op deze telefoon",
+      "noAi": "Deze app maakt geen gebruik van AI",
       "item1": "Niets wat je invult verlaat je telefoon",
       "item2": "Alles wissen kan altijd",
       "note": "Versleuteld, en buiten cloudback-ups gehouden."

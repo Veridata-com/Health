@@ -404,6 +404,28 @@ export const GAME_ICONS = {
       '................',
     ],
   },
+  nobot: {
+    job: 'drops',
+    inner: '#ef4646',
+    rows: [
+      'ii..............',
+      '.ii....oo.......',
+      '..ii...oo.......',
+      '..oiiooooooooo..',
+      '..owiifffffffo..',
+      '..offiiffffffo..',
+      '.ooffwiifwoffoo.',
+      '.ooffooiiooffoo.',
+      '.oofffffiifffoo.',
+      '..offffffiiffo..',
+      '..offoooooiifo..',
+      '..offffffffiio..',
+      '..ooooooooooii..',
+      '.............ii.',
+      '..............ii',
+      '...............i',
+    ],
+  },
 } satisfies Record<string, GameIconDef>;
 
 export type GameIconName = keyof typeof GAME_ICONS;

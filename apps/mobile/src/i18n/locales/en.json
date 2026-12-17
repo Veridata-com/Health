@@ -16,6 +16,7 @@
     },
     "privacy": {
       "title": "Your answers stay on this phone",
+      "noAi": "This app does not make use of AI",
       "item1": "Nothing you answer leaves your phone",
       "item2": "Delete everything at any time",
       "note": "Encrypted, and kept out of cloud backups."

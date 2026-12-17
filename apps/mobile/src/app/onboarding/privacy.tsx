@@ -10,6 +10,7 @@ import type { StringKey } from '@/i18n';
 import { colors, space } from '@/theme';
 
 const ITEMS: [GameIconName, StringKey][] = [
+  ['nobot', 'onboarding.privacy.noAi'],
   ['padlock', 'onboarding.privacy.item1'],
   ['bin', 'onboarding.privacy.item2'],
 ];
