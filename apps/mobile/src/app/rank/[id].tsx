@@ -3,25 +3,25 @@
  * your progress and what it is worth, advice and tasks for this rank, and
  * the whole ladder from Seed to Deep roots.
  */
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import type { Href } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { BackBar } from '@/components/BackBar';
 import { MissingAnswers } from '@/components/MissingAnswers';
-import { adviceText, challengeText, MARKER_COLOR, markerName, progressText, RankBadge, rankName, stepText, taskText } from '@/components/ranks';
-import { Card, Checkbox, Eyebrow, Label, Meter, Reveal, Screen } from '@/components/ui';
+import { adviceText, challengeText, MARKER_COLOR, markerName, progressText, RankBadge, rankName, stepText } from '@/components/ranks';
+import { TaskRow } from '@/components/proof';
+import { Card, Eyebrow, Label, Meter, Reveal, Screen, TextLink } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { useQuiz } from '@/quiz/store';
 import { RANK_COUNT, RANK_XP, taskIds } from '@/ranks/engine';
 import type { MarkerId } from '@/ranks/engine';
 import { useRanks } from '@/ranks/useRanks';
 import { colors, jobs, radius, space, withAlpha } from '@/theme';
-import { useTracking } from '@/tracking/TrackingProvider';
 import { Years } from '@/years';
 
 export default function RankDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { answers } = useQuiz();
-  const { ticks, tick } = useTracking();
   const { ranks, gains, gainsReady, ready } = useRanks();
   const r = ranks.find((x) => x.marker === id);
   if (!ready || !r) return <MissingAnswers />;
@@ -29,7 +29,6 @@ export default function RankDetail() {
   const color = MARKER_COLOR[m];
   const challenge = challengeText(m, r, answers);
   const gain = gains[m];
-  const done = new Set(ticks.map((x) => x.id));
 
   return (
     <Screen>
@@ -78,43 +77,58 @@ export default function RankDetail() {
       </Reveal>
 
       <Reveal index={2}>
-        <Card style={{ gap: space(1) }}>
+        <Card style={{ gap: space(1.25) }}>
           <Label variant="headline">{t('ranks.tasksTitle')}</Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('proof.tasksHelp')}
+          </Label>
           {taskIds(m, r.rank).map((tid) => (
-            <Checkbox
-              key={tid}
-              checked={done.has(tid)}
-              onChange={(next) => (next ? tick(tid) : undefined)}
-              label={taskText(tid)}
-              help={done.has(tid) ? t('ranks.taskDone') : t('ranks.taskXp', { xp: RANK_XP.task })}
-              accent={color}
-            />
+            <TaskRow key={tid} id={tid} color={color} />
           ))}
+          <TextLink label={t('proof.open')} onPress={() => router.push('/proof' as Href)} />
         </Card>
       </Reveal>
 
       <Reveal index={3}>
-        <Card style={{ gap: space(1.25) }}>
+        <Card style={{ gap: space(1.5) }}>
           <Label variant="headline">{t('ranks.ladder')}</Label>
-          {Array.from({ length: RANK_COUNT }, (_, i) => RANK_COUNT - 1 - i).map((k) => {
-            const here = k === r.rank;
-            return (
-              <View key={k} style={[styles.step, here && { backgroundColor: withAlpha(color, 0.12), borderColor: color }]}>
-                <RankBadge rank={k} size={44} dim={k > r.rank} />
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Label variant="headline" color={k > r.rank ? colors.textSecondary : colors.text}>
-                    {rankName(k)}
-                  </Label>
-                  <Label variant="caption" color={colors.textSecondary}>
-                    {stepText(m, k, answers)}
-                  </Label>
+          {m === 'sleep' ? (
+            <Label variant="caption" color={colors.textSecondary}>
+              {t('ranks.sleepWhy')}
+            </Label>
+          ) : null}
+          <View>
+            {Array.from({ length: RANK_COUNT }, (_, i) => RANK_COUNT - 1 - i).map((k) => {
+              const here = k === r.rank;
+              const climbed = k <= r.rank;
+              return (
+                <View key={k} style={styles.rung}>
+                  <View style={styles.rail}>
+                    <View style={[styles.railPart, { backgroundColor: k === RANK_COUNT - 1 ? 'transparent' : k < r.rank ? color : colors.hairline }]} />
+                    <RankBadge rank={k} size={here ? 56 : 44} dim={k > r.rank} />
+                    <View style={[styles.railPart, { backgroundColor: k === 0 ? 'transparent' : climbed ? color : colors.hairline }]} />
+                  </View>
+                  <View style={[styles.step, here && { backgroundColor: withAlpha(color, 0.12), borderColor: color }]}>
+                    <View style={styles.stepHead}>
+                      <Label variant="headline" color={k > r.rank ? colors.textSecondary : colors.text} style={{ flex: 1 }}>
+                        {rankName(k)}
+                      </Label>
+                      {here ? (
+                        <View style={[styles.here, { backgroundColor: color }]}>
+                          <Label variant="micro" color={colors.onFill}>
+                            {t('ranks.youAreHere')}
+                          </Label>
+                        </View>
+                      ) : null}
+                    </View>
+                    <Label variant="caption" color={colors.textSecondary}>
+                      {stepText(m, k, answers)}
+                    </Label>
+                  </View>
                 </View>
-                <Label variant="caption" color={colors.textTertiary}>
-                  {num(k + 1)}
-                </Label>
-              </View>
-            );
-          })}
+              );
+            })}
+          </View>
         </Card>
       </Reveal>
       <Label variant="caption" color={colors.textSecondary}>
@@ -127,5 +141,10 @@ export default function RankDetail() {
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: space(1), paddingTop: space(1) },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(1) },
-  step: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(1), borderRadius: radius.inner, borderWidth: 2, borderColor: 'transparent' },
+  rung: { flexDirection: 'row', alignItems: 'stretch', gap: space(1.25) },
+  rail: { width: 60, alignItems: 'center' },
+  railPart: { flex: 1, minHeight: space(1), width: 6, borderRadius: 3 },
+  step: { flex: 1, justifyContent: 'center', gap: 2, marginVertical: space(0.5), padding: space(1.25), borderRadius: radius.inner, borderWidth: 2, borderColor: 'transparent' },
+  stepHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
+  here: { paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill },
 });

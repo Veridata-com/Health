@@ -1460,7 +1460,6 @@
       "previewsBody": "Je eigen gewoontes, doorgerekend door het model.",
       "cta": "Bekijk Plus",
       "memberTitle": "Jouw Plus",
-      "memberBody": "Elk getal is zichtbaar, en je schatting verandert na elke check-in.",
       "plan": "Jouw plan",
       "planHelp": "De doelen van vandaag uit je belangrijkste verandering.",
       "freezes": "Reeksbevriezingen",
@@ -1569,7 +1568,8 @@
       "rootDaily": "Houd de Boom-stap vast op {need} van {window} dagen.",
       "rootWeekly": "Houd de Boom-stap vast in {need} van {window} weken.",
       "rootFitness": "Log twee Boom-metingen minstens vier weken uit elkaar.",
-      "rootSmoking": "Blijf {need} dagen op rij rookvrij."
+      "rootSmoking": "Blijf {need} dagen op rij rookvrij.",
+      "dietOne": "Eet 1 portie groente en fruit op {need} van {window} dagen."
     },
     "steps": {
       "start": "Waar iedereen kan beginnen",
@@ -1582,7 +1582,11 @@
       "rootDaily": "Boom op de meeste dagen, vier weken lang",
       "rootWeekly": "Boom in vier van vijf weken",
       "rootFitness": "Boom-metingen vier weken uit elkaar",
-      "rootSmoking": "30 rookvrije dagen op rij"
+      "rootSmoking": "30 rookvrije dagen op rij",
+      "sleepDown": "Terug naar ongeveer {value} uur per nacht",
+      "sleepUp": "Naar ongeveer {value} uur per nacht",
+      "sleepBest": "Ongeveer {value} uur, het laagste risico",
+      "dietOne": "1 portie per dag"
     },
     "ladder": "De ladder",
     "tasksTitle": "Taken voor deze rang",
@@ -1777,7 +1781,9 @@
           "t2": "Houd een plan klaar voor een zware dag."
         }
       }
-    }
+    },
+    "sleepWhy": "In de slaapstudies van het model had ongeveer 7 uur het laagste risico. 9 uur ging samen met 15% meer risico, 10 uur met 32% meer. Dus de ladder klimt naar 7, van beide kanten.",
+    "youAreHere": "JIJ"
   },
   "shareResult": {
     "title": "Deel mijn resultaat",
@@ -1790,5 +1796,36 @@
     "above": "{value} jaar boven het gemiddelde van {country}",
     "causesLater": "Je grootste risico komt op de kaart zodra je doodsoorzaken onthuld zijn.",
     "open": "Deel mijn resultaat"
+  },
+  "proof": {
+    "eyebrow": "Rangtaken",
+    "question": "Heb je dit vandaag gedaan?",
+    "questionHelp": "Zeg alleen ja als je het echt deed.",
+    "dropsToday": "Druppels van vandaag, bij je saldo opgeteld",
+    "tag": "Eerlijk gezegd om mee te pronken",
+    "title": "Bewijsbibliotheek",
+    "countOne": "1 foto van iets wat je hebt volgehouden.",
+    "count": "{count} foto's van dingen die je hebt volgehouden.",
+    "emptyTitle": "Nog geen foto's",
+    "emptyBody": "Rond een fototaak af bij een rang. De foto komt hier.",
+    "moreOne": "Nog 1 foto in je bibliotheek",
+    "more": "Nog {count} foto's in je bibliotheek",
+    "plusBody": "Met Plus zie je je hele bibliotheek. De nieuwste {free} zijn altijd gratis.",
+    "plusHeadline": "Zie je hele bewijsbibliotheek",
+    "nextTitle": "Open fototaken",
+    "private": "Foto's blijven op deze telefoon. Niemand anders ziet ze.",
+    "tasksHelp": "Een vinkje zetten is te makkelijk. Elke taak vraagt bewijs.",
+    "open": "Open je bewijsbibliotheek",
+    "photoAdded": "Bewijs toegevoegd aan je bibliotheek.",
+    "inCheckInOnce": "Je dagelijkse check-in vraagt hiernaar.",
+    "inCheckIn": "Je dagelijkse check-in vraagt hiernaar. {have} van {need} dagen.",
+    "photoNeeded": "Rond af met een foto als bewijs.",
+    "takePhoto": "Maak foto",
+    "choosePhoto": "Kies foto",
+    "daysSoFar": "{have} van {need} dagen tot nu toe",
+    "yesToday": "Ja, vandaag",
+    "notToday": "Niet vandaag",
+    "progressTitle": "Je rangtaken",
+    "addPhoto": "Foto toevoegen"
   }
 }

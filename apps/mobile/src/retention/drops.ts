@@ -4,7 +4,7 @@
  * Drops back and a restored backup gives the same balance. What was spent
  * is a short log kept in settings (`dropsSpent`).
  *
- * Earning: each quest done, a full day, a quest chest, every seven days of a
+ * Earning: each quest done, each rank task proven, a full day, a quest chest, every seven days of a
  * streak and a league promotion. Spending: a streak freeze (within the cap of the plan),
  * and for free users one Peek a week, which shows one hidden years number
  * for a day.
@@ -12,6 +12,7 @@
 import { addDays, daysBetween } from '../tracking/habits';
 import { monthOf, weekStart } from './engine';
 import type { RetentionState } from './engine';
+import { TASK_DROPS } from '../ranks/tasks';
 
 export const DROPS = {
   quest: 5,
@@ -33,8 +34,8 @@ export type Spend =
   | { kind: 'peek'; day: string; cost: number; key: string; until: string };
 
 /** Drops earned from the start to today. */
-export function dropsEarned(state: Pick<RetentionState, 'days' | 'league'>): number {
-  let n = 0;
+export function dropsEarned(state: Pick<RetentionState, 'days' | 'league'>, tasksDone = 0): number {
+  let n = tasksDone * TASK_DROPS;
   for (const d of state.days) {
     n += d.quests.filter((q) => q.done).length * DROPS.quest;
     if (d.full) n += DROPS.fullDay;
@@ -42,6 +43,18 @@ export function dropsEarned(state: Pick<RetentionState, 'days' | 'league'>): num
     if (d.full && d.streak > 0 && d.streak % 7 === 0) n += DROPS.streakWeek;
   }
   n += state.league.history.filter((w) => w.move === 'up').length * DROPS.promotion;
+  return n;
+}
+
+/** Drops earned on one day, for the burst at the end of a check-in. */
+export function dropsOnDay(state: Pick<RetentionState, 'days'>, day: string, tasksDone = 0): number {
+  const d = state.days.find((x) => x.day === day);
+  let n = tasksDone * TASK_DROPS;
+  if (!d) return n;
+  n += d.quests.filter((q) => q.done).length * DROPS.quest;
+  if (d.full) n += DROPS.fullDay;
+  if (d.chest) n += DROPS.chest;
+  if (d.full && d.streak > 0 && d.streak % 7 === 0) n += DROPS.streakWeek;
   return n;
 }
 

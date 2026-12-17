@@ -9,7 +9,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { UNLOCKS } from '@/journey/engine';
 import { useJourney } from '@/journey/useJourney';
 import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInLeft, FadeInRight, FadeOut, FadeOutLeft, FadeOutRight, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +19,12 @@ import { Icon } from '@/components/icons';
 import { ChestRow, LEVEL_COLOR, LevelBar, QuestList, STREAK_COLOR } from '@/components/retention';
 import { CountGrid } from '@/components/pickers';
 import { RankUpLines } from '@/components/ranks';
+import { TaskProgressList, TaskQuestion, useOpenTasks } from '@/components/proof';
+import type { OpenTask } from '@/components/proof';
+import { collectOnce, useFlyFrom } from '@/components/RewardFlight';
+import type { Measurable } from '@/components/RewardFlight';
+import { dropsOnDay } from '@/retention/drops';
+import { taskProof } from '@/ranks/tasks';
 import { useRankList } from '@/ranks/useRanks';
 import { BigSlider, BigValue } from '@/components/quizInputs';
 import { StepBar } from '@/components/tracking';
@@ -47,7 +54,8 @@ export default function CheckIn() {
   const params = useLocalSearchParams<{ date?: string; habit?: string; then?: string }>();
   const { answers } = useQuiz();
   const { units } = useUnits();
-  const { today, checkIns, habits, log, clear } = useTracking();
+  const { today, checkIns, habits, log, clear, answerTask, taskDays } = useTracking();
+  const openTasks = useOpenTasks();
   const reduce = useReducedMotion();
   const worths = useWorths();
 
@@ -72,6 +80,9 @@ export default function CheckIn() {
   const [done, setDone] = useState(false);
   // Points earned in this check-in, shown as they add up.
   const [earned, setEarned] = useState(0);
+  // Rank tasks this check-in asks about, fixed when it opens so a task that finishes stays on the list.
+  const [asked, setAsked] = useState<OpenTask[] | null>(null);
+  const [taskAnswers, setTaskAnswers] = useState<Record<string, boolean>>({});
 
   // Start at the first habit not logged yet, or at the start when all are.
   useEffect(() => {
@@ -79,6 +90,9 @@ export default function CheckIn() {
     const first = steps.findIndex((h) => !logged.has(h.id));
     setIndex(single || first === -1 ? 0 : first);
     setValues(Object.fromEntries(steps.map((h) => [h.id, prefill(h)])));
+    const tasks = isToday && !single ? openTasks.filter((x) => taskProof(x.id).kind === 'checkin') : [];
+    setAsked(tasks);
+    setTaskAnswers(Object.fromEntries(tasks.filter((x) => (taskDays[x.id] ?? []).includes(day)).map((x) => [x.id, true])));
   });
 
   if (!isCountry(answers.country) || steps.length === 0 || index === null) {
@@ -86,18 +100,42 @@ export default function CheckIn() {
   }
   const country = answers.country;
 
+  const tasks = asked ?? [];
   if (done) {
-    return <Saved day={day} isToday={isToday} steps={steps} />;
+    return <Saved day={day} isToday={isToday} steps={steps} asked={tasks} />;
+  }
+
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  if (index >= steps.length) {
+    return (
+      <TasksPage
+        tasks={tasks}
+        answers={taskAnswers}
+        onAnswer={(id, yes) => setTaskAnswers((cur) => ({ ...cur, [id]: yes }))}
+        day={day}
+        steps={steps.length}
+        onClose={close}
+        onBack={() => {
+          setDirection('back');
+          setIndex(steps.length - 1);
+        }}
+        onSave={() => {
+          for (const x of tasks) if (taskAnswers[x.id] !== undefined) answerTask(x.id, day, taskAnswers[x.id] as boolean);
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          setDone(true);
+        }}
+      />
+    );
   }
 
   const h = steps[index] as Habit;
   const color = chapterColors[h.chapter];
   const gradient = chapterGradient(h.chapter);
   const value = values[h.id] ?? null;
-  const isLast = index === steps.length - 1;
+  // With rank tasks to ask about, the last habit leads to them instead of saving.
+  const isLast = index === steps.length - 1 && tasks.length === 0;
   const setValue = (v: number | null) => setValues((cur) => ({ ...cur, [h.id]: v }));
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   const advance = () => {
     if (isLast) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -134,7 +172,7 @@ export default function CheckIn() {
               <Icon name="close" color={colors.textTertiary} size={24} stroke={2.8} />
             </Pressable>
             <View style={{ flex: 1 }}>
-              <StepBar segments={steps.map((s, i) => ({ key: s.id, color: jobs.primary.fill, done: i < index, current: i === index }))} />
+              <StepBar segments={[...steps.map((s, i) => ({ key: s.id, color: jobs.primary.fill, done: i < index, current: i === index })), ...(tasks.length ? [{ key: 'tasks', color: jobs.primary.fill, done: false, current: false }] : [])]} />
             </View>
             <PointsChip value={earned} />
           </View>
@@ -145,7 +183,7 @@ export default function CheckIn() {
             <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
               <QuestBanner />
               <View style={styles.eyebrowRow}>
-                <Eyebrow label={`${habitName(h.id)}  ${num(index + 1)}/${num(steps.length)}`} color={color} />
+                <Eyebrow label={`${habitName(h.id)}  ${num(index + 1)}/${num(steps.length + (tasks.length ? 1 : 0))}`} color={color} />
                 <Label variant="caption" color={colors.textTertiary} style={{ fontWeight: '800' }}>
                   {isToday ? t('checkin.today') : dateText(day)}
                 </Label>
@@ -195,6 +233,70 @@ export default function CheckIn() {
           </View>
           <View style={{ flex: 1.6 }}>
             <Button label={isLast ? t('checkin.save') : t('checkin.next')} job="primary" disabled={value === null} onPress={save} />
+          </View>
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+/** The check-in's last step: did you do your rank tasks today. */
+function TasksPage({
+  tasks,
+  answers,
+  onAnswer,
+  day,
+  steps,
+  onClose,
+  onBack,
+  onSave,
+}: {
+  tasks: OpenTask[];
+  answers: Record<string, boolean>;
+  onAnswer: (id: string, yes: boolean) => void;
+  day: string;
+  steps: number;
+  onClose: () => void;
+  onBack: () => void;
+  onSave: () => void;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.base }}>
+      <SafeAreaView style={styles.column}>
+        <View style={styles.header}>
+          <View style={styles.headRow}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('checkin.close')} onPress={onClose} hitSlop={8} style={styles.close}>
+              <Icon name="close" color={colors.textTertiary} size={24} stroke={2.8} />
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <StepBar segments={[...Array.from({ length: steps }, (_, i) => ({ key: String(i), color: jobs.primary.fill, done: true, current: false })), { key: 'tasks', color: jobs.primary.fill, done: false, current: true }]} />
+            </View>
+          </View>
+        </View>
+        <Animated.View entering={reduce ? FadeIn.duration(120) : FadeInRight.springify().damping(springs.move.damping).stiffness(springs.move.stiffness)} style={{ flex: 1 }}>
+          <ScrollView contentContainerStyle={styles.body}>
+            <View style={styles.eyebrowRow}>
+              <Eyebrow label={`${t('proof.eyebrow')}  ${num(steps + 1)}/${num(steps + 1)}`} color={jobs.drops.text} />
+              <Label variant="caption" color={colors.textTertiary} style={{ fontWeight: '800' }}>
+                {t('checkin.today')}
+              </Label>
+            </View>
+            <Label variant="title">{t('proof.question')}</Label>
+            <Label variant="body" color={colors.textSecondary}>
+              {t('proof.questionHelp')}
+            </Label>
+            {tasks.map((x) => (
+              <TaskQuestion key={x.id} task={x} yes={answers[x.id] ?? null} onChange={(yes) => onAnswer(x.id, yes)} day={day} />
+            ))}
+          </ScrollView>
+        </Animated.View>
+        <View style={styles.footer}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('checkin.previous')} onPress={onBack} style={styles.back}>
+            <Icon name="back" color={colors.textSecondary} size={24} stroke={2.8} />
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Button label={t('checkin.save')} job="primary" onPress={onSave} />
           </View>
         </View>
       </SafeAreaView>
@@ -298,7 +400,7 @@ function HabitInput({ habit, value, onChange, gradient }: { habit: Habit; value:
  * The end of the check-in: what was saved, and how many of the last 30 days
  * have a check-in. Missing a day is shown as normal, because it is.
  */
-function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: Habit[] }) {
+function Saved({ day, isToday, steps, asked }: { day: string; isToday: boolean; steps: Habit[]; asked: OpenTask[] }) {
   const params = useLocalSearchParams<{ then?: string }>();
   const journey = useJourney();
   const { celebrated, setCelebrated } = useTracking();
@@ -327,6 +429,7 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
   const saved = checkIns.filter((c) => c.day === day);
   const country = isCountry(answers.country) ? answers.country : null;
   const worths = useWorths();
+  const photoTasks = useOpenTasks().filter((x) => taskProof(x.id).kind === 'photo');
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.base }}>
@@ -366,6 +469,10 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
             })}
           </Animated.View>
 
+          {retention && isToday ? <DropsBurst day={day} state={retention.state} /> : null}
+
+          {isToday ? <TaskProgressList tasks={asked} photoTasks={photoTasks} /> : null}
+
           {retention ? <Rewards day={day} isToday={isToday} retention={retention} habits={habits} /> : null}
 
           <Animated.View entering={reduce ? undefined : FadeInDown.delay(280).springify().damping(springs.move.damping)} style={styles.consistency}>
@@ -394,6 +501,44 @@ function Saved({ day, isToday, steps }: { day: string; isToday: boolean; steps: 
         </View>
       </SafeAreaView>
     </View>
+  );
+}
+
+/**
+ * Every Drop the day earned, in one burst: the count rolls up, then the
+ * Drops pop out and rush to the counter. It bursts again only when the day
+ * earned more since.
+ */
+function DropsBurst({ day, state }: { day: string; state: NonNullable<ReturnType<typeof useRetention>>['state'] }) {
+  const { ticks } = useTracking();
+  const reduce = useReducedMotion();
+  const flyFrom = useFlyFrom();
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const amount = dropsOnDay(state, day, ticks.filter((x) => x.day === day).length);
+  const shown = useCountUp(amount, 900);
+  const result = state.days.find((d) => d.day === day);
+  useEffect(() => {
+    if (amount <= 0) return;
+    // The quests are part of this burst, so their own flights are marked as collected.
+    for (const q of result?.quests ?? []) if (q.done) collectOnce(`${day}|${q.id}`);
+    const timer = setTimeout(() => flyFrom(ref.current as Measurable, `${day}|checkin|${amount}`, amount), 900);
+    return () => clearTimeout(timer);
+  }, [amount, day, flyFrom, result]);
+  if (amount <= 0) return null;
+  return (
+    <Animated.View entering={reduce ? undefined : FadeInDown.delay(160).springify().damping(springs.move.damping)}>
+      <View ref={ref} style={styles.burst}>
+        <GameIcon name="drop" size={48} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Label variant="display" color={jobs.drops.text}>
+            {`+${num(Math.round(shown))}`}
+          </Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('proof.dropsToday')}
+          </Label>
+        </View>
+      </View>
+    </Animated.View>
   );
 }
 
@@ -467,7 +612,7 @@ function Rewards({ day, isToday, retention, habits }: { day: string; isToday: bo
         </View>
       ))}
       {ranks ? <RankUpLines ranks={ranks} day={day} /> : null}
-      {done.length > 0 ? <QuestList quests={done} habits={habits} topLever={null} compact day={isToday ? day : undefined} /> : null}
+      {done.length > 0 ? <QuestList quests={done} habits={habits} topLever={null} compact /> : null}
       {result.chest ? <ChestRow chest={result.chest} /> : null}
       <LevelBar state={state} delay={500} />
     </Animated.View>
@@ -476,6 +621,7 @@ function Rewards({ day, isToday, retention, habits }: { day: string; isToday: bo
 
 const styles = StyleSheet.create({
   points: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingLeft: space(0.75), paddingRight: space(1.25), height: 30, borderRadius: radius.pill, backgroundColor: jobs.points.tint },
+  burst: { flexDirection: 'row', alignItems: 'center', gap: space(2), borderWidth: 2, borderRadius: radius.card, borderColor: withAlpha(jobs.drops.fill, 0.6), backgroundColor: jobs.drops.tint, padding: space(2.5) },
   rewards: { overflow: 'hidden', gap: space(2), borderWidth: 2, borderRadius: radius.card, borderColor: withAlpha(jobs.points.fill, 0.6), backgroundColor: jobs.points.tint, padding: space(2.5) },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space(1) },
   daysBadge: { minWidth: 64, height: 64, paddingHorizontal: space(1), borderRadius: 20, backgroundColor: jobs.primary.tint, alignItems: 'center', justifyContent: 'center' },

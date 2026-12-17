@@ -105,6 +105,10 @@ export interface WeekEntry {
 export interface TaskTick {
   id: string;
   day: string;
+  /** The proof photo, for photo tasks: a file on the phone, or a small image on the web. */
+  photo?: string;
+  /** When it was finished, to sort the library. */
+  at?: string;
 }
 
 /** The markers that apply to these answers, in display order. */

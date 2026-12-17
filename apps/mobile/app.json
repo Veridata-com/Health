@@ -54,6 +54,13 @@
         {
           "color": "#ccc3ff"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Vitalic opens your photos only when you add one as proof of a task.",
+          "cameraPermission": "Vitalic opens the camera only when you take a photo as proof of a task."
+        }
       ]
     ],
     "experiments": {

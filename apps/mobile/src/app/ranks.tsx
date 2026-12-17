@@ -56,6 +56,17 @@ export default function Ranks() {
           <MarkerCard r={r} gain={gains[r.marker]} gainsReady={gainsReady} />
         </Reveal>
       ))}
+      <Card onPress={() => router.push('/proof' as Href)} accessibilityLabel={t('proof.title')}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(1.5) }}>
+          <GameIcon name="star" size={36} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Label variant="headline">{t('proof.title')}</Label>
+            <Label variant="caption" color={colors.textSecondary}>
+              {t('proof.tag')}
+            </Label>
+          </View>
+        </View>
+      </Card>
       <Label variant="caption" color={colors.textSecondary}>
         {t('ranks.private')}
       </Label>

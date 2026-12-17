@@ -107,11 +107,6 @@ function Member({ state }: { state: RetentionState | null }) {
   const manage = async () => WebBrowser.openBrowserAsync((await manageUrl()) ?? STORE_SUBSCRIPTIONS);
   return (
     <>
-      <Reveal index={1}>
-        <GlowCard gradient={GRADIENT}>
-          <Label variant="body">{t('plus.tab.memberBody')}</Label>
-        </GlowCard>
-      </Reveal>
       <Reveal index={2}>
         <Card onPress={() => router.push('/plan' as Href)} accessibilityLabel={t('plus.tab.plan')}>
           <View style={styles.titleRow}>

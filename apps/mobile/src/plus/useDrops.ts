@@ -36,9 +36,9 @@ export interface Drops {
 }
 
 export function useDrops(state: RetentionState | null): Drops {
-  const { spends, addSpend, today, repairs, addRepair } = useTracking();
+  const { spends, addSpend, today, repairs, addRepair, ticks } = useTracking();
   const { isPlus } = usePlus();
-  const balance = useMemo(() => (state ? dropsBalance(dropsEarned(state), spends) : 0), [state, spends]);
+  const balance = useMemo(() => (state ? dropsBalance(dropsEarned(state, ticks.length), spends) : 0), [state, spends, ticks.length]);
   const offer = peekOffer({ isPlus, balance, spends, today });
   const canFreeze = !!state && canBuyFreeze(balance, state.freezes, state.maxFreezes);
   const repairable = !!state && canRepair(state, repairs, today, isPlus);

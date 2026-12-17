@@ -69,15 +69,23 @@ function measure(ref: Measurable): Promise<Point | null> {
   });
 }
 
+/** Six drops for a small reward, up to eighteen for a big one. */
+function particlesFor(amount: number): number {
+  return Math.max(PARTICLES, Math.min(18, Math.round(amount / 3)));
+}
+
 function Particle({ flight, index, onLand }: { flight: Flight; index: number; onLand: () => void }) {
   const p = useSharedValue(0);
   const pop = useSharedValue(0);
   // Spread the burst around the start, the same each time for one flight.
-  const angle = (index / PARTICLES) * Math.PI * 2 + flight.id;
-  const burst = { x: Math.cos(angle) * 34, y: Math.sin(angle) * 26 - 10 };
+  const n = particlesFor(flight.amount);
+  const angle = (index / n) * Math.PI * 2 + flight.id;
+  // Bigger rewards burst wider.
+  const reach = n > PARTICLES ? 1.8 : 1;
+  const burst = { x: Math.cos(angle) * 34 * reach, y: (Math.sin(angle) * 26 - 10) * reach };
   useEffect(() => {
     pop.value = withSpring(1, { damping: 9, stiffness: 240 });
-    p.value = withDelay(320 + index * 60, withTiming(1, { duration: 620, easing: Easing.in(Easing.cubic) }, (done) => done && runOnJS(onLand)()));
+    p.value = withDelay(320 + index * (n > PARTICLES ? 45 : 60), withTiming(1, { duration: 620, easing: Easing.in(Easing.cubic) }, (done) => done && runOnJS(onLand)()));
   }, [p, pop, index, onLand]);
   const style = useAnimatedStyle(() => {
     const sx = flight.from.x + burst.x * pop.value;
@@ -109,7 +117,8 @@ function Amount({ flight }: { flight: Flight }) {
 }
 
 function FlightView({ flight, onDone, onLand }: { flight: Flight; onDone: (id: number) => void; onLand: () => void }) {
-  const left = useRef(PARTICLES);
+  const count = particlesFor(flight.amount);
+  const left = useRef(count);
   const land = useCallback(() => {
     onLand();
     left.current -= 1;
@@ -118,7 +127,7 @@ function FlightView({ flight, onDone, onLand }: { flight: Flight; onDone: (id: n
   return (
     <>
       <Amount flight={flight} />
-      {Array.from({ length: PARTICLES }, (_, i) => (
+      {Array.from({ length: count }, (_, i) => (
         <Particle key={i} flight={flight} index={i} onLand={land} />
       ))}
     </>

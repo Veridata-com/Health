@@ -12,7 +12,7 @@ import { Card, Label, Meter } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import type { Answers } from '@/quiz/definition';
-import { MARKER_DEFS, RANK_IDS, RANK_XP, ROOTED, stepValue } from '@/ranks/engine';
+import { MARKER_DEFS, RANK_IDS, RANK_XP, ROOTED, SLEEP_BEST, stepValue, TOP_STEP } from '@/ranks/engine';
 import type { MarkerId, MarkerRank, Progress } from '@/ranks/engine';
 import { chapterColors, colors, jobs, space } from '@/theme';
 import type { Percentiles } from '@vitalic/engine';
@@ -54,6 +54,13 @@ export function stepText(m: MarkerId, rank: number, a: Answers): string {
     return MARKER_DEFS[m].cadence === 'weekly' ? t('ranks.steps.rootWeekly') : t('ranks.steps.rootDaily');
   }
   const v = stepValue(m, rank, a);
+  if (m === 'sleep') {
+    // Seven hours is the top step from either side, so long sleepers climb down and short sleepers climb up.
+    if (rank === TOP_STEP) return t('ranks.steps.sleepBest', { value: num(SLEEP_BEST) });
+    const long = typeof a.sleepHours === 'number' && Math.round(a.sleepHours) > SLEEP_BEST;
+    return t(long ? 'ranks.steps.sleepDown' : 'ranks.steps.sleepUp', { value: v === null ? '?' : num(v) });
+  }
+  if (m === 'diet' && v === 1) return t('ranks.steps.dietOne');
   return t(`ranks.steps.${m}` as StringKey, { value: v === null ? '?' : num(v) });
 }
 
@@ -69,6 +76,7 @@ export function challengeText(m: MarkerId, r: MarkerRank, a: Answers): string | 
     return t(key, { need: num(need), window: num(window) });
   }
   const v = stepValue(m, k, a);
+  if (m === 'diet' && v === 1) return t('ranks.challenge.dietOne', { need: num(need), window: num(window) });
   return t(`ranks.challenge.${m}` as StringKey, { value: v === null ? '?' : num(v), need: num(need), window: num(window) });
 }
 

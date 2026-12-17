@@ -43,6 +43,7 @@ export type SettingKey =
   | 'avatar'
   | 'weeklyCheckIns'
   | 'rankTasks'
+  | 'taskDays'
   | 'rewardsCollected';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */

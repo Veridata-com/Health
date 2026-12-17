@@ -1460,7 +1460,6 @@
       "previewsBody": "Your own habits, worked out by the model.",
       "cta": "See Plus",
       "memberTitle": "Your Plus",
-      "memberBody": "Every number is shown, and your estimate updates after each check-in.",
       "plan": "Your plan",
       "planHelp": "Today's targets from your top change.",
       "freezes": "Streak freezes",
@@ -1569,7 +1568,8 @@
       "rootDaily": "Hold the Tree step on {need} of {window} days.",
       "rootWeekly": "Hold the Tree step in {need} of {window} weeks.",
       "rootFitness": "Log two Tree readings at least four weeks apart.",
-      "rootSmoking": "Stay smoke-free for {need} days in a row."
+      "rootSmoking": "Stay smoke-free for {need} days in a row.",
+      "dietOne": "Eat 1 portion of fruit and veg on {need} of {window} days."
     },
     "steps": {
       "start": "Where everyone can start",
@@ -1582,7 +1582,11 @@
       "rootDaily": "Tree on most days for four weeks",
       "rootWeekly": "Tree in four of five weeks",
       "rootFitness": "Tree readings four weeks apart",
-      "rootSmoking": "30 smoke-free days in a row"
+      "rootSmoking": "30 smoke-free days in a row",
+      "sleepDown": "Down to about {value} hours a night",
+      "sleepUp": "Up to about {value} hours a night",
+      "sleepBest": "About {value} hours, the lowest risk",
+      "dietOne": "1 portion a day"
     },
     "ladder": "The ladder",
     "tasksTitle": "Tasks for this rank",
@@ -1777,7 +1781,9 @@
           "t2": "Keep a plan ready for a tough day."
         }
       }
-    }
+    },
+    "sleepWhy": "In the sleep studies the model uses, about 7 hours had the lowest risk. 9 hours went with 15% more risk, 10 hours with 32% more. So the ladder climbs toward 7, from either side.",
+    "youAreHere": "YOU"
   },
   "shareResult": {
     "title": "Share my result",
@@ -1790,5 +1796,36 @@
     "above": "{value} years above the {country} average",
     "causesLater": "Your biggest risk joins the card once your causes are revealed.",
     "open": "Share my result"
+  },
+  "proof": {
+    "eyebrow": "Rank tasks",
+    "question": "Did you do these today?",
+    "questionHelp": "Say yes only on days you really did it.",
+    "dropsToday": "Drops earned today, added to your balance",
+    "tag": "Honestly just to flex",
+    "title": "Proof library",
+    "countOne": "1 photo of something you locked in.",
+    "count": "{count} photos of things you locked in.",
+    "emptyTitle": "No photos yet",
+    "emptyBody": "Finish a photo task on any rank. Its photo lands here.",
+    "moreOne": "1 more photo in your library",
+    "more": "{count} more photos in your library",
+    "plusBody": "Plus shows your whole library. The newest {free} are always free.",
+    "plusHeadline": "See your whole proof library",
+    "nextTitle": "Photo tasks open now",
+    "private": "Photos stay on this phone. Nobody else sees them.",
+    "tasksHelp": "Ticking a box is too easy. Each task needs proof.",
+    "open": "Open your proof library",
+    "photoAdded": "Proof added to your library.",
+    "inCheckInOnce": "Your daily check-in asks about this.",
+    "inCheckIn": "Your daily check-in asks about this. {have} of {need} days.",
+    "photoNeeded": "Finish it with a photo as proof.",
+    "takePhoto": "Take photo",
+    "choosePhoto": "Choose photo",
+    "daysSoFar": "{have} of {need} days so far",
+    "yesToday": "Yes, today",
+    "notToday": "Not today",
+    "progressTitle": "Your rank tasks",
+    "addPhoto": "Add photo"
   }
 }
