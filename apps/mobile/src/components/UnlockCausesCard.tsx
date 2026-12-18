@@ -38,7 +38,7 @@ export function UnlockCausesCard() {
       <Animated.View style={cardStyle}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${t('results.unlockCauses.title')}. ${t('results.unlockCauses.body')}`}
+          accessibilityLabel={`${t('results.unlockCauses.title').replace(/\*/g, '')}. ${t('results.unlockCauses.body')}`}
           onPress={() => router.push(UNLOCK_CAUSES_HREF)}
           style={({ pressed }) => [styles.card, pressed && { transform: [{ translateY: 3 }] }]}
         >
@@ -46,7 +46,7 @@ export function UnlockCausesCard() {
             <GameIcon name="chest" size={44} />
           </View>
           <View style={{ flex: 1, gap: space(0.5) }}>
-            <Label variant="headline" color={GOLD.on}>
+            <Label variant="headline" color={GOLD.on} accent={GOLD.on}>
               {t('results.unlockCauses.title')}
             </Label>
             <Label variant="caption" color={GOLD.on}>

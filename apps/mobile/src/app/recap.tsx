@@ -87,7 +87,7 @@ function Recap() {
               <Button label={t('retention.celebrate.share')} variant="outline" job="drops" onPress={() => router.replace('/share-streak' as Href)} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('retention.recap.close')} job="primary" onPress={close} />
+              <Button label={t('retention.recap.close')} job="action" onPress={close} />
             </View>
           </View>
         ) : (

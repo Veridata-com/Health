@@ -99,3 +99,17 @@ export function withAlpha(hex: string, alpha: number): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
+
+/** The Vitalic brand colors: Sand for action and reward, Night for the stage. */
+export const brand = Object.fromEntries(Object.entries(tokens.brand).map(([k, v]) => [k, v.hex])) as Record<keyof typeof tokens.brand, string>;
+
+/** The Fraunces display face, for titles and the one italic word in a headline. */
+export const displayFamily = (weight: number | string, italic = false): string => {
+  const table = (italic ? tokens.font.display.italic : tokens.font.display.weights) as Record<string, string>;
+  const w = Number(weight);
+  const key = w >= 900 ? '900' : w >= 700 ? '700' : '600';
+  return table[key] as string;
+};
+
+/** Variants set in the display face. Numbers stay in Nunito for its tabular digits. */
+export const DISPLAY_VARIANTS = new Set(['display', 'title']);

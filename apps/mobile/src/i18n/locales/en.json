@@ -8,26 +8,29 @@
   "onboarding": {
     "progress": "Step {step} of {total}",
     "what": {
-      "title": "How long will you live?",
+      "title": "How long will *you* live?",
       "note": "It describes people like you. It is not a diagnosis.",
-      "sub": "Answer about 3 minutes of questions to reveal your number.",
-      "cta": "Reveal my number",
-      "cardLabel": "Your result card, blurred until you answer."
+      "sub": "About 3 minutes of questions. Then you get your number.",
+      "cta": "Find my number",
+      "cardLabel": "Your result card, blurred until you answer.",
+      "vito": "Hi, I'm Vito. I'm 190 years old.",
+      "vitoLabel": "Vito the tortoise, the Vitalic mascot, waving hello."
     },
     "privacy": {
-      "title": "Your answers stay on this phone",
+      "title": "Your answers stay on *this* phone",
       "noAi": "This app does not make use of AI",
       "item1": "Nothing you answer leaves your phone",
       "item2": "Delete everything at any time",
-      "note": "Encrypted, and kept out of cloud backups."
+      "note": "Encrypted, and kept out of cloud backups.",
+      "vitoLabel": "Vito the tortoise, peeking out of his shell."
     },
     "consent": {
-      "title": "Two checks before you start",
+      "title": "Two checks, then your *number*",
       "ageLabel": "I am 18 or older.",
-      "ageHelp": "The quiz asks about alcohol and mood, and talks about causes of death.",
+      "ageHelp": "The questions cover alcohol and mood, and what can shorten a life.",
       "consentLabel": "I agree that Vitalic processes my health answers on this phone.",
       "consentHelp": "You can withdraw this in Settings. Withdrawing deletes your answers.",
-      "start": "Start the quiz",
+      "start": "Find my number",
       "privacyLink": "Privacy Policy",
       "termsLink": "Terms of Use",
       "restore": "I have a backup file"
@@ -355,7 +358,7 @@
     "lifeTable": "Loaded {rows} ages of death rates for {country}",
     "factors": "Applied {applied} of {total} habit factors",
     "simulations": "Ran {total} simulations",
-    "levers": "Tested {done} of {total} changes",
+    "levers": "Tried {done} of {total} changes",
     "waiting": "Waiting",
     "counter": "{count} of {total} runs",
     "dots": "Each dot is the age at death in one run.",
@@ -380,8 +383,8 @@
     "disclaimer2": "They are not a personal prediction or a diagnosis.",
     "sources": "Sources library",
     "change": "Change my answers",
-    "missing": "Some answers are missing. Finish the quiz first.",
-    "toQuiz": "Back to the quiz",
+    "missing": "A few answers to go. Finish them to see your number.",
+    "toQuiz": "Back to the questions",
     "survivalTitle": "Chance of being alive",
     "ageAtDeathTitle": "Likely age at death",
     "averageShare": "Average person: {value}%",
@@ -393,7 +396,7 @@
     "seeAllCauses": "See all {count} causes",
     "named": "{name}, here's your estimate",
     "unlockCauses": {
-      "title": "Reveal my causes of death",
+      "title": "See what could cut it *short*",
       "body": "Log your first day to see what your answers point to.",
       "reward": "+{xp} points"
     }
@@ -790,13 +793,23 @@
     },
     "streak": {
       "name": "Streak saver",
-      "help": "Only on evenings when today is not logged yet.",
+      "help": "Evenings when today is not logged. Vito gets louder closer to midnight.",
       "title": "Your streak is waiting",
       "titleCount": "Keep your {count} day streak",
       "body": "Today's check-in is still open. It takes under a minute.",
       "titleNamed": "Your streak is waiting, {name}",
       "titleCountNamed": "Your {count}-day streak is still open, {name}",
-      "bodyNamed": "One check-in keeps it."
+      "bodyNamed": "One check-in keeps it.",
+      "vito1": {
+        "title": "Vito here. Today is still open.",
+        "titleCount": "Vito here. Your {count}-day streak is still open.",
+        "body": "I've outlived three empires. You can manage one check-in."
+      },
+      "vito2": {
+        "title": "I am a tortoise and I am running.",
+        "titleCount": "Your {count}-day streak ends at midnight. I am running.",
+        "body": "One minute saves it. I'd do it myself, but no thumbs."
+      }
     },
     "comeback": {
       "name": "Come back",
@@ -1012,7 +1025,9 @@
       "badgeTitle": "{name}, tier {tier}",
       "badgeBody": "{unit}: {value}.",
       "continue": "Continue",
-      "share": "Share my streak"
+      "share": "Share my streak",
+      "societyTitle": "Welcome to the *7-day Society*",
+      "societyBody": "Habits tend to stick around day 7. Vito made you a member."
     },
     "saved": {
       "streakUp": "Streak now {count} days",
@@ -1866,5 +1881,17 @@
     "notToday": "Not today",
     "progressTitle": "Your rank tasks",
     "addPhoto": "Add photo"
+  },
+  "vito": {
+    "chapter": {
+      "you": "First, a bit about you. No wrong answers here.",
+      "sleep": "Sleep next. I do fourteen hours a day, personally.",
+      "mind": "Now the mind. Friends count more than you think.",
+      "movement": "Movement. I'm slow, and I still walk every day.",
+      "food": "Food next. I've eaten my greens for 190 years.",
+      "safety": "Safety. Roads worry me more than birthdays.",
+      "substances": "Last bit: drinks and smoke. No judgement from me."
+    },
+    "welcomeBack": "You're back. I didn't move much either."
   }
 }

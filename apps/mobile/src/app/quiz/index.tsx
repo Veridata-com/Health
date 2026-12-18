@@ -26,6 +26,8 @@ import { useUsername } from '@/profile/useUsername';
 import { initialValue, OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
 import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
+import { VitoSays } from '@/components/VitoSays';
+import type { VitoPose } from '@/components/Vito';
 import { chapterColors, chapterGradient, colors, jobs, radius, space, springs } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { cmToInches, feetInches, inchesToCm, kgToPounds, kmToMiles, milesToKm, poundsToKg } from '@/units';
@@ -189,7 +191,7 @@ export default function QuizScreen() {
             </Pressable>
           ) : null}
           <View style={{ flex: 1 }}>
-            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} job="primary" disabled={!canContinue} onPress={commit} />
+            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} job="action" disabled={!canContinue} onPress={commit} />
           </View>
         </View>
       </SafeAreaView>
@@ -306,6 +308,16 @@ function NumberInput({
   );
 }
 
+/** Vito's mood for each chapter he introduces. */
+const CHAPTER_POSE: Partial<Record<ChapterId, VitoPose>> = {
+  sleep: 'asleep',
+  mind: 'curious',
+  movement: 'hello',
+  food: 'proud',
+  safety: 'curious',
+  substances: 'gentle',
+};
+
 /**
  * Between chapters: the road so far, with the finished chapter filling in,
  * and the next chapter's name. It moves on by itself; a tap skips it.
@@ -333,7 +345,7 @@ function Checkpoint({
     onDone();
   };
   useEffect(() => {
-    const id = setTimeout(finish, reduce ? 1400 : 2600);
+    const id = setTimeout(finish, reduce ? 2200 : 3400);
     return () => clearTimeout(id);
   });
   // The finished chapters are complete on the map even if the last answer is still saving.
@@ -354,6 +366,7 @@ function Checkpoint({
               {`${t('quiz.roadmap.chapterOf', { n: chapter + 1, total: chapters.length })} · ${total === 1 ? t('quiz.roadmap.question') : t('quiz.roadmap.questions', { count: total })}`}
             </Label>
           </Animated.View>
+          <VitoSays line={t(`vito.chapter.${next}` as StringKey)} pose={CHAPTER_POSE[next] ?? 'hello'} width={110} side />
           <RoadmapFull chapters={chapters} progress={shown} counts={counts} width={Math.min(width, 480) - space(6)} from={travelled(shown) - 1} delayMs={reduce ? 0 : 250} />
         </SafeAreaView>
       </Pressable>
@@ -388,7 +401,7 @@ function MapSheet({
         </ScrollView>
         <View style={styles.footer}>
           <View style={{ flex: 1 }}>
-            <Button label={t('quiz.roadmap.close')} job="primary" onPress={onClose} />
+            <Button label={t('quiz.roadmap.close')} job="action" onPress={onClose} />
           </View>
         </View>
       </SafeAreaView>
@@ -415,7 +428,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: radius.lip - 4,
   },
-  checkpoint: { flex: 1, backgroundColor: colors.base, paddingHorizontal: space(3), paddingTop: space(8), gap: space(5) },
+  checkpoint: { flex: 1, backgroundColor: colors.base, paddingHorizontal: space(3), paddingTop: space(5), gap: space(3) },
   sheet: { backgroundColor: colors.base },
   sheetBody: { padding: space(3), gap: space(3) },
 });

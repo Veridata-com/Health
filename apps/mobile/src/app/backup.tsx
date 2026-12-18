@@ -115,7 +115,7 @@ export default function Backup() {
             <Label variant="caption" color={colors.textSecondary}>
               {`${t('backup.codeHelp')} ${t('backup.codeWarn')}`}
             </Label>
-            <Button label={saving ? t('backup.working') : t('backup.make')} disabled={saving || !code} job="primary" onPress={backUp} />
+            <Button label={saving ? t('backup.working') : t('backup.make')} disabled={saving || !code} job="action" onPress={backUp} />
             <Label variant="caption" color={colors.textSecondary}>
               {lastBackup ? t('backup.last', { date: dateText(dayKey(new Date(lastBackup))) }) : t('backup.never')}
             </Label>
@@ -145,7 +145,7 @@ export default function Backup() {
                 onChangeText={setTyped}
                 style={styles.input}
               />
-              <Button label={state === 'working' ? t('backup.working') : t('backup.restore')} disabled={!isCodeShaped(typed) || state === 'working'} job="primary" onPress={restore} />
+              <Button label={state === 'working' ? t('backup.working') : t('backup.restore')} disabled={!isCodeShaped(typed) || state === 'working'} job="action" onPress={restore} />
             </>
           ) : null}
           {error ? (

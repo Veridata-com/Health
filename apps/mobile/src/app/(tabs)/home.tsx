@@ -292,7 +292,7 @@ function CheckInCard({
       {dayDone ? (
         <Button label={t('home.checkinEdit')} variant="outline" onPress={() => open()} />
       ) : (
-        <Button label={doneCount === 0 ? t('home.checkinGo') : t('home.checkinContinue')} job="primary" onPress={() => open()} />
+        <Button label={doneCount === 0 ? t('home.checkinGo') : t('home.checkinContinue')} job="action" onPress={() => open()} />
       )}
     </Card>
   );

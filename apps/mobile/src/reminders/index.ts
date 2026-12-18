@@ -24,6 +24,16 @@ const STREAK_DAYS_AHEAD = 7;
 /** Today's streak, so the streak reminder skips a day that is already logged. */
 let streakContext: StreakContext = { today: dayKey(new Date()), doneToday: false, streak: 0, pauseEnd: null };
 
+/**
+ * Vito's late notes on an evening when today is still open: cheeky at
+ * 21:30, unhinged at 23:15. Only those later than the user's own time fire,
+ * so an evening holds three notes at most.
+ */
+const VITO_LATE: { minutes: number; key: 'vito1' | 'vito2' }[] = [
+  { minutes: 21 * 60 + 30, key: 'vito1' },
+  { minutes: 23 * 60 + 15, key: 'vito2' },
+];
+
 /** Days away after which the come-back notes fire. */
 const COMEBACK_AFTER = [2, 5];
 
@@ -95,6 +105,20 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
           },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
         });
+        // Vito gets louder as midnight gets closer; the next check-in cancels these with the rest.
+        for (const late of VITO_LATE) {
+          if (late.minutes <= hour * 60 + minute) continue;
+          const lateAt = parseDay(day);
+          lateAt.setHours(Math.floor(late.minutes / 60), late.minutes % 60, 0, 0);
+          if (lateAt <= now) continue;
+          await Notifications.scheduleNotificationAsync({
+            content: {
+              title: keep ? t(`reminders.streak.${late.key}.titleCount`, { count: streakContext.streak }) : t(`reminders.streak.${late.key}.title`),
+              body: t(`reminders.streak.${late.key}.body`),
+            },
+            trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: lateAt, channelId: CHANNEL },
+          });
+        }
       }
       continue;
     }

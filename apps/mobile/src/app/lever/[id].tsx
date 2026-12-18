@@ -54,7 +54,7 @@ export default function LeverDetail() {
 
   // One next step: Plus shows what the change is worth; members try it out in what-if.
   const footer = isPlus ? (
-    <Button label={t('results.whatIf')} job="primary" onPress={() => router.push('/what-if' as Href)} />
+    <Button label={t('results.whatIf')} job="action" onPress={() => router.push('/what-if' as Href)} />
   ) : (
     <Button label={t('plus.tab.cta')} gradient={PLUS_GRADIENT} onPress={() => openPaywall({ source: 'lever', headline: t('years.headline.lever') })} />
   );

@@ -12,7 +12,7 @@ import type { TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
-import { colors, fontFamily, jobs, radius, space, springs, type, withAlpha } from '@/theme';
+import { brand, colors, DISPLAY_VARIANTS, displayFamily, fontFamily, jobs, radius, space, springs, type, withAlpha } from '@/theme';
 import type { Job, JobId } from '@/theme';
 
 /** Room under the content for the tab bar. */
@@ -31,21 +31,52 @@ type TextVariant = keyof typeof type;
 /** Letter spacing per size, in points: tighter as type gets bigger. */
 const TRACKING_FOR: Partial<Record<TextVariant, number>> = { hero: -2, display: -1, title: -0.4 };
 
+/** True when a text color is light, so the text sits on a dark background. */
+function isLight(hex: string): boolean {
+  const m = /^#([0-9a-f]{6})/i.exec(hex);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 > 0.6;
+}
+
+/**
+ * Splits "How long will you *live*?" into plain runs and the starred word,
+ * which is set in Fraunces italic in sand: the Vitalic italic word.
+ */
+function italicWord(children: ReactNode, size: number, weight: number, accent: string): ReactNode {
+  if (typeof children !== 'string' || !children.includes('*')) return children;
+  const parts = children.split(/\*([^*]+)\*/);
+  if (parts.length < 3) return children.replace(/\*/g, '');
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <Text key={i} style={{ fontFamily: displayFamily(weight, true), color: accent, fontSize: size * 1.04 }}>
+        {part}
+      </Text>
+    ) : (
+      part
+    ),
+  );
+}
+
 export function Label({
   children,
   variant = 'body',
   color = colors.text,
+  accent,
   style,
 }: {
   children: ReactNode;
   variant?: TextVariant;
   color?: string;
+  /** Color of the starred italic word; sand by default. */
+  accent?: string;
   style?: TextStyle;
 }) {
   const t = type[variant];
   // A weight set on the style picks the font file; it never reaches the platform as a synthetic weight.
   const { fontWeight, ...rest } = StyleSheet.flatten(style) ?? {};
   const weight = fontWeight && fontWeight !== 'normal' && fontWeight !== 'bold' ? Number(fontWeight) : fontWeight === 'bold' ? 800 : t.weight;
+  const display = DISPLAY_VARIANTS.has(variant);
   return (
     <Text
       style={[
@@ -53,17 +84,17 @@ export function Label({
           color,
           fontSize: t.size,
           lineHeight: Math.round(t.size * (t.size >= 28 ? 1.15 : 1.4)),
-          // Nunito ships one file per weight, so the weight picks the file and no synthetic bold is applied.
-          fontFamily: fontFamily(weight),
+          // Titles are set in Fraunces; the rest in Nunito. One file per weight, so no synthetic bold is applied.
+          fontFamily: display ? displayFamily(Math.min(weight, 700)) : fontFamily(weight),
           // Big type sits tighter; small type keeps its default spacing.
-          letterSpacing: TRACKING_FOR[variant] ?? 0,
+          letterSpacing: display ? -0.3 : (TRACKING_FOR[variant] ?? 0),
           // Nunito's digits are tabular by default, so big animated numbers stay steady.
         },
         rest,
       ]}
       maxFontSizeMultiplier={variant === 'hero' ? 1.3 : 2}
     >
-      {children}
+      {italicWord(children, (rest.fontSize as number | undefined) ?? t.size, display ? Math.min(weight, 700) : 700, accent ?? (isLight(color) ? brand.sand : brand.sandText))}
     </Text>
   );
 }
@@ -154,7 +185,7 @@ export function shade(hex: string, amount = 0.22): string {
 function buttonJob(job: JobId | undefined, color: string | undefined): Job {
   if (job) return jobs[job];
   if (color) return { fill: color, lip: shade(color), tint: withAlpha(color, 0.1), on: colors.onFill, text: color };
-  return jobs.primary;
+  return jobs.action;
 }
 
 /**

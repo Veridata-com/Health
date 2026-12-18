@@ -165,7 +165,7 @@ function Causes() {
               {t('causesPage.act.allDone')}
             </Label>
           )}
-          <Button label={t('causesPage.act.cta')} job="primary" onPress={() => router.navigate('/quests' as Href)} />
+          <Button label={t('causesPage.act.cta')} job="action" onPress={() => router.navigate('/quests' as Href)} />
         </Card>
       </Reveal>
 

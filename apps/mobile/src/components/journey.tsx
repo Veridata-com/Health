@@ -177,11 +177,11 @@ function LockActions({ onClose, closeLabel }: { onClose: () => void; closeLabel:
   return (
     <View style={{ gap: space(1.5) }}>
       {journey.doneToday ? (
-        <Button label={t('path.lock.tomorrow')} job="primary" onPress={onClose} />
+        <Button label={t('path.lock.tomorrow')} job="action" onPress={onClose} />
       ) : (
         <Button
           label={t('path.lock.checkInNow')}
-          job="primary"
+          job="action"
           onPress={() => {
             onClose();
             router.push('/checkin' as Href);
@@ -302,7 +302,7 @@ export function UnlockCelebration({ feature, onClose }: { feature: FeatureId | n
           </Animated.View>
         </View>
         <View style={styles.footer}>
-          <Button label={t('path.open.go')} job="primary" onPress={go} />
+          <Button label={t('path.open.go')} job="action" onPress={go} />
           <Button label={t('path.open.later')} variant="outline" onPress={onClose} />
         </View>
       </View>

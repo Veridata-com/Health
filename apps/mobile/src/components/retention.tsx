@@ -25,6 +25,8 @@ import Animated, {
 import { useCountUp } from '@/components/CountUp';
 import { GameIcon } from '@/components/GameIcon';
 import { LeagueBadge } from '@/components/leagueBadge/LeagueBadge';
+import { Vito } from '@/components/Vito';
+import { VitoSays } from '@/components/VitoSays';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { Button, Eyebrow, IconTile, Label, shade } from '@/components/ui';
@@ -580,8 +582,9 @@ export function ComebackCard({ onStart }: { onStart: () => void }) {
   return (
     <View style={[styles.upNext, { borderColor: withAlpha(color, 0.35), backgroundColor: withAlpha(color, 0.05), gap: space(1.5) }]}>
       <Eyebrow label={t('retention.comeback.title')} color={color} />
+      <VitoSays line={t('vito.welcomeBack')} pose="hello" width={120} />
       <Label variant="headline">{t('retention.comeback.body', { xp: XP.comeback })}</Label>
-      <Button label={t('home.checkinGo')} job="primary" onPress={onStart} />
+      <Button label={t('home.checkinGo')} job="action" onPress={onStart} />
     </View>
   );
 }
@@ -730,6 +733,8 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
               <Animated.View style={markStyle}>
                 <LeagueBadge tier={item.tier} size={144} />
               </Animated.View>
+            ) : item.kind === 'streak' ? (
+              <Vito pose="proud" width={200} popIn />
             ) : (
               <Animated.View style={[styles.bigMark, { backgroundColor: color, borderColor: shade(color) }, markStyle]}>
                 <Icon name={icon} color={colors.onFill} size={64} stroke={2.8} />
@@ -748,7 +753,7 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
         </View>
         <View style={styles.celebrateFooter}>
           {item.kind === 'streak' && onShare ? <Button label={t('retention.celebrate.share')} variant="outline" job="drops" onPress={onShare} /> : null}
-          <Button label={t('retention.celebrate.continue')} job="primary" onPress={onClose} />
+          <Button label={t('retention.celebrate.continue')} job="action" onPress={onClose} />
         </View>
       </View>
     </Modal>
@@ -840,8 +845,9 @@ function celebrationContent(item: Celebration): { color: string; icon: IconName;
       return {
         color: STREAK_COLOR,
         icon: 'flame',
-        title: t('retention.celebrate.streakTitle', { days: item.days }),
-        body: t('retention.celebrate.streakBody', { days: item.days }),
+        // Day 7 is where habits stick: it makes you a member of the 7-day Society.
+        title: item.days === 7 ? t('retention.celebrate.societyTitle') : t('retention.celebrate.streakTitle', { days: item.days }),
+        body: item.days === 7 ? t('retention.celebrate.societyBody') : t('retention.celebrate.streakBody', { days: item.days }),
         gradient: chapterGradient('substances'),
       };
     case 'level':

@@ -93,7 +93,7 @@ function ShareStreak() {
 
   return (
     <Screen
-      footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} job="primary" disabled={busy} onPress={share} />}
+      footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} job="action" disabled={busy} onPress={share} />}
     >
       <BackBar fallback="/results" />
       <Label variant="title">{t('retention.share.title')}</Label>
