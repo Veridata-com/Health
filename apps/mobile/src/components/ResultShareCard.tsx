@@ -9,12 +9,14 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { Vito } from '@/components/Vito';
+import { Wordmark } from '@/components/Wordmark';
 import type { TextStyle } from 'react-native';
 import { ringImage } from '@/components/ringImage';
 import { Label } from '@/components/ui';
 import { t } from '@/i18n';
-import { colors, fontFamily, jobs, shareColors, withAlpha } from '@/theme';
+import { brand, colors, fontFamily, jobs, shareColors, withAlpha } from '@/theme';
 import { BlurredDigits } from '@/years/BlurredDigits';
 
 export type CardTheme = 'ink' | 'paper';
@@ -55,9 +57,7 @@ export function ResultShareCard({ data, width, height, theme = 'ink' }: { data: 
       <View style={{ flex: 1, padding: px(90) }}>
         <View style={[styles.row, { gap: px(22) }]}>
           {ring ? <Image source={{ uri: ring }} accessibilityIgnoresInvertColors style={{ width: px(64), height: px(64) }} /> : null}
-          <Label variant="caption" color={p.text} style={type(34, '800', { letterSpacing: px(12) })}>
-            {'VITALIC'}
-          </Label>
+          <Wordmark size={px(58)} color={theme === 'paper' ? shareColors.ink : brand.sandText} />
         </View>
         <View style={{ flex: 1 }} />
         <Label variant="caption" color={p.secondary} style={type(40, '700')}>
@@ -101,10 +101,20 @@ export function ResultShareCard({ data, width, height, theme = 'ink' }: { data: 
           )}
         </View>
         <View style={{ flex: tall ? 0.8 : 0.4 }} />
-        <Label variant="caption" color={p.secondary} style={type(32, '600')}>
+        <Label variant="caption" color={p.secondary} style={type(32, '600', { maxWidth: px(560) })}>
           {t('shareResult.footer')}
         </Label>
       </View>
+      {data.hero ? (
+        <View style={{ position: 'absolute', right: px(40), bottom: px(60), alignItems: 'flex-end', transform: [{ rotate: '-5deg' }] }}>
+          <View style={{ backgroundColor: '#ffffff', borderColor: brand.night, borderWidth: px(6), borderRadius: px(36), paddingHorizontal: px(30), paddingVertical: px(16), marginRight: px(40) }}>
+            <Text style={{ fontFamily: fontFamily(800), fontSize: px(32), color: brand.night }} maxFontSizeMultiplier={1}>
+              {t('shareResult.vito')}
+            </Text>
+          </View>
+          <Vito pose="hello" width={px(330)} />
+        </View>
+      ) : null}
     </View>
   );
 }

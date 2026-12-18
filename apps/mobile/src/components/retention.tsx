@@ -26,6 +26,7 @@ import { useCountUp } from '@/components/CountUp';
 import { GameIcon } from '@/components/GameIcon';
 import { LeagueBadge } from '@/components/leagueBadge/LeagueBadge';
 import { Vito } from '@/components/Vito';
+import { playSound } from '@/sound';
 import { VitoSays } from '@/components/VitoSays';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
@@ -707,6 +708,7 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
   useEffect(() => {
     if (!item) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    playSound('chime', 0.5);
     if (reduce) {
       scale.value = 1;
       spin.value = 0;
@@ -735,6 +737,8 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
               </Animated.View>
             ) : item.kind === 'streak' ? (
               <Vito pose="proud" width={200} popIn />
+            ) : item.kind === 'level' && item.newRank ? (
+              <Vito pose="curious" width={200} popIn />
             ) : (
               <Animated.View style={[styles.bigMark, { backgroundColor: color, borderColor: shade(color) }, markStyle]}>
                 <Icon name={icon} color={colors.onFill} size={64} stroke={2.8} />

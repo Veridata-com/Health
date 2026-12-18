@@ -20,6 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
 import { ringSvg } from '@/brand/vito';
+import { playSound } from '@/sound';
 import { Vito, vitoPalette } from '@/components/Vito';
 import { brand, displayFamily } from '@/theme';
 
@@ -43,6 +44,7 @@ export function BrandSplash({ onDone }: { onDone: () => void }) {
       return;
     }
     if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    playSound('tick', 0.4);
     // 0 to 0.5 s: the ring grows in and spins half a turn.
     ringScale.value = withSpring(1, { damping: 11, stiffness: 140 });
     ringTurn.value = withTiming(180, { duration: 700, easing: Easing.out(Easing.cubic) });

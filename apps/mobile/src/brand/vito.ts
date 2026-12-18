@@ -8,7 +8,7 @@
  * the same tortoise. Every pose is a set of numbers on one drawing.
  */
 
-export type VitoPose = 'hello' | 'curious' | 'proud' | 'gentle' | 'hiding' | 'unhinged' | 'asleep' | 'gift';
+export type VitoPose = 'hello' | 'curious' | 'proud' | 'gentle' | 'hiding' | 'unhinged' | 'asleep' | 'gift' | 'frozen';
 
 export interface VitoPalette {
   /** The nine shell plates, in ring order. */
@@ -45,7 +45,7 @@ interface PoseShape {
   /** 0 head inside the shell, 1 fully out. */
   out: number;
   mouth: 'smile' | 'grin' | 'flat' | 'o' | 'soft';
-  extra?: 'zzz' | 'shake' | 'hourglass' | 'wave' | 'sparkle';
+  extra?: 'zzz' | 'shake' | 'hourglass' | 'wave' | 'sparkle' | 'scarf';
 }
 
 const POSES: Record<VitoPose, PoseShape> = {
@@ -57,6 +57,7 @@ const POSES: Record<VitoPose, PoseShape> = {
   unhinged: { eye: 1, lid: 0, look: [0, 0], tilt: -4, out: 1, mouth: 'o', extra: 'shake' },
   asleep: { eye: 0, lid: 0, look: [0, 0], tilt: 18, out: 0.55, mouth: 'flat', extra: 'zzz' },
   gift: { eye: 1, lid: 0.3, look: [1.5, 0.5], tilt: -4, out: 1, mouth: 'smile', extra: 'hourglass' },
+  frozen: { eye: 1, lid: 0.35, look: [1, 0], tilt: 6, out: 0.85, mouth: 'soft', extra: 'scarf' },
 };
 
 const r = (n: number) => Math.round(n * 100) / 100;
@@ -202,6 +203,14 @@ function headSvg(p: VitoPalette, pose: PoseShape, blink: boolean): string {
     pose.extra === 'sparkle'
       ? `<g fill="${p.sand}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"><path d="M250 44 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/><path d="M198 34 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z"/></g>`
       : '';
+  // The ice-blue scarf a streak freeze lends him, with a snowflake.
+  const scarf =
+    pose.extra === 'scarf'
+      ? `<path d="M204 116 C218 128 236 126 252 112" stroke="${ol}" stroke-width="20" stroke-linecap="round" fill="none"/>` +
+        `<path d="M204 116 C218 128 236 126 252 112" stroke="#5cc8f5" stroke-width="12" stroke-linecap="round" fill="none"/>` +
+        `<path d="M238 122 l4 28 l11 -5 Z" fill="#5cc8f5" stroke="${ol}" stroke-width="4" stroke-linejoin="round"/>` +
+        `<g stroke="#5cc8f5" stroke-width="3.5" stroke-linecap="round"><path d="M252 40 v18 M243 49 h18 M246 43 l12 12 M258 43 l-12 12"/></g>`
+      : '';
   return (
     // Neck: a thick sand stroke from inside the shell to the head.
     `<path d="M178 132 C190 128 196 112 204 100" stroke="${ol}" stroke-width="35" stroke-linecap="round" fill="none"/>` +
@@ -214,6 +223,7 @@ function headSvg(p: VitoPalette, pose: PoseShape, blink: boolean): string {
     brow +
     mouthPath(pose.mouth, ol, p.sandLip) +
     hourglass +
+    scarf +
     wave +
     sparkle
   );
@@ -320,4 +330,30 @@ export function ringSvg(palette: VitoPalette): string {
   const step = 360 / n;
   const plates = palette.plates.map((color, i) => `<path d="${plate(100, 100, 92, 56, -90 + i * step + 2.5, -90 + (i + 1) * step - 2.5)}" fill="${color}"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${plates}</svg>`;
+}
+
+/**
+ * The Vitalic hourglass with the sand part way through: 0 all sand on top,
+ * 1 all sand below. On a 60 by 80 box.
+ */
+export function hourglassSvg(palette: VitoPalette, progress: number): string {
+  const p = Math.max(0, Math.min(1, progress));
+  const ol = palette.night;
+  // Top bulb: a triangle from y 10 to 40; the sand sinks from its top.
+  const topY = 14 + 24 * p;
+  const topHalf = r(((40 - topY) / 26) * 18);
+  // Bottom bulb: sand piles up from y 70.
+  const botY = 70 - 24 * p;
+  const botHalf = r(((70 - botY) / 26) * 18 + 4 * (1 - p));
+  const stream = p > 0 && p < 1 ? `<path d="M30 40 V${r(botY)}" stroke="${palette.sand}" stroke-width="2.5"/>` : '';
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80" width="60" height="80">` +
+    `<path d="M10 10 H50 L33 40 L50 70 H10 L27 40 Z" fill="#ffffff" stroke="${ol}" stroke-width="4" stroke-linejoin="round"/>` +
+    (p < 1 ? `<path d="M${r(30 - topHalf)} ${r(topY)} H${r(30 + topHalf)} L30 40 Z" fill="${palette.sand}"/>` : '') +
+    (p > 0 ? `<path d="M${r(30 - Math.max(2, botHalf))} 68 H${r(30 + Math.max(2, botHalf))} L30 ${r(botY)} Z" fill="${palette.sand}"/>` : '') +
+    stream +
+    `<rect x="6" y="4" width="48" height="8" rx="3" fill="${ol}"/>` +
+    `<rect x="6" y="68" width="48" height="8" rx="3" fill="${ol}"/>` +
+    `</svg>`
+  );
 }

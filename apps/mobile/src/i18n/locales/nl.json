@@ -597,7 +597,7 @@
     "preview": "Voorbeeld van de kaart. Tik voor de bronnen.",
     "share": "Afbeelding delen",
     "download": "Afbeelding downloaden",
-    "noLever": "Maak de quiz af om een kaart te krijgen.",
+    "noLever": "Beantwoord de vragen om een kaart te krijgen.",
     "open": "Deel mijn belangrijkste verandering",
     "style": "Stijl",
     "size": "Formaat",
@@ -666,7 +666,7 @@
     "needs": "{days} van {min} dagen ingevuld",
     "smokeNeeds": "{days} van {min} rookvrije dagen op rij",
     "weightNeeds": "Telt mee vanaf je eerste weging",
-    "estimateTitle": "Je schatting nu",
+    "estimateTitle": "Jouw getal nu",
     "vsQuiz": "sinds de vragenlijst",
     "topTitle": "Je grootste verandering",
     "remindersTitle": "Herinneringen",
@@ -880,7 +880,7 @@
     "otherNote1": "Alle oorzaken die hierboven niet staan, bij elkaar opgeteld.",
     "otherNote2": "Bijvoorbeeld infecties, de ziekte van Parkinson, andere long- en darmziekten en ouderdomszwakte.",
     "fitnessYou": "Jouw fitheid: {level} voor je leeftijd.",
-    "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe in de quiz om het mee te tellen.",
+    "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe aan je antwoorden om het mee te tellen.",
     "throughFitness": "Telt mee via je fitheid, dus niet dubbel.",
     "worst": {
       "eyebrow": "Je grootste hefboom",
@@ -1228,7 +1228,7 @@
     },
     "feature": {
       "result": {
-        "name": "Je schatting",
+        "name": "Jouw getal",
         "teaser": "Waar je gewoontes naar wijzen, met de marge."
       },
       "path": {
@@ -1285,7 +1285,7 @@
       },
       "rescore": {
         "name": "Je nieuwe schatting",
-        "teaser": "Na 7 dagen check-ins vervangen je gewoontes je quizantwoorden."
+        "teaser": "Na 7 dagen check-ins vervangen je gewoontes je eerste antwoorden."
       }
     }
   },
@@ -1373,7 +1373,7 @@
       "lever": "Zie wat deze verandering waard is",
       "whatIf": "Zie wat je veranderingen waard zijn",
       "quest": "Zie wat de opdracht van vandaag waard is",
-      "ranking": "Zie wat elke verandering waard is"
+      "ranking": "Jouw *jaren*, jouw plan"
     },
     "rangeOne": "Ongeveer {value} jaar, schatting"
   },
@@ -1849,7 +1849,8 @@
     "onTarget": "Al op elk doel",
     "above": "{value} jaar boven het gemiddelde van {country}",
     "causesLater": "Je grootste risico komt op de kaart zodra je doodsoorzaken onthuld zijn.",
-    "open": "Deel mijn resultaat"
+    "open": "Deel mijn resultaat",
+    "vito": "Vito zegt: ik ben 190. Jij bent."
   },
   "proof": {
     "eyebrow": "Rangtaken",
@@ -1892,6 +1893,21 @@
       "safety": "Veiligheid. Wegen zitten me meer dwars dan verjaardagen.",
       "substances": "Als laatste: drank en roken. Ik oordeel niet."
     },
-    "welcomeBack": "Je bent terug. Ik ben ook niet ver gekomen."
+    "welcomeBack": "Je bent terug. Ik ben ook niet ver gekomen.",
+    "result": {
+      "good": "Niet slecht. Zo worden we buren op ons 190e.",
+      "gentle": "Oké. Nu weten we het. Elke gewoonte kan er wat bij doen."
+    },
+    "remind": {
+      "ask": "Zal ik je om 20.00 uur een seintje geven?",
+      "yes": "Ja, herinner me",
+      "no": "Nu niet",
+      "done": "Gedaan. Ik geef je om 20.00 uur een seintje. Wijzig het in Instellingen."
+    },
+    "earnBack": {
+      "one": "Je reeks van {count} dagen brak. Nog één volle dag verdient hem terug.",
+      "more": "Je reeks van {count} dagen brak. {days} volle dagen op rij verdienen hem terug."
+    },
+    "frozen": "Een bevriezing redde je reeks van {count} dagen. Ik leende hem mijn sjaal."
   }
 }

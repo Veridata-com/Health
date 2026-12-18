@@ -520,7 +520,7 @@
     "changeCountry": "Change country",
     "hideCountries": "Hide the list",
     "yourData": "Your data",
-    "retake": "Retake the quiz",
+    "retake": "Answer the questions again",
     "export": "Export my data",
     "exportTitle": "Vitalic data export",
     "exportHelp": "Shares a readable file of your answers, check-ins and consent record.",
@@ -597,7 +597,7 @@
     "preview": "Card preview. Tap for the sources.",
     "share": "Share image",
     "download": "Download image",
-    "noLever": "Finish the quiz to get a card.",
+    "noLever": "Answer the questions to get a card.",
     "open": "Share my top change",
     "style": "Style",
     "size": "Size",
@@ -666,8 +666,8 @@
     "needs": "{days} of {min} days logged",
     "smokeNeeds": "{days} of {min} smoke-free days in a row",
     "weightNeeds": "Counts from your first weigh-in",
-    "estimateTitle": "Your estimate now",
-    "vsQuiz": "since the quiz",
+    "estimateTitle": "Your number now",
+    "vsQuiz": "since your first answers",
     "topTitle": "Your biggest change",
     "remindersTitle": "Reminders",
     "remindersOff": "None set",
@@ -681,7 +681,7 @@
     "checkinStart": "{count} quick questions about today",
     "checkinPart": "{done} of {total} logged today",
     "checkinDone": "Today is logged",
-    "checkinWhy": "After 7 days, your check-ins replace your quiz answers.",
+    "checkinWhy": "After 7 days, your check-ins replace your first answers.",
     "checkinGo": "Start check-in",
     "checkinContinue": "Continue check-in",
     "checkinEdit": "Change today's answers",
@@ -858,7 +858,7 @@
     "restore": "Restore",
     "notBackup": "This file is not a Vitalic backup.",
     "wrongCode": "This code does not open the file. Check it and try again.",
-    "startFresh": "Start fresh with the quiz instead"
+    "startFresh": "Start fresh with the questions instead"
   },
   "causesPage": {
     "title": "Causes of death",
@@ -880,7 +880,7 @@
     "otherNote1": "Every cause not listed above, added together.",
     "otherNote2": "For example infections, Parkinson's disease, other lung and gut diseases, and frailty.",
     "fitnessYou": "Your fitness: {level} for your age.",
-    "fitnessMissing": "Not in your estimate. Add a VO2max in the quiz to count it.",
+    "fitnessMissing": "Not in your estimate. Add a VO2max to your answers to count it.",
     "throughFitness": "Counted through your fitness, so it is not added twice.",
     "worst": {
       "eyebrow": "Your biggest lever",
@@ -1228,7 +1228,7 @@
     },
     "feature": {
       "result": {
-        "name": "Your estimate",
+        "name": "Your number",
         "teaser": "How long your habits point to, with the range."
       },
       "path": {
@@ -1285,7 +1285,7 @@
       },
       "rescore": {
         "name": "Your rescored estimate",
-        "teaser": "After 7 days of check-ins, your habits replace your quiz answers."
+        "teaser": "After 7 days of check-ins, your habits replace your first answers."
       }
     }
   },
@@ -1357,7 +1357,7 @@
     "keeping": "keeping it, against the average",
     "earned": "earned so far",
     "topbarTitle": "Years added so far",
-    "topbarBody": "From your check-ins since you started, against your quiz answers.",
+    "topbarBody": "From your check-ins since you started, against your first answers.",
     "topbarRange": "Range {low} to {high} years.",
     "devOn": "Plus is on in this dev build",
     "devOff": "Plus is off in this dev build",
@@ -1373,7 +1373,7 @@
       "lever": "See what this change is worth",
       "whatIf": "See what your changes are worth",
       "quest": "See what today's quest is worth",
-      "ranking": "See what each change is worth"
+      "ranking": "Your *years*, your plan"
     },
     "rangeOne": "About {value} years, estimate"
   },
@@ -1498,7 +1498,7 @@
       "locked": "A plan built from your own habits is part of Plus.",
       "top": "Your top change",
       "done": "Done today",
-      "empty": "Finish the quiz to get a plan.",
+      "empty": "Answer the questions to get a plan.",
       "weekOf": "Week {week} of {total}",
       "finished": "All 12 weeks done",
       "finishedBody": "You finished the program. Your ranks keep counting, and a new plan starts from where you are now.",
@@ -1849,7 +1849,8 @@
     "onTarget": "Already on every target",
     "above": "{value} years above the {country} average",
     "causesLater": "Your biggest risk joins the card once your causes are revealed.",
-    "open": "Share my result"
+    "open": "Share my result",
+    "vito": "Vito says: I'm 190. Your move."
   },
   "proof": {
     "eyebrow": "Rank tasks",
@@ -1892,6 +1893,21 @@
       "safety": "Safety. Roads worry me more than birthdays.",
       "substances": "Last bit: drinks and smoke. No judgement from me."
     },
-    "welcomeBack": "You're back. I didn't move much either."
+    "welcomeBack": "You're back. I didn't move much either.",
+    "result": {
+      "good": "Not bad. Keep this up and we'll be neighbours at 190.",
+      "gentle": "Okay. Now we know. Each habit can add some back."
+    },
+    "remind": {
+      "ask": "Want me to nudge you at 8 PM to check in?",
+      "yes": "Yes, remind me",
+      "no": "Not now",
+      "done": "Done. I'll nudge you at 8 PM. Change it in Settings."
+    },
+    "earnBack": {
+      "one": "Your {count}-day streak broke. One more full day earns it back.",
+      "more": "Your {count}-day streak broke. {days} full days in a row earn it back."
+    },
+    "frozen": "A freeze saved your {count}-day streak. I lent it my scarf."
   }
 }

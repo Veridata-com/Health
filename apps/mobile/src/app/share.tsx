@@ -18,6 +18,7 @@ import { factorColor, Sourced } from '@/components/parts';
 import { ringImage } from '@/components/ringImage';
 import { Segmented, signed } from '@/components/tracking';
 import { BackBar } from '@/components/BackBar';
+import { Wordmark } from '@/components/Wordmark';
 import { Button, Checkbox, Eyebrow, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -176,9 +177,7 @@ function Share() {
                 {(theme === 'vivid' ? inkRing : ring) ? (
                   <Image source={{ uri: (theme === 'vivid' ? inkRing : ring) as string }} accessibilityIgnoresInvertColors style={{ width: px(64), height: px(64) }} />
                 ) : null}
-                <Label variant="caption" color={p.text} style={type(34, '700', { letterSpacing: px(12) })}>
-                  {'VITALIC'}
-                </Label>
+                <Wordmark size={px(58)} color={p.text} />
               </View>
               <View style={{ flex: 1 }} />
               <Label variant="caption" color={theme === 'ink' ? accent : p.secondary} style={type(30, '600', { letterSpacing: px(6) })}>

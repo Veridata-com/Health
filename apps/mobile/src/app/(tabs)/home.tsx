@@ -8,6 +8,8 @@
 import { now } from '@/dev/clock';
 import { MissingAnswers } from '@/components/MissingAnswers';
 import { router } from 'expo-router';
+import { VitoSays } from '@/components/VitoSays';
+import { playSound } from '@/sound';
 import type { Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -179,6 +181,25 @@ export default function Home() {
         </Reveal>
       ) : null}
 
+      {state && state.days.find((d) => d.day === addDays(today, -1))?.frozen && !dayDone ? (
+        <Reveal index={2}>
+          <FreezeNote streak={state.streak} />
+        </Reveal>
+      ) : null}
+
+      {state?.earnBack && !state.repairable ? (
+        <Reveal index={2}>
+          <Card tint={STREAK_COLOR}>
+            <VitoSays
+              line={state.earnBack.left === 1 ? t('vito.earnBack.one', { count: state.earnBack.streak }) : t('vito.earnBack.more', { count: state.earnBack.streak, days: state.earnBack.left })}
+              pose="unhinged"
+              width={100}
+              side
+            />
+          </Card>
+        </Reveal>
+      ) : null}
+
       <Reveal index={2}>
         <CheckInCard
           habits={habits}
@@ -327,3 +348,15 @@ const styles = StyleSheet.create({
   habitMark: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
 });
+
+/** Yesterday was covered by a freeze: Vito in the scarf, with the ice crack once. */
+function FreezeNote({ streak }: { streak: number }) {
+  useEffect(() => {
+    playSound('crack', 0.4);
+  }, []);
+  return (
+    <Card tint={jobs.freeze.fill}>
+      <VitoSays line={t('vito.frozen', { count: streak })} pose="frozen" width={100} side />
+    </Card>
+  );
+}

@@ -61,6 +61,9 @@ export const FREEZE_EVERY = 7;
 export const MAX_FREEZES = 2;
 /** Most freezes held at once for Plus members. */
 export const PLUS_MAX_FREEZES = 5;
+/** Full days in a row after a missed day that earn the streak back, for free. */
+export const EARN_BACK_DAYS = 2;
+
 /** Days back a broken streak can still be repaired. */
 export const REPAIR_DAYS = 3;
 /** Full days a week for the weekly goal. */
@@ -407,6 +410,11 @@ export interface RetentionState {
   atRisk: boolean;
   /** Yesterday was missed and nothing covered it, but logging it now would. */
   repairable: boolean;
+  /**
+   * A streak broken so recently that full days right after it can still earn
+   * it back: the streak it had and the full days still needed, today included.
+   */
+  earnBack: { day: string; streak: number; left: number } | null;
   /** Today would be a comeback: the last full day was a while ago. */
   comebackReady: boolean;
   pausedToday: boolean;
@@ -494,6 +502,14 @@ export function computeRetention(input: RetentionInput): RetentionState {
   const habitDays = new Map<HabitId, number>();
   const habitRun = new Map<HabitId, { run: number; last: string; best: number }>();
 
+  /** Whether a day was fully logged, looked up ahead of the loop for earn-backs. */
+  const fullOn = (day: string): boolean => {
+    if (day > today) return false;
+    const daily = dailyOn(history, input.daily, day);
+    const f = factsFor(day, byDay.get(day) ?? [], meets, activity);
+    return daily.length > 0 && daily.every((h) => f.logged.has(h));
+  };
+
   const span = Math.max(0, daysBetween(first, today));
   for (let i = 0; i <= span; i++) {
     const day = addDays(first, i);
@@ -555,6 +571,9 @@ export function computeRetention(input: RetentionInput): RetentionState {
       } else if (streak > 0 && repairs.has(day)) {
         // A streak repair covers the day without using a freeze.
         frozen = true;
+      } else if (streak > 0 && Array.from({ length: EARN_BACK_DAYS }, (_, k) => addDays(day, k + 1)).every(fullOn)) {
+        // Earned back: the days right after the missed one were all full, so it counts as covered.
+        frozen = true;
       } else {
         if (streak > 0) broken = { day, streak };
         streak = 0;
@@ -602,6 +621,14 @@ export function computeRetention(input: RetentionInput): RetentionState {
   const todayResult = days[days.length - 1] as DayResult;
   const yesterday = days.find((d) => d.day === addDays(today, -1));
   const dayBefore = days.find((d) => d.day === addDays(today, -2));
+  let earnBack: RetentionState['earnBack'] = null;
+  if (broken && daysBetween(broken.day, today) <= EARN_BACK_DAYS) {
+    let run = 0;
+    for (let d = addDays(broken.day, 1); d <= today && fullOn(d); d = addDays(d, 1)) run++;
+    const daysSince = daysBetween(broken.day, today);
+    // Every day since the miss, except today, must already be full for it to still work.
+    if (run >= daysSince - 1 && run < EARN_BACK_DAYS) earnBack = { day: broken.day, streak: broken.streak, left: EARN_BACK_DAYS - run };
+  }
   const repairable = !!yesterday && !yesterday.full && !yesterday.frozen && !yesterday.paused && !!dayBefore && dayBefore.streak > 0;
   let comebackReady = false;
   if (!todayResult.full && streak === 0 && lastFull !== null) {
@@ -696,6 +723,7 @@ export function computeRetention(input: RetentionInput): RetentionState {
     broken: broken && daysBetween(broken.day, today) <= REPAIR_DAYS ? broken : null,
     atRisk: streak > 0 && !todayResult.full && !todayResult.paused,
     repairable,
+    earnBack,
     comebackReady,
     pausedToday: todayResult.paused,
     activePause: pauses.find((p) => p.from <= today && today <= p.to) ?? pauses.find((p) => p.from > today) ?? null,

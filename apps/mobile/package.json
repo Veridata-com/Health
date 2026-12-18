@@ -12,6 +12,7 @@
     "@vitalic/engine": "*",
     "@vitalic/evidence": "*",
     "expo": "~58.1.3",
+    "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-device": "~58.0.5",
