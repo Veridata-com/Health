@@ -1,6 +1,7 @@
 /**
- * Draws the brand pictures from Nunio's drawing code: the app icon, the
- * Android adaptive icon layers, the splash image and the favicon.
+ * Draws the brand pictures: the app icon (Nunio peeking over his shell, on
+ * sun yellow), the Android adaptive icon layers, the splash image and the
+ * favicon.
  *
  * Run: node --experimental-strip-types scripts/make-brand-assets.mts
  * Needs Playwright with Chromium (it renders the SVG to PNG).
@@ -9,7 +10,8 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nunioSvg, nunioTopSvg } from '../apps/mobile/src/brand/nunio.ts';
+import { nunioSvg } from '../apps/mobile/src/brand/nunio.ts';
+import { nunioIconSvg } from '../apps/mobile/src/brand/nunioIcon.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -24,6 +26,17 @@ const palette = {
   night,
   white: '#ffffff',
 };
+
+const iconPalette = {
+  sun: tokens.brand.sun.hex,
+  shell: tokens.brand.shell.hex,
+  plate: tokens.brand.shellPlate.hex,
+  night,
+  white: '#ffffff',
+};
+// Android shows the middle two thirds of an adaptive layer: draw the 100 grid
+// there, with the shell running off the bottom edge.
+const adaptive = { viewBox: '-25 -25 150 150', bleed: true };
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
@@ -40,12 +53,11 @@ async function shoot(name: string, svg: string, size: number, opts: { background
   await page.screenshot({ path: join(out, `${name}.png`), omitBackground: !opts.background });
 }
 
-await shoot('icon', nunioTopSvg(palette, { background: night }), 1024);
-// Android crops the foreground to a circle: keep Nunio inside the middle two thirds.
-await shoot('android-icon-foreground', nunioTopSvg(palette), 1024, { inset: 190 });
-await shoot('android-icon-background', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="${night}"/></svg>`, 1024, { background: night });
-await shoot('android-icon-monochrome', nunioTopSvg(palette, { mono: '#ffffff' }), 1024, { inset: 190 });
+await shoot('icon', nunioIconSvg(iconPalette), 1024, { background: iconPalette.sun });
+await shoot('android-icon-foreground', nunioIconSvg(iconPalette, { ...adaptive, background: false }), 1024);
+await shoot('android-icon-background', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="${iconPalette.sun}"/></svg>`, 1024, { background: iconPalette.sun });
+await shoot('android-icon-monochrome', nunioIconSvg(iconPalette, { ...adaptive, mono: '#ffffff' }), 1024);
 await shoot('splash-icon', nunioSvg(palette, 'hello'), 512, { inset: 16 });
-await shoot('favicon', nunioTopSvg(palette, { background: night }), 48);
+await shoot('favicon', nunioIconSvg(iconPalette), 48, { background: iconPalette.sun });
 await browser.close();
 console.log('Brand pictures written to', out);
