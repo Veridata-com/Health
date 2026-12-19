@@ -1,0 +1,22 @@
+/** Brand colours and Nunio's palette, read from the app's design tokens. */
+import tokens from '@vitalic/design/tokens.json';
+import type { NunioPalette } from '@/brand/nunio';
+
+export const brand = Object.fromEntries(Object.entries(tokens.brand).map(([k, v]) => [k, v.hex])) as Record<keyof typeof tokens.brand, string>;
+export const chapterColors = Object.fromEntries(tokens.chapters.map((c) => [c.id, c.hex])) as Record<string, string>;
+export const chapterVivid = Object.fromEntries(tokens.chapters.map((c) => [c.id, c.vivid.hex])) as Record<string, string>;
+export const chapterOrder = tokens.chapters.map((c) => c.id);
+
+export const nunioPalette: NunioPalette = {
+  plates: chapterOrder.map((id) => chapterVivid[id] as string),
+  sand: brand.sand,
+  sandLip: brand.sandLip,
+  night: brand.night,
+  white: '#ffffff',
+};
+
+export const SITE_URL = 'trynunio.app';
+export const INSTAGRAM_URL = 'https://www.instagram.com/trynunio/';
+export const INSTAGRAM_HANDLE = '@trynunio';
+export const LAUNCH = 'January 2027';
+export const PRICE = '$4.99';
