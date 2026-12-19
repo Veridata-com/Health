@@ -157,7 +157,8 @@ export function computeStats(rawEvents: Row[], rawWaitlist: Row[], rawPurchases:
         finishes: f,
         completion: pct(f, s),
         waitlist: w,
-        waitlistRate: pct(w, v),
+        // One visitor can sign up more than one email; never show more than 100%.
+        waitlistRate: pct(Math.min(w, v), v),
         purchases: p.length,
         revenueCents: p.reduce((sum, r) => sum + (Number(r.amount) || 0), 0),
         conversion: pct(p.length, f),
@@ -205,7 +206,7 @@ export function computeStats(rawEvents: Row[], rawWaitlist: Row[], rawPurchases:
       finishToCheckout: pct(checkouts, finishes),
       checkoutToPurchase: pct(purchases.length, checkouts),
       finishToPurchase: pct(purchases.length, finishes),
-      visitToWaitlist: pct(waitlist.length, visitors),
+      visitToWaitlist: pct(Math.min(waitlist.length, visitors), visitors),
       gateSignupRate: pct(waitlist.filter((w) => w.source === 'results_gate').length, by.count('gate_shown')),
     },
     funnel: [

@@ -1,6 +1,6 @@
 # trynunio.app
 
-The Nunio website: a landing page with the roadmap, the web quiz with a $4.99 full report, the app waitlist and an owner dashboard at `/trynunioadminlogin`. It is its own project in this folder and deploys to Vercel on its own.
+The Nunio website: a landing page, the web quiz with a $4.99 full report, the app waitlist and an owner dashboard at `/trynunioadminlogin`. It is its own project in this folder and deploys to Vercel on its own.
 
 It reuses the app's code directly, so the website and the app give the same number for the same answers:
 
@@ -36,14 +36,14 @@ Locally, rows go to `website/.data/` instead of Supabase, and the unlock button 
 ## Go live
 
 1. **Domain.** Buy `trynunio.app` and add it to the Vercel project under Settings, Domains.
-2. **Supabase.** Create a project, open the SQL editor and run `supabase/schema.sql`. Copy the project URL and the `service_role` key from Project Settings, API.
+2. **Supabase.** Create a project, open the SQL editor, paste all of `supabase/schema.sql` and press Run. The last result should list `events`, `purchases` and `waitlist` with `rls_on` true. Then copy the project URL and a secret key (`sb_secret_...`) from Project Settings, API Keys. The older `service_role` key also works.
 3. **Stripe.** In the Stripe dashboard, copy the secret key. Add a webhook endpoint `https://trynunio.app/api/stripe-webhook` for the event `checkout.session.completed` and copy its signing secret.
 4. **Vercel.** Import the repository, set **Root Directory** to `website`, leave the framework as "Other" (the build writes `.vercel/output` itself), and add these environment variables:
 
 | Variable | Value |
 | --- | --- |
 | `SUPABASE_URL` | `https://<project>.supabase.co` |
-| `SUPABASE_SERVICE_ROLE_KEY` | the service role key (server only, never in the browser) |
+| `SUPABASE_SECRET_KEY` | the `sb_secret_...` key (server only, never in the browser). `SUPABASE_SERVICE_ROLE_KEY` with the older key works too |
 | `STRIPE_SECRET_KEY` | `sk_live_...` (or `sk_test_...` to try it first) |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_...` |
 | `ADMIN_PASSWORD` | a long password for `/trynunioadminlogin` |

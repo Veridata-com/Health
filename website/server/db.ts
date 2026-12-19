@@ -19,7 +19,11 @@ interface Store {
 }
 
 const url = process.env.SUPABASE_URL?.replace(/\/$/, '');
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Either the new secret key (sb_secret_...) or the older service_role key.
+const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Only the older key is a JWT and goes in Authorization too; the new
+// secret key belongs in the apikey header alone.
+const authHeaders = (): Record<string, string> => (key?.startsWith('eyJ') ? { apikey: key, authorization: `Bearer ${key}` } : { apikey: key ?? '' });
 
 const supabase: Store = {
   async insert(table, row) {
@@ -47,7 +51,7 @@ const supabase: Store = {
 async function call(pathAndQuery: string, init: RequestInit & { headers?: Record<string, string> }): Promise<Response> {
   const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
     ...init,
-    headers: { apikey: key!, authorization: `Bearer ${key}`, 'content-type': 'application/json', ...init.headers },
+    headers: { ...authHeaders(), 'content-type': 'application/json', ...init.headers },
   });
   if (!res.ok && res.status !== 206) {
     const text = await res.text().catch(() => '');

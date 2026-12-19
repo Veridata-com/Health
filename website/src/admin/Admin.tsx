@@ -20,20 +20,25 @@ const BUTTONS: Record<string, string> = {
   hero_reveal: 'Landing: Reveal my life expectancy',
   hero_waitlist: 'Landing: Sign up for app waitlist',
   nav: 'Top bar: Take the quiz',
-  roadmap_step2: 'Roadmap: Reveal my life expectancy',
-  roadmap_end: 'Roadmap end: Take the quiz',
+  feature_number: 'Landing: Find out mine',
+  band_waitlist: 'Landing: Join the app waitlist (yellow section)',
+  finale: 'Landing bottom: Reveal my life expectancy',
+  roadmap_step2: 'Old landing: roadmap quiz button',
+  roadmap_end: 'Old landing: roadmap end',
   results_jump: 'Results: What could change it?',
   unlock_paywall: 'Results: Unlock report button',
   unlock_sticky: 'Results: Sticky unlock bar',
   instagram_nav: 'Instagram: top bar',
   instagram_footer: 'Instagram: footer',
-  instagram_roadmap_end: 'Instagram: roadmap end',
+  instagram_night: 'Instagram: landing night section',
+  instagram_roadmap_end: 'Instagram: old landing roadmap end',
   instagram_results: 'Instagram: results page',
 };
 
 const SOURCES: Record<string, string> = {
   hero_waitlist: 'Landing hero button',
-  roadmap_end: 'Roadmap end button',
+  band_waitlist: 'Landing yellow app section',
+  roadmap_end: 'Old landing roadmap end',
   results_gate: 'Pop-up before the result',
   results_inline: 'Results page form',
 };
@@ -277,7 +282,7 @@ export function Admin() {
 
   const s = data.stats;
   const t = s.totals;
-  const dayLabel = (d: string, i: number, n: number) => (n <= 10 || i % Math.ceil(n / 8) === 0 ? new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : null);
+  const dayLabel = (d: string, i: number, n: number) => ((n <= 7 || i % Math.ceil(n / 4) === 0) && (n <= 7 || i < n - Math.ceil(n / 8)) ? new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : null);
   const funnelMax = Math.max(1, s.funnel[0]!.count);
 
   return (
@@ -358,7 +363,7 @@ export function Admin() {
       <div className="ad-tiles">
         <Tile label="Unique visitors" value={nf.format(t.visitors)} sub="Counted once a day" />
         <Tile label="Started the quiz" value={nf.format(t.quizStarts)} sub={`${pct(s.rates.visitToStart)} of visitors`} />
-        <Tile label="Finished the quiz" value={pct(t.completion)} sub={`${nf.format(t.quizFinishes)} people`} />
+        <Tile label="Finished the quiz" value={pct(t.completion)} sub={`${nf.format(t.quizFinishes)} ${t.quizFinishes === 1 ? 'person' : 'people'}`} />
         <Tile label="Median quiz time" value={secs(t.quizSeconds.median)} sub={t.quizSeconds.p25 != null ? `Middle half ${secs(t.quizSeconds.p25)} to ${secs(t.quizSeconds.p75)}` : 'No finishes yet'} />
         <Tile label="Waitlist signups" value={nf.format(t.waitlist)} sub={`${pct(s.rates.visitToWaitlist)} of visitors`} />
         <Tile label="Paid reports" value={nf.format(t.purchases)} sub={`${pct(s.rates.finishToPurchase)} of finishers`} accent />
@@ -460,7 +465,7 @@ export function Admin() {
 
         <Panel title="Where people stop in the quiz" note="Unique people who answered each question." wide>
           <Bars
-            data={s.dropoff.map((d) => ({ key: String(d.index), value: d.visitors, tip: `${d.index + 1}. ${QUESTIONS[d.question] ?? d.question}: ${nf.format(d.visitors)} people` }))}
+            data={s.dropoff.map((d) => ({ key: String(d.index), value: d.visitors, tip: `${d.index + 1}. ${QUESTIONS[d.question] ?? d.question}: ${nf.format(d.visitors)} ${d.visitors === 1 ? 'person' : 'people'}` }))}
             height={140}
             label={(_, i) => String(i + 1)}
           />

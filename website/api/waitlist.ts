@@ -3,7 +3,7 @@ import { db } from '../server/db';
 import { geo, HttpError, readJson, route, send, visitor } from '../server/http';
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
-const SOURCES = new Set(['hero_waitlist', 'roadmap_end', 'results_gate', 'results_inline', 'nav']);
+const SOURCES = new Set(['hero_waitlist', 'band_waitlist', 'roadmap_end', 'results_gate', 'results_inline', 'nav']);
 
 export default route(['POST'], async (req, res) => {
   const body = await readJson<{ email?: string; source?: string }>(req, 2000);
