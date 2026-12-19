@@ -42,8 +42,15 @@ export interface Session {
   metadata: Record<string, string>;
 }
 
-export function createCheckout(opts: { origin: string; answersHash: string; country: string }): Promise<Session> {
+export function createCheckout(opts: { origin: string; answersHash: string; country: string; utm?: Record<string, unknown> }): Promise<Session> {
+  // The campaign that sent the buyer, so each sale shows its post or account in Stripe.
+  const campaign: Record<string, string> = {};
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) {
+    const v = opts.utm?.[k];
+    if (typeof v === 'string' && v) campaign[`metadata[${k}]`] = v.slice(0, 60);
+  }
   return stripe<Session>('POST', '/checkout/sessions', {
+    ...campaign,
     mode: 'payment',
     'line_items[0][quantity]': 1,
     'line_items[0][price_data][currency]': CURRENCY,

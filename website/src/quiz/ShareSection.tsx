@@ -100,7 +100,7 @@ export function ShareSection({ age }: { age: number }) {
       const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
       if (window.matchMedia('(pointer: coarse)').matches && nav.canShare?.({ files: [file] })) {
         track('share_download', { method: 'share' });
-        await navigator.share({ files: [file], text: `How long will you live? https://${SITE_URL}` }).catch(() => undefined);
+        await navigator.share({ files: [file], text: `How long will you live? https://${SITE_URL}/?utm_source=share_card` }).catch(() => undefined);
       } else {
         track('share_download', { method: 'download' });
         const url = URL.createObjectURL(blob);
