@@ -3,13 +3,16 @@
  * slider used on the what-if screen.
  */
 import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { t } from '@/i18n';
-import { colors, mixIntoBase, radius, space, springs } from '@/theme';
+import { colors, radius, space, springs, withAlpha } from '@/theme';
+import { Icon } from './icons';
 import { Label } from './ui';
+
+/** How far a choice card sinks onto its lip when pressed. */
+const LIP = radius.lip;
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -68,32 +71,25 @@ function ChoiceCard({
   compact: boolean;
   onPress: () => void;
 }) {
-  const scale = useSharedValue(1);
-  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const sink = useSharedValue(0);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ translateY: sink.value }], borderBottomWidth: 2 + LIP - sink.value }));
   return (
     <AnimatedPressable
       accessibilityRole="radio"
       accessibilityState={{ checked: on }}
       aria-checked={on}
       accessibilityLabel={label}
-      onPressIn={() => (scale.value = withSpring(0.98, springs.move))}
-      onPressOut={() => (scale.value = withSpring(1, springs.move))}
+      onPressIn={() => (sink.value = withSpring(LIP, { damping: 30, stiffness: 900 }))}
+      onPressOut={() => (sink.value = withSpring(0, springs.move))}
       onPress={() => {
         Haptics.selectionAsync();
         onPress();
       }}
-      style={[compact ? styles.choiceCompact : null, pressStyle]}
+      style={[styles.choice, compact && styles.choiceCompact, on && { borderColor: color, backgroundColor: withAlpha(color, 0.08) }, pressStyle]}
     >
-      <LinearGradient
-        colors={on ? gradient : [colors.hairline, colors.hairline]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.choiceBorder}
-      >
-        <View style={[styles.choice, compact && styles.choiceInnerCompact, on && { backgroundColor: mixIntoBase(color, 0.16) }]}>
-          <View style={[styles.dot, on && { borderColor: color }]}>{on ? <View style={[styles.dotFill, { backgroundColor: color }]} /> : null}</View>
+          <View style={[styles.dot, on && { borderColor: color, backgroundColor: color }]}>{on ? <Icon name="check" color={colors.onFill} size={16} stroke={3.4} /> : null}</View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Label>{label}</Label>
+            <Label color={on ? color : colors.text} style={{ fontWeight: '700' }}>{label}</Label>
             {detail ? (
               <Label variant="caption" color={colors.textSecondary}>
                 {detail}
@@ -103,12 +99,10 @@ function ChoiceCard({
           {meter !== undefined ? (
             <View style={styles.meter} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               {[0, 1, 2].map((i) => (
-                <View key={i} style={[styles.meterBar, { height: 8 + i * 6, backgroundColor: i < meter ? (on ? gradient[1] : colors.textTertiary) : colors.surface2 }]} />
+                <View key={i} style={[styles.meterBar, { height: 8 + i * 6, backgroundColor: i < meter ? (on ? color : colors.textTertiary) : colors.surface2 }]} />
               ))}
             </View>
           ) : null}
-        </View>
-      </LinearGradient>
     </AnimatedPressable>
   );
 }
@@ -123,9 +117,9 @@ export function NotSure({ active, onPress }: { active: boolean; onPress: () => v
         Haptics.selectionAsync();
         onPress();
       }}
-      style={[styles.notSure, active && { backgroundColor: colors.surface2, borderColor: colors.textSecondary }]}
+      style={[styles.notSure, active && { backgroundColor: colors.surface2, borderColor: colors.textTertiary }]}
     >
-      <Label variant="caption" color={active ? colors.text : colors.textSecondary}>
+      <Label variant="caption" color={active ? colors.text : colors.textSecondary} style={{ fontWeight: '800' }}>
         {t('quiz.notSure')}
       </Label>
     </Pressable>
@@ -134,28 +128,29 @@ export function NotSure({ active, onPress }: { active: boolean; onPress: () => v
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 0 },
-  choiceBorder: { borderRadius: radius.inner + 2, padding: 1.5 },
   choice: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space(2),
-    padding: space(2),
-    borderRadius: radius.inner,
-    backgroundColor: colors.surface1,
-    minHeight: 56,
+    gap: space(1.5),
+    paddingHorizontal: space(2),
+    paddingVertical: space(1.75),
+    borderRadius: radius.control,
+    borderWidth: 2,
+    borderColor: colors.hairline,
+    backgroundColor: colors.base,
+    minHeight: 60,
   },
-  choiceCompact: { width: '48.5%' },
+  choiceCompact: { width: '48.5%', paddingHorizontal: space(1.5), paddingVertical: space(1.25), gap: space(1), minHeight: 52, marginBottom: space(0.5) },
   meter: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
-  meterBar: { width: 5, borderRadius: 1 },
-  choiceInnerCompact: { padding: space(1.5), gap: space(1), minHeight: 48 },
-  dot: { width: 20, height: 20, borderRadius: 2, borderWidth: 1.5, borderColor: colors.textTertiary, alignItems: 'center', justifyContent: 'center' },
-  dotFill: { width: 10, height: 10, borderRadius: 1 },
+  meterBar: { width: 6, borderRadius: 3 },
+  dot: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
   notSure: {
     alignSelf: 'flex-start',
     paddingHorizontal: space(2),
     paddingVertical: space(1),
-    borderRadius: radius.control,
-    borderWidth: 1,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderBottomWidth: 4,
     borderColor: colors.hairline,
   },
 });
@@ -241,7 +236,9 @@ export function Slider({
       style={sliderStyles.hit}
     >
       <View style={sliderStyles.track}>
-        <View style={[sliderStyles.fill, { width: `${p * 100}%`, backgroundColor: color }]} />
+        <View style={[sliderStyles.fill, { width: `${p * 100}%`, backgroundColor: color }]}>
+          <View style={sliderStyles.stripe} />
+        </View>
       </View>
       <View style={[sliderStyles.thumb, { left: `${p * 100}%`, borderColor: color }]} pointerEvents="none" />
     </View>
@@ -250,7 +247,8 @@ export function Slider({
 
 const sliderStyles = StyleSheet.create({
   hit: { height: 44, justifyContent: 'center' },
-  track: { height: 6, borderRadius: 1, backgroundColor: colors.surface2, overflow: 'hidden' },
-  fill: { height: 6 },
-  thumb: { position: 'absolute', width: 12, height: 32, marginLeft: -6, borderRadius: 1, backgroundColor: colors.text, borderWidth: 2 },
+  track: { height: 14, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+  fill: { height: 14, minWidth: 14, borderRadius: radius.pill },
+  stripe: { position: 'absolute', top: 3, left: 7, right: 7, height: 3, borderRadius: radius.pill, backgroundColor: colors.highlight },
+  thumb: { position: 'absolute', width: 30, height: 30, marginLeft: -15, borderRadius: 15, backgroundColor: colors.base, borderWidth: 5 },
 });

@@ -13,16 +13,21 @@ import type { ComponentRef } from 'react';
 import { Image, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
+import { Gate } from '@/components/journey';
 import { factorColor, Sourced } from '@/components/parts';
 import { ringImage } from '@/components/ringImage';
 import { Segmented, signed } from '@/components/tracking';
-import { Button, Checkbox, Label, Screen } from '@/components/ui';
+import { BackBar } from '@/components/BackBar';
+import { Wordmark } from '@/components/Wordmark';
+import { Button, Checkbox, Eyebrow, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, nextChapter, shareColors, space, withAlpha } from '@/theme';
+import { chapterColors, chapterVivid, colors, jobs, nextChapter, radius, shareColors, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
+import { useMarkVisit } from '@/retention/useRetention';
+import { usePlus } from '@/plus/usePlus';
 
 const FORMATS = {
   story: { w: 1080, h: 1920, label: '9:16', number: 300 },
@@ -46,13 +51,25 @@ function palette(theme: Theme, accent: string, next: string) {
   }
 }
 
-export default function Share() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function ShareRoute() {
+  return (
+    <Gate feature="share">
+      <Share />
+    </Gate>
+  );
+}
+
+function Share() {
+  useMarkVisit('share');
   const { answers, loaded } = useQuiz();
   const { width } = useWindowDimensions();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const [format, setFormat] = useState<Format>('story');
   const [theme, setTheme] = useState<Theme>('ink');
   const [showNumber, setShowNumber] = useState(true);
+  // The card is a picture, so a hidden number cannot be blurred on it: free cards leave it out.
+  const { isPlus } = usePlus();
   const [busy, setBusy] = useState(false);
   const card = useRef<ComponentRef<typeof View>>(null);
   const ring = useMemo(() => ringImage(240, 30), []);
@@ -74,7 +91,8 @@ export default function Share() {
   const accent = factorColor(answers.country, lever.factor);
   const chapter = (factorOf(answers.country, lever.factor)?.chapter ?? 'you') as ChapterId;
   const next = chapterColors[nextChapter(chapter)];
-  const p = palette(theme, accent, next);
+  // The vivid style prints ink on the bright chapter colors, which the app's darker text colors would not carry.
+  const p = theme === 'vivid' ? palette(theme, chapterVivid[chapter], chapterVivid[nextChapter(chapter)]) : palette(theme, accent, next);
   const g = lever.yearsGained;
   const px = (v: number) => v * s;
   const type = (size: number, weight: TextStyle['fontWeight'], extra: TextStyle = {}): TextStyle => ({ fontSize: px(size), lineHeight: px(size * 1.12), fontWeight: weight, fontVariant: [], ...extra });
@@ -100,25 +118,13 @@ export default function Share() {
 
   return (
     <Screen
-      chapter="you"
-      corner="movement"
-      footer={
-        <View style={styles.footer}>
-          <View style={{ flex: 1 }}>
-            <Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />
-          </View>
-          <View style={{ flex: 2 }}>
-            <Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} gradient={[accent, next]} disabled={busy} onPress={share} />
-          </View>
-        </View>
-      }
+      footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} job="action" disabled={busy} onPress={share} />}
     >
+      <BackBar fallback="/results" />
       <Label variant="title">{t('share.title')}</Label>
 
       <View style={{ gap: space(1) }}>
-        <Label variant="caption" color={colors.textSecondary}>
-          {t('share.style')}
-        </Label>
+        <Eyebrow label={t('share.style')} color={colors.textSecondary} />
         <View style={styles.swatches} accessibilityRole="radiogroup">
           {THEMES.map((id) => {
             const q = palette(id, accent, next);
@@ -132,14 +138,14 @@ export default function Share() {
                 onPress={() => setTheme(id)}
                 style={styles.swatchItem}
               >
-                <View style={[styles.swatch, { borderColor: chosen ? colors.text : colors.hairline }]}>
+                <View style={[styles.swatch, { borderColor: chosen ? jobs.drops.fill : colors.hairline }]}>
                   <LinearGradient colors={q.background} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
                   {q.glow ? <LinearGradient colors={[withAlpha(q.glow, 0.55), withAlpha(q.glow, 0)]} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 0.9 }} style={StyleSheet.absoluteFill} /> : null}
                   <Label variant="headline" color={q.number}>
                     {'Aa'}
                   </Label>
                 </View>
-                <Label variant="caption" color={chosen ? colors.text : colors.textSecondary}>
+                <Label variant="caption" color={chosen ? jobs.drops.text : colors.textSecondary} style={{ fontWeight: '800' }}>
                   {t(`share.theme.${id}` as StringKey)}
                 </Label>
               </Pressable>
@@ -149,17 +155,15 @@ export default function Share() {
       </View>
 
       <View style={{ gap: space(1) }}>
-        <Label variant="caption" color={colors.textSecondary}>
-          {t('share.size')}
-        </Label>
+        <Eyebrow label={t('share.size')} color={colors.textSecondary} />
         <Segmented
-          color={accent}
+          color={jobs.primary.text}
           value={format}
           onChange={(v) => setFormat(v)}
           options={(Object.keys(FORMATS) as Format[]).map((k) => ({ value: k, label: FORMATS[k].label }))}
         />
       </View>
-      <Checkbox label={t('share.showNumber')} checked={showNumber} onChange={setShowNumber} accent={accent} />
+      {isPlus ? <Checkbox label={t('share.showNumber')} checked={showNumber} onChange={setShowNumber} accent={accent} /> : null}
 
       <View style={{ alignItems: 'center' }}>
         <Sourced focus={lever.factor} label={t('share.preview')}>
@@ -173,9 +177,7 @@ export default function Share() {
                 {(theme === 'vivid' ? inkRing : ring) ? (
                   <Image source={{ uri: (theme === 'vivid' ? inkRing : ring) as string }} accessibilityIgnoresInvertColors style={{ width: px(64), height: px(64) }} />
                 ) : null}
-                <Label variant="caption" color={p.text} style={type(34, '700', { letterSpacing: px(12) })}>
-                  {'VITALIC'}
-                </Label>
+                <Wordmark size={px(58)} color={p.text} />
               </View>
               <View style={{ flex: 1 }} />
               <Label variant="caption" color={theme === 'ink' ? accent : p.secondary} style={type(30, '600', { letterSpacing: px(6) })}>
@@ -184,7 +186,7 @@ export default function Share() {
               <Label variant="title" color={p.text} style={type(78, '600', { letterSpacing: px(-1.5), marginTop: px(20) })}>
                 {t(`factors.${lever.factor}.lever` as StringKey)}
               </Label>
-              {showNumber ? (
+              {isPlus && showNumber ? (
                 <View style={{ marginTop: px(56) }}>
                   <Label variant="hero" color={p.number} style={type(f.number, '700', { letterSpacing: px(-f.number * 0.045), lineHeight: px(f.number * 1.02) })}>
                     {signed(g.p50)}
@@ -208,9 +210,8 @@ export default function Share() {
 }
 
 const styles = StyleSheet.create({
-  footer: { flexDirection: 'row', gap: space(1.5) },
   swatches: { flexDirection: 'row', gap: space(1.5) },
   swatchItem: { alignItems: 'flex-start', gap: space(0.75) },
-  swatch: { width: 84, height: 84, borderWidth: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  swatch: { width: 84, height: 84, borderRadius: radius.card, borderWidth: 3, borderBottomWidth: 5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   brand: { flexDirection: 'row', alignItems: 'center' },
 });

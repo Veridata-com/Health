@@ -9,24 +9,24 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Label } from '@/components/ui';
 import { num } from '@/i18n';
-import { bandOpacity, chapterGradient, colors, motion, space, springs, withAlpha } from '@/theme';
+import { bandOpacity, chapterGradient, colors, motion, radius, space, springs, withAlpha } from '@/theme';
 import type { Habit } from '@/tracking/habits';
 
 /**
  * Progress in steps: one block per step, filled in its color when done. The
  * newest block fills with a short spring so finishing a step registers.
  */
-export function StepBar({ segments, height = 4 }: { segments: { key: string; color: string; done: boolean; current?: boolean }[]; height?: number }) {
+export function StepBar({ segments, height = 14 }: { segments: { key: string; color: string; done: boolean; current?: boolean }[]; height?: number }) {
   return (
     <View style={[styles.steps, { height }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {segments.map((s) => (
-        <StepBlock key={s.key} color={s.color} done={s.done} current={s.current ?? false} />
+        <StepBlock key={s.key} color={s.color} done={s.done} current={s.current ?? false} height={height} />
       ))}
     </View>
   );
 }
 
-function StepBlock({ color, done, current }: { color: string; done: boolean; current: boolean }) {
+function StepBlock({ color, done, current, height }: { color: string; done: boolean; current: boolean; height: number }) {
   const reduce = useReducedMotion();
   const fill = useSharedValue(done ? 1 : 0);
   useEffect(() => {
@@ -34,13 +34,15 @@ function StepBlock({ color, done, current }: { color: string; done: boolean; cur
   }, [done, reduce, fill]);
   const style = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
   return (
-    <View style={[styles.stepBlock, { backgroundColor: current ? withAlpha(color, 0.35) : colors.surface2 }]}>
-      <Animated.View style={[styles.stepFill, { backgroundColor: color }, style]} />
+    <View style={[styles.stepBlock, { backgroundColor: current ? withAlpha(color, 0.25) : colors.surface2 }]}>
+      <Animated.View style={[styles.stepFill, { backgroundColor: color }, style]}>
+        {height >= 8 ? <View style={[styles.stepStripe, { top: Math.round(height * 0.2), height: Math.max(2, Math.round(height * 0.24)), left: height / 2, right: height / 2 }]} /> : null}
+      </Animated.View>
     </View>
   );
 }
 
-/** Two or more options as tabs: a line under the chosen one slides across. */
+/** Two or more options as a rounded switch: a raised white thumb slides to the chosen one. */
 export function Segmented<T extends string>({ options, value, onChange, color }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; color: string }) {
   const [width, setWidth] = useState(0);
   const slot = options.length ? width / options.length : 0;
@@ -51,7 +53,8 @@ export function Segmented<T extends string>({ options, value, onChange, color }:
   }, [index, slot, x]);
   const line = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
-    <View style={styles.segmented} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} accessibilityRole="tablist">
+    <View style={styles.segmented} onLayout={(e) => setWidth(e.nativeEvent.layout.width - 8)} accessibilityRole="tablist">
+      {slot > 0 ? <Animated.View style={[styles.segThumb, { width: slot }, line]} /> : null}
       {options.map((o) => (
         <Pressable
           key={o.value}
@@ -63,12 +66,11 @@ export function Segmented<T extends string>({ options, value, onChange, color }:
           }}
           style={styles.segItem}
         >
-          <Label variant="caption" color={o.value === value ? colors.text : colors.textTertiary} style={styles.segLabel}>
+          <Label variant="caption" color={o.value === value ? color : colors.textTertiary} style={styles.segLabel}>
             {o.label.toLocaleUpperCase()}
           </Label>
         </Pressable>
       ))}
-      {slot > 0 ? <Animated.View style={[styles.segLine, { width: slot, backgroundColor: color }, line]} /> : null}
     </View>
   );
 }
@@ -119,7 +121,7 @@ export function DayGrid({
                   d.state === 'met' && { backgroundColor: color },
                   d.state === 'logged' && { backgroundColor: withAlpha(color, 0.3) },
                   d.state === 'none' && { backgroundColor: colors.surface2 },
-                  d.state === 'future' && { borderWidth: 1, borderColor: colors.hairline },
+                  d.state === 'future' && { borderWidth: 2, borderColor: colors.hairline },
                 ]}
               />
             </Pressable>
@@ -190,16 +192,21 @@ export function TrendChart({
     >
       <Canvas style={{ width, height }}>
         {zero ? (
-          <Line p1={vec(0, geometry.zeroY)} p2={vec(width, geometry.zeroY)} color={colors.textTertiary} strokeWidth={1}>
-            <DashPathEffect intervals={[4, 4]} />
+          <Line p1={vec(0, geometry.zeroY)} p2={vec(width, geometry.zeroY)} color={colors.textTertiary} strokeWidth={2} strokeCap="round">
+            <DashPathEffect intervals={[2, 6]} />
           </Line>
         ) : null}
         <Path path={geometry.band} color={color} opacity={bandOpacity} />
-        <Path path={geometry.line} style="stroke" strokeWidth={2} strokeCap="butt" strokeJoin="miter" color={color} start={0} end={end} />
-        {points.length <= 31 ? points.map((p, i) => <Circle key={p.key} cx={geometry.x(i)} cy={geometry.y(p.p50)} r={picked === i ? 6 : 3} color={picked === i ? colors.text : color} />) : null}
         {pickedPoint && picked !== null ? (
-          <Line p1={vec(geometry.x(picked), 0)} p2={vec(geometry.x(picked), height)} color={withAlpha(colors.text, 0.3)} strokeWidth={1} />
+          <Line p1={vec(geometry.x(picked), 2)} p2={vec(geometry.x(picked), height - 2)} color={withAlpha(colors.text, 0.25)} strokeWidth={2} strokeCap="round" />
         ) : null}
+        <Path path={geometry.line} style="stroke" strokeWidth={4} strokeCap="round" strokeJoin="round" color={color} start={0} end={end} />
+        {points.length <= 31
+          ? points.map((p, i) => [
+              <Circle key={`${p.key}-o`} cx={geometry.x(i)} cy={geometry.y(p.p50)} r={picked === i ? 7 : 4.5} color={color} />,
+              <Circle key={`${p.key}-i`} cx={geometry.x(i)} cy={geometry.y(p.p50)} r={picked === i ? 3.5 : 2} color={colors.base} />,
+            ])
+          : null}
       </Canvas>
     </Pressable>
   );
@@ -216,14 +223,15 @@ export function gradientFor(chapter: Habit['chapter']) {
 }
 
 const styles = StyleSheet.create({
-  steps: { flexDirection: 'row', gap: 3 },
-  stepBlock: { flex: 1, overflow: 'hidden' },
-  stepFill: { position: 'absolute', left: 0, top: 0, bottom: 0 },
-  segmented: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.hairline },
-  segLine: { position: 'absolute', left: 0, bottom: -1, height: 2 },
+  steps: { flexDirection: 'row', gap: 4 },
+  stepBlock: { flex: 1, overflow: 'hidden', borderRadius: radius.pill },
+  stepFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radius.pill },
+  stepStripe: { position: 'absolute', borderRadius: radius.pill, backgroundColor: colors.highlight },
+  segmented: { flexDirection: 'row', padding: 4, borderRadius: radius.pill, backgroundColor: colors.surface2 },
+  segThumb: { position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: radius.pill, backgroundColor: colors.base, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.hairline },
   segItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: space(1.25) },
-  segLabel: { letterSpacing: 1.2, fontWeight: '600' },
+  segLabel: { letterSpacing: 1.2, fontWeight: '800' },
   gridRow: { flexDirection: 'row', gap: 6 },
   gridCell: { flex: 1, alignItems: 'center' },
-  cell: { width: '100%', aspectRatio: 1, maxWidth: 40, borderRadius: 2 },
+  cell: { width: '100%', aspectRatio: 1, maxWidth: 40, borderRadius: radius.pill },
 });

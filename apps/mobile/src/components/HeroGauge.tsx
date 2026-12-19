@@ -1,14 +1,14 @@
 /**
  * The results hero: a life arc from 0 to 110. The years lived so far are
- * faint, the years ahead sweep in to the median in the spectrum, and the
+ * faint, the years ahead sweep in to the median in the years color, and the
  * range sits behind them as a wider band.
  */
-import { Canvas, Circle, Path, Skia, SweepGradient, vec } from '@shopify/react-native-skia';
+import { Canvas, Circle, Path, Skia, vec } from '@shopify/react-native-skia';
 import { useEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useDerivedValue, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
-import { bandOpacity, chapterColors, colors, springs, withAlpha } from '@/theme';
+import { colors, jobs, springs, withAlpha } from '@/theme';
 
 const START = 150;
 const SWEEP = 240;
@@ -20,7 +20,7 @@ export function HeroGauge({
   p50,
   p90,
   size,
-  stroke = 14,
+  stroke = 18,
   children,
 }: {
   age: number;
@@ -55,14 +55,13 @@ export function HeroGauge({
   return (
     <View style={{ width: size, height: size * 0.86, alignItems: 'center' }}>
       <Canvas style={{ width: size, height: size }} pointerEvents="none">
-        <Path path={paths.track} style="stroke" strokeWidth={stroke} strokeCap="butt" color={colors.surface2} />
-        <Path path={paths.band} style="stroke" strokeWidth={stroke * 2.2} strokeCap="butt" color={chapterColors.sleep} opacity={bandOpacity} />
-        <Path path={paths.lived} style="stroke" strokeWidth={stroke} strokeCap="butt" color={withAlpha(chapterColors.you, 0.35)} />
-        <Path path={paths.ahead} style="stroke" strokeWidth={stroke} strokeCap="butt" start={0} end={end}>
-          <SweepGradient c={vec(c, c)} colors={[chapterColors.mind, chapterColors.you, chapterColors.sleep, chapterColors.mind]} />
-        </Path>
-        <Circle cx={c + r * Math.cos(ageAngle)} cy={c + r * Math.sin(ageAngle)} r={stroke * 0.32} color={colors.base} />
-        <Circle c={marker} r={stroke * 0.62} color={colors.text} />
+        <Path path={paths.track} style="stroke" strokeWidth={stroke} strokeCap="round" color={colors.surface2} />
+        <Path path={paths.band} style="stroke" strokeWidth={stroke * 1.9} strokeCap="round" color={withAlpha(jobs.plus.fill, 0.16)} />
+        <Path path={paths.lived} style="stroke" strokeWidth={stroke} strokeCap="round" color={withAlpha(jobs.plus.fill, 0.3)} />
+        <Path path={paths.ahead} style="stroke" strokeWidth={stroke} strokeCap="round" start={0} end={end} color={jobs.plus.fill} />
+        <Circle cx={c + r * Math.cos(ageAngle)} cy={c + r * Math.sin(ageAngle)} r={stroke * 0.22} color={colors.base} />
+        <Circle c={marker} r={stroke * 0.75} color={colors.base} />
+        <Circle c={marker} r={stroke * 0.75} color={jobs.plus.lip} style="stroke" strokeWidth={stroke * 0.3} />
       </Canvas>
       <View style={[StyleSheet.absoluteFill, styles.center]}>{children}</View>
     </View>

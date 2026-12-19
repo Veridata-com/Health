@@ -7,13 +7,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { BackupError, formatCode, isCodeShaped, makeBackup, pickBackupFile, recoveryCode, restoreBackup } from '@/backup';
-import { Icon } from '@/components/icons';
-import { Button, Card, GlowCard, Label, Reveal, Screen, TextLink } from '@/components/ui';
+import { Button, Card, GlowCard, IconTile, Label, Reveal, Screen, TextLink } from '@/components/ui';
+import { reloadAvatar } from '@/avatar/useAvatar';
+import { reloadUsername } from '@/profile/useUsername';
 import { setLanguage, t } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
-import { chapterColors, colors, radius, space } from '@/theme';
+import { chapterColors, colors, jobs, radius, space } from '@/theme';
 import { dateText } from '@/tracking/format';
 import { dayKey } from '@/tracking/habits';
 import { useTracking } from '@/tracking/TrackingProvider';
@@ -73,7 +74,7 @@ export default function Backup() {
         choose(language);
       }
       if (units === 'metric' || units === 'imperial') chooseUnits(units);
-      await Promise.all([reloadQuiz(), reloadTracking()]);
+      await Promise.all([reloadQuiz(), reloadTracking(), reloadUsername(), reloadAvatar()]);
       setState('done');
       router.replace('/');
     } catch (e) {
@@ -85,11 +86,11 @@ export default function Backup() {
   const footer = fromOnboarding ? (
     <TextLink label={t('backup.startFresh')} onPress={() => router.replace('/quiz')} />
   ) : (
-    <Button label={t('common.back')} onPress={() => router.back()} />
+    <Button label={t('common.back')} variant="outline" onPress={() => router.back()} />
   );
 
   return (
-    <Screen chapter="food" corner="you" footer={footer}>
+    <Screen footer={footer}>
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>
           <Label variant="title">{t('backup.title')}</Label>
@@ -101,20 +102,20 @@ export default function Backup() {
 
       {!fromOnboarding ? (
         <Reveal index={1}>
-          <GlowCard gradient={[chapterColors.food, chapterColors.safety]}>
+          <GlowCard gradient={[jobs.primary.fill, jobs.primary.fill]}>
             <View style={styles.head}>
-              <Icon name="shield" color={accent} size={24} />
+              <IconTile name="shield" color={chapterColors.food} />
               <Label variant="headline" style={{ flex: 1 }}>
                 {t('backup.codeTitle')}
               </Label>
             </View>
-            <Label variant="headline" color={accent} style={styles.code} >
+            <Label variant="headline" color={accent} style={styles.code}>
               {code ? formatCode(code) : ''}
             </Label>
             <Label variant="caption" color={colors.textSecondary}>
               {`${t('backup.codeHelp')} ${t('backup.codeWarn')}`}
             </Label>
-            <Button label={saving ? t('backup.working') : t('backup.make')} disabled={saving || !code} gradient={[chapterColors.food, chapterColors.safety]} onPress={backUp} />
+            <Button label={saving ? t('backup.working') : t('backup.make')} disabled={saving || !code} job="action" onPress={backUp} />
             <Label variant="caption" color={colors.textSecondary}>
               {lastBackup ? t('backup.last', { date: dateText(dayKey(new Date(lastBackup))) }) : t('backup.never')}
             </Label>
@@ -128,7 +129,7 @@ export default function Backup() {
           <Label variant="caption" color={colors.textSecondary}>
             {t('backup.restoreHelp')}
           </Label>
-          <Button label={state === 'idle' ? t('backup.pick') : t('backup.pickAgain')} color={colors.text} onPress={pick} />
+          <Button label={state === 'idle' ? t('backup.pick') : t('backup.pickAgain')} variant="outline" job="drops" onPress={pick} />
           {state !== 'idle' ? (
             <>
               <Label variant="caption" color={accent}>
@@ -144,7 +145,7 @@ export default function Backup() {
                 onChangeText={setTyped}
                 style={styles.input}
               />
-              <Button label={state === 'working' ? t('backup.working') : t('backup.restore')} disabled={!isCodeShaped(typed) || state === 'working'} gradient={[chapterColors.food, chapterColors.safety]} onPress={restore} />
+              <Button label={state === 'working' ? t('backup.working') : t('backup.restore')} disabled={!isCodeShaped(typed) || state === 'working'} job="action" onPress={restore} />
             </>
           ) : null}
           {error ? (
@@ -160,13 +161,13 @@ export default function Backup() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
-  code: { letterSpacing: 1.5, textAlign: 'center' },
+  code: { letterSpacing: 1.5, textAlign: 'center', paddingVertical: space(1.5), borderRadius: radius.control, backgroundColor: colors.surface1, overflow: 'hidden' },
   input: {
     minHeight: 52,
-    borderRadius: radius.inner,
-    borderWidth: 1,
+    borderRadius: radius.control,
+    borderWidth: 2,
     borderColor: colors.hairline,
-    backgroundColor: colors.surface2,
+    backgroundColor: colors.base,
     color: colors.text,
     fontSize: 18,
     letterSpacing: 1.5,

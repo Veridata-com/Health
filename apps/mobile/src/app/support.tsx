@@ -1,39 +1,32 @@
 /**
- * Shown after the quiz when PHQ-2 or GAD-2 is 3 or more. It shows no
- * estimate and no score: only free support lines for the user's country,
- * the emergency number and a way on to the estimate.
+ * Shown after the quiz when PHQ-2 is 3 or more. It shows no estimate and no
+ * score. It says that help is available and that talking helps, without any
+ * phone numbers, then offers a way on to the estimate (through the username
+ * step for whoever has no name yet).
  */
 import { router } from 'expo-router';
-import { Linking, View } from 'react-native';
-import { Button, Card, Label, Screen, TextLink } from '@/components/ui';
-import { CHECKED_ON, helplinesFor } from '@/data/helplines';
-import { language, t } from '@/i18n';
-import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, space } from '@/theme';
+import { View } from 'react-native';
+import { Button, Card, IconTile, Label, Screen } from '@/components/ui';
+import { t } from '@/i18n';
+import { nextAfter } from '@/profile/flow';
+import { useUsername } from '@/profile/useUsername';
+import { chapterColors, colors, jobs, space } from '@/theme';
 
 export default function Support() {
-  const { answers } = useQuiz();
-  const lang = language();
-  const lines = helplinesFor(typeof answers.country === 'string' ? answers.country : undefined);
-  const date = new Date(`${CHECKED_ON}T12:00:00Z`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+  const { name } = useUsername();
 
   return (
-    <Screen chapter="mind" footer={<Button label={t('support.continue')} gradient={[chapterColors.mind, chapterColors.fitness]} onPress={() => router.replace('/computing')} />}>
+    <Screen footer={<Button label={t('support.continue')} job="action" onPress={() => router.replace(nextAfter('support', { needsSupport: true, hasName: name !== null }))} />}>
       <View style={{ gap: space(2) }}>
-        <Label variant="display">{t('support.title')}</Label>
+        <IconTile name="you" color={chapterColors.mind} size={56} />
+        <Label variant="title">{t('support.title')}</Label>
         <Label variant="body">{t('support.body1')}</Label>
-        {lines.map((l) => (
-          <Card key={l.number}>
-            <Label variant="headline">{l.name}</Label>
-            <Label variant="body" color={colors.textSecondary}>{l.hours[lang]}</Label>
-            <TextLink label={t('support.call', { number: l.number })} onPress={() => Linking.openURL(`tel:${l.dial}`)} />
-          </Card>
-        ))}
-        <Label variant="body">{t('support.doctor')}</Label>
-        <Label variant="headline">{t('support.emergency')}</Label>
-        <TextLink label={t('support.call', { number: '112' })} onPress={() => Linking.openURL('tel:112')} />
+        <Card tint={jobs.drops.fill} style={{ gap: space(1) }}>
+          <Label variant="headline">{t('support.available')}</Label>
+          <Label variant="body">{t('support.trusted')}</Label>
+          <Label variant="body">{t('support.doctor')}</Label>
+        </Card>
         <Label variant="caption" color={colors.textSecondary}>{t('support.body2')}</Label>
-        {lines.length > 0 && <Label variant="caption" color={colors.textSecondary}>{t('support.checked', { date })}</Label>}
       </View>
     </Screen>
   );

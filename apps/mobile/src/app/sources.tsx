@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, Label, TextLink } from '@/components/ui';
+import { Button, Card, Eyebrow, Label, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
 import { baselines, bundles } from '@/data/registry';
 import { causeText, ehisLinks, exposureText, levelText, MODEL_FACTORS, rowLevel, rowsFor, rrDigits, sexText, SOURCE_ROWS } from '@/data/sources';
@@ -19,14 +19,17 @@ import { fitnessNorm, relativeMets, WATCH_LINK, WATCH_SD } from '@/quiz/fitness'
 import { fitnessSourceOf } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import type { Answers } from '@/quiz/definition';
-import { chapterColors, colors, space } from '@/theme';
+import { chapterColors, colors, radius, space, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
+import { useMarkVisit } from '@/retention/useRetention';
 
 function Section({ id, title, onY, children }: { id: string; title: string; onY: (id: string, y: number) => void; children: ReactNode }) {
   return (
     <View onLayout={(e) => onY(id, e.nativeEvent.layout.y)}>
       <Card>
-        <Label variant="title">{title}</Label>
+        <Label variant="headline" style={{ fontSize: 21, lineHeight: 27 }}>
+          {title}
+        </Label>
         {children}
       </Card>
     </View>
@@ -42,12 +45,8 @@ const digits = rrDigits;
 function RowCard({ row, mine, color }: { row: SourceRow; mine: boolean; color: string }) {
   const rr = row.rr as number;
   return (
-    <View style={[styles.row, mine && { borderColor: color }]}>
-      {mine ? (
-        <Label variant="caption" color={color}>
-          {t('sources.yourLevel')}
-        </Label>
-      ) : null}
+    <View style={[styles.row, mine && { borderColor: color, backgroundColor: withAlpha(color, 0.05) }]}>
+      {mine ? <Eyebrow label={t('sources.yourLevel')} color={color} /> : null}
       <Label variant="body">{exposureText(row)}</Label>
       <Label variant="caption" color={colors.textSecondary}>
         {t('sources.who', { sex: sexText(row.sex), cause: causeText(row.cause) })}
@@ -109,6 +108,7 @@ function RoadCard({ kind, road, country, color }: { kind: 'car' | 'moto'; road: 
 }
 
 export default function Sources() {
+  useMarkVisit('sources');
   const params = useLocalSearchParams<{ focus?: string }>();
   const focusCause = params.focus?.startsWith('cause:') ? params.focus.slice(6) : null;
   const focus = focusCause ? 'cause' : params.focus;
@@ -128,6 +128,23 @@ export default function Sources() {
   };
 
   const countryName = country ? t(`countries.${country}` as StringKey) : '';
+  const lifeTableText = (): string => {
+    if (!baseline) return '';
+    const id = baseline.lifeTable.sourceId;
+    const values = { country: countryName, year: baseline.lifeTable.year };
+    if (country === 'XX') return t('sources.lifeTableOther');
+    if (baseline.approximate) return t('sources.lifeTableApprox', values);
+    if (id.startsWith('ons:')) return t('sources.lifeTableOns', values);
+    if (id.startsWith('nchs:')) return t('sources.lifeTableCdc', values);
+    return t('sources.lifeTable', values);
+  };
+  const causesText = (): string => {
+    const values = { country: countryName, years: baseline?.causeShares.years.join(', ') ?? '' };
+    if (baseline?.approximate) return t('sources.causesApprox');
+    if (baseline?.causeShares.sourceId.startsWith('cdc')) return t('sources.causesCdc', values);
+    return t('sources.causesBody', values);
+  };
+  const pooledHabits = bundle ? bundle.factors.some((f) => f.prevalence.some((p) => p.sourceId.includes(':EU'))) : false;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -137,7 +154,7 @@ export default function Sources() {
       <ScrollView ref={scroll} contentContainerStyle={styles.content}>
         {focusCause ? (
           <Section id="cause" title={causeText(focusCause)} onY={onY}>
-            <Label variant="body">{t('sources.causesBody', { country: countryName, years: baseline?.causeShares.years.join(', ') ?? '' })}</Label>
+            <Label variant="body">{causesText()}</Label>
             {baseline ? <TextLink label={t('sources.open')} onPress={open(baseline.causeShares.url)} /> : null}
             <Label variant="headline">{t('sources.causeFactors')}</Label>
             {MODEL_FACTORS.flatMap((f) => rowsFor(f, sex))
@@ -171,7 +188,7 @@ export default function Sources() {
 
         {baseline ? (
           <Section id="lifeTable" title={t('sources.lifeTableTitle')} onY={onY}>
-            <Label variant="body">{t('sources.lifeTable', { country: countryName, year: baseline.lifeTable.year })}</Label>
+            <Label variant="body">{lifeTableText()}</Label>
             <Label variant="body">{t('sources.officialE0', { value: num(baseline.lifeTable.officialE0, 1) })}</Label>
             <TextLink label={t('sources.open')} onPress={open(baseline.lifeTable.url)} />
           </Section>
@@ -179,14 +196,14 @@ export default function Sources() {
 
         {baseline ? (
           <Section id="causes" title={t('sources.causesTitle')} onY={onY}>
-            <Label variant="body">{t('sources.causesBody', { country: countryName, years: baseline.causeShares.years.join(', ') })}</Label>
+            <Label variant="body">{causesText()}</Label>
             <TextLink label={t('sources.open')} onPress={open(baseline.causeShares.url)} />
           </Section>
         ) : null}
 
         {bundle ? (
           <Section id="habits" title={t('sources.habitsTitle')} onY={onY}>
-            <Label variant="body">{t('sources.habitsBody', { country: countryName })}</Label>
+            <Label variant="body">{pooledHabits ? t('sources.habitsPooled') : t('sources.habitsBody', { country: countryName })}</Label>
             {ehisLinks(bundle.factors.flatMap((f) => f.prevalence.map((p) => p.sourceId))).map((url) => (
               <TextLink key={url} label={url.split('/view/')[1]?.split('/')[0] ?? url} onPress={open(url)} />
             ))}
@@ -296,5 +313,5 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: space(3), paddingTop: space(2) },
   content: { padding: space(3), gap: space(3) },
   footer: { paddingHorizontal: space(3), paddingBottom: space(2) },
-  row: { gap: space(0.5), padding: space(2), borderRadius: 2, borderWidth: 1, borderColor: colors.hairline },
+  row: { gap: space(0.5), padding: space(2), borderRadius: radius.control, borderWidth: 2, borderColor: colors.hairline },
 });

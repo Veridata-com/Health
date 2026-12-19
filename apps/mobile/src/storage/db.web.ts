@@ -4,12 +4,24 @@
  */
 import type { CheckIn } from '../tracking/habits';
 import type { ConsentRecord, SettingKey, Snapshot, Store } from './types';
+import { demoFrom } from '../dev/demo';
 
 let records: ConsentRecord[] = [];
 let saved: Record<string, number | string> | null = null;
 let settings: Partial<Record<SettingKey, string>> = {};
 let checkIns: CheckIn[] = [];
 let snapshots: Snapshot[] = [];
+
+// The local dev build can start from a demo profile (see dev/demo.ts).
+if (__DEV__ && typeof location !== 'undefined') {
+  const demo = demoFrom(location.search);
+  if (demo) {
+    records = demo.consents;
+    saved = demo.answers as Record<string, number | string>;
+    settings = demo.settings;
+    checkIns = demo.checkIns;
+  }
+}
 
 export const store: Store = {
   async recordConsent(record) {

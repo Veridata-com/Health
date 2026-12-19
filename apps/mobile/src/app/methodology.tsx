@@ -2,13 +2,14 @@
  * Methodology, the medical disclaimer, and sources and licenses. Apple's
  * guideline 1.4.1 asks for the data and method behind health claims.
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Card, Label, TextLink } from '@/components/ui';
+import { BackBar } from '@/components/BackBar';
+import { Card, Label, TextLink } from '@/components/ui';
 import licenses from '@/data/licenses.json';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -47,7 +48,8 @@ export default function Methodology() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView ref={scroll} contentContainerStyle={styles.content}>
-        <Label variant="display">{t('results.methodology')}</Label>
+        <BackBar fallback="/results" />
+        <Label variant="title">{t('results.methodology')}</Label>
         <Section id="method" title={t('method.stepsTitle')}>
           {STEPS.map((s, i) => (
             <Label key={s} variant="body">{`${i + 1}. ${t(`method.${s}` as StringKey, { runs: num(FULL_RUNS) })}`}</Label>
@@ -83,9 +85,6 @@ export default function Methodology() {
           ))}
         </Section>
       </ScrollView>
-      <View style={styles.footer}>
-        <Button label={t('common.back')} onPress={() => router.back()} />
-      </View>
     </SafeAreaView>
   );
 }
@@ -93,5 +92,4 @@ export default function Methodology() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.base },
   content: { padding: space(3), gap: space(3) },
-  footer: { paddingHorizontal: space(3), paddingBottom: space(2) },
 });

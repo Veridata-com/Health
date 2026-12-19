@@ -431,9 +431,14 @@ const pooled = (deaths, km) => {
 };
 const POOLED = { car: pooled('killedCar', 'carPassengerKmMillion'), moto: pooled('killedMoto', 'motoVehicleKmMillion') };
 
+/** All EU countries summed, for countries outside the EU road statistics. */
+function euRoad() {
+  const sum = (key) => Object.values(ROAD).reduce((a, c) => a + (c[key] ?? 0), 0);
+  return { years: ROAD.NL.years, killedTotal: sum('killedTotal'), killedCar: sum('killedCar'), killedMoto: sum('killedMoto'), populationYears: sum('populationYears') };
+}
+
 export function roadStats(code) {
-  const c = ROAD[code];
-  if (!c) throw new Error(`No road data for ${code}`);
+  const c = ROAD[code] ?? euRoad();
   const one = (deathsKey, kmKey, pool) => {
     const own = Boolean(c[kmKey]);
     const deaths = own ? c[deathsKey] : pool.deaths;
@@ -493,12 +498,39 @@ function coverAllAges(factor) {
   return factor;
 }
 
+/** Countries outside the EU survey: their bundles use the EU average habits and road rates. */
+export const NON_EHIS = ['US', 'UK', 'CA', 'MX', 'BR', 'AR', 'IN', 'CN', 'JP', 'XX'];
+
+const POOLED_NOTE =
+  'This country is outside the European Health Interview Survey, so the population mix of every habit is the average of the EU countries, and road deaths use the EU totals. The mix only sets the average person the answers are compared with.';
+
+/** The EU average of every survey table: each country counts once, band by band. */
+function pooledEhis() {
+  const all = readdirSync(EHIS)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(join(EHIS, f), 'utf8')));
+  const factors = {};
+  for (const key of Object.keys(all[0].factors)) {
+    factors[key] = all[0].factors[key].map((band, i) => {
+      const percents = {};
+      for (const k of Object.keys(band.percents)) {
+        const vals = all.map((c) => c.factors[key][i]?.percents[k]).filter((v) => typeof v === 'number');
+        percents[k] = vals.reduce((a, v) => a + v, 0) / vals.length;
+      }
+      return { ...band, percents };
+    });
+  }
+  return { country: 'EU', year: all[0].year, sources: {}, factors };
+}
+
 export function buildCountry(code) {
-  const ehis = JSON.parse(readFileSync(join(EHIS, `${code}.json`), 'utf8'));
+  const pooled = NON_EHIS.includes(code);
+  const ehis = pooled ? pooledEhis() : JSON.parse(readFileSync(join(EHIS, `${code}.json`), 'utf8'));
   const factors = [smokingFactor(ehis), bmiFactor(ehis, 'Europe'), activityFactor(ehis), fruitVegFactor(ehis), alcoholFactor(ehis), sleepFactor(ehis), roadFactor(ehis, 'car'), roadFactor(ehis, 'moto'), fitnessFactor(ehis)].map(coverAllAges);
   const body = { causes: CAUSES.map((id) => (id === 'otherExternal' ? { id, displayGroup: 'otherExternal' } : { id })), factors };
   const version = createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 12);
-  return { version, country: code, mappingNotes: MAPPING_NOTES, road: roadStats(code), ...body };
+  const mappingNotes = pooled ? { ...MAPPING_NOTES, population: POOLED_NOTE } : MAPPING_NOTES;
+  return { version, country: code, mappingNotes, road: roadStats(code), ...body };
 }
 
 /** Source sheet entries for the app: every evidence row, with what the sheet shows. */
@@ -567,8 +599,8 @@ function main() {
   mkdirSync(OUT, { recursive: true });
   writeSources();
   writeFileSync(join(OUT, 'fitness-norms.json'), JSON.stringify(fitnessNorms()));
-  for (const f of readdirSync(EHIS).filter((f) => f.endsWith('.json'))) {
-    const code = f.replace('.json', '');
+  const codes = [...readdirSync(EHIS).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')), ...NON_EHIS];
+  for (const code of codes) {
     const bundle = buildCountry(code);
     writeFileSync(join(OUT, `${code}.json`), JSON.stringify(bundle));
     console.log(`${code}: ${bundle.factors.length} factors, version ${bundle.version}`);

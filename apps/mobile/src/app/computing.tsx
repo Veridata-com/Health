@@ -8,13 +8,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { DeathDots } from '@/components/DeathDots';
-import { Button, Label, Screen } from '@/components/ui';
+import { Button, Card, cardContentWidth, IconTile, Label, Screen } from '@/components/ui';
+import { countryName } from '@/data/countries';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { FULL_RUNS, fullEstimateStepwise, isCountry } from '@/model/run';
 import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, motion, space } from '@/theme';
+import { chapterColors, colors, jobs, motion, space } from '@/theme';
 
 type Steps = Partial<Record<ProgressEvent['step'], ProgressEvent>>;
 const ORDER: ProgressEvent['step'][] = ['lifeTable', 'factors', 'simulations', 'levers'];
@@ -71,21 +72,21 @@ export default function Computing() {
 
   if (loaded && !ready) return <Redirect href="/quiz" />;
 
-  const country = isCountry(answers.country) ? t(`countries.${answers.country}` as StringKey) : '';
+  const country = isCountry(answers.country) ? countryName(answers.country) : '';
   const age = typeof answers.age === 'number' ? answers.age : 18;
-  const chartWidth = width - space(6);
+  const chartWidth = cardContentWidth(width);
   const done = result !== null && shown >= FULL_RUNS;
   const accent = chapterColors.you;
 
   return (
-    <Screen chapter="you" corner="sleep" footer={<Button label={t('computing.continue')} disabled={!done} gradient={[chapterColors.you, chapterColors.sleep]} onPress={() => router.replace('/results')} />}>
+    <Screen footer={<Button label={t('computing.continue')} disabled={!done} job="action" onPress={() => router.replace('/results')} />}>
       <Label variant="title">{t('computing.title')}</Label>
       <View style={styles.steps} accessibilityLiveRegion="polite">
         {ORDER.map((id) => {
           const e = steps[id];
           return (
             <View key={id} style={styles.step}>
-              <View style={[styles.dot, { backgroundColor: e ? accent : colors.surface2 }]} />
+              <IconTile name="check" color={e ? jobs.primary.fill : jobs.locked.fill} filled size={32} />
               <Label variant="body" color={e ? colors.text : colors.textTertiary} style={{ flex: 1 }}>
                 {e ? stepText(e, country) : t('computing.waiting')}
               </Label>
@@ -100,6 +101,7 @@ export default function Computing() {
           onPress={() => router.push({ pathname: '/sources', params: { focus: 'method' } })}
           style={styles.chart}
         >
+          <Card>
           <Label variant="caption" color={colors.textSecondary}>
             {t('computing.counter', { count: num(shown), total: num(FULL_RUNS) })}
           </Label>
@@ -123,6 +125,7 @@ export default function Computing() {
           <Label variant="caption" color={colors.textSecondary}>
             {t('computing.dots')}
           </Label>
+          </Card>
         </Pressable>
       ) : null}
     </Screen>
@@ -132,7 +135,6 @@ export default function Computing() {
 const styles = StyleSheet.create({
   steps: { gap: space(1.5) },
   step: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
-  dot: { width: 8, height: 8, borderRadius: 1 },
   chart: { gap: space(1) },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
 });

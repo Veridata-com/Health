@@ -35,6 +35,8 @@ export function valueText(h: Habit, value: number, units: Units): string {
 
 export function unitText(h: Habit, units: Units): string {
   if (h.id === 'weight') return t(units === 'imperial' ? 'habits.weight.lb' : 'habits.weight.kg');
+  // Yes or no answers have no unit; the value says it all.
+  if (h.kind === 'yesNo') return '';
   return t(`habits.${h.id}.unit` as StringKey);
 }
 

@@ -1,27 +1,44 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
-import { Button, Card, Label, Screen } from '@/components/ui';
+import { Vito } from '@/components/Vito';
+import { StyleSheet, View } from 'react-native';
+import { GameIcon } from '@/components/GameIcon';
+import type { GameIconName } from '@/components/GameIcon';
+import { IntroRow } from '@/components/IntroRow';
+import { OnboardingProgress } from '@/components/OnboardingProgress';
+import { Button, Label, Screen } from '@/components/ui';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
-import { chapterColors, colors, space } from '@/theme';
+import { colors, space } from '@/theme';
 
-const ITEMS: StringKey[] = ['onboarding.privacy.item1', 'onboarding.privacy.item2', 'onboarding.privacy.item3', 'onboarding.privacy.item4'];
+const ITEMS: [GameIconName, StringKey][] = [
+  ['nobot', 'onboarding.privacy.noAi'],
+  ['padlock', 'onboarding.privacy.item1'],
+  ['bin', 'onboarding.privacy.item2'],
+];
 
 export default function PrivacyScreen() {
   return (
-    <Screen chapter="you" corner="mind" footer={<Button label={t('common.continue')} gradient={[chapterColors.you, chapterColors.sleep]} onPress={() => router.push('/onboarding/consent')} />}>
-      <Label variant="caption" color={colors.textTertiary}>
-        {t('onboarding.progress', { step: 2, total: 3 })}
+    <Screen footer={<Button label={t('common.continue')} job="action" onPress={() => router.push('/onboarding/consent')} />}>
+      <OnboardingProgress step={2} />
+      <View style={styles.hero}>
+        <Vito pose="hiding" width={170} label={t('onboarding.privacy.vitoLabel')} />
+      </View>
+      <Label variant="title" style={{ textAlign: 'center' }}>
+        {t('onboarding.privacy.title')}
       </Label>
-      <Label variant="title">{t('onboarding.privacy.title')}</Label>
-      <Card>
-        {ITEMS.map((key) => (
-          <View key={key} style={{ flexDirection: 'row', gap: space(1.5) }}>
-            <View style={{ width: 6, height: 6, borderRadius: 1, backgroundColor: chapterColors.you, marginTop: 10 }} />
-            <Label style={{ flex: 1 }}>{t(key)}</Label>
-          </View>
+      <View style={styles.rows}>
+        {ITEMS.map(([icon, key]) => (
+          <IntroRow key={key} icon={icon} text={t(key)} />
         ))}
-      </Card>
+      </View>
+      <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+        {t('onboarding.privacy.note')}
+      </Label>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: { alignItems: 'center', marginTop: space(1) },
+  rows: { gap: space(2), marginVertical: space(1) },
+});

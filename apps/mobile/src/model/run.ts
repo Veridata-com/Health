@@ -20,7 +20,7 @@ export function isCountry(c: unknown): c is Country {
 export function baselineFor(country: Country, sex: Sex): BaselineTable {
   const f = baselines[country][sex]();
   return {
-    lifeTable: { country, sex, year: f.lifeTable.year, mx: f.lifeTable.mx, officialE0: f.lifeTable.officialE0, sourceId: f.lifeTable.sourceId },
+    lifeTable: { country, sex, year: f.lifeTable.year, mx: f.lifeTable.mx, officialE0: f.lifeTable.officialE0, sourceId: f.lifeTable.sourceId, logSd: f.lifeTable.logSd },
     causeShares: { country, sex, bands: f.causeShares.bands, sourceId: f.causeShares.sourceId },
   };
 }
