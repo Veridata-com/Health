@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
+import { store } from '@/storage/db';
 import { addDays, dayKey, parseDay } from '@/tracking/habits';
 import { fireTime, loadReminders, REMINDER_IDS } from './settings';
 import type { ReminderSettings } from './settings';
@@ -23,6 +24,16 @@ const STREAK_DAYS_AHEAD = 7;
 /** Today's streak, so the streak reminder skips a day that is already logged. */
 let streakContext: StreakContext = { today: dayKey(new Date()), doneToday: false, streak: 0, pauseEnd: null };
 
+/**
+ * Vito's late notes on an evening when today is still open: cheeky at
+ * 21:30, unhinged at 23:15. Only those later than the user's own time fire,
+ * so an evening holds three notes at most.
+ */
+const VITO_LATE: { minutes: number; key: 'vito1' | 'vito2' }[] = [
+  { minutes: 21 * 60 + 30, key: 'vito1' },
+  { minutes: 23 * 60 + 15, key: 'vito2' },
+];
+
 /** Days away after which the come-back notes fire. */
 const COMEBACK_AFTER = [2, 5];
 
@@ -38,6 +49,11 @@ export function setStreakContext(next: StreakContext): void {
   streakContext = next;
 }
 
+/** The named text when there is a name, else the plain one. Notifications never show a years number. */
+function named(name: string | null, plain: StringKey, withName: StringKey, values: Record<string, string | number> = {}): string {
+  return name ? t(withName, { ...values, name }) : t(plain, values);
+}
+
 /** Replaces every scheduled reminder with the ones switched on. */
 export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denied' | 'unsupported'> {
   await Notifications.cancelAllScheduledNotificationsAsync();
@@ -49,6 +65,8 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, { name: t('reminders.channel'), importance: Notifications.AndroidImportance.DEFAULT });
   }
+  // Read on every apply, so a changed name shows from the next schedule on.
+  const name = await store.getSetting('username');
   for (const id of wanted) {
     const { hour, minute } = fireTime(id, s[id]);
     if (id === 'comeback') {
@@ -58,7 +76,10 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
         const at = parseDay(addDays(from, after));
         at.setHours(hour, minute, 0, 0);
         await Notifications.scheduleNotificationAsync({
-          content: { title: t('reminders.comeback.title'), body: t(after === COMEBACK_AFTER[0] ? 'reminders.comeback.body' : 'reminders.comeback.bodyLater') },
+          content: {
+            title: named(name, 'reminders.comeback.title', 'reminders.comeback.titleNamed'),
+            body: after === COMEBACK_AFTER[0] ? named(name, 'reminders.comeback.body', 'reminders.comeback.bodyNamed') : t('reminders.comeback.bodyLater'),
+          },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
         });
       }
@@ -77,16 +98,32 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
         const keep = k === 0 && streakContext.streak > 0;
         await Notifications.scheduleNotificationAsync({
           content: {
-            title: keep ? t('reminders.streak.titleCount', { count: streakContext.streak }) : t('reminders.streak.title'),
-            body: t('reminders.streak.body'),
+            title: keep
+              ? named(name, 'reminders.streak.titleCount', 'reminders.streak.titleCountNamed', { count: streakContext.streak })
+              : named(name, 'reminders.streak.title', 'reminders.streak.titleNamed'),
+            body: named(name, 'reminders.streak.body', 'reminders.streak.bodyNamed'),
           },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
         });
+        // Vito gets louder as midnight gets closer; the next check-in cancels these with the rest.
+        for (const late of VITO_LATE) {
+          if (late.minutes <= hour * 60 + minute) continue;
+          const lateAt = parseDay(day);
+          lateAt.setHours(Math.floor(late.minutes / 60), late.minutes % 60, 0, 0);
+          if (lateAt <= now) continue;
+          await Notifications.scheduleNotificationAsync({
+            content: {
+              title: keep ? t(`reminders.streak.${late.key}.titleCount`, { count: streakContext.streak }) : t(`reminders.streak.${late.key}.title`),
+              body: t(`reminders.streak.${late.key}.body`),
+            },
+            trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: lateAt, channelId: CHANNEL },
+          });
+        }
       }
       continue;
     }
     await Notifications.scheduleNotificationAsync({
-      content: { title: t(`reminders.${id}.title` as StringKey), body: t(`reminders.${id}.body` as StringKey) },
+      content: { title: named(name, `reminders.${id}.title`, `reminders.${id}.titleNamed`), body: t(`reminders.${id}.body`) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL },
     });
   }

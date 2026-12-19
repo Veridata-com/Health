@@ -183,7 +183,8 @@ if (tokens.share) {
     if (c < tokens.rules.minTextContrast) failures.push(`share.${id}: contrast ${c.toFixed(2)} on paper is below ${tokens.rules.minTextContrast}`);
   }
   for (const ch of tokens.chapters) {
-    const c = contrast(tokens.share.ink.hex, ch.hex);
+    // The vivid share theme prints ink on the bright chapter colors kept for share cards.
+    const c = contrast(tokens.share.ink.hex, (ch.vivid ?? ch).hex);
     if (c < tokens.rules.minTextContrast) failures.push(`share.ink: contrast ${c.toFixed(2)} on ${ch.id} is below ${tokens.rules.minTextContrast}`);
   }
 }
@@ -193,6 +194,17 @@ for (const t of all) {
   const a = hexToRgb(fromOklch), b = hexToRgb(t.hex);
   const off = Math.max(...a.map((v, i) => Math.abs(v - b[i]) * 255));
   if (off > 1) failures.push(`${t.id}: hex ${t.hex} does not match OKLCH ${t.oklch.join(' ')} (computes ${fromOklch})`);
+}
+
+// Jobs: the label on each fill is bold and at least 17 points, so 3:1 (WCAG large text);
+// job text on white and on its own tint is normal text, so the full minimum.
+for (const [id, j] of Object.entries(tokens.jobs ?? {})) {
+  const onFill = contrast(j.on, j.fill);
+  if (onFill < 3) failures.push(`jobs.${id}: label contrast ${onFill.toFixed(2)} on its fill is below 3`);
+  for (const [name, bg] of [['base', base], ['tint', j.tint]]) {
+    const c = contrast(j.text, bg);
+    if (c < tokens.rules.minTextContrast) failures.push(`jobs.${id}: text contrast ${c.toFixed(2)} on ${name} is below ${tokens.rules.minTextContrast}`);
+  }
 }
 
 const textLike = ['textPrimary', 'textSecondary', 'textTertiary', 'signalRed'];

@@ -1,5 +1,5 @@
 /**
- * Settings: language, country, retake, export, delete, consent and legal.
+ * Settings: username, language, country, retake, export, delete, consent and legal.
  */
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
@@ -9,12 +9,15 @@ import { forgetRecoveryCode } from '@/backup';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { ChoiceList } from '@/components/inputs';
-import { Button, Card, Label, Screen, TextLink } from '@/components/ui';
+import { BackBar } from '@/components/BackBar';
+import { Button, Card, IconTile, Label, Screen, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
+import { reloadAvatar } from '@/avatar/useAvatar';
+import { reloadUsername, useUsername } from '@/profile/useUsername';
 import { applyReminders, refreshReminders } from '@/reminders';
 import { DEFAULT_REMINDERS } from '@/reminders/settings';
 import { useTracking } from '@/tracking/TrackingProvider';
-import { COUNTRIES } from '@/data/registry';
+import { countryLabel, countryOptions } from '@/data/countries';
 import { t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
@@ -22,19 +25,19 @@ import { useUnits } from '@/units/UnitsProvider';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
 import type { ConsentRecord } from '@/storage/types';
-import { chapterColors, colors, space } from '@/theme';
+import { chapterColors, colors, jobs, space } from '@/theme';
 
 function LinkRow({ icon, color, label, help, onPress }: { icon: IconName; color: string; label: string; help: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.linkRow, pressed && { opacity: 0.7 }]}>
-      <Icon name={icon} color={color} size={22} />
+      <IconTile name={icon} color={color} />
       <View style={{ flex: 1 }}>
         <Label variant="body">{label}</Label>
         <Label variant="caption" color={colors.textSecondary}>
           {help}
         </Label>
       </View>
-      <Icon name="chevron" color={colors.textTertiary} size={18} />
+      <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} />
     </Pressable>
   );
 }
@@ -44,10 +47,11 @@ export default function Settings() {
   const { units, chooseUnits } = useUnits();
   const { answers, setAnswer, reset, forget } = useQuiz();
   const tracking = useTracking();
+  const { name } = useUsername();
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [showCountries, setShowCountries] = useState(false);
-  const accent = chapterColors.you;
+  const accent = jobs.primary.fill;
 
   useEffect(() => {
     store.consentHistory().then(setConsents);
@@ -64,18 +68,26 @@ export default function Settings() {
     await store.deleteEverything();
     forget();
     tracking.forget();
+    await reloadUsername();
+    await reloadAvatar();
     router.replace('/onboarding');
   };
 
   const country = typeof answers.country === 'string' ? answers.country : null;
 
   return (
-    <Screen chapter="you" corner="mind" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen>
+      <BackBar fallback="/results" />
       <Label variant="title">{t('settings.title')}</Label>
+
+      <Card>
+        <LinkRow icon="medal" color={chapterColors.you} label={t('settings.username')} help={name ?? t('settings.usernameNone')} onPress={() => router.push('/username?edit=1' as Href)} />
+      </Card>
 
       {TRACKING ? (
         <Card>
           <LinkRow icon="bell" color={chapterColors.mind} label={t('settings.reminders')} help={t('settings.remindersHelp')} onPress={() => router.push('/reminders' as Href)} />
+          <View style={styles.rule} />
           <LinkRow icon="shield" color={chapterColors.food} label={t('settings.backup')} help={t('settings.backupHelp')} onPress={() => router.push('/backup' as Href)} />
         </Card>
       ) : null}
@@ -112,7 +124,7 @@ export default function Settings() {
 
       <Card>
         <Label variant="headline">{t('settings.country')}</Label>
-        <Label variant="body">{country ? t(`countries.${country}` as StringKey) : t('settings.noCountry')}</Label>
+        <Label variant="body">{country ? countryLabel(country) : t('settings.noCountry')}</Label>
         <TextLink label={showCountries ? t('settings.hideCountries') : t('settings.changeCountry')} onPress={() => setShowCountries((v) => !v)} />
         {showCountries ? (
           <ChoiceList
@@ -122,7 +134,7 @@ export default function Settings() {
               setAnswer('country', v);
               setShowCountries(false);
             }}
-            options={COUNTRIES.map((c) => ({ value: c, label: t(`countries.${c}` as StringKey) }))}
+            options={countryOptions()}
           />
         ) : null}
       </Card>
@@ -155,11 +167,11 @@ export default function Settings() {
             <Label variant="body" color={colors.risk}>
               {t('settings.deleteConfirm')}
             </Label>
-            <Button label={t('settings.deleteYes')} color={colors.risk} onPress={deleteAll} />
-            <TextLink label={t('settings.deleteNo')} onPress={() => setConfirming(false)} />
+            <Button label={t('settings.deleteYes')} job="risk" onPress={deleteAll} />
+            <Button label={t('settings.deleteNo')} variant="outline" onPress={() => setConfirming(false)} />
           </View>
         ) : (
-          <TextLink label={t('settings.delete')} onPress={() => setConfirming(true)} />
+          <Button label={t('settings.delete')} variant="outline" job="risk" onPress={() => setConfirming(true)} />
         )}
       </Card>
 
@@ -175,4 +187,5 @@ export default function Settings() {
 
 const styles = StyleSheet.create({
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), minHeight: 52 },
+  rule: { height: 2, borderRadius: 1, backgroundColor: colors.surface2 },
 });

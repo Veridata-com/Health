@@ -43,6 +43,12 @@ export interface LifeTable {
   /** Official period life expectancy at birth, used for validation. */
   officialE0: number;
   sourceId: SourceId;
+  /**
+   * For approximate tables only: spread (sd of the log) of one factor that
+   * multiplies the whole table in each run, so ranges show how unsure the
+   * table itself is. Absent for official tables.
+   */
+  logSd?: number;
 }
 
 /** Share of all deaths in an age band that fall in each cause group. */

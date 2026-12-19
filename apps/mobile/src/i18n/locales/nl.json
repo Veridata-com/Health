@@ -8,26 +8,29 @@
   "onboarding": {
     "progress": "Stap {step} van {total}",
     "what": {
-      "title": "Hoe lang leven mensen met gewoontes zoals de jouwe?",
-      "body1": "Beantwoord 20 tot 26 vragen over je lichaam, slaap, gemoed, bewegen, eten, verkeer en middelen. Dat duurt ongeveer 5 minuten.",
-      "body2": "Je ziet een bandbreedte voor je levensverwachting en de waarschijnlijke doodsoorzaken. Ook zie je welke verandering de meeste jaren oplevert.",
-      "body3": "Elk getal komt uit gepubliceerd onderzoek. Tik op een getal om de bron te zien.",
-      "note": "Uitkomsten gelden voor mensen met vergelijkbare gewoontes. Het is geen persoonlijke voorspelling of diagnose."
+      "title": "Hoe lang ga *jij* leven?",
+      "note": "Het beschrijft mensen zoals jij. Het is geen diagnose.",
+      "sub": "Ongeveer 3 minuten vragen. Daarna krijg je jouw getal.",
+      "cta": "Vind mijn getal",
+      "cardLabel": "Je resultaatkaart, wazig tot je antwoordt.",
+      "vito": "Hoi, ik ben Vito. Ik ben 190 jaar oud.",
+      "vitoLabel": "Vito de schildpad, de mascotte van Vitalic, zwaait hallo."
     },
     "privacy": {
-      "title": "Je antwoorden blijven op deze telefoon",
-      "item1": "Geen account. Je hoeft je nergens voor aan te melden.",
-      "item2": "Je antwoorden verlaten de telefoon niet, tenzij je ze zelf exporteert of deelt.",
-      "item3": "De gegevens zijn versleuteld en staan niet in cloudback-ups.",
-      "item4": "Je kunt alles op elk moment wissen via Instellingen."
+      "title": "Je antwoorden blijven op *deze* telefoon",
+      "noAi": "Deze app maakt geen gebruik van AI",
+      "item1": "Niets wat je invult verlaat je telefoon",
+      "item2": "Alles wissen kan altijd",
+      "note": "Versleuteld, en buiten cloudback-ups gehouden.",
+      "vitoLabel": "Vito de schildpad, die uit zijn schild gluurt."
     },
     "consent": {
-      "title": "Twee vragen voordat je begint",
+      "title": "Twee checks, dan jouw *getal*",
       "ageLabel": "Ik ben 18 jaar of ouder.",
-      "ageHelp": "De quiz vraagt naar alcohol en je gemoed, en gaat over doodsoorzaken.",
+      "ageHelp": "De vragen gaan over alcohol en je gemoed, en wat een leven kan verkorten.",
       "consentLabel": "Ik geef Vitalic toestemming om mijn gezondheidsantwoorden op deze telefoon te verwerken.",
       "consentHelp": "Je kunt dit intrekken in Instellingen. Dan worden je antwoorden gewist.",
-      "start": "Start de quiz",
+      "start": "Vind mijn getal",
       "privacyLink": "Privacybeleid",
       "termsLink": "Gebruiksvoorwaarden",
       "restore": "Ik heb een back-upbestand"
@@ -136,11 +139,9 @@
       "help": "Eén glas is een klein glas wijn, een klein biertje of een borrel. Dat is ongeveer 10 g alcohol."
     },
     "mind": {
-      "help": "Hoe vaak had je hier de afgelopen 2 weken last van?",
+      "help": "Nog twee vragen over hoe je je de laatste tijd voelt. Hoe vaak had je hier de afgelopen 2 weken last van?",
       "phq1": "Weinig interesse of plezier in het doen van dingen",
       "phq2": "Je neerslachtig, depressief of hopeloos voelen",
-      "gad1": "Je nerveus, angstig of gespannen voelen",
-      "gad2": "Niet kunnen stoppen met piekeren of het piekeren niet onder controle hebben",
       "f0": "Helemaal niet",
       "f1": "Meerdere dagen",
       "f2": "Meer dan de helft van de dagen",
@@ -181,7 +182,7 @@
       "daily": "(Bijna) elke dag"
     },
     "outside": {
-      "mind": "Niet in je schatting. Deze antwoorden bepalen alleen of we hulplijnen tonen.",
+      "mind": "Niet in je schatting. Deze antwoorden bepalen alleen of we laten zien dat er hulp is.",
       "vaping": "Nog niet in je schatting. Langlopende studies naar vapen en sterfte ontbreken.",
       "cannabis": "Nog niet in je schatting. Studies kunnen cannabis nog niet scheiden van andere gewoontes.",
       "why": "Waarom?"
@@ -209,6 +210,11 @@
     "vo2max": {
       "title": "Wat is je VO2max?",
       "help": "In ml/kg/min. De liniaal begint bij het gemiddelde voor jouw leeftijd en geslacht."
+    },
+    "pace": {
+      "last": "Laatste vraag",
+      "underMinute": "Nog minder dan een minuut",
+      "minutes": "Nog ongeveer {n} min"
     }
   },
   "countries": {
@@ -238,7 +244,17 @@
     "RO": "Roemenië",
     "SE": "Zweden",
     "SI": "Slovenië",
-    "SK": "Slowakije"
+    "SK": "Slowakije",
+    "US": "Verenigde Staten",
+    "UK": "Verenigd Koninkrijk",
+    "CA": "Canada",
+    "MX": "Mexico",
+    "BR": "Brazilië",
+    "AR": "Argentinië",
+    "IN": "India",
+    "CN": "China",
+    "JP": "Japan",
+    "XX": "Ander land"
   },
   "format": {
     "between": "{low} tot onder {high}",
@@ -342,7 +358,7 @@
     "lifeTable": "Sterftecijfers voor {rows} leeftijden in {country} geladen",
     "factors": "{applied} van {total} leefstijlfactoren toegepast",
     "simulations": "{total} simulaties gedraaid",
-    "levers": "{done} van {total} veranderingen getest",
+    "levers": "{done} van {total} veranderingen geprobeerd",
     "waiting": "Wacht",
     "counter": "{count} van {total} runs",
     "dots": "Elke stip is de leeftijd bij overlijden in één run.",
@@ -367,8 +383,8 @@
     "disclaimer2": "Het is geen persoonlijke voorspelling en geen diagnose.",
     "sources": "Bronnenbibliotheek",
     "change": "Wijzig mijn antwoorden",
-    "missing": "Er ontbreken antwoorden. Maak eerst de vragenlijst af.",
-    "toQuiz": "Terug naar de vragenlijst",
+    "missing": "Nog een paar antwoorden. Maak ze af om je getal te zien.",
+    "toQuiz": "Terug naar de vragen",
     "survivalTitle": "Kans om in leven te zijn",
     "ageAtDeathTitle": "Waarschijnlijke leeftijd bij overlijden",
     "averageShare": "Gemiddeld persoon: {value}%",
@@ -377,7 +393,13 @@
     "settings": "Instellingen",
     "years": "jaar",
     "seeAllChanges": "Bekijk alle {count} veranderingen",
-    "seeAllCauses": "Bekijk alle {count} oorzaken"
+    "seeAllCauses": "Bekijk alle {count} oorzaken",
+    "named": "{name}, dit is je schatting",
+    "unlockCauses": {
+      "title": "Zie wat het kan *verkorten*",
+      "body": "Log je eerste dag en zie waar je antwoorden op wijzen.",
+      "reward": "+{xp} punten"
+    }
   },
   "sources": {
     "title": "Bronnen",
@@ -407,12 +429,12 @@
     "yourLevel": "Jouw antwoord",
     "causeFactors": "Gewoonten die deze oorzaak veranderen",
     "disclaimer": "Schattingen uit bevolkingsstudies, geen medisch advies.",
-    "outsideTitle": "Gevraagd, maar niet in je schatting",
+    "outsideTitle": "Niet in je schatting",
     "outsideBody": "Deze vragen hebben geen studies die aan onze lat voldoen, of sturen alleen hulp.",
     "sleepMix": "Slaap: geen Europese officiële enquête meet slaapuren. De bevolkingsmix komt uit de Amerikaanse National Health Interview Survey 2004 tot 2006.",
     "outside": {
-      "phq2-instrument": "PHQ-2 vraagt naar somberheid. Bij een score van 3 of meer tonen we hulplijnen.",
-      "gad2-instrument": "GAD-2 vraagt naar angst. Bij een score van 3 of meer tonen we hulplijnen.",
+      "phq2-instrument": "PHQ-2 vraagt naar somberheid. Bij een score van 3 of meer wijzen we op hulp.",
+      "gad2-instrument": "GAD-2 vraagt naar angst. Bij een score van 3 of meer wijzen we op hulp.",
       "vape-banks-2023": "Een overzicht van 400 publicaties. Bewijs over hartziekte en kanker ontbreekt of is onvoldoende.",
       "cannabis-mortality-2025": "14 cohorten: risicoverhouding 1,53 (1,09 tot 2,14). De uitkomsten waren niet gecorrigeerd en de zekerheid is laag."
     },
@@ -447,7 +469,14 @@
       "watch": "Horlogemetingen wijken ongeveer {sd} ml/kg/min af. Je bandbreedte neemt die fout mee.",
       "watchSource": "Molina-Garcia et al. Sports Med, 2022",
       "overlap": "Met een fitheidswaarde telt beweging alleen mee via fitheid. Lichamelijke activiteit toont de studie."
-    }
+    },
+    "lifeTableOns": "ONS-overlevingstafel voor {country}, {year}.",
+    "lifeTableCdc": "CDC-overlevingstafel voor {country}, {year}.",
+    "causesCdc": "CDC-doodsoorzaken voor {country}, {years}.",
+    "lifeTableApprox": "Voor {country} heeft de app geen volledige officiële tafel. Hij gebruikt de VN-levensverwachting voor {year} en een gemiddeld leeftijdspatroon.",
+    "lifeTableOther": "Andere landen gebruiken het midden van alle landen in de VN-tabel. Je bereiken zijn daardoor veel breder.",
+    "causesApprox": "Doodsoorzaken: het gemiddelde van de EU-landen.",
+    "habitsPooled": "Buiten Europa: het EU-gemiddelde uit de Europese gezondheidsenquête 2019."
   },
   "charts": {
     "survivalLabel": "Kans om in leven te zijn per leeftijd. Tik op een leeftijd om af te lezen.",
@@ -470,7 +499,6 @@
   },
   "whatIf": {
     "title": "Wat als",
-    "diff": "{sign}{value} jaar ten opzichte van je antwoorden",
     "weight": "{kg} kg, BMI {bmi}",
     "minutes": "{minutes} minuten matig intensief bewegen per week",
     "minutesHelp": "Eén minuut zwaar inspannen telt als twee.",
@@ -478,7 +506,8 @@
     "drinks": "{drinks} glazen per week",
     "weightLb": "{lb} lb, BMI {bmi}",
     "vo2": "VO2max {value} ml/kg/min",
-    "vo2Help": "Met een fitheidswaarde telt beweging mee via fitheid."
+    "vo2Help": "Met een fitheidswaarde telt beweging mee via fitheid.",
+    "changeLabel": "met deze veranderingen, tegenover je antwoorden"
   },
   "settings": {
     "title": "Instellingen",
@@ -507,7 +536,9 @@
     "reminders": "Herinneringen",
     "remindersHelp": "Tijden voor check-in, tot rust komen en bewegen.",
     "backup": "Back-up en herstel",
-    "backupHelp": "Een versleuteld bestand om je gegevens naar een nieuwe telefoon te zetten."
+    "backupHelp": "Een versleuteld bestand om je gegevens naar een nieuwe telefoon te zetten.",
+    "username": "Gebruikersnaam",
+    "usernameNone": "Nog niet gekozen"
   },
   "legal": {
     "disclaimerTitle": "Medische disclaimer",
@@ -552,11 +583,10 @@
   "support": {
     "title": "Je antwoorden wijzen op een zware periode",
     "body1": "Veel mensen voelen zich soms zo. Praten met iemand helpt vaak.",
+    "available": "Er is hulp beschikbaar.",
+    "trusted": "Vertel iemand die je vertrouwt hoe je je voelt.",
     "body2": "Vitalic gebruikt deze antwoorden in geen enkele schatting.",
     "doctor": "Je huisarts kan helpen, ook bij somberheid of angst.",
-    "call": "Bel {number}",
-    "emergency": "Nu in gevaar? Bel 112.",
-    "checked": "Nummers gecontroleerd op {date}.",
     "continue": "Door naar mijn schatting"
   },
   "share": {
@@ -567,7 +597,7 @@
     "preview": "Voorbeeld van de kaart. Tik voor de bronnen.",
     "share": "Afbeelding delen",
     "download": "Afbeelding downloaden",
-    "noLever": "Maak de quiz af om een kaart te krijgen.",
+    "noLever": "Beantwoord de vragen om een kaart te krijgen.",
     "open": "Deel mijn belangrijkste verandering",
     "style": "Stijl",
     "size": "Formaat",
@@ -579,11 +609,11 @@
     "years": "jaar, bandbreedte {low} tot {high}"
   },
   "tabs": {
-    "home": "Vandaag",
-    "results": "Schatting",
-    "improve": "Verbeteren",
-    "causes": "Oorzaken",
-    "progress": "Voortgang"
+    "home": "Pad",
+    "quests": "Opdrachten",
+    "league": "Competitie",
+    "results": "Jij",
+    "plus": "Plus"
   },
   "habits": {
     "sleep": {
@@ -629,7 +659,6 @@
     "afternoon": "Goedemiddag",
     "evening": "Goedenavond",
     "settings": "Instellingen",
-    "years": "jaar",
     "gained": "Jaren gewonnen sinds je begon",
     "gainedRange": "Bandbreedte {low} tot {high}",
     "noGainYet": "Na 7 dagen bewegen je check-ins dit getal.",
@@ -637,8 +666,8 @@
     "needs": "{days} van {min} dagen ingevuld",
     "smokeNeeds": "{days} van {min} rookvrije dagen op rij",
     "weightNeeds": "Telt mee vanaf je eerste weging",
-    "estimateTitle": "Je schatting nu",
-    "vsQuiz": "{value} jaar sinds de vragenlijst",
+    "estimateTitle": "Jouw getal nu",
+    "vsQuiz": "sinds de vragenlijst",
     "topTitle": "Je grootste verandering",
     "remindersTitle": "Herinneringen",
     "remindersOff": "Geen ingesteld",
@@ -716,7 +745,7 @@
     "noChangeBody": "Je haalt het doel, of de studies steunen geen verandering.",
     "unsureTitle": "Beantwoord met weet ik niet",
     "unsureBody": "Beantwoord deze om te zien wat een verandering oplevert.",
-    "outsideTitle": "Gevraagd, maar niet in je schatting",
+    "outsideTitle": "Niet in je schatting",
     "outsideBody": "Stemming, vapen en cannabis. Lees waarom het bewijs te zwak is.",
     "throughFitness": "Telt mee via je fitheid. Studies vinden dat beweging weinig toevoegt als je fitheid bekend is.",
     "addFitness": "Nog niet in je schatting. Voeg een VO2max van een horloge of test toe."
@@ -732,7 +761,7 @@
     "onePoint": "Elke dag dat je de app opent komt er een punt bij.",
     "tapPoint": "Tik op een punt om de check-ins erachter te zien.",
     "pointTitle": "{date}",
-    "pointGain": "Jaren gewonnen {value}, bandbreedte {low} tot {high}",
+    "pointGain": "gewonnen op deze dag",
     "pointEstimate": "Schatting ~{value}",
     "basisCounts": "{habit}: {days} dagen, gemiddeld {value}",
     "basisQuiz": "{habit}: antwoord uit de vragenlijst, {days} dagen ingevuld",
@@ -759,34 +788,52 @@
       "name": "Dagelijkse check-in",
       "help": "Een seintje om vandaag in te vullen.",
       "title": "Tijd voor je check-in",
-      "body": "Vul je slaap, bewegen en eten van vandaag in. Het kost seconden."
+      "body": "Vul je slaap, bewegen en eten van vandaag in. Het kost seconden.",
+      "titleNamed": "{name}, je opdrachten van vandaag staan klaar"
     },
     "streak": {
       "name": "Reeksredder",
-      "help": "Alleen op avonden als vandaag nog niet is ingevuld.",
+      "help": "Avonden waarop vandaag nog open staat. Vito wordt luider richting middernacht.",
       "title": "Je reeks wacht op je",
       "titleCount": "Houd je reeks van {count} dagen vast",
-      "body": "De check-in van vandaag staat nog open. Het kost minder dan een minuut."
+      "body": "De check-in van vandaag staat nog open. Het kost minder dan een minuut.",
+      "titleNamed": "Je reeks wacht op je, {name}",
+      "titleCountNamed": "Je reeks van {count} dagen staat nog open, {name}",
+      "bodyNamed": "Eén check-in houdt hem vast.",
+      "vito1": {
+        "title": "Vito hier. Vandaag staat nog open.",
+        "titleCount": "Vito hier. Je reeks van {count} dagen staat nog open.",
+        "body": "Ik heb drie rijken overleefd. Jij redt één check-in wel."
+      },
+      "vito2": {
+        "title": "Ik ben een schildpad en ik ren.",
+        "titleCount": "Je reeks van {count} dagen eindigt om middernacht. Ik ren.",
+        "body": "Eén minuut redt hem. Ik deed het zelf, maar ik heb geen duimen."
+      }
     },
     "comeback": {
       "name": "Kom terug",
       "help": "Een rustig berichtje na twee en vijf dagen weg. Nooit tijdens een pauze.",
       "title": "Je gewoontes missen je",
       "body": "Een check-in van een minuut pakt de draad weer op.",
-      "bodyLater": "Kom vandaag terug voor een terugkeerbonus."
+      "bodyLater": "Kom vandaag terug voor een terugkeerbonus.",
+      "titleNamed": "We hebben je pad warm gehouden, {name}",
+      "bodyNamed": "Ga verder waar je gebleven was."
     },
     "windDown": {
       "name": "Tot rust komen",
       "help": "Stel je bedtijd in; de herinnering komt ervoor.",
       "title": "Tijd om tot rust te komen",
       "body": "Over een uur is het bedtijd.",
-      "at": "Herinnering om {time}, {minutes} minuten voor bedtijd"
+      "at": "Herinnering om {time}, {minutes} minuten voor bedtijd",
+      "titleNamed": "Tijd om tot rust te komen, {name}"
     },
     "move": {
       "name": "Bewegen",
       "help": "Een dagelijks seintje om te bewegen.",
       "title": "Tijd om te bewegen",
-      "body": "Stevig wandelen telt mee voor je 150 minuten deze week."
+      "body": "Stevig wandelen telt mee voor je 150 minuten deze week.",
+      "titleNamed": "Tijd om te bewegen, {name}"
     }
   },
   "backup": {
@@ -820,7 +867,7 @@
     "lowers": "Veranderingen die het verlagen",
     "whereFrom": "Waar dit getal vandaan komt",
     "drivers": "Wat dit risico verandert",
-    "driversHelp": "Gewoontes op volgorde van hoe ver hun niveaus uiteenliggen in de studies.",
+    "driversHelp": "Je gewoontes die dit risico veranderen, sterkste eerst. Tik voor de studie.",
     "noSpecific": "Geen studie in de tabel mat deze oorzaak apart. Deze risico’s voor alle oorzaken gelden ervoor.",
     "specific": "Voor deze oorzaak",
     "allCause": "Voor alle oorzaken",
@@ -833,8 +880,37 @@
     "otherNote1": "Alle oorzaken die hierboven niet staan, bij elkaar opgeteld.",
     "otherNote2": "Bijvoorbeeld infecties, de ziekte van Parkinson, andere long- en darmziekten en ouderdomszwakte.",
     "fitnessYou": "Jouw fitheid: {level} voor je leeftijd.",
-    "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe in de quiz om het mee te tellen.",
-    "throughFitness": "Telt mee via je fitheid, dus niet dubbel."
+    "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe aan je antwoorden om het mee te tellen.",
+    "throughFitness": "Telt mee via je fitheid, dus niet dubbel.",
+    "worst": {
+      "eyebrow": "Je grootste hefboom",
+      "years": "Jaren die deze gewoonte je kan kosten",
+      "cta": "Bekijk wat je kunt doen"
+    },
+    "open": "Bekijk mijn oorzaken",
+    "act": {
+      "eyebrow": "Je eerste stap",
+      "title": "Verlaag je risico op {cause}, vanaf vandaag",
+      "allDone": "Alle quests van vandaag zijn klaar. Morgen staan er nieuwe klaar.",
+      "cta": "Naar de quests van vandaag"
+    },
+    "inN": "{n} op {per} mensen zoals jij",
+    "averageInN": "Gemiddeld persoon: {n} op {per}",
+    "lessThanOne": "minder dan 1",
+    "timesWords": "ongeveer {n} keer het risico",
+    "moreWords": "{n}% meer risico",
+    "lessWords": "{n}% minder risico",
+    "sameWords": "ongeveer hetzelfde risico",
+    "youWords": "Jij, {exposure}: {effect}.",
+    "mostWords": "Het grootste effect: {exposure}, {effect}.",
+    "compared": "Vergeleken met {reference}.",
+    "verdict": {
+      "lowers": "Verlaagt je risico",
+      "raises": "Verhoogt je risico",
+      "neutral": "Geen echt effect",
+      "baseline": "Jij bent de basis",
+      "unknown": "Niet in je antwoorden"
+    }
   },
   "retention": {
     "streak": "{count} dagen op rij",
@@ -949,7 +1025,9 @@
       "badgeTitle": "{name}, trede {tier}",
       "badgeBody": "{unit}: {value}.",
       "continue": "Verder",
-      "share": "Deel mijn reeks"
+      "share": "Deel mijn reeks",
+      "societyTitle": "Welkom bij de *7-dagenclub*",
+      "societyBody": "Rond dag 7 blijven gewoontes vaak hangen. Vito maakte je lid."
     },
     "saved": {
       "streakUp": "Reeks nu {count} dagen",
@@ -1053,13 +1131,6 @@
       "tapHint": "Tik om verder te gaan",
       "close": "Sluiten"
     },
-    "intro": {
-      "title": "Zo werkt de dagelijkse lus",
-      "streak": "Check elke dag in om je reeks te laten groeien. Bevriezers dekken een gemiste dag.",
-      "quests": "Drie opdrachten per dag geven punten. Alle drie openen een kist.",
-      "league": "Punten brengen je door weekcompetities tegen je eigen eerdere weken.",
-      "ok": "Begrepen"
-    },
     "masteryCelebrate": {
       "title": "{habit}, niveau {level}",
       "body": "Tot nu toe {days} dagen op doel."
@@ -1068,6 +1139,775 @@
       "title": "{name}-competitie",
       "body": "Een sterke week bracht je een competitie hoger."
     },
-    "rankCelebrate": "Nieuwe rang: {rank}"
+    "rankCelebrate": "Nieuwe rang: {rank}",
+    "questEyebrow": "Quest van vandaag",
+    "questDone": "Quest klaar",
+    "questGoal": {
+      "sleep": "Log 6,5 of 7 uur slaap om hem te halen.",
+      "activity": "Log 22 minuten beweging of meer om hem te halen.",
+      "fruitVeg": "Log 5 porties groente en fruit of meer om hem te halen.",
+      "alcohol": "Log vandaag 2 glazen of minder om hem te halen.",
+      "smokeFree": "Log een rookvrije dag om hem te halen.",
+      "weight": "Log vandaag je gewicht om hem te halen.",
+      "fitness": "Log een nieuwe VO2max-meting om hem te halen.",
+      "logAll": "Log vandaag elke dagelijkse gewoonte.",
+      "twoTargets": "Haal vandaag het doel bij twee gewoontes.",
+      "perfect": "Haal vandaag het doel bij elke gewoonte.",
+      "morningSleep": "Log je slaap voor 10:00.",
+      "explore": {
+        "lever": "De verandering die jou de meeste jaren geeft. Openen is de quest.",
+        "whatIf": "Schuif een schuifje en zie je getal veranderen.",
+        "causes": "Open een oorzaak om te zien wat hem verandert.",
+        "sources": "Elk getal komt uit een studie. Deze lijst openen is de quest.",
+        "progress": "Zie hoe je schatting bewoog met je check-ins.",
+        "share": "Maak een kaart om te delen.",
+        "recap": "Open het overzicht van vorige week."
+      }
+    }
+  },
+  "path": {
+    "start": "Start",
+    "tomorrow": "Morgen",
+    "next": "Hierna",
+    "chest": "Kist",
+    "checkpoint": "Mijlpaal",
+    "unitDays": "Dag {from} tot {to}",
+    "unitPlain": "Dagelijkse check-ins",
+    "unitHelp": "Check elke dag in om verder te komen.",
+    "theme": {
+      "sleep": "Slaapweek",
+      "activity": "Beweegweek",
+      "fruitVeg": "Groente- en fruitweek",
+      "alcohol": "Drankweek",
+      "smokeFree": "Rookvrije week",
+      "weight": "Gewichtsweek",
+      "fitness": "Fitheidsweek"
+    },
+    "dayTitle": {
+      "1": "Je startpunt",
+      "2": "Je grootste oorzaken",
+      "3": "Je eerste trend",
+      "4": "Je competitie",
+      "5": "Je gewoontes op een rij",
+      "6": "Laat je voortgang zien",
+      "7": "Je eerste week"
+    },
+    "task": {
+      "logOne": "Log één gewoonte",
+      "checkIn": "Volledige check-in",
+      "topChange": "Open je grootste verandering",
+      "topCause": "Lees je grootste oorzaak",
+      "whatIf": "Probeer één wat-als",
+      "points": "Verdien {points} punten op één dag",
+      "chest": "Open je eerste kist",
+      "share": "Deel of bewaar een kaart",
+      "recap": "Open je overzicht",
+      "unitDay": "Dag {day}"
+    },
+    "state": {
+      "done": "Klaar",
+      "current": "Nu aan de beurt",
+      "open": "Open",
+      "locked": "Op slot"
+    },
+    "lock": {
+      "day": "Dag {day}",
+      "opensOn": "Opent op dag {day}",
+      "toGo": "Nog {count} check-ins",
+      "toGoOne": "Nog 1 check-in",
+      "checkInNow": "Nu inchecken",
+      "tomorrow": "Kom morgen terug",
+      "notNow": "Niet nu",
+      "dayTeaser": "Elke dag dat je incheckt, schuift het pad een dag op."
+    },
+    "open": {
+      "eyebrow": "Dag {day} is er",
+      "title": "{name} is open",
+      "go": "Bekijk het",
+      "later": "Later"
+    },
+    "feature": {
+      "result": {
+        "name": "Jouw getal",
+        "teaser": "Waar je gewoontes naar wijzen, met de marge."
+      },
+      "path": {
+        "name": "Pad",
+        "teaser": "Elke dag een kleine stap."
+      },
+      "quests": {
+        "name": "Opdrachten",
+        "teaser": "Elke dag drie kleine doelen."
+      },
+      "streak": {
+        "name": "Reeks",
+        "teaser": "Dagen op rij met een check-in."
+      },
+      "points": {
+        "name": "Punten",
+        "teaser": "Voor elke check-in en opdracht."
+      },
+      "causes": {
+        "name": "Oorzaken",
+        "teaser": "Waar je antwoorden naar wijzen, per oorzaak."
+      },
+      "trends": {
+        "name": "Trends",
+        "teaser": "Zie je schatting bewegen met elke check-in."
+      },
+      "whatIf": {
+        "name": "Wat als",
+        "teaser": "Verander een gewoonte en zie de jaren meebewegen."
+      },
+      "league": {
+        "name": "Competitie",
+        "teaser": "Klim door zeven competities door je eigen weken te verslaan."
+      },
+      "breakdown": {
+        "name": "Gewoontes op een rij",
+        "teaser": "Elke verandering gerangschikt op de jaren die ze kan opleveren."
+      },
+      "chests": {
+        "name": "Kisten",
+        "teaser": "Rond alle drie de opdrachten af voor een kist met bonuspunten."
+      },
+      "share": {
+        "name": "Deelkaarten",
+        "teaser": "Maak van je cijfers een kaart om te delen of te bewaren."
+      },
+      "badges": {
+        "name": "Mijlpalen",
+        "teaser": "Verzamel mijlpalen met niveaus terwijl je gewoontes groeien."
+      },
+      "recap": {
+        "name": "Weekoverzicht",
+        "teaser": "Je week in één blik, dia voor dia."
+      },
+      "rescore": {
+        "name": "Je nieuwe schatting",
+        "teaser": "Na 7 dagen check-ins vervangen je gewoontes je eerste antwoorden."
+      }
+    }
+  },
+  "tabScreens": {
+    "questsTitle": "Opdrachten",
+    "questsHelp": "Elke dag drie nieuwe opdrachten, elk goed voor punten.",
+    "leagueTitle": "Competitie",
+    "leagueHelp": "Je neemt het op tegen je eigen weken.",
+    "historyTitle": "Vorige weken",
+    "historyEmpty": "Je eerste week is bezig.",
+    "weekOf": "Week van {date}",
+    "weekPoints": "{points} punten",
+    "move": {
+      "up": "Omhoog",
+      "down": "Omlaag",
+      "stay": "Gebleven"
+    },
+    "badgesHelp": "Elke mijlpaal met zijn niveaus.",
+    "youMore": "Verder kijken"
+  },
+  "username": {
+    "title": "Kies tot slot een gebruikersnaam",
+    "subtitle": "Dan kunnen we je aanmoedigen.",
+    "editTitle": "Wijzig je gebruikersnaam",
+    "editSubtitle": "Je herinneringen gebruiken de nieuwe naam.",
+    "input": "Gebruikersnaam",
+    "rules": "3 tot 20 letters, cijfers of liggende streepjes.",
+    "suggestions": "Of kies er een van deze",
+    "dice": "Nieuwe suggesties",
+    "continue": "Bekijk mijn uitkomst",
+    "save": "Opslaan",
+    "errors": {
+      "short": "Iets langer graag: minstens 3 tekens.",
+      "long": "Die is wat lang: maximaal 20 tekens.",
+      "chars": "Gebruik alleen letters, cijfers en liggende streepjes.",
+      "blocked": "Kies liever iets vriendelijkers."
+    },
+    "greeting": {
+      "morning": "Goedemorgen, {name}",
+      "afternoon": "Goedemiddag, {name}",
+      "evening": "Goedenavond, {name}"
+    },
+    "themes": {
+      "sleep": {
+        "first": "Droom Maan Dut Sterren Soezel Nacht",
+        "second": "Uil Vos Beer Kat Panda Koala"
+      },
+      "steps": {
+        "first": "Pad Stap Wandel Struin Spoor Kuier",
+        "second": "Reiger Vos Geit Ree Haas Das"
+      },
+      "greens": {
+        "first": "Bes Blad Appel Kiwi Mango Knol",
+        "second": "Konijn Panda Papegaai Schildpad Vink Koala"
+      },
+      "calm": {
+        "first": "Kalm Zonnig Dapper Stil Vrolijk Snel Blij",
+        "second": "Otter Panda Roodborst Lynx Zeehond Winterkoning Das"
+      }
+    }
+  },
+  "years": {
+    "unit": "jr",
+    "range": "{low} tot {high} jaar, schatting",
+    "hiddenLabel": "Jaren verborgen. Plus-leden zien dit getal.",
+    "plusSees": "Plus-leden zien dit getal.",
+    "valueLabel": "{value} jaar, tussen {low} en {high}",
+    "ifKept": "als je het volhoudt",
+    "keeping": "als je het vasthoudt, tegenover het gemiddelde",
+    "earned": "tot nu toe erbij",
+    "topbarTitle": "Jaren erbij tot nu toe",
+    "topbarBody": "Uit je check-ins sinds je begon, tegenover je antwoorden in de vragenlijst.",
+    "topbarRange": "Tussen {low} en {high} jaar.",
+    "devOn": "Plus staat aan in deze ontwikkelversie",
+    "devOff": "Plus staat uit in deze ontwikkelversie",
+    "headline": {
+      "earned": "Zie hoeveel jaren je erbij hebt gewonnen",
+      "sleep": "Zie wat je slaap waard is",
+      "activity": "Zie wat je beweging waard is",
+      "fruitVeg": "Zie wat je groente en fruit waard zijn",
+      "alcohol": "Zie wat minder drinken waard is",
+      "smokeFree": "Zie wat rookvrij leven waard is",
+      "weight": "Zie wat je gewicht waard is",
+      "fitness": "Zie wat je fitheid waard is",
+      "lever": "Zie wat deze verandering waard is",
+      "whatIf": "Zie wat je veranderingen waard zijn",
+      "quest": "Zie wat de opdracht van vandaag waard is",
+      "ranking": "Jouw *jaren*, jouw plan"
+    },
+    "rangeOne": "Ongeveer {value} jaar, schatting"
+  },
+  "plus": {
+    "title": "Vitalic Plus",
+    "close": "Sluiten",
+    "defaultHeadline": "Zie wat je gewoontes waard zijn",
+    "table": {
+      "feature": "Wat je krijgt",
+      "free": "Gratis",
+      "plus": "Plus",
+      "yes": "Inbegrepen",
+      "no": "Alleen Plus"
+    },
+    "features": {
+      "estimate": "Schatting, bereik, doodsoorzaken en bronnen",
+      "loop": "Pad, opdrachten, reeks, competitie en kisten",
+      "years": "Jaren bij elke taak, opdracht en gewoonte",
+      "earned": "Jaren erbij sinds je begon",
+      "rescore": "Schatting opnieuw berekend",
+      "whatIf": "Wat-als-simulator",
+      "breakdown": "Gewoontes uitgesplitst",
+      "plan": "Persoonlijk plan met opdrachten op maat",
+      "trends": "Trends",
+      "recap": "Week- en decemberoverzicht",
+      "freezes": "Reeksbevriezingen tegelijk"
+    },
+    "limits": {
+      "weekly": "Wekelijks",
+      "everyCheckIn": "Na elke check-in",
+      "slidersOnly": "Alleen schuifjes",
+      "orderOnly": "Alleen volgorde",
+      "days14": "14 dagen",
+      "allHistory": "Alles",
+      "short": "Kort",
+      "full": "Volledig",
+      "freezesFree": "2",
+      "freezesPlus": "5 en een herstel"
+    },
+    "paywall": {
+      "yearly": "Jaarlijks",
+      "monthly": "Maandelijks",
+      "save": "Bespaar {pct}%",
+      "perYear": "{price} per jaar",
+      "perMonth": "{price} per maand",
+      "perWeek": "Maar {price} per week",
+      "introTerms": "{intro} voor de eerste maand, daarna {price} per maand.",
+      "yearlyTerms": "{price}, eens per jaar afgeschreven.",
+      "renew": "Verlengt automatisch tot je opzegt. Zeg minstens 24 uur voor verlenging op in je winkelinstellingen.",
+      "buy": "Neem Plus",
+      "busy": "Even geduld",
+      "restore": "Aankopen herstellen",
+      "restored": "Welkom terug bij Plus.",
+      "restoreNone": "Geen Plus-aankoop gevonden voor dit account.",
+      "restoreFailed": "De winkel is niet bereikbaar. Probeer het later opnieuw.",
+      "failed": "De aankoop is niet gelukt. Er is niets afgeschreven.",
+      "terms": "Gebruiksvoorwaarden",
+      "privacy": "Privacybeleid",
+      "devNote": "Ontwikkelversie zonder winkelsleutel. Deze knop zet Plus aan om te testen.",
+      "devBuy": "Zet Plus aan om te testen",
+      "web": "Plus koop je in de telefoonapp.",
+      "member": "Je hebt Plus. Elk getal is voor jou zichtbaar.",
+      "compare": "Gratis en Plus"
+    },
+    "peek": {
+      "offer": "Gluur voor {cost} Drops",
+      "offerHelp": "Zie dit ene getal 24 uur lang. Eén keer gluren per week.",
+      "short": "Gluren kost {cost} Drops. Je hebt er {balance}.",
+      "used": "Je hebt deze week al gegluurd. Maandag mag het weer.",
+      "shown": "Vandaag gegluurd"
+    },
+    "drops": {
+      "name": "Drops",
+      "label": "{count} Drops",
+      "title": "Drops",
+      "body": "Verdiend door er te zijn. Besteed ze aan bevriezingen en gluren.",
+      "earnTitle": "Zo verdien je ze",
+      "fullDay": "Een volle dag check-ins",
+      "chest": "Een opdrachtenkist",
+      "streakWeek": "Elke 7 dagen reeks",
+      "promotion": "Een competitie omhoog",
+      "amount": "+{count}",
+      "spendTitle": "Besteed ze",
+      "freeze": "Reeksbevriezing",
+      "freezeHelp": "Dekt een gemiste dag. Je hebt er {count} van {max}.",
+      "freezeBuy": "Koop voor {cost} Drops",
+      "freezeFull": "Je hebt het maximum aan bevriezingen.",
+      "freezeShort": "Een bevriezing kost {cost} Drops.",
+      "freezeBought": "Bevriezing toegevoegd.",
+      "peek": "Gluren",
+      "peekHelp": "Tik op een verborgen aantal jaren om het 24 uur te zien. Eens per week, {cost} Drops.",
+      "peekPlus": "Plus-leden zien elk getal, dus gluren is niet nodig.",
+      "plusFreezes": "Met Plus heb je tot {max} bevriezingen."
+    },
+    "tab": {
+      "title": "Plus",
+      "heroTitle": "Jaren erbij tot nu toe",
+      "heroBody": "Je check-ins hebben je schatting veranderd. Plus laat zien hoeveel.",
+      "previewsTitle": "Wat Plus je laat zien",
+      "previewsBody": "Je eigen gewoontes, doorgerekend door het model.",
+      "cta": "Bekijk Plus",
+      "memberTitle": "Jouw Plus",
+      "plan": "Jouw plan",
+      "planHelp": "12 weken, elke week een stap.",
+      "freezes": "Reeksbevriezingen",
+      "repair": "Reeksherstel",
+      "repairReady": "Nog één gratis herstel deze maand.",
+      "repairUsed": "Deze maand gebruikt. Volgende maand komt er een nieuwe.",
+      "repairBroken": "Je reeks van {count} dagen is gebroken. Je kunt hem herstellen.",
+      "repairNow": "Herstel mijn reeks",
+      "repairDone": "Reeks hersteld.",
+      "manage": "Abonnement beheren",
+      "manageHelp": "Wijzig of stop je abonnement in je winkelinstellingen.",
+      "freezesNone": "Geen bewaard. Plus houdt er tot {max}.",
+      "freezesRoom": "{count} bewaard, ruimte voor {room} meer",
+      "planFree": "12 weken, elke week een stap. Week 1 is gratis."
+    },
+    "plan": {
+      "title": "Jouw plan",
+      "body": "Gemaakt uit wat volgens het model het meest voor jou telt. Het verandert mee met je gewoontes.",
+      "today": "Opdrachten van vandaag",
+      "locked": "Een plan uit je eigen gewoontes hoort bij Plus.",
+      "top": "Je belangrijkste verandering",
+      "done": "Vandaag gedaan",
+      "empty": "Maak de vragenlijst af voor een plan.",
+      "weekOf": "Week {week} van {total}",
+      "finished": "Alle 12 weken klaar",
+      "finishedBody": "Je hebt het programma afgerond. Je rangen tellen door, en een nieuw plan start vanaf nu.",
+      "worthEyebrow": "Het hele plan",
+      "worthHeadline": "Wat het hele plan waard is",
+      "worthNone": "Je gewoontes staan al bovenaan elke ladder die het model telt.",
+      "working": "Even rekenen",
+      "worthBody": "Elke marker op Boom, tegenover jou nu. Zelfde model, zelfde runs.",
+      "ahead": "Jaren die je gewoontes je geven boven een gemiddeld iemand zoals jij",
+      "aheadHeadline": "Jaren voor op het gemiddelde",
+      "weeks": "Week {from} tot {to}",
+      "holdAll": "Alles vasthouden",
+      "lockedTitle": "Week {week} hoort bij Plus",
+      "lockedBody": "Week 1 was om te proberen. Plus houdt het programma alle 12 weken gaande.",
+      "lockedHeadline": "Houd je plan gaande",
+      "thisWeek": "Deze week",
+      "toward": "Op weg naar {rank}",
+      "holdTop": "Houd deze week de top van de ladder vast.",
+      "daysGoal": "{have} van {goal} dagen deze week",
+      "weeklyMarker": "Je wekelijkse check-in telt hiervoor.",
+      "holdingTitle": "Vasthouden",
+      "keep": "Ga zo door",
+      "reviewTitle": "Vorige week",
+      "reviewGood": "Je haalde je doel op {days} dagen. De volgende stap blijft 5 dagen.",
+      "reviewShort": "Je haalde het op {days} dagen. Deze week vraagt {goal}.",
+      "reviewChange": "Verandering in je schatting",
+      "reviewYears": "{value} jaar",
+      "readingMarker": "Log een VO2max-meting telkens als je test."
+    },
+    "triggers": {
+      "day3": "Je schatting is veranderd. Plus laat zien welke gewoonte dat deed.",
+      "day7": "7 dagen bezig. Je hebt je volledige uitsplitsing verdiend.",
+      "league": "Een competitie omhoog. Zie hoeveel jaren je week waard was.",
+      "fiveDays": "{count} gewoontes bepalen je schatting. Zie welke.",
+      "fiveDaysOne": "Eén gewoonte bepaalt je schatting. Zie welke."
+    },
+    "nudges": {
+      "resultCard": "Je belangrijkste verandering kan jaren opleveren. Plus laat zien hoeveel.",
+      "resultCardCta": "Bekijk Plus",
+      "resultCardClose": "Niet nu",
+      "quests": "Plus-leden zien wat elke opdracht waard is.",
+      "trends": "Je hebt {count} dagen bijgehouden. Plus laat nu zien wat je schatting stuurt.",
+      "trendsWindow": "Gratis toont de laatste 14 dagen trends."
+    },
+    "welcome": {
+      "title": "Welkom bij Plus",
+      "numbers": "Elk getal is nu van jou",
+      "gift": "Je welkomstcadeau",
+      "drops": "{count} Drops",
+      "freezes": "{count} reeksbevriezingen",
+      "start": "Start week 1 van je plan"
+    }
+  },
+  "avatar": {
+    "title": "Je avatar",
+    "sub": "Tik op een onderdeel om het te wisselen. Vlam-onderdelen krijg je met een reeks, kroon-onderdelen met Plus.",
+    "shuffle": "Husselen",
+    "plusHeadline": "Zeldzame avatar-onderdelen",
+    "streakHint": "Haal een reeks van {days} dagen om dit te dragen.",
+    "edit": "Avatar aanpassen",
+    "parts": {
+      "skin": "Huid",
+      "hair": "Haar",
+      "hairColor": "Haarkleur",
+      "top": "Shirt",
+      "extra": "Extra’s",
+      "bg": "Achtergrond"
+    }
+  },
+  "causesIntro": {
+    "title": "Je oorzaken gaan open na je eerste check-in",
+    "body": "Log vandaag één keer, en direct daarna zie je je doodsoorzaken.",
+    "row1": "Ongeveer een minuut: slaap, beweging, eten en drinken",
+    "row2": "Dag 2 van je pad gaat ermee open",
+    "start": "Start mijn eerste check-in",
+    "later": "Later"
+  },
+  "ranks": {
+    "title": "Jouw rangen",
+    "help": "Eén ladder per gewoonte. Bewijs een stap om te klimmen.",
+    "private": "Rangen zijn privé. Een slechte week remt je voortgang, maar je rang blijft.",
+    "open": "Jouw rangen",
+    "openHelp": "Klim een ladder voor elke gewoonte.",
+    "names": {
+      "seed": "Zaadje",
+      "sprout": "Kiemplant",
+      "sapling": "Jong boompje",
+      "tree": "Boom",
+      "roots": "Diepe wortels"
+    },
+    "markers": {
+      "sleep": "Slaap",
+      "movement": "Bewegen",
+      "fitness": "Fitheid",
+      "diet": "Groente en fruit",
+      "alcohol": "Alcohol",
+      "smoking": "Roken"
+    },
+    "rankOf": "Rang {n} van 5",
+    "next": "Volgende: {rank}",
+    "top": "Hoogste rang. Laat hem groeien.",
+    "fromQuiz": "Je antwoorden zetten je hier.",
+    "progress": {
+      "days": "{have} van {need} dagen, laatste {window} dagen",
+      "weeks": "{have} van {need} weken, laatste {window} weken",
+      "readings": "{have} van 2 metingen",
+      "streak": "{have} van {need} rookvrije dagen op rij"
+    },
+    "headline": "Zie wat je volgende rang waard is",
+    "atNext": "bij {rank}",
+    "noYears": "Deze stap bouwt de gewoonte. De jaren komen bij een latere rang.",
+    "challengeTitle": "Uitdaging om te klimmen",
+    "rankUpXp": "+{xp} XP als je klimt",
+    "challenge": {
+      "sleep": "Slaap ongeveer {value} uur op {need} van {window} nachten.",
+      "movement": "Beweeg {value} minuten per dag op {need} van {window} dagen.",
+      "fitness": "Log twee VO2max-metingen van {value} of meer, twee weken uit elkaar.",
+      "diet": "Eet {value} porties groente en fruit op {need} van {window} dagen.",
+      "alcohol": "Blijf op {value} glazen of minder in {need} van {window} weken.",
+      "smoking": "Heb {value} rookvrije dagen in {need} van {window} weken.",
+      "rootDaily": "Houd de Boom-stap vast op {need} van {window} dagen.",
+      "rootWeekly": "Houd de Boom-stap vast in {need} van {window} weken.",
+      "rootFitness": "Log twee Boom-metingen minstens vier weken uit elkaar.",
+      "rootSmoking": "Blijf {need} dagen op rij rookvrij.",
+      "dietOne": "Eet 1 portie groente en fruit op {need} van {window} dagen."
+    },
+    "steps": {
+      "start": "Waar iedereen kan beginnen",
+      "sleep": "Ongeveer {value} uur per nacht",
+      "movement": "{value} minuten per dag",
+      "fitness": "VO2max {value} of meer",
+      "diet": "{value} porties per dag",
+      "alcohol": "{value} glazen per week of minder",
+      "smoking": "{value} rookvrije dagen per week",
+      "rootDaily": "Boom op de meeste dagen, vier weken lang",
+      "rootWeekly": "Boom in vier van vijf weken",
+      "rootFitness": "Boom-metingen vier weken uit elkaar",
+      "rootSmoking": "30 rookvrije dagen op rij",
+      "sleepDown": "Terug naar ongeveer {value} uur per nacht",
+      "sleepUp": "Naar ongeveer {value} uur per nacht",
+      "sleepBest": "Ongeveer {value} uur, het laagste risico",
+      "dietOne": "1 portie per dag"
+    },
+    "ladder": "De ladder",
+    "tasksTitle": "Taken voor deze rang",
+    "taskXp": "+{xp} XP",
+    "taskDone": "Klaar",
+    "latest": "Laatst: {value}",
+    "rankUp": "{marker} is nu {rank}",
+    "weekly": {
+      "title": "Wekelijkse check-in",
+      "help": "Eén blik terug op deze week. Dagelijkse logs vullen hem voor je in.",
+      "drinks": "Glazen deze week",
+      "smokeFree": "Rookvrije dagen deze week",
+      "save": "Bewaar deze week",
+      "card": "Hoe ging deze week?",
+      "cardBody": "Log glazen en rookvrije dagen voor je rangen.",
+      "done": "Deze week is gelogd."
+    },
+    "advice": {
+      "sleep": {
+        "r0": "Begin met een vaste opstaattijd, ook in het weekend.",
+        "r1": "Schuif je bedtijd een beetje richting 7 uur.",
+        "r2": "Houd hetzelfde ritme een hele week vast.",
+        "r3": "Je slaapt bijna 7 uur. Maak het nu stabiel.",
+        "r4": "Diepe wortels. Je slaapritme hoort bij je."
+      },
+      "movement": {
+        "r0": "Elke beweging telt. Begin met een korte wandeling.",
+        "r1": "Bouw op naar 150 minuten per week, het WHO-advies.",
+        "r2": "Je haalt het WHO-advies. Doe er iets bij.",
+        "r3": "Meer dan 30 minuten per dag. Houd het gevarieerd.",
+        "r4": "Diepe wortels. Bewegen is gewoon wat je doet."
+      },
+      "fitness": {
+        "r0": "Wandel wat sneller dan normaal, en vaak.",
+        "r1": "Voeg korte stukjes zwaardere inspanning toe.",
+        "r2": "Je zit op het gemiddelde voor je leeftijd. Ga iets hoger.",
+        "r3": "Boven gemiddeld voor je leeftijd. Houd de zware sessies vast.",
+        "r4": "Diepe wortels. Je fitheid houdt stand."
+      },
+      "diet": {
+        "r0": "Voeg één portie groente of fruit per dag toe.",
+        "r1": "Mik op drie porties op de meeste dagen.",
+        "r2": "Vijf per dag is het doel. Je bent dichtbij.",
+        "r3": "Vijf per dag. Houd het nu vast.",
+        "r4": "Diepe wortels. Groente en fruit vullen je dagen."
+      },
+      "alcohol": {
+        "r0": "Tel je glazen deze week, zonder oordeel.",
+        "r1": "Ruil één glas in voor een alcoholvrij drankje.",
+        "r2": "Nog een paar alcoholvrije dagen en je bent Boom.",
+        "r3": "Je drinkt in de laagste groep van het model. Houd dat zo.",
+        "r4": "Diepe wortels. Je drinkgewoonte is stabiel."
+      },
+      "smoking": {
+        "r0": "Eén rookvrije dag is een echte start.",
+        "r1": "Rek het op naar meer rookvrije dagen per week.",
+        "r2": "Het grootste deel van de week rookvrij. Mik op de hele week.",
+        "r3": "Een hele rookvrije week. Blijf de dagen tellen.",
+        "r4": "Diepe wortels. Het model ziet je nu als ex-roker."
+      }
+    },
+    "tasks": {
+      "sleep": {
+        "r0": {
+          "t1": "Kies één opstaattijd en zet een wekker.",
+          "t2": "Leg je telefoon vannacht buiten de slaapkamer."
+        },
+        "r1": {
+          "t1": "Zet een herinnering een uur voor bedtijd.",
+          "t2": "Dim de lichten na het avondeten."
+        },
+        "r2": {
+          "t1": "Sla drie dagen cafeïne over na de lunch.",
+          "t2": "Schrijf je taken voor morgen op voor het slapen."
+        },
+        "r3": {
+          "t1": "Houd opstaan in het weekend dicht bij doordeweeks.",
+          "t2": "Pak daglicht in het eerste uur na het opstaan."
+        },
+        "r4": {
+          "t1": "Deel je avondroutine met iemand.",
+          "t2": "Plan je slaap rond je volgende reis."
+        }
+      },
+      "movement": {
+        "r0": {
+          "t1": "Maak vandaag een korte wandeling.",
+          "t2": "Neem vandaag één keer de trap."
+        },
+        "r1": {
+          "t1": "Wandel stevig na één maaltijd.",
+          "t2": "Plan drie wandelingen in je agenda."
+        },
+        "r2": {
+          "t1": "Probeer deze week één langere wandeling of rit.",
+          "t2": "Voeg één krachttraining toe."
+        },
+        "r3": {
+          "t1": "Probeer een nieuwe sport of route.",
+          "t2": "Nodig een vriend uit om samen te sporten."
+        },
+        "r4": {
+          "t1": "Kies een doel voor een leuk evenement.",
+          "t2": "Laat iemand je routine zien."
+        }
+      },
+      "fitness": {
+        "r0": {
+          "t1": "Maak één stevige wandeling waarbij praten lastiger wordt.",
+          "t2": "Log je volgende VO2max-meting."
+        },
+        "r1": {
+          "t1": "Voeg een paar snelle minuten toe aan een wandeling of rit.",
+          "t2": "Log over twee weken weer een meting."
+        },
+        "r2": {
+          "t1": "Voeg deze week één intervaltraining toe.",
+          "t2": "Neem de trap in een sneller tempo."
+        },
+        "r3": {
+          "t1": "Houd één zware sessie per week vast.",
+          "t2": "Log om de paar weken een meting."
+        },
+        "r4": {
+          "t1": "Test jezelf op een route die je kent.",
+          "t2": "Plan een rustige week na zware weken."
+        }
+      },
+      "diet": {
+        "r0": {
+          "t1": "Stop een stuk fruit in je tas.",
+          "t2": "Voeg vandaag groente toe aan één maaltijd."
+        },
+        "r1": {
+          "t1": "Eet een salade bij het avondeten.",
+          "t2": "Houd gesneden groente klaar in de koelkast."
+        },
+        "r2": {
+          "t1": "Eet fruit bij het ontbijt.",
+          "t2": "Vul één keer per dag je halve bord met groente."
+        },
+        "r3": {
+          "t1": "Probeer deze week een nieuwe groente.",
+          "t2": "Plan de maaltijden van de week rond groente."
+        },
+        "r4": {
+          "t1": "Kook een groentegerecht voor iemand.",
+          "t2": "Probeer een fruitsoort die je nog nooit had."
+        }
+      },
+      "alcohol": {
+        "r0": {
+          "t1": "Log een week lang elk glas.",
+          "t2": "Kies twee dagen zonder alcohol."
+        },
+        "r1": {
+          "t1": "Probeer een alcoholvrij biertje of mocktail.",
+          "t2": "Drink water tussen de glazen door."
+        },
+        "r2": {
+          "t1": "Plan deze week drie alcoholvrije dagen.",
+          "t2": "Gebruik thuis kleinere glazen."
+        },
+        "r3": {
+          "t1": "Houd minstens twee alcoholvrije dagen per week.",
+          "t2": "Zeg een keer nee zonder reden te geven."
+        },
+        "r4": {
+          "t1": "Organiseer een avond met alcoholvrije drankjes.",
+          "t2": "Let op hoe je slaapt na alcoholvrije dagen."
+        }
+      },
+      "smoking": {
+        "r0": {
+          "t1": "Kies je eerste rookvrije dag.",
+          "t2": "Vertel iemand die je vertrouwt over je plan."
+        },
+        "r1": {
+          "t1": "Noteer wanneer de trek komt en waarom.",
+          "t2": "Bedenk één ding om in plaats daarvan te doen."
+        },
+        "r2": {
+          "t1": "Haal asbakken en aanstekers uit huis.",
+          "t2": "Vraag je huisarts of apotheker naar stopmiddelen."
+        },
+        "r3": {
+          "t1": "Trakteer jezelf op het geld dat je bespaarde.",
+          "t2": "Maak een plan voor het lastigste moment van je dag."
+        },
+        "r4": {
+          "t1": "Schrijf op wat er veranderde sinds je stopte.",
+          "t2": "Houd een plan klaar voor een zware dag."
+        }
+      }
+    },
+    "sleepWhy": "In de slaapstudies van het model had ongeveer 7 uur het laagste risico. 9 uur ging samen met 15% meer risico, 10 uur met 32% meer. Dus de ladder klimt naar 7, van beide kanten.",
+    "youAreHere": "JIJ"
+  },
+  "shareResult": {
+    "title": "Deel mijn resultaat",
+    "help": "Een kaart voor je stories. Hij toont je resultaat, nooit je antwoorden.",
+    "label": "Mensen met mijn gewoontes worden ongeveer",
+    "footer": "Hoe lang laten jouw gewoontes je leven? Ontdek het in Vitalic.",
+    "biggestRisk": "Mijn grootste risico",
+    "topChange": "Mijn grootste verandering",
+    "onTarget": "Al op elk doel",
+    "above": "{value} jaar boven het gemiddelde van {country}",
+    "causesLater": "Je grootste risico komt op de kaart zodra je doodsoorzaken onthuld zijn.",
+    "open": "Deel mijn resultaat",
+    "vito": "Vito zegt: ik ben 190. Jij bent."
+  },
+  "proof": {
+    "eyebrow": "Rangtaken",
+    "question": "Heb je dit vandaag gedaan?",
+    "questionHelp": "Zeg alleen ja als je het echt deed.",
+    "dropsToday": "Druppels van vandaag, bij je saldo opgeteld",
+    "tag": "Eerlijk gezegd om mee te pronken",
+    "title": "Bewijsbibliotheek",
+    "countOne": "1 foto van iets wat je hebt volgehouden.",
+    "count": "{count} foto's van dingen die je hebt volgehouden.",
+    "emptyTitle": "Nog geen foto's",
+    "emptyBody": "Rond een fototaak af bij een rang. De foto komt hier.",
+    "moreOne": "Nog 1 foto in je bibliotheek",
+    "more": "Nog {count} foto's in je bibliotheek",
+    "plusBody": "Met Plus zie je je hele bibliotheek. De nieuwste {free} zijn altijd gratis.",
+    "plusHeadline": "Zie je hele bewijsbibliotheek",
+    "nextTitle": "Open fototaken",
+    "private": "Foto's blijven op deze telefoon. Niemand anders ziet ze.",
+    "tasksHelp": "Een vinkje zetten is te makkelijk. Elke taak vraagt bewijs.",
+    "open": "Open je bewijsbibliotheek",
+    "photoAdded": "Bewijs toegevoegd aan je bibliotheek.",
+    "inCheckInOnce": "Je dagelijkse check-in vraagt hiernaar.",
+    "inCheckIn": "Je dagelijkse check-in vraagt hiernaar. {have} van {need} dagen.",
+    "photoNeeded": "Rond af met een foto als bewijs.",
+    "takePhoto": "Maak foto",
+    "choosePhoto": "Kies foto",
+    "daysSoFar": "{have} van {need} dagen tot nu toe",
+    "yesToday": "Ja, vandaag",
+    "notToday": "Niet vandaag",
+    "progressTitle": "Je rangtaken",
+    "addPhoto": "Foto toevoegen"
+  },
+  "vito": {
+    "chapter": {
+      "you": "Eerst iets over jou. Er zijn geen foute antwoorden.",
+      "sleep": "Nu slaap. Zelf doe ik veertien uur per dag.",
+      "mind": "Nu je hoofd. Vrienden tellen meer dan je denkt.",
+      "movement": "Beweging. Ik ben traag, en toch wandel ik elke dag.",
+      "food": "Nu eten. Ik eet al 190 jaar mijn groente.",
+      "safety": "Veiligheid. Wegen zitten me meer dwars dan verjaardagen.",
+      "substances": "Als laatste: drank en roken. Ik oordeel niet."
+    },
+    "welcomeBack": "Je bent terug. Ik ben ook niet ver gekomen.",
+    "result": {
+      "good": "Niet slecht. Zo worden we buren op ons 190e.",
+      "gentle": "Oké. Nu weten we het. Elke gewoonte kan er wat bij doen."
+    },
+    "remind": {
+      "ask": "Zal ik je om 20.00 uur een seintje geven?",
+      "yes": "Ja, herinner me",
+      "no": "Nu niet",
+      "done": "Gedaan. Ik geef je om 20.00 uur een seintje. Wijzig het in Instellingen."
+    },
+    "earnBack": {
+      "one": "Je reeks van {count} dagen brak. Nog één volle dag verdient hem terug.",
+      "more": "Je reeks van {count} dagen brak. {days} volle dagen op rij verdienen hem terug."
+    },
+    "frozen": "Een bevriezing redde je reeks van {count} dagen. Ik leende hem mijn sjaal."
   }
 }

@@ -8,26 +8,29 @@
   "onboarding": {
     "progress": "Step {step} of {total}",
     "what": {
-      "title": "How long do habits like yours let people live?",
-      "body1": "Answer 20 to 26 questions on your body, sleep, mood, movement, food, traffic and substances. It takes about 5 minutes.",
-      "body2": "You see a life expectancy range and the likely causes of death. You also see the one change that adds the most years.",
-      "body3": "Every number comes from published studies. Tap any number to see its source.",
-      "note": "Results describe people with similar habits. They are not a personal prediction or a diagnosis."
+      "title": "How long will *you* live?",
+      "note": "It describes people like you. It is not a diagnosis.",
+      "sub": "About 3 minutes of questions. Then you get your number.",
+      "cta": "Find my number",
+      "cardLabel": "Your result card, blurred until you answer.",
+      "vito": "Hi, I'm Vito. I'm 190 years old.",
+      "vitoLabel": "Vito the tortoise, the Vitalic mascot, waving hello."
     },
     "privacy": {
-      "title": "Your answers stay on this phone",
-      "item1": "No account. Nothing to sign up for.",
-      "item2": "Your answers never leave the phone unless you export or share them.",
-      "item3": "The data is encrypted on the phone and kept out of cloud backups.",
-      "item4": "You can delete everything from Settings at any time."
+      "title": "Your answers stay on *this* phone",
+      "noAi": "This app does not make use of AI",
+      "item1": "Nothing you answer leaves your phone",
+      "item2": "Delete everything at any time",
+      "note": "Encrypted, and kept out of cloud backups.",
+      "vitoLabel": "Vito the tortoise, peeking out of his shell."
     },
     "consent": {
-      "title": "Two checks before you start",
+      "title": "Two checks, then your *number*",
       "ageLabel": "I am 18 or older.",
-      "ageHelp": "The quiz asks about alcohol and mood, and talks about causes of death.",
+      "ageHelp": "The questions cover alcohol and mood, and what can shorten a life.",
       "consentLabel": "I agree that Vitalic processes my health answers on this phone.",
       "consentHelp": "You can withdraw this in Settings. Withdrawing deletes your answers.",
-      "start": "Start the quiz",
+      "start": "Find my number",
       "privacyLink": "Privacy Policy",
       "termsLink": "Terms of Use",
       "restore": "I have a backup file"
@@ -136,11 +139,9 @@
       "help": "One drink is a small glass of wine, a small beer or a shot. That is about 10 g of alcohol."
     },
     "mind": {
-      "help": "Over the last 2 weeks, how often has this bothered you?",
+      "help": "Two last ones about how you've felt lately. Over the last 2 weeks, how often has this bothered you?",
       "phq1": "Little interest or pleasure in doing things",
       "phq2": "Feeling down, depressed, or hopeless",
-      "gad1": "Feeling nervous, anxious, or on edge",
-      "gad2": "Not being able to stop or control worrying",
       "f0": "Not at all",
       "f1": "Several days",
       "f2": "More than half the days",
@@ -181,7 +182,7 @@
       "daily": "Every day or nearly"
     },
     "outside": {
-      "mind": "Not in your estimate. These answers only decide if we show support lines.",
+      "mind": "Not in your estimate. These answers only decide if we show a note that help is available.",
       "vaping": "Not in your estimate yet. Long-term studies on vaping and death are lacking.",
       "cannabis": "Not in your estimate yet. Studies so far cannot separate cannabis from other habits.",
       "why": "Why?"
@@ -209,6 +210,11 @@
     "vo2max": {
       "title": "What is your VO2max?",
       "help": "In ml/kg/min. The ruler starts at the average for your age and sex."
+    },
+    "pace": {
+      "last": "Last question",
+      "underMinute": "Under a minute left",
+      "minutes": "About {n} min left"
     }
   },
   "countries": {
@@ -238,7 +244,17 @@
     "RO": "Romania",
     "SE": "Sweden",
     "SI": "Slovenia",
-    "SK": "Slovakia"
+    "SK": "Slovakia",
+    "US": "United States",
+    "UK": "United Kingdom",
+    "CA": "Canada",
+    "MX": "Mexico",
+    "BR": "Brazil",
+    "AR": "Argentina",
+    "IN": "India",
+    "CN": "China",
+    "JP": "Japan",
+    "XX": "Other country"
   },
   "format": {
     "between": "{low} to under {high}",
@@ -342,7 +358,7 @@
     "lifeTable": "Loaded {rows} ages of death rates for {country}",
     "factors": "Applied {applied} of {total} habit factors",
     "simulations": "Ran {total} simulations",
-    "levers": "Tested {done} of {total} changes",
+    "levers": "Tried {done} of {total} changes",
     "waiting": "Waiting",
     "counter": "{count} of {total} runs",
     "dots": "Each dot is the age at death in one run.",
@@ -367,8 +383,8 @@
     "disclaimer2": "They are not a personal prediction or a diagnosis.",
     "sources": "Sources library",
     "change": "Change my answers",
-    "missing": "Some answers are missing. Finish the quiz first.",
-    "toQuiz": "Back to the quiz",
+    "missing": "A few answers to go. Finish them to see your number.",
+    "toQuiz": "Back to the questions",
     "survivalTitle": "Chance of being alive",
     "ageAtDeathTitle": "Likely age at death",
     "averageShare": "Average person: {value}%",
@@ -377,7 +393,13 @@
     "settings": "Settings",
     "years": "years",
     "seeAllChanges": "See all {count} changes",
-    "seeAllCauses": "See all {count} causes"
+    "seeAllCauses": "See all {count} causes",
+    "named": "{name}, here's your estimate",
+    "unlockCauses": {
+      "title": "See what could cut it *short*",
+      "body": "Log your first day to see what your answers point to.",
+      "reward": "+{xp} points"
+    }
   },
   "sources": {
     "title": "Sources",
@@ -407,12 +429,12 @@
     "yourLevel": "Your answer",
     "causeFactors": "Habits that change this cause",
     "disclaimer": "Estimates from population studies, not medical advice.",
-    "outsideTitle": "Asked, but not in your estimate",
+    "outsideTitle": "Not in your estimate",
     "outsideBody": "These questions have no studies that meet our bar, or they only guide support.",
     "sleepMix": "Sleep: no European official survey reports sleep hours. The population mix comes from the US National Health Interview Survey 2004 to 2006.",
     "outside": {
-      "phq2-instrument": "PHQ-2 asks about low mood. A score of 3 or more shows support lines.",
-      "gad2-instrument": "GAD-2 asks about anxiety. A score of 3 or more shows support lines.",
+      "phq2-instrument": "PHQ-2 asks about low mood. A score of 3 or more shows a note on help.",
+      "gad2-instrument": "GAD-2 asks about anxiety. A score of 3 or more shows a note on help.",
       "vape-banks-2023": "A review of 400 publications. Evidence on heart disease and cancer is insufficient or missing.",
       "cannabis-mortality-2025": "14 cohorts: risk ratio 1.53 (1.09 to 2.14). The results were not adjusted and certainty is low."
     },
@@ -447,7 +469,14 @@
       "watch": "Watch readings are off by about {sd} ml/kg/min. Your range includes that error.",
       "watchSource": "Molina-Garcia et al. Sports Med, 2022",
       "overlap": "With a fitness value, exercise counts through fitness only. Physical activity shows the study."
-    }
+    },
+    "lifeTableOns": "ONS life table for {country}, {year}.",
+    "lifeTableCdc": "CDC life table for {country}, {year}.",
+    "causesCdc": "CDC causes of death for {country}, {years}.",
+    "lifeTableApprox": "For {country} the app has no full official table. It uses the UN life expectancy for {year} and an average age pattern.",
+    "lifeTableOther": "Other countries use the middle of all countries in the UN table. So your ranges are much wider.",
+    "causesApprox": "Causes of death: the average of the EU countries.",
+    "habitsPooled": "Outside Europe: the EU average from the European Health Interview Survey 2019."
   },
   "charts": {
     "survivalLabel": "Chance of being alive at each age. Tap an age to read it.",
@@ -470,7 +499,6 @@
   },
   "whatIf": {
     "title": "What if",
-    "diff": "{sign}{value} years compared with your answers",
     "weight": "{kg} kg, BMI {bmi}",
     "minutes": "{minutes} minutes of moderate exercise a week",
     "minutesHelp": "One minute of hard exercise counts as two.",
@@ -478,7 +506,8 @@
     "drinks": "{drinks} drinks a week",
     "weightLb": "{lb} lb, BMI {bmi}",
     "vo2": "VO2max {value} ml/kg/min",
-    "vo2Help": "With a fitness value, exercise counts through fitness."
+    "vo2Help": "With a fitness value, exercise counts through fitness.",
+    "changeLabel": "with these changes, against your answers"
   },
   "settings": {
     "title": "Settings",
@@ -491,7 +520,7 @@
     "changeCountry": "Change country",
     "hideCountries": "Hide the list",
     "yourData": "Your data",
-    "retake": "Retake the quiz",
+    "retake": "Answer the questions again",
     "export": "Export my data",
     "exportTitle": "Vitalic data export",
     "exportHelp": "Shares a readable file of your answers, check-ins and consent record.",
@@ -507,7 +536,9 @@
     "reminders": "Reminders",
     "remindersHelp": "Check-in, wind-down and move times.",
     "backup": "Backup and restore",
-    "backupHelp": "An encrypted file to move your data to a new phone."
+    "backupHelp": "An encrypted file to move your data to a new phone.",
+    "username": "Username",
+    "usernameNone": "Not chosen yet"
   },
   "legal": {
     "disclaimerTitle": "Medical disclaimer",
@@ -552,11 +583,10 @@
   "support": {
     "title": "Your answers suggest a hard stretch",
     "body1": "Many people feel this way at times. Talking to someone often helps.",
+    "available": "Help is available.",
+    "trusted": "Share how you feel with someone you trust.",
     "body2": "Vitalic does not use these answers in any estimate.",
     "doctor": "Your doctor can help, also with feeling low or anxious.",
-    "call": "Call {number}",
-    "emergency": "In danger right now? Call 112.",
-    "checked": "Numbers checked on {date}.",
     "continue": "Continue to my estimate"
   },
   "share": {
@@ -567,7 +597,7 @@
     "preview": "Card preview. Tap for the sources.",
     "share": "Share image",
     "download": "Download image",
-    "noLever": "Finish the quiz to get a card.",
+    "noLever": "Answer the questions to get a card.",
     "open": "Share my top change",
     "style": "Style",
     "size": "Size",
@@ -579,11 +609,11 @@
     "years": "years, range {low} to {high}"
   },
   "tabs": {
-    "home": "Today",
-    "results": "Estimate",
-    "improve": "Improve",
-    "causes": "Causes",
-    "progress": "Progress"
+    "home": "Path",
+    "quests": "Quests",
+    "league": "League",
+    "results": "You",
+    "plus": "Plus"
   },
   "habits": {
     "sleep": {
@@ -629,7 +659,6 @@
     "afternoon": "Good afternoon",
     "evening": "Good evening",
     "settings": "Settings",
-    "years": "years",
     "gained": "Years gained since you started",
     "gainedRange": "Range {low} to {high}",
     "noGainYet": "Your check-ins move this number after 7 days.",
@@ -637,8 +666,8 @@
     "needs": "{days} of {min} days logged",
     "smokeNeeds": "{days} of {min} smoke-free days in a row",
     "weightNeeds": "Counts from your first weigh-in",
-    "estimateTitle": "Your estimate now",
-    "vsQuiz": "{value} years since the quiz",
+    "estimateTitle": "Your number now",
+    "vsQuiz": "since your first answers",
     "topTitle": "Your biggest change",
     "remindersTitle": "Reminders",
     "remindersOff": "None set",
@@ -652,7 +681,7 @@
     "checkinStart": "{count} quick questions about today",
     "checkinPart": "{done} of {total} logged today",
     "checkinDone": "Today is logged",
-    "checkinWhy": "After 7 days, your check-ins replace your quiz answers.",
+    "checkinWhy": "After 7 days, your check-ins replace your first answers.",
     "checkinGo": "Start check-in",
     "checkinContinue": "Continue check-in",
     "checkinEdit": "Change today's answers",
@@ -716,7 +745,7 @@
     "noChangeBody": "You meet the target, or the studies do not back a change.",
     "unsureTitle": "Answered not sure",
     "unsureBody": "Answer these to see what a change is worth.",
-    "outsideTitle": "Asked, but not in your estimate",
+    "outsideTitle": "Not in your estimate",
     "outsideBody": "Mood, vaping and cannabis. See why the evidence is not strong enough.",
     "throughFitness": "Counted through your fitness. Studies find exercise adds little once fitness is known.",
     "addFitness": "Not in your estimate yet. Add a VO2max from a watch or test to count it."
@@ -732,7 +761,7 @@
     "onePoint": "A new point appears each day you open the app.",
     "tapPoint": "Tap a point to see the check-ins behind it.",
     "pointTitle": "{date}",
-    "pointGain": "Years gained {value}, range {low} to {high}",
+    "pointGain": "gained by this day",
     "pointEstimate": "Estimate ~{value}",
     "basisCounts": "{habit}: {days} days, average {value}",
     "basisQuiz": "{habit}: quiz answer, {days} days logged",
@@ -759,34 +788,52 @@
       "name": "Daily check-in",
       "help": "A nudge to log today.",
       "title": "Time to check in",
-      "body": "Log today's sleep, exercise and food. It takes seconds."
+      "body": "Log today's sleep, exercise and food. It takes seconds.",
+      "titleNamed": "{name}, today's quests are ready"
     },
     "streak": {
       "name": "Streak saver",
-      "help": "Only on evenings when today is not logged yet.",
+      "help": "Evenings when today is not logged. Vito gets louder closer to midnight.",
       "title": "Your streak is waiting",
       "titleCount": "Keep your {count} day streak",
-      "body": "Today's check-in is still open. It takes under a minute."
+      "body": "Today's check-in is still open. It takes under a minute.",
+      "titleNamed": "Your streak is waiting, {name}",
+      "titleCountNamed": "Your {count}-day streak is still open, {name}",
+      "bodyNamed": "One check-in keeps it.",
+      "vito1": {
+        "title": "Vito here. Today is still open.",
+        "titleCount": "Vito here. Your {count}-day streak is still open.",
+        "body": "I've outlived three empires. You can manage one check-in."
+      },
+      "vito2": {
+        "title": "I am a tortoise and I am running.",
+        "titleCount": "Your {count}-day streak ends at midnight. I am running.",
+        "body": "One minute saves it. I'd do it myself, but no thumbs."
+      }
     },
     "comeback": {
       "name": "Come back",
       "help": "A gentle note after two and five days away. Never during a pause.",
       "title": "Your habits miss you",
       "body": "A one-minute check-in picks things up again.",
-      "bodyLater": "Come back today for a comeback bonus."
+      "bodyLater": "Come back today for a comeback bonus.",
+      "titleNamed": "We kept your path warm, {name}",
+      "bodyNamed": "Pick up where you left off."
     },
     "windDown": {
       "name": "Wind down",
       "help": "Set your bedtime; the reminder comes before it.",
       "title": "Time to wind down",
       "body": "Your bedtime is in one hour.",
-      "at": "Reminder at {time}, {minutes} minutes before bed"
+      "at": "Reminder at {time}, {minutes} minutes before bed",
+      "titleNamed": "Time to wind down, {name}"
     },
     "move": {
       "name": "Move",
       "help": "A daily prompt to exercise.",
       "title": "Time to move",
-      "body": "A brisk walk counts toward your 150 minutes this week."
+      "body": "A brisk walk counts toward your 150 minutes this week.",
+      "titleNamed": "Time to move, {name}"
     }
   },
   "backup": {
@@ -811,7 +858,7 @@
     "restore": "Restore",
     "notBackup": "This file is not a Vitalic backup.",
     "wrongCode": "This code does not open the file. Check it and try again.",
-    "startFresh": "Start fresh with the quiz instead"
+    "startFresh": "Start fresh with the questions instead"
   },
   "causesPage": {
     "title": "Causes of death",
@@ -820,7 +867,7 @@
     "lowers": "Changes that lower it",
     "whereFrom": "Where this number comes from",
     "drivers": "What changes this risk",
-    "driversHelp": "Habits ranked by how far apart their levels are in the studies.",
+    "driversHelp": "Your habits that move this risk, strongest first. Tap one for the study.",
     "noSpecific": "No study in the table measured this cause alone. These all-cause risks apply to it.",
     "specific": "For this cause",
     "allCause": "For all causes",
@@ -833,8 +880,37 @@
     "otherNote1": "Every cause not listed above, added together.",
     "otherNote2": "For example infections, Parkinson's disease, other lung and gut diseases, and frailty.",
     "fitnessYou": "Your fitness: {level} for your age.",
-    "fitnessMissing": "Not in your estimate. Add a VO2max in the quiz to count it.",
-    "throughFitness": "Counted through your fitness, so it is not added twice."
+    "fitnessMissing": "Not in your estimate. Add a VO2max to your answers to count it.",
+    "throughFitness": "Counted through your fitness, so it is not added twice.",
+    "worst": {
+      "eyebrow": "Your biggest lever",
+      "years": "Years this habit may cost you",
+      "cta": "See what you can do"
+    },
+    "open": "See my causes",
+    "act": {
+      "eyebrow": "Your first step",
+      "title": "Lower your risk of {cause}, starting today",
+      "allDone": "Every quest for today is done. Come back tomorrow for new ones.",
+      "cta": "Go to today's quests"
+    },
+    "inN": "{n} in {per} people like you",
+    "averageInN": "Average person: {n} in {per}",
+    "lessThanOne": "less than 1",
+    "timesWords": "about {n} times the risk",
+    "moreWords": "{n}% more risk",
+    "lessWords": "{n}% less risk",
+    "sameWords": "about the same risk",
+    "youWords": "You, {exposure}: {effect}.",
+    "mostWords": "The biggest effect: {exposure}, {effect}.",
+    "compared": "Compared with {reference}.",
+    "verdict": {
+      "lowers": "Lowers your risk",
+      "raises": "Raises your risk",
+      "neutral": "No real effect",
+      "baseline": "You are the baseline",
+      "unknown": "Not in your answers"
+    }
   },
   "retention": {
     "streak": "{count} day streak",
@@ -949,7 +1025,9 @@
       "badgeTitle": "{name}, tier {tier}",
       "badgeBody": "{unit}: {value}.",
       "continue": "Continue",
-      "share": "Share my streak"
+      "share": "Share my streak",
+      "societyTitle": "Welcome to the *7-day Society*",
+      "societyBody": "Habits tend to stick around day 7. Vito made you a member."
     },
     "saved": {
       "streakUp": "Streak now {count} days",
@@ -1053,13 +1131,6 @@
       "tapHint": "Tap to go on",
       "close": "Close"
     },
-    "intro": {
-      "title": "How the daily loop works",
-      "streak": "Check in every day to grow your streak. Freezes cover a missed day.",
-      "quests": "Three quests a day earn points. All three open a chest.",
-      "league": "Points move you through weekly leagues against your own past weeks.",
-      "ok": "Got it"
-    },
     "masteryCelebrate": {
       "title": "{habit}, level {level}",
       "body": "{days} days on target so far."
@@ -1068,6 +1139,775 @@
       "title": "{name} league",
       "body": "A strong week moved you up a league."
     },
-    "rankCelebrate": "New rank: {rank}"
+    "rankCelebrate": "New rank: {rank}",
+    "questEyebrow": "Today's quest",
+    "questDone": "Quest done",
+    "questGoal": {
+      "sleep": "Log 6.5 or 7 hours of sleep to finish it.",
+      "activity": "Log 22 minutes of movement or more to finish it.",
+      "fruitVeg": "Log 5 portions of fruit and veg or more to finish it.",
+      "alcohol": "Log 2 drinks or fewer today to finish it.",
+      "smokeFree": "Log a smoke-free day to finish it.",
+      "weight": "Log your weight today to finish it.",
+      "fitness": "Log a new VO2max reading to finish it.",
+      "logAll": "Log every daily habit today.",
+      "twoTargets": "Meet the goal on two habits today.",
+      "perfect": "Meet the goal on every habit today.",
+      "morningSleep": "Log your sleep before 10:00.",
+      "explore": {
+        "lever": "The change that adds the most years for you. Opening it is the quest.",
+        "whatIf": "Move a slider and watch your number change.",
+        "causes": "Open any cause to see what moves it.",
+        "sources": "Every number comes from a study. Opening this list is the quest.",
+        "progress": "See how your estimate moved with your check-ins.",
+        "share": "Make a card to share.",
+        "recap": "Open last week's recap."
+      }
+    }
+  },
+  "path": {
+    "start": "Start",
+    "tomorrow": "Tomorrow",
+    "next": "Next up",
+    "chest": "Chest",
+    "checkpoint": "Checkpoint",
+    "unitDays": "Days {from} to {to}",
+    "unitPlain": "Daily check-ins",
+    "unitHelp": "Check in each day to move along.",
+    "theme": {
+      "sleep": "Sleep week",
+      "activity": "Move week",
+      "fruitVeg": "Food week",
+      "alcohol": "Drinks week",
+      "smokeFree": "Smoke-free week",
+      "weight": "Weight week",
+      "fitness": "Fitness week"
+    },
+    "dayTitle": {
+      "1": "Your starting point",
+      "2": "Your top causes",
+      "3": "Your first trend",
+      "4": "Your league",
+      "5": "Your habits ranked",
+      "6": "Show your progress",
+      "7": "Your first week"
+    },
+    "task": {
+      "logOne": "Log one habit",
+      "checkIn": "Full check-in",
+      "topChange": "Open your top change",
+      "topCause": "Read your top cause",
+      "whatIf": "Try one what-if",
+      "points": "Earn {points} points in a day",
+      "chest": "Open your first chest",
+      "share": "Share or save a card",
+      "recap": "Open your recap",
+      "unitDay": "Day {day}"
+    },
+    "state": {
+      "done": "Done",
+      "current": "Up next",
+      "open": "Open",
+      "locked": "Locked"
+    },
+    "lock": {
+      "day": "Day {day}",
+      "opensOn": "Opens on day {day}",
+      "toGo": "{count} more check-ins",
+      "toGoOne": "1 more check-in",
+      "checkInNow": "Check in now",
+      "tomorrow": "Come back tomorrow",
+      "notNow": "Not now",
+      "dayTeaser": "Each day you check in moves the path one day on."
+    },
+    "open": {
+      "eyebrow": "Day {day} is here",
+      "title": "{name} is open",
+      "go": "Take a look",
+      "later": "Later"
+    },
+    "feature": {
+      "result": {
+        "name": "Your number",
+        "teaser": "How long your habits point to, with the range."
+      },
+      "path": {
+        "name": "Path",
+        "teaser": "One small step a day."
+      },
+      "quests": {
+        "name": "Quests",
+        "teaser": "Three small goals every day."
+      },
+      "streak": {
+        "name": "Streak",
+        "teaser": "Days in a row with a check-in."
+      },
+      "points": {
+        "name": "Points",
+        "teaser": "Earned for every check-in and quest."
+      },
+      "causes": {
+        "name": "Causes",
+        "teaser": "What your answers point to, cause by cause."
+      },
+      "trends": {
+        "name": "Trends",
+        "teaser": "Watch your estimate move with every check-in."
+      },
+      "whatIf": {
+        "name": "What-if",
+        "teaser": "Change a habit and watch the years follow."
+      },
+      "league": {
+        "name": "League",
+        "teaser": "Climb seven leagues by beating your own past weeks."
+      },
+      "breakdown": {
+        "name": "Habit breakdown",
+        "teaser": "Every change ranked by the years it could add."
+      },
+      "chests": {
+        "name": "Chests",
+        "teaser": "Finish all three quests for a chest of bonus points."
+      },
+      "share": {
+        "name": "Share cards",
+        "teaser": "Turn your numbers into a card to share or save."
+      },
+      "badges": {
+        "name": "Milestones",
+        "teaser": "Collect milestones with tiers as your habits grow."
+      },
+      "recap": {
+        "name": "Week recap",
+        "teaser": "Your week in one look, slide by slide."
+      },
+      "rescore": {
+        "name": "Your rescored estimate",
+        "teaser": "After 7 days of check-ins, your habits replace your first answers."
+      }
+    }
+  },
+  "tabScreens": {
+    "questsTitle": "Quests",
+    "questsHelp": "Three new quests every day, each worth points.",
+    "leagueTitle": "League",
+    "leagueHelp": "You compete with your own past weeks.",
+    "historyTitle": "Past weeks",
+    "historyEmpty": "Your first week is under way.",
+    "weekOf": "Week of {date}",
+    "weekPoints": "{points} points",
+    "move": {
+      "up": "Moved up",
+      "down": "Moved down",
+      "stay": "Stayed"
+    },
+    "badgesHelp": "Every milestone with its tiers.",
+    "youMore": "Go deeper"
+  },
+  "username": {
+    "title": "Lastly, choose a username",
+    "subtitle": "We'll use it to cheer you on.",
+    "editTitle": "Change your username",
+    "editSubtitle": "Your reminders will use the new name.",
+    "input": "Username",
+    "rules": "3 to 20 letters, digits or underscores.",
+    "suggestions": "Or pick one of these",
+    "dice": "New suggestions",
+    "continue": "See my result",
+    "save": "Save",
+    "errors": {
+      "short": "A little longer, please: at least 3 characters.",
+      "long": "That one is a bit long: 20 characters at most.",
+      "chars": "Use letters, digits and underscores only.",
+      "blocked": "Try something a little friendlier."
+    },
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "themes": {
+      "sleep": {
+        "first": "Dream Moon Snooze Starry Dozy Night Sleepy",
+        "second": "Owl Fox Bear Cat Panda Koala"
+      },
+      "steps": {
+        "first": "Trail Stride Stroll Ramble Step Path",
+        "second": "Walker Hiker Rover Heron Goat Fox"
+      },
+      "greens": {
+        "first": "Berry Leafy Crunchy Apple Kiwi Mango",
+        "second": "Rabbit Panda Parrot Tortoise Finch Koala"
+      },
+      "calm": {
+        "first": "Calm Sunny Brave Quiet Lucky Bright Swift",
+        "second": "Otter Panda Robin Lynx Seal Wren Badger"
+      }
+    }
+  },
+  "years": {
+    "unit": "yrs",
+    "range": "{low} to {high} years, estimate",
+    "hiddenLabel": "Years hidden. Plus members see this number.",
+    "plusSees": "Plus members see this number.",
+    "valueLabel": "{value} years, range {low} to {high}",
+    "ifKept": "if you keep it up",
+    "keeping": "keeping it, against the average",
+    "earned": "earned so far",
+    "topbarTitle": "Years added so far",
+    "topbarBody": "From your check-ins since you started, against your first answers.",
+    "topbarRange": "Range {low} to {high} years.",
+    "devOn": "Plus is on in this dev build",
+    "devOff": "Plus is off in this dev build",
+    "headline": {
+      "earned": "See how many years you've added",
+      "sleep": "See what your sleep is worth",
+      "activity": "See what your exercise is worth",
+      "fruitVeg": "See what your fruit and vegetables are worth",
+      "alcohol": "See what drinking less is worth",
+      "smokeFree": "See what a smoke-free life is worth",
+      "weight": "See what your weight is worth",
+      "fitness": "See what your fitness is worth",
+      "lever": "See what this change is worth",
+      "whatIf": "See what your changes are worth",
+      "quest": "See what today's quest is worth",
+      "ranking": "Your *years*, your plan"
+    },
+    "rangeOne": "About {value} years, estimate"
+  },
+  "plus": {
+    "title": "Vitalic Plus",
+    "close": "Close",
+    "defaultHeadline": "See what your habits are worth",
+    "table": {
+      "feature": "What you get",
+      "free": "Free",
+      "plus": "Plus",
+      "yes": "Included",
+      "no": "Plus only"
+    },
+    "features": {
+      "estimate": "Estimate, range, causes and sources",
+      "loop": "Path, quests, streak, league and chests",
+      "years": "Years on every task, quest and habit",
+      "earned": "Years gained since you started",
+      "rescore": "Estimate re-scored",
+      "whatIf": "What-if simulator",
+      "breakdown": "Habit breakdown",
+      "plan": "Personal plan with adaptive quests",
+      "trends": "Trends",
+      "recap": "Weekly and December recap",
+      "freezes": "Streak freezes held"
+    },
+    "limits": {
+      "weekly": "Weekly",
+      "everyCheckIn": "Every check-in",
+      "slidersOnly": "Sliders only",
+      "orderOnly": "Order only",
+      "days14": "14 days",
+      "allHistory": "All of it",
+      "short": "Short",
+      "full": "Full",
+      "freezesFree": "2",
+      "freezesPlus": "5 and a repair"
+    },
+    "paywall": {
+      "yearly": "Yearly",
+      "monthly": "Monthly",
+      "save": "Save {pct}%",
+      "perYear": "{price} a year",
+      "perMonth": "{price} a month",
+      "perWeek": "Just {price} a week",
+      "introTerms": "{intro} for the first month, then {price} a month.",
+      "yearlyTerms": "{price} billed once a year.",
+      "renew": "Renews automatically until you cancel. Cancel at least 24 hours before it renews, in your store settings.",
+      "buy": "Get Plus",
+      "busy": "One moment",
+      "restore": "Restore Purchases",
+      "restored": "Welcome back to Plus.",
+      "restoreNone": "No Plus purchase found for this account.",
+      "restoreFailed": "The store could not be reached. Try again later.",
+      "failed": "The purchase did not go through. Nothing was charged.",
+      "terms": "Terms of Use",
+      "privacy": "Privacy Policy",
+      "devNote": "Dev build without a store key. This button turns Plus on to test it.",
+      "devBuy": "Turn on Plus for testing",
+      "web": "Plus is sold in the phone app.",
+      "member": "You have Plus. Every number is yours to see.",
+      "compare": "Free and Plus"
+    },
+    "peek": {
+      "offer": "Peek for {cost} Drops",
+      "offerHelp": "See this one number for 24 hours. One Peek a week.",
+      "short": "A Peek costs {cost} Drops. You have {balance}.",
+      "used": "You used this week's Peek. The next one comes Monday.",
+      "shown": "Peeked for today"
+    },
+    "drops": {
+      "name": "Drops",
+      "label": "{count} Drops",
+      "title": "Drops",
+      "body": "Earned by showing up. Spend them on freezes and Peeks.",
+      "earnTitle": "How you earn them",
+      "fullDay": "A full day of check-ins",
+      "chest": "A quest chest",
+      "streakWeek": "Every 7 days of streak",
+      "promotion": "Moving up a league",
+      "amount": "+{count}",
+      "spendTitle": "Spend them",
+      "freeze": "Streak freeze",
+      "freezeHelp": "Covers a missed day. You hold {count} of {max}.",
+      "freezeBuy": "Buy for {cost} Drops",
+      "freezeFull": "You hold as many freezes as you can.",
+      "freezeShort": "A freeze costs {cost} Drops.",
+      "freezeBought": "Freeze added.",
+      "peek": "Peek",
+      "peekHelp": "Tap a hidden years number to see it for 24 hours. Once a week, {cost} Drops.",
+      "peekPlus": "Plus members see every number, so no Peek is needed.",
+      "plusFreezes": "Plus holds up to {max} freezes."
+    },
+    "tab": {
+      "title": "Plus",
+      "heroTitle": "Years added so far",
+      "heroBody": "Your check-ins have moved your estimate. Plus shows by how much.",
+      "previewsTitle": "What Plus shows you",
+      "previewsBody": "Your own habits, worked out by the model.",
+      "cta": "See Plus",
+      "memberTitle": "Your Plus",
+      "plan": "Your plan",
+      "planHelp": "12 weeks, one step a week.",
+      "freezes": "Streak freezes",
+      "repair": "Streak repair",
+      "repairReady": "One free repair left this month.",
+      "repairUsed": "Used this month. A new one comes next month.",
+      "repairBroken": "Your {count} day streak broke. You can repair it.",
+      "repairNow": "Repair my streak",
+      "repairDone": "Streak repaired.",
+      "manage": "Manage subscription",
+      "manageHelp": "Change or cancel your plan in your store settings.",
+      "freezesNone": "None saved. Plus holds up to {max}.",
+      "freezesRoom": "{count} saved, room for {room} more",
+      "planFree": "12 weeks, one step a week. Week 1 is free."
+    },
+    "plan": {
+      "title": "Your plan",
+      "body": "Built from what the model says matters most for you. It changes as your habits do.",
+      "today": "Today's quests",
+      "locked": "A plan built from your own habits is part of Plus.",
+      "top": "Your top change",
+      "done": "Done today",
+      "empty": "Answer the questions to get a plan.",
+      "weekOf": "Week {week} of {total}",
+      "finished": "All 12 weeks done",
+      "finishedBody": "You finished the program. Your ranks keep counting, and a new plan starts from where you are now.",
+      "worthEyebrow": "The whole plan",
+      "worthHeadline": "What the whole plan is worth",
+      "worthNone": "Your habits are already at the top of every ladder the model counts.",
+      "working": "Working it out",
+      "worthBody": "Every marker at Tree, against you now. Same model, same runs.",
+      "ahead": "Years your habits give you over an average person like you",
+      "aheadHeadline": "Years ahead of the average",
+      "weeks": "Weeks {from} to {to}",
+      "holdAll": "Hold it all",
+      "lockedTitle": "Week {week} is part of Plus",
+      "lockedBody": "Week 1 was yours to try. Plus keeps the program going for all 12 weeks.",
+      "lockedHeadline": "Keep your plan going",
+      "thisWeek": "This week",
+      "toward": "Climbing toward {rank}",
+      "holdTop": "Hold the top of the ladder this week.",
+      "daysGoal": "{have} of {goal} days this week",
+      "weeklyMarker": "Your weekly check-in counts for this one.",
+      "holdingTitle": "Holding",
+      "keep": "Keep it up",
+      "reviewTitle": "Last week",
+      "reviewGood": "You hit your target on {days} days. Next step stays at 5 days.",
+      "reviewShort": "You hit it on {days} days. This week asks for {goal}.",
+      "reviewChange": "Change in your estimate",
+      "reviewYears": "{value} years",
+      "readingMarker": "Log a VO2max reading each time you test it."
+    },
+    "triggers": {
+      "day3": "Your estimate moved. Plus shows which habit moved it.",
+      "day7": "7 days in. You've earned your full breakdown.",
+      "league": "Moved up a league. See how many years your week was worth.",
+      "fiveDays": "{count} habits are shaping your estimate. See which ones.",
+      "fiveDaysOne": "One habit is shaping your estimate. See which one."
+    },
+    "nudges": {
+      "resultCard": "Your top change could add years. Plus shows how many.",
+      "resultCardCta": "See Plus",
+      "resultCardClose": "Not now",
+      "quests": "Plus members see what each quest is worth.",
+      "trends": "You've logged {count} days. Plus can now show what's driving your estimate.",
+      "trendsWindow": "Free shows the last 14 days of trends."
+    },
+    "welcome": {
+      "title": "Welcome to Plus",
+      "numbers": "Every number is yours now",
+      "gift": "Your welcome gift",
+      "drops": "{count} Drops",
+      "freezes": "{count} streak freezes",
+      "start": "Start week 1 of your plan"
+    }
+  },
+  "avatar": {
+    "title": "Your avatar",
+    "sub": "Tap a part to change it. Flame parts come with a streak; crown parts with Plus.",
+    "shuffle": "Shuffle",
+    "plusHeadline": "Rare avatar parts",
+    "streakHint": "Reach a {days}-day streak to wear this.",
+    "edit": "Edit avatar",
+    "parts": {
+      "skin": "Skin",
+      "hair": "Hair",
+      "hairColor": "Hair color",
+      "top": "Top",
+      "extra": "Extras",
+      "bg": "Background"
+    }
+  },
+  "causesIntro": {
+    "title": "Your causes open after your first check-in",
+    "body": "Log today once, and your causes of death are revealed right after.",
+    "row1": "About a minute: sleep, movement, food and drinks",
+    "row2": "Day 2 of your path opens with it",
+    "start": "Start my first check-in",
+    "later": "Later"
+  },
+  "ranks": {
+    "title": "Your ranks",
+    "help": "One ladder per habit. Prove a step to climb.",
+    "private": "Ranks are private. A bad week slows progress but never takes a rank away.",
+    "open": "Your ranks",
+    "openHelp": "Climb a ladder for each habit.",
+    "names": {
+      "seed": "Seed",
+      "sprout": "Sprout",
+      "sapling": "Sapling",
+      "tree": "Tree",
+      "roots": "Deep roots"
+    },
+    "markers": {
+      "sleep": "Sleep",
+      "movement": "Movement",
+      "fitness": "Fitness",
+      "diet": "Fruit and veg",
+      "alcohol": "Alcohol",
+      "smoking": "Smoking"
+    },
+    "rankOf": "Rank {n} of 5",
+    "next": "Next: {rank}",
+    "top": "Top rank. Keep it growing.",
+    "fromQuiz": "Your answers placed you here.",
+    "progress": {
+      "days": "{have} of {need} days, last {window} days",
+      "weeks": "{have} of {need} weeks, last {window} weeks",
+      "readings": "{have} of 2 readings",
+      "streak": "{have} of {need} smoke-free days in a row"
+    },
+    "headline": "See what your next rank is worth",
+    "atNext": "at {rank}",
+    "noYears": "This step builds the habit. The years come with a later rank.",
+    "challengeTitle": "Challenge to climb",
+    "rankUpXp": "+{xp} XP when you climb",
+    "challenge": {
+      "sleep": "Sleep about {value} hours on {need} of {window} nights.",
+      "movement": "Move {value} minutes a day on {need} of {window} days.",
+      "fitness": "Log two VO2max readings of {value} or more, two weeks apart.",
+      "diet": "Eat {value} portions of fruit and veg on {need} of {window} days.",
+      "alcohol": "Keep to {value} drinks or fewer in {need} of {window} weeks.",
+      "smoking": "Have {value} smoke-free days in {need} of {window} weeks.",
+      "rootDaily": "Hold the Tree step on {need} of {window} days.",
+      "rootWeekly": "Hold the Tree step in {need} of {window} weeks.",
+      "rootFitness": "Log two Tree readings at least four weeks apart.",
+      "rootSmoking": "Stay smoke-free for {need} days in a row.",
+      "dietOne": "Eat 1 portion of fruit and veg on {need} of {window} days."
+    },
+    "steps": {
+      "start": "Where everyone can start",
+      "sleep": "About {value} hours a night",
+      "movement": "{value} minutes a day",
+      "fitness": "VO2max {value} or more",
+      "diet": "{value} portions a day",
+      "alcohol": "{value} drinks a week or fewer",
+      "smoking": "{value} smoke-free days a week",
+      "rootDaily": "Tree on most days for four weeks",
+      "rootWeekly": "Tree in four of five weeks",
+      "rootFitness": "Tree readings four weeks apart",
+      "rootSmoking": "30 smoke-free days in a row",
+      "sleepDown": "Down to about {value} hours a night",
+      "sleepUp": "Up to about {value} hours a night",
+      "sleepBest": "About {value} hours, the lowest risk",
+      "dietOne": "1 portion a day"
+    },
+    "ladder": "The ladder",
+    "tasksTitle": "Tasks for this rank",
+    "taskXp": "+{xp} XP",
+    "taskDone": "Done",
+    "latest": "Lately: {value}",
+    "rankUp": "{marker} is now {rank}",
+    "weekly": {
+      "title": "Weekly check-in",
+      "help": "One look back at this week. Daily logs fill it in for you.",
+      "drinks": "Drinks this week",
+      "smokeFree": "Smoke-free days this week",
+      "save": "Save this week",
+      "card": "How did this week go?",
+      "cardBody": "Log drinks and smoke-free days for your ranks.",
+      "done": "This week is logged."
+    },
+    "advice": {
+      "sleep": {
+        "r0": "Start with a fixed wake-up time, even on weekends.",
+        "r1": "Move your bedtime a little toward 7 hours.",
+        "r2": "Keep the same rhythm for a full week.",
+        "r3": "You sleep close to 7 hours. Now make it steady.",
+        "r4": "Deep roots. Your sleep rhythm is part of you."
+      },
+      "movement": {
+        "r0": "Any movement counts. Start with a short walk.",
+        "r1": "Build toward 150 minutes a week, the WHO advice.",
+        "r2": "You meet the WHO advice. Add a little more.",
+        "r3": "Over 30 minutes a day. Keep it varied.",
+        "r4": "Deep roots. Moving is simply what you do."
+      },
+      "fitness": {
+        "r0": "Walk a little faster than usual, and often.",
+        "r1": "Add short bouts of harder effort.",
+        "r2": "You are at the average for your age. Push a little higher.",
+        "r3": "Above average for your age. Keep the hard sessions.",
+        "r4": "Deep roots. Your fitness holds over time."
+      },
+      "diet": {
+        "r0": "Add one portion of fruit or veg a day.",
+        "r1": "Aim for three portions on most days.",
+        "r2": "Five a day is the target. You are close.",
+        "r3": "Five a day. Now hold it.",
+        "r4": "Deep roots. Fruit and veg fill your days."
+      },
+      "alcohol": {
+        "r0": "Count your drinks this week, without judging.",
+        "r1": "Swap one drink for an alcohol-free one.",
+        "r2": "A few more drink-free days get you to Tree.",
+        "r3": "Your drinking is in the model's lowest band. Keep it there.",
+        "r4": "Deep roots. Your drinking habit is steady."
+      },
+      "smoking": {
+        "r0": "One smoke-free day is a real start.",
+        "r1": "Stretch to more smoke-free days each week.",
+        "r2": "Most of the week smoke-free. Aim for all of it.",
+        "r3": "A full smoke-free week. Keep counting the days.",
+        "r4": "Deep roots. The model now counts you as a former smoker."
+      }
+    },
+    "tasks": {
+      "sleep": {
+        "r0": {
+          "t1": "Pick one wake-up time and set an alarm.",
+          "t2": "Put your phone outside the bedroom tonight."
+        },
+        "r1": {
+          "t1": "Set a reminder one hour before bed.",
+          "t2": "Dim the lights after dinner."
+        },
+        "r2": {
+          "t1": "Skip caffeine after lunch for three days.",
+          "t2": "Write down tomorrow's to-dos before bed."
+        },
+        "r3": {
+          "t1": "Keep weekend wake-ups close to weekdays.",
+          "t2": "Get daylight in the first hour after waking."
+        },
+        "r4": {
+          "t1": "Share your evening routine with someone.",
+          "t2": "Plan your sleep around your next trip."
+        }
+      },
+      "movement": {
+        "r0": {
+          "t1": "Take a short walk today.",
+          "t2": "Use the stairs once today."
+        },
+        "r1": {
+          "t1": "Walk briskly after one meal.",
+          "t2": "Plan three walks in your calendar."
+        },
+        "r2": {
+          "t1": "Try one longer walk or ride this week.",
+          "t2": "Add one session of strength work."
+        },
+        "r3": {
+          "t1": "Try a new sport or route.",
+          "t2": "Invite a friend for a workout."
+        },
+        "r4": {
+          "t1": "Set a goal for a fun event.",
+          "t2": "Show someone your routine."
+        }
+      },
+      "fitness": {
+        "r0": {
+          "t1": "Do one brisk walk where talking gets harder.",
+          "t2": "Log your next VO2max reading."
+        },
+        "r1": {
+          "t1": "Add a few fast minutes to a walk or ride.",
+          "t2": "Log a reading again in two weeks."
+        },
+        "r2": {
+          "t1": "Add one interval session this week.",
+          "t2": "Take the stairs at a quicker pace."
+        },
+        "r3": {
+          "t1": "Keep one hard session each week.",
+          "t2": "Log a reading every few weeks."
+        },
+        "r4": {
+          "t1": "Test yourself on a route you know.",
+          "t2": "Plan an easy week after hard ones."
+        }
+      },
+      "diet": {
+        "r0": {
+          "t1": "Put a piece of fruit in your bag.",
+          "t2": "Add veg to one meal today."
+        },
+        "r1": {
+          "t1": "Add a side salad to dinner.",
+          "t2": "Keep cut veg ready in the fridge."
+        },
+        "r2": {
+          "t1": "Have fruit with breakfast.",
+          "t2": "Fill half your plate with veg once a day."
+        },
+        "r3": {
+          "t1": "Try one new vegetable this week.",
+          "t2": "Plan the week's meals around veg."
+        },
+        "r4": {
+          "t1": "Cook a veg dish for someone.",
+          "t2": "Try a fruit you have never had."
+        }
+      },
+      "alcohol": {
+        "r0": {
+          "t1": "Log every drink for one week.",
+          "t2": "Pick two days without alcohol."
+        },
+        "r1": {
+          "t1": "Try an alcohol-free beer or mocktail.",
+          "t2": "Have water between drinks."
+        },
+        "r2": {
+          "t1": "Plan three drink-free days this week.",
+          "t2": "Use smaller glasses at home."
+        },
+        "r3": {
+          "t1": "Keep at least two drink-free days a week.",
+          "t2": "Say no once without giving a reason."
+        },
+        "r4": {
+          "t1": "Host an evening with alcohol-free drinks.",
+          "t2": "Notice how you sleep after drink-free days."
+        }
+      },
+      "smoking": {
+        "r0": {
+          "t1": "Pick your first smoke-free day.",
+          "t2": "Tell someone you trust about your plan."
+        },
+        "r1": {
+          "t1": "Note when cravings hit and why.",
+          "t2": "Plan one thing to do instead."
+        },
+        "r2": {
+          "t1": "Remove ashtrays and lighters at home.",
+          "t2": "Ask your doctor or pharmacist about quit aids."
+        },
+        "r3": {
+          "t1": "Treat yourself with the money you saved.",
+          "t2": "Plan for the hardest moment of your day."
+        },
+        "r4": {
+          "t1": "Write down what changed since you quit.",
+          "t2": "Keep a plan ready for a tough day."
+        }
+      }
+    },
+    "sleepWhy": "In the sleep studies the model uses, about 7 hours had the lowest risk. 9 hours went with 15% more risk, 10 hours with 32% more. So the ladder climbs toward 7, from either side.",
+    "youAreHere": "YOU"
+  },
+  "shareResult": {
+    "title": "Share my result",
+    "help": "A card for your stories. It shows your result, never your answers.",
+    "label": "People with my habits live to about",
+    "footer": "How long could your habits let you live? Find out in Vitalic.",
+    "biggestRisk": "My biggest risk",
+    "topChange": "My top change",
+    "onTarget": "Already on every target",
+    "above": "{value} years above the {country} average",
+    "causesLater": "Your biggest risk joins the card once your causes are revealed.",
+    "open": "Share my result",
+    "vito": "Vito says: I'm 190. Your move."
+  },
+  "proof": {
+    "eyebrow": "Rank tasks",
+    "question": "Did you do these today?",
+    "questionHelp": "Say yes only on days you really did it.",
+    "dropsToday": "Drops earned today, added to your balance",
+    "tag": "Honestly just to flex",
+    "title": "Proof library",
+    "countOne": "1 photo of something you locked in.",
+    "count": "{count} photos of things you locked in.",
+    "emptyTitle": "No photos yet",
+    "emptyBody": "Finish a photo task on any rank. Its photo lands here.",
+    "moreOne": "1 more photo in your library",
+    "more": "{count} more photos in your library",
+    "plusBody": "Plus shows your whole library. The newest {free} are always free.",
+    "plusHeadline": "See your whole proof library",
+    "nextTitle": "Photo tasks open now",
+    "private": "Photos stay on this phone. Nobody else sees them.",
+    "tasksHelp": "Ticking a box is too easy. Each task needs proof.",
+    "open": "Open your proof library",
+    "photoAdded": "Proof added to your library.",
+    "inCheckInOnce": "Your daily check-in asks about this.",
+    "inCheckIn": "Your daily check-in asks about this. {have} of {need} days.",
+    "photoNeeded": "Finish it with a photo as proof.",
+    "takePhoto": "Take photo",
+    "choosePhoto": "Choose photo",
+    "daysSoFar": "{have} of {need} days so far",
+    "yesToday": "Yes, today",
+    "notToday": "Not today",
+    "progressTitle": "Your rank tasks",
+    "addPhoto": "Add photo"
+  },
+  "vito": {
+    "chapter": {
+      "you": "First, a bit about you. No wrong answers here.",
+      "sleep": "Sleep next. I do fourteen hours a day, personally.",
+      "mind": "Now the mind. Friends count more than you think.",
+      "movement": "Movement. I'm slow, and I still walk every day.",
+      "food": "Food next. I've eaten my greens for 190 years.",
+      "safety": "Safety. Roads worry me more than birthdays.",
+      "substances": "Last bit: drinks and smoke. No judgement from me."
+    },
+    "welcomeBack": "You're back. I didn't move much either.",
+    "result": {
+      "good": "Not bad. Keep this up and we'll be neighbours at 190.",
+      "gentle": "Okay. Now we know. Each habit can add some back."
+    },
+    "remind": {
+      "ask": "Want me to nudge you at 8 PM to check in?",
+      "yes": "Yes, remind me",
+      "no": "Not now",
+      "done": "Done. I'll nudge you at 8 PM. Change it in Settings."
+    },
+    "earnBack": {
+      "one": "Your {count}-day streak broke. One more full day earns it back.",
+      "more": "Your {count}-day streak broke. {days} full days in a row earn it back."
+    },
+    "frozen": "A freeze saved your {count}-day streak. I lent it my scarf."
   }
 }

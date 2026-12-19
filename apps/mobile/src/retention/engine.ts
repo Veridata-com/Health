@@ -57,8 +57,15 @@ export const XP = {
 export const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 150, 200, 365, 500, 730, 1000];
 /** Full days in a row that earn one streak freeze. */
 export const FREEZE_EVERY = 7;
-/** Most freezes held at once. */
+/** Most freezes held at once on the free plan. */
 export const MAX_FREEZES = 2;
+/** Most freezes held at once for Plus members. */
+export const PLUS_MAX_FREEZES = 5;
+/** Full days in a row after a missed day that earn the streak back, for free. */
+export const EARN_BACK_DAYS = 2;
+
+/** Days back a broken streak can still be repaired. */
+export const REPAIR_DAYS = 3;
 /** Full days a week for the weekly goal. */
 export const WEEK_GOAL = 5;
 /** Full days a month for the monthly challenge. */
@@ -156,15 +163,23 @@ export interface QuestContext {
   level?: number;
   /** Habits that are logged when you like, such as weight. */
   occasional?: HabitId[];
+  /** Pages open on the day, in the first week of the path; all of them when left out. */
+  explore?: ActionId[];
 }
 
 /**
  * The explore page for a day. Stepping three places a day through the five
  * pages visits each one every five days and never repeats the day before.
+ * A page that is not open yet hands over to the next one that is.
  */
-function exploreFor(day: string): ActionId {
+function exploreFor(day: string, open: ActionId[] = EXPLORE): ActionId {
   const n = Math.round(parseDay(day).getTime() / 86_400_000);
-  return EXPLORE[(((n * 3) % EXPLORE.length) + EXPLORE.length) % EXPLORE.length] as ActionId;
+  const first = (((n * 3) % EXPLORE.length) + EXPLORE.length) % EXPLORE.length;
+  for (let i = 0; i < EXPLORE.length; i++) {
+    const action = EXPLORE[(first + i) % EXPLORE.length] as ActionId;
+    if (open.includes(action)) return action;
+  }
+  return EXPLORE[first] as ActionId;
 }
 
 /**
@@ -187,7 +202,7 @@ export function questsFor(day: string, daily: HabitId[], ctx: QuestContext = {})
     if (daily.length >= 2 && level >= 8) targets.push({ id: 'perfect', kind: 'perfect', goal: daily.length });
     quests.push(targets[seed(day, 1) % targets.length] as Quest);
   }
-  const action = exploreFor(day);
+  const action = exploreFor(day, ctx.explore);
   quests.push({ id: `explore:${action}`, kind: 'explore', action, goal: 1 });
   return quests;
 }
@@ -350,6 +365,16 @@ export interface RetentionInput {
   /** The day tracking started; days before it are not counted. */
   start: string | null;
   today: string;
+  /** Pages open on a day, for the explore quests; all of them when left out. */
+  exploreOn?: (day: string) => ActionId[];
+  /** Most freezes held at once: MAX_FREEZES, or PLUS_MAX_FREEZES for Plus. */
+  maxFreezes?: number;
+  /** Days a freeze was bought with Drops, one entry per freeze. */
+  boughtFreezes?: string[];
+  /** Missed days a streak repair covers, as if a freeze had. */
+  repairs?: string[];
+  /** Extra points per day, from rank-ups and rank tasks. */
+  bonus?: Record<string, number>;
 }
 
 export interface Stats {
@@ -374,10 +399,22 @@ export interface RetentionState {
   streak: number;
   best: number;
   freezes: number;
+  /** Most freezes that can be held at once. */
+  maxFreezes: number;
+  /**
+   * The latest missed day that broke a running streak, within REPAIR_DAYS,
+   * with the streak it ended; null when nothing is broken.
+   */
+  broken: { day: string; streak: number } | null;
   /** Today is not full yet and the streak is running, so tonight decides it. */
   atRisk: boolean;
   /** Yesterday was missed and nothing covered it, but logging it now would. */
   repairable: boolean;
+  /**
+   * A streak broken so recently that full days right after it can still earn
+   * it back: the streak it had and the full days still needed, today included.
+   */
+  earnBack: { day: string; streak: number; left: number } | null;
   /** Today would be a comeback: the last full day was a while ago. */
   comebackReady: boolean;
   pausedToday: boolean;
@@ -418,6 +455,11 @@ export function computeRetention(input: RetentionInput): RetentionState {
   const history = input.dailyHistory ?? [];
   const pauses = input.pauses ?? [];
   const occasional = input.occasional ?? [];
+  const maxFreezes = input.maxFreezes ?? MAX_FREEZES;
+  const repairs = new Set(input.repairs ?? []);
+  const bought = new Map<string, number>();
+  for (const d of input.boughtFreezes ?? []) bought.set(d, (bought.get(d) ?? 0) + 1);
+  let broken: { day: string; streak: number } | null = null;
 
   // Only check-ins up to today, saved in time, count here.
   const byDay = new Map<string, CheckIn[]>();
@@ -460,6 +502,14 @@ export function computeRetention(input: RetentionInput): RetentionState {
   const habitDays = new Map<HabitId, number>();
   const habitRun = new Map<HabitId, { run: number; last: string; best: number }>();
 
+  /** Whether a day was fully logged, looked up ahead of the loop for earn-backs. */
+  const fullOn = (day: string): boolean => {
+    if (day > today) return false;
+    const daily = dailyOn(history, input.daily, day);
+    const f = factsFor(day, byDay.get(day) ?? [], meets, activity);
+    return daily.length > 0 && daily.every((h) => f.logged.has(h));
+  };
+
   const span = Math.max(0, daysBetween(first, today));
   for (let i = 0; i <= span; i++) {
     const day = addDays(first, i);
@@ -472,6 +522,8 @@ export function computeRetention(input: RetentionInput): RetentionState {
     const metDaily = daily.filter((h) => f.met.has(h));
     const perfect = full && metDaily.length === daily.length;
     const levelAtStart = levelFor(xpTotal).level;
+    // Freezes bought with Drops arrive at the start of their day, up to the cap.
+    freezes = Math.min(maxFreezes, freezes + (bought.get(day) ?? 0));
     let frozen = false;
     let comeback = false;
     let xp = items.length * XP.checkIn + metDaily.length * XP.target;
@@ -495,7 +547,7 @@ export function computeRetention(input: RetentionInput): RetentionState {
       }
       lastFull = day;
       streak++;
-      if (streak % FREEZE_EVERY === 0 && freezes < MAX_FREEZES) freezes++;
+      if (streak % FREEZE_EVERY === 0 && freezes < maxFreezes) freezes++;
       if (STREAK_MILESTONES.includes(streak)) xp += XP.streakMilestone;
       best = Math.max(best, streak);
       const wk = weekStart(day);
@@ -516,7 +568,14 @@ export function computeRetention(input: RetentionInput): RetentionState {
       if (streak > 0 && freezes > 0) {
         freezes--;
         frozen = true;
+      } else if (streak > 0 && repairs.has(day)) {
+        // A streak repair covers the day without using a freeze.
+        frozen = true;
+      } else if (streak > 0 && Array.from({ length: EARN_BACK_DAYS }, (_, k) => addDays(day, k + 1)).every(fullOn)) {
+        // Earned back: the days right after the missed one were all full, so it counts as covered.
+        frozen = true;
       } else {
+        if (streak > 0) broken = { day, streak };
         streak = 0;
       }
     }
@@ -541,19 +600,20 @@ export function computeRetention(input: RetentionInput): RetentionState {
     else if (day !== today || smoke) smokeRun = 0;
     stats.smokeFree = Math.max(stats.smokeFree, smokeRun);
 
-    const qs = questsFor(day, daily, { level: levelAtStart, occasional }).map((q) => questProgress(q, f, daily));
+    const qs = questsFor(day, daily, { level: levelAtStart, occasional, explore: input.exploreOn?.(day) }).map((q) => questProgress(q, f, daily));
     const doneCount = qs.filter((q) => q.done).length;
     xp += doneCount * XP.quest;
     stats.quests += doneCount;
     let chest: Chest | null = null;
     if (qs.length > 0 && doneCount === qs.length) {
       const points = XP.allQuests + 10 * (seed(day, 3) % 7);
-      const freeze = seed(day, 4) % 100 < CHEST_FREEZE_CHANCE && freezes < MAX_FREEZES;
+      const freeze = seed(day, 4) % 100 < CHEST_FREEZE_CHANCE && freezes < maxFreezes;
       if (freeze) freezes++;
       chest = { points, freeze };
       xp += points;
       stats.perfectDays++;
     }
+    xp += input.bonus?.[day] ?? 0;
     xpTotal += xp;
     days.push({ day, daily, full, perfect, frozen, paused, comeback, streak, xp, quests: qs, chest, masteryUps });
   }
@@ -561,6 +621,14 @@ export function computeRetention(input: RetentionInput): RetentionState {
   const todayResult = days[days.length - 1] as DayResult;
   const yesterday = days.find((d) => d.day === addDays(today, -1));
   const dayBefore = days.find((d) => d.day === addDays(today, -2));
+  let earnBack: RetentionState['earnBack'] = null;
+  if (broken && daysBetween(broken.day, today) <= EARN_BACK_DAYS) {
+    let run = 0;
+    for (let d = addDays(broken.day, 1); d <= today && fullOn(d); d = addDays(d, 1)) run++;
+    const daysSince = daysBetween(broken.day, today);
+    // Every day since the miss, except today, must already be full for it to still work.
+    if (run >= daysSince - 1 && run < EARN_BACK_DAYS) earnBack = { day: broken.day, streak: broken.streak, left: EARN_BACK_DAYS - run };
+  }
   const repairable = !!yesterday && !yesterday.full && !yesterday.frozen && !yesterday.paused && !!dayBefore && dayBefore.streak > 0;
   let comebackReady = false;
   if (!todayResult.full && streak === 0 && lastFull !== null) {
@@ -651,8 +719,11 @@ export function computeRetention(input: RetentionInput): RetentionState {
     streak,
     best,
     freezes,
+    maxFreezes,
+    broken: broken && daysBetween(broken.day, today) <= REPAIR_DAYS ? broken : null,
     atRisk: streak > 0 && !todayResult.full && !todayResult.paused,
     repairable,
+    earnBack,
     comebackReady,
     pausedToday: todayResult.paused,
     activePause: pauses.find((p) => p.from <= today && today <= p.to) ?? pauses.find((p) => p.from > today) ?? null,
@@ -775,6 +846,8 @@ export interface Celebrated {
   league?: number;
   /** Mastery level shown per habit. */
   mastery?: Partial<Record<HabitId, number>>;
+  /** Highest journey day whose newly opened features were shown. */
+  journey?: number;
 }
 
 export type Celebration =
@@ -812,5 +885,7 @@ export function celebratedNow(state: RetentionState, badges: BadgeState[], seen?
     badges: badgeTiers,
     league: Math.max(seen?.league ?? 0, state.league.tier),
     mastery,
+    // The journey day is set where its unlocks are shown; here it only carries over.
+    ...(seen?.journey !== undefined ? { journey: seen.journey } : {}),
   };
 }

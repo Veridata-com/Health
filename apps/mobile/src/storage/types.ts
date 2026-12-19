@@ -15,7 +15,13 @@ export interface ConsentRecord {
 /**
  * activity: pages opened per day, for quests. celebrated: what was already
  * celebrated. pauses: streak pauses. dailyHistory: when the daily habits
- * changed. loopIntro: the intro to the daily loop was dismissed.
+ * changed. loopIntro: the intro to the daily loop was dismissed. username:
+ * the name chosen after the quiz, for greetings and reminders. plusDev:
+ * '1' makes a dev build act as a Plus member where no store is set up.
+ * dropsSpent: the log of Drops spent (freezes, Peeks). streakRepairs: the
+ * Plus streak repairs used. plusMoments: which Plus moments were shown.
+ * plusCache: the last Plus entitlement from the store, for offline starts.
+ * avatar: the pixel avatar's parts, as JSON.
  */
 export type SettingKey =
   | 'language'
@@ -27,7 +33,21 @@ export type SettingKey =
   | 'celebrated'
   | 'pauses'
   | 'dailyHistory'
-  | 'loopIntro';
+  | 'loopIntro'
+  | 'username'
+  | 'plusDev'
+  | 'dropsSpent'
+  | 'streakRepairs'
+  | 'plusMoments'
+  | 'plusCache'
+  | 'avatar'
+  | 'weeklyCheckIns'
+  | 'rankTasks'
+  | 'taskDays'
+  | 'planProgram'
+  | 'plusWelcomed'
+  | 'rewardsCollected'
+  | 'vitoAsked';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {

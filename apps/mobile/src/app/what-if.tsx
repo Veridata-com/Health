@@ -2,6 +2,7 @@
  * What-if: change each habit and watch the estimate follow. While a slider
  * moves, a shorter run keeps up; on release the full 2,000 runs settle it.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import type { FactorInput, ModelResult } from '@vitalic/engine';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -9,18 +10,24 @@ import { useWindowDimensions, View } from 'react-native';
 import { SurvivalChart } from '@/components/charts';
 import { ChartCard } from '@/components/ChartCard';
 import { ChoiceList, Slider } from '@/components/inputs';
+import { Gate } from '@/components/journey';
 import { factorColor, Legend, Sourced } from '@/components/parts';
-import { Button, Card, Label, Screen } from '@/components/ui';
+import { QuestBanner } from '@/components/QuestBanner';
+import { BackBar } from '@/components/BackBar';
+import { Button, Card, cardContentWidth, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { FULL_RUNS, isCountry, LIVE_RUNS, resultsFor, whatIf } from '@/model/run';
 import { VO2_MAX, VO2_MIN } from '@/quiz/fitness';
 import { alcoholLevel, bmiOf, fitnessInput, fitnessSourceOf, GRAMS_PER_DRINK, IPAQ, metMinutesOf } from '@/quiz/profile';
 import type { Answers } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, space } from '@/theme';
+import { chapterColors, colors, jobs, space } from '@/theme';
 import { kgToPounds } from '@/units';
 import { useUnits } from '@/units/UnitsProvider';
 import { useMarkVisit } from '@/retention/useRetention';
+import { openPaywall } from '@/plus/paywall';
+import { usePlus } from '@/plus/usePlus';
+import { Years } from '@/years';
 
 interface Draft {
   smoking: string | null;
@@ -46,11 +53,21 @@ function overridesOf(d: Draft, heightCm: number | null, answers: Answers): Recor
   return o;
 }
 
-export default function WhatIf() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function WhatIfRoute() {
+  return (
+    <Gate feature="whatIf">
+      <WhatIf />
+    </Gate>
+  );
+}
+
+function WhatIf() {
   useMarkVisit('whatIf');
   const { answers, loaded } = useQuiz();
   const { units } = useUnits();
   const { width } = useWindowDimensions();
+  const { isPlus } = usePlus();
   const base = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const height = typeof answers.height === 'number' ? answers.height : null;
   const met = metMinutesOf(answers);
@@ -69,16 +86,16 @@ export default function WhatIf() {
 
   if (!base || !result || !isCountry(answers.country)) {
     return (
-      <Screen chapter="movement" corner="you" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers />
     );
   }
 
   const country = answers.country;
   const accent = chapterColors.you;
   const le = result.lifeExpectancy;
+  // A difference of two medians, not a paired gain, so it has no range of its own.
   const diff = le.p50 - base.result.lifeExpectancy.p50;
+  const shown = isPlus ? le : base.result.lifeExpectancy;
   const update = (patch: Partial<Draft>, live: boolean) => {
     setRuns(live ? LIVE_RUNS : FULL_RUNS);
     setDraft((d) => ({ ...d, ...patch }));
@@ -90,28 +107,45 @@ export default function WhatIf() {
       : t('whatIf.weight', { kg: num(kg), bmi: num(bmi ?? 0, 1) });
 
   return (
-    <Screen chapter="movement" corner="you" footer={<Button label={t('common.back')} onPress={() => router.back()} />}>
+    <Screen
+      footer={
+        isPlus ? (
+          <Button label={t('common.back')} variant="outline" onPress={() => router.back()} />
+        ) : (
+          <Button label={t('plus.tab.cta')} gradient={[jobs.plus.fill, jobs.plus.fill]} onPress={() => openPaywall({ source: 'whatIf', headline: t('years.headline.whatIf') })} />
+        )
+      }
+    >
+      <BackBar />
+      <QuestBanner />
       <Label variant="title">{t('whatIf.title')}</Label>
-      <Card>
-        <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}`}>
-          <View style={{ gap: space(0.5) }}>
+      <Card tint={jobs.plus.fill}>
+        {/* Free users see their estimate as it is now: the changed one would give the gain away. */}
+        <Sourced focus="method" label={`${t(isPlus ? 'results.label' : 'home.estimateTitle')} ${t('results.hero', { value: num(shown.p50) })}`}>
+          <View style={{ flex: 1, gap: space(0.5) }}>
             <Label variant="body" color={colors.textSecondary}>
-              {t('results.label')}
+              {t(isPlus ? 'results.label' : 'home.estimateTitle')}
             </Label>
             <Label variant="display" color={accent}>
-              {t('results.hero', { value: num(le.p50) })}
+              {t('results.hero', { value: num(shown.p50) })}
             </Label>
-            <Label variant="body">{t('results.range', { low: num(le.p10, 1), high: num(le.p90, 1) })}</Label>
-            <Label variant="headline" color={accent}>
-              {t('whatIf.diff', { sign: diff >= 0 ? '+' : '−', value: num(Math.abs(diff), 1) })}
-            </Label>
+            <Label variant="body">{t('results.range', { low: num(shown.p10, 1), high: num(shown.p90, 1) })}</Label>
           </View>
         </Sourced>
+        <Years value={{ p10: diff, p50: diff, p90: diff }} source="whatIf" headline={t('years.headline.whatIf')} size="inline" label={t('whatIf.changeLabel')} hint />
       </Card>
 
       <ChartCard title={t('results.survivalTitle')} focus="method">
         <Legend color={accent} after />
-        <SurvivalChart you={base.result.survival} after={result.survival} average={base.result.survival} color={accent} width={width - space(10)} />
+        <SurvivalChart
+          you={base.result.survival}
+          after={result.survival}
+          average={base.result.survival}
+          color={accent}
+          // Green where the change adds years, red where it takes them away.
+          gainColor={diff >= 0 ? jobs.primary.fill : jobs.risk.fill}
+          width={cardContentWidth(width)}
+        />
       </ChartCard>
 
       {draft.smoking !== null ? (

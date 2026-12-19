@@ -10,19 +10,25 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeInLeft, FadeInRight, FadeOut, FadeOutDown, FadeOutLeft, FadeOutRight, useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Backdrop';
 import { EstimateBar } from '@/components/EstimateBar';
 import { ChoiceList, NotSure } from '@/components/inputs';
 import { BigSlider, DayStrip, HourDial } from '@/components/quizInputs';
-import { Roadmap, RoadmapFull, travelled } from '@/components/Roadmap';
+import { Icon } from '@/components/icons';
+import { QuizBar } from '@/components/QuizBar';
+import { RoadmapFull, travelled } from '@/components/Roadmap';
 import { Button, Eyebrow, Label, MAX_CONTENT } from '@/components/ui';
+import { countryOptions } from '@/data/countries';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
+import { nextAfter } from '@/profile/flow';
+import { useUsername } from '@/profile/useUsername';
 import { initialValue, OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
 import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, chapterGradient, colors, radius, space, springs } from '@/theme';
+import { VitoSays } from '@/components/VitoSays';
+import type { VitoPose } from '@/components/Vito';
+import { chapterColors, chapterGradient, colors, jobs, radius, space, springs } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { cmToInches, feetInches, inchesToCm, kgToPounds, kmToMiles, milesToKm, poundsToKg } from '@/units';
 import type { Units } from '@/units';
@@ -32,7 +38,8 @@ type Direction = 'forward' | 'back';
 
 export default function QuizScreen() {
   const { answers, loaded, setAnswer } = useQuiz();
-  const { units } = useUnits();
+  const { units, chooseUnits } = useUnits();
+  const { name } = useUsername();
   const reduce = useReducedMotion();
   const visible = useMemo(() => visibleQuestions(answers), [answers]);
   const [index, setIndex] = useState<number | null>(null);
@@ -60,6 +67,8 @@ export default function QuizScreen() {
     return { answered: qs.filter((x) => answers[x.id] !== undefined).length, total: qs.length };
   });
   const progress = counts.map((c) => (c.total ? c.answered / c.total : 1));
+  const answeredCount = counts.reduce((sum, c) => sum + c.answered, 0);
+  const totalCount = counts.reduce((sum, c) => sum + c.total, 0);
 
   if (!loaded || index === null || !q) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
 
@@ -72,7 +81,7 @@ export default function QuizScreen() {
 
   const advance = () => {
     if (isLast) {
-      router.replace(positiveMoodScreen(answers) ? '/support' : '/computing');
+      router.replace(nextAfter('quiz', { needsSupport: positiveMoodScreen(answers), hasName: name !== null }));
       return;
     }
     const next = visible[position + 1] as Question;
@@ -100,10 +109,15 @@ export default function QuizScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.base }}>
-      <Backdrop chapter={q.chapter} />
       <SafeAreaView style={{ flex: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' }}>
         <View style={styles.header}>
-          <Roadmap chapters={chapters} progress={progress} onPress={() => setMapOpen(true)} />
+          {/* The lesson bar: the whole quiz, filling with each answer. A tap opens the map. */}
+          <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.roadmap.title')} onPress={() => setMapOpen(true)} hitSlop={8} style={styles.lesson}>
+            <Icon name="path" color={colors.textTertiary} size={24} stroke={2.4} />
+            <View style={{ flex: 1 }}>
+              <QuizBar answered={answeredCount} total={totalCount} />
+            </View>
+          </Pressable>
           <EstimateBar estimate={estimate?.lifeExpectancy ?? null} color={color} />
         </View>
         <View style={{ flex: 1 }}>
@@ -122,16 +136,24 @@ export default function QuizScreen() {
                 ) : null}
                 {q.kind === 'choice' ? (
                   <ChoiceList
-                    options={q.options.map((o) => ({
-                      value: o.value,
-                      label: t(o.label),
-                      meter: q.input === 'scale' ? Number(o.value) : undefined,
-                    }))}
+                    options={
+                      q.id === 'country'
+                        ? countryOptions()
+                        : q.options.map((o) => ({
+                            value: o.value,
+                            label: t(o.label),
+                            meter: q.input === 'scale' ? Number(o.value) : undefined,
+                          }))
+                    }
                     selected={typeof answers[q.id] === 'string' ? (answers[q.id] as string) : undefined}
                     color={color}
                     gradient={gradient}
                     columns={q.input === 'grid' ? 2 : 1}
-                    onSelect={(v) => setAnswer(q.id, v)}
+                    onSelect={(v) => {
+                      setAnswer(q.id, v);
+                      // Height and weight come next; people in the US expect feet and pounds.
+                      if (q.id === 'country' && v === 'US') chooseUnits('imperial');
+                    }}
                   />
                 ) : null}
               </View>
@@ -145,7 +167,7 @@ export default function QuizScreen() {
                   <Label variant="caption" color={colors.textSecondary}>
                     {t(outside.note)}
                   </Label>
-                  <Label variant="caption" color={color} style={{ textDecorationLine: 'underline' }}>
+                  <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
                     {t('quiz.outside.why')}
                   </Label>
                 </Pressable>
@@ -165,11 +187,11 @@ export default function QuizScreen() {
         <View style={styles.footer}>
           {position > 0 ? (
             <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.back')} onPress={back} style={styles.back}>
-              <View style={styles.chevron} />
+              <Icon name="back" color={colors.textSecondary} size={24} stroke={2.8} />
             </Pressable>
           ) : null}
           <View style={{ flex: 1 }}>
-            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} gradient={gradient} disabled={!canContinue} onPress={commit} />
+            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} job="action" disabled={!canContinue} onPress={commit} />
           </View>
         </View>
       </SafeAreaView>
@@ -286,6 +308,16 @@ function NumberInput({
   );
 }
 
+/** Vito's mood for each chapter he introduces. */
+const CHAPTER_POSE: Partial<Record<ChapterId, VitoPose>> = {
+  sleep: 'asleep',
+  mind: 'curious',
+  movement: 'hello',
+  food: 'proud',
+  safety: 'curious',
+  substances: 'gentle',
+};
+
 /**
  * Between chapters: the road so far, with the finished chapter filling in,
  * and the next chapter's name. It moves on by itself; a tap skips it.
@@ -313,7 +345,7 @@ function Checkpoint({
     onDone();
   };
   useEffect(() => {
-    const id = setTimeout(finish, reduce ? 1400 : 2600);
+    const id = setTimeout(finish, reduce ? 2200 : 3400);
     return () => clearTimeout(id);
   });
   // The finished chapters are complete on the map even if the last answer is still saving.
@@ -322,7 +354,6 @@ function Checkpoint({
   return (
     <Animated.View entering={FadeIn.duration(reduce ? 0 : 220)} exiting={FadeOut.duration(reduce ? 0 : 260)} style={StyleSheet.absoluteFill}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.next')} onPress={finish} style={{ flex: 1 }}>
-        <Backdrop chapter={next} />
         <SafeAreaView style={styles.checkpoint}>
           <Animated.View entering={reduce ? undefined : FadeInDown.delay(120).springify().damping(springs.move.damping)} style={{ gap: space(1) }}>
             <Label variant="caption" color={colors.textSecondary}>
@@ -335,6 +366,7 @@ function Checkpoint({
               {`${t('quiz.roadmap.chapterOf', { n: chapter + 1, total: chapters.length })} · ${total === 1 ? t('quiz.roadmap.question') : t('quiz.roadmap.questions', { count: total })}`}
             </Label>
           </Animated.View>
+          <VitoSays line={t(`vito.chapter.${next}` as StringKey)} pose={CHAPTER_POSE[next] ?? 'hello'} width={110} side />
           <RoadmapFull chapters={chapters} progress={shown} counts={counts} width={Math.min(width, 480) - space(6)} from={travelled(shown) - 1} delayMs={reduce ? 0 : 250} />
         </SafeAreaView>
       </Pressable>
@@ -369,7 +401,7 @@ function MapSheet({
         </ScrollView>
         <View style={styles.footer}>
           <View style={{ flex: 1 }}>
-            <Button label={t('quiz.roadmap.close')} onPress={onClose} />
+            <Button label={t('quiz.roadmap.close')} job="action" onPress={onClose} />
           </View>
         </View>
       </SafeAreaView>
@@ -378,7 +410,8 @@ function MapSheet({
 }
 
 const styles = StyleSheet.create({
-  header: { gap: space(1), paddingHorizontal: space(3), paddingTop: space(1) },
+  header: { gap: space(1), paddingHorizontal: space(3), paddingTop: space(1.5) },
+  lesson: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), minHeight: 44 },
   body: { paddingHorizontal: space(3), paddingTop: space(3), paddingBottom: space(3), gap: space(2) },
   input: { paddingTop: space(2), paddingBottom: space(1) },
   outside: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1), alignItems: 'center' },
@@ -387,22 +420,15 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: radius.control,
-    borderWidth: 1,
+    borderWidth: 2,
+    borderBottomWidth: 6,
     borderColor: colors.hairline,
-    backgroundColor: colors.surface1,
+    backgroundColor: colors.base,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: radius.lip - 4,
   },
-  chevron: {
-    width: 12,
-    height: 12,
-    borderLeftWidth: 2.5,
-    borderBottomWidth: 2.5,
-    borderColor: colors.textSecondary,
-    transform: [{ rotate: '45deg' }],
-    marginLeft: 4,
-  },
-  checkpoint: { flex: 1, paddingHorizontal: space(3), paddingTop: space(8), gap: space(5) },
+  checkpoint: { flex: 1, backgroundColor: colors.base, paddingHorizontal: space(3), paddingTop: space(5), gap: space(3) },
   sheet: { backgroundColor: colors.base },
   sheetBody: { padding: space(3), gap: space(3) },
 });

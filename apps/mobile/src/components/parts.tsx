@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   sourced: { flexDirection: 'row', gap: space(1.5), alignItems: 'flex-start' },
   legend: { flexDirection: 'row', gap: space(2), flexWrap: 'wrap' },
   legendItem: { flexDirection: 'row', gap: space(0.75), alignItems: 'center' },
-  swatch: { width: 16, height: 3 },
-  dashSwatch: { width: 16, height: 0, borderTopWidth: 2, borderStyle: 'dashed', borderColor: colors.textTertiary },
-  tickSwatch: { width: 2, height: 12, backgroundColor: colors.text },
+  swatch: { width: 16, height: 6, borderRadius: 3 },
+  dashSwatch: { width: 16, height: 0, borderTopWidth: 3, borderStyle: 'dashed', borderColor: colors.textTertiary },
+  tickSwatch: { width: 4, height: 14, borderRadius: 2, backgroundColor: colors.text },
 });

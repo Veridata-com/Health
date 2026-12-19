@@ -1,7 +1,10 @@
 /**
- * Results home. Every number opens the source sheet at the part it comes
+ * The You tab: the estimate, with the way into causes, the habit breakdown,
+ * trends and share cards, each showing its lock while the path has not
+ * reached it. Every number opens the source sheet at the part it comes
  * from, and every chart has its Sources button top right.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
@@ -10,24 +13,72 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AgeAtDeathChart, CompareBar, SurvivalChart } from '@/components/charts';
 import { ChartCard } from '@/components/ChartCard';
 import { HeroGauge } from '@/components/HeroGauge';
+import { AvatarView } from '@/avatar/AvatarView';
+import { useAvatar } from '@/avatar/useAvatar';
+import { CAUSES_INTRO_HREF, UnlockCausesCard } from '@/components/UnlockCausesCard';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
+import { featureName, featureTeaser, LockBadge, useOpenFeature } from '@/components/journey';
 import { factorColor, Legend, pct, Sourced } from '@/components/parts';
 import { useCountUp } from '@/components/CountUp';
-import { Button, Card, GlowCard, Eyebrow, Label, Reveal, Screen } from '@/components/ui';
+import { Button, Card, cardContentWidth, GlowCard, IconTile, Label, Reveal, Screen } from '@/components/ui';
+import { TopBar } from '@/components/TopBar';
 import { causeText } from '@/data/sources';
+import { TRACKING } from '@/features';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
+import { unlockDay } from '@/journey/engine';
+import type { FeatureId } from '@/journey/engine';
+import { useJourney } from '@/journey/useJourney';
 import { averageFor, isCountry, nationalAtAge, resultsFor } from '@/model/run';
+import { useUsername } from '@/profile/useUsername';
 import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
-import { chapterColors, colors, radius, space, withAlpha } from '@/theme';
+import { useRetention } from '@/retention/useRetention';
+import { chapterColors, colors, jobs, radius, space } from '@/theme';
+import type { ChapterId } from '@/theme';
+import { PlusResultCard } from '@/plus/ResultCard';
+import { Years } from '@/years';
+import { VitoVerdict } from '@/components/VitoVerdict';
+import { Hourglass } from '@/components/Hourglass';
+
+/** The ways deeper from the estimate; trends need tracking, so the web leaves them out. */
+const ENTRIES: { feature: FeatureId; icon: IconName; chapter: ChapterId; tracking?: boolean }[] = [
+  { feature: 'causes', icon: 'causes', chapter: 'safety' },
+  { feature: 'breakdown', icon: 'improve', chapter: 'movement' },
+  { feature: 'trends', icon: 'progress', chapter: 'mind', tracking: true },
+  { feature: 'share', icon: 'arrow', chapter: 'you' },
+];
+
+/** A way into one part of the app, grey with its day while still locked. */
+function Entry({ feature, icon, chapter }: { feature: FeatureId; icon: IconName; chapter: ChapterId }) {
+  const journey = useJourney();
+  const open = useOpenFeature();
+  const locked = !journey.unlocked(feature);
+  // Causes open with the first logged day, so the locked card leads straight to it.
+  const onPress = () => (locked && feature === 'causes' && TRACKING ? router.push(CAUSES_INTRO_HREF) : open(feature));
+  return (
+    <Card onPress={onPress} style={locked ? { ...styles.entry, ...styles.lockedEntry } : styles.entry} accessibilityLabel={featureName(feature)}>
+      <View style={styles.rowHead}>
+        <IconTile name={icon} color={locked ? jobs.locked.text : chapterColors[chapter]} />
+        <View style={{ flex: 1 }} />
+        {locked ? <LockBadge day={unlockDay(feature)} /> : <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} />}
+      </View>
+      <Label variant="headline" color={locked ? colors.textSecondary : colors.text}>
+        {featureName(feature)}
+      </Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {featureTeaser(feature)}
+      </Label>
+    </Card>
+  );
+}
 
 function Chip({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}>
-      <Icon name={icon} color={colors.textSecondary} size={16} />
-      <Label variant="caption" color={colors.text}>
+      <Icon name={icon} color={jobs.drops.text} size={18} stroke={2.4} />
+      <Label variant="caption" color={colors.text} style={{ fontWeight: '800' }}>
         {label}
       </Label>
     </Pressable>
@@ -37,6 +88,11 @@ function Chip({ icon, label, onPress }: { icon: IconName; label: string; onPress
 export default function Results() {
   const { answers, loaded } = useQuiz();
   const { width } = useWindowDimensions();
+  const retention = useRetention();
+  const journey = useJourney();
+  const open = useOpenFeature();
+  const { name } = useUsername();
+  const avatar = useAvatar();
   const estimate = useMemo(() => (loaded ? resultsFor(answers) : null), [loaded, answers]);
   const ready = estimate && hasCore(answers) && isCountry(answers.country) && typeof answers.age === 'number';
   const average = useMemo(
@@ -51,9 +107,7 @@ export default function Results() {
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
   if (!ready || !estimate || !average || !isCountry(answers.country) || typeof answers.age !== 'number') {
     return (
-      <Screen tabs footer={<Button label={t('results.toQuiz')} onPress={() => router.replace('/quiz')} />}>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers tabs />
     );
   }
 
@@ -68,20 +122,35 @@ export default function Results() {
   const causes = [...result.causes].filter((c) => c.share.p50 >= 0.0005 || (averageShare.get(c.cause) ?? 0) >= 0.0005).sort((a, b) => (a.cause === 'other' ? 1 : b.cause === 'other' ? -1 : b.share.p50 - a.share.p50));
   const causeMax = Math.max(...causes.map((c) => Math.max(c.share.p90, averageShare.get(c.cause) ?? 0)));
   const accent = chapterColors.you;
-  const chartWidth = width - space(10);
+  const chartWidth = cardContentWidth(width);
   const countryName = t(`countries.${country}` as StringKey);
   const range = t('results.range', { low: num(le.p10, 1), high: num(le.p90, 1) });
   const nationalText = t('results.national', { country: countryName, age, value: num(national, 1) });
 
   const top = levers.ranked[0];
-  const gaugeSize = Math.min(width - space(10), 320);
+  const gaugeSize = Math.min(cardContentWidth(width) - space(1), 320);
 
   return (
-    <Screen tabs chapter="sleep" corner="you">
+    <Screen tabs>
+      {TRACKING ? <TopBar state={retention?.state ?? null} /> : null}
+      <View style={styles.header}>
+        {avatar ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('avatar.edit')} onPress={() => router.push('/avatar' as Href)}>
+            <AvatarView avatar={avatar} size={52} />
+          </Pressable>
+        ) : null}
+        <Label variant="title" style={{ flex: 1 }}>
+          {name ? t('results.named', { name }) : t('tabs.results')}
+        </Label>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('home.settings')} hitSlop={8} onPress={() => router.push('/settings' as Href)} style={styles.gear}>
+          <Icon name="settings" color={colors.textSecondary} size={24} stroke={2.4} />
+        </Pressable>
+      </View>
       <Reveal index={0}>
-        <GlowCard gradient={[chapterColors.sleep, chapterColors.you]} style={{ alignItems: 'center' }}>
+        <GlowCard gradient={[jobs.plus.fill, jobs.plus.fill]} style={{ alignItems: 'center' }}>
           <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}. ${range}`}>
             <View style={{ alignItems: 'center', gap: space(1), flex: 1 }}>
+              <Hourglass />
               <Label variant="body" color={colors.textSecondary} style={{ textAlign: 'center' }}>
                 {t('results.label')}
               </Label>
@@ -101,7 +170,7 @@ export default function Results() {
           </Sourced>
           <Sourced focus="lifeTable" label={nationalText}>
             <View style={{ alignItems: 'center', gap: space(1), flex: 1 }}>
-              <Label variant="title" color={diff >= 0 ? chapterColors.movement : chapterColors.money}>
+              <Label variant="title" color={diff >= 0 ? jobs.primary.text : jobs.streak.text} style={{ textAlign: 'center' }}>
                 {t('results.diff', { sign: diff >= 0 ? '+' : '−', value: num(Math.abs(diff), 1) })}
               </Label>
               <Label variant="caption" color={colors.textSecondary}>
@@ -110,6 +179,31 @@ export default function Results() {
             </View>
           </Sourced>
         </GlowCard>
+        <View style={{ marginTop: space(1.5) }}>
+          <VitoVerdict diff={diff} />
+        </View>
+        <View style={{ marginTop: space(1.5) }}>
+          <Button label={t('shareResult.open')} variant="outline" job="drops" onPress={() => router.push('/share-result' as Href)} />
+        </View>
+      </Reveal>
+
+      {TRACKING && !journey.unlocked('causes') ? (
+        <Reveal index={1}>
+          <UnlockCausesCard />
+        </Reveal>
+      ) : null}
+
+      <Reveal index={1}>
+        <View style={{ gap: space(1.5) }}>
+          <Label variant="title">{t('tabScreens.youMore')}</Label>
+          <View style={styles.grid}>
+            {ENTRIES.filter((e) => TRACKING || !e.tracking).map((e) => (
+              <View key={e.feature} style={styles.gridItem}>
+                <Entry {...e} />
+              </View>
+            ))}
+          </View>
+        </View>
       </Reveal>
 
       <Reveal index={1}>
@@ -126,42 +220,37 @@ export default function Results() {
       </Reveal>
 
       <Reveal index={3}>
-        <Pressable accessibilityRole="button" onPress={() => router.navigate('/improve' as Href)}>
-          <Card>
+          <Card onPress={() => open('breakdown')} accessibilityLabel={t('results.leversTitle')}>
             <View style={styles.rowHead}>
-              <Label variant="title" style={{ flex: 1 }}>
+              <Label variant="headline" style={styles.cardTitle}>
                 {t('results.leversTitle')}
               </Label>
-              <Icon name="chevron" color={colors.textTertiary} size={18} />
+              {journey.unlocked('breakdown') ? <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} /> : <LockBadge day={unlockDay('breakdown')} />}
             </View>
             {top ? (
               <View style={styles.leverRow}>
-                <View style={[styles.leverMark, { backgroundColor: factorColor(country, top.factor) }]} />
+                <IconTile name="improve" color={factorColor(country, top.factor)} />
                 <View style={{ flex: 1, gap: space(0.5) }}>
                   <Label variant="headline">{t(`factors.${top.factor}.lever` as StringKey)}</Label>
-                  <Label variant="body" color={factorColor(country, top.factor)}>
-                    {t('results.gain', { p50: num(top.yearsGained.p50, 1), p10: num(top.yearsGained.p10, 1), p90: num(top.yearsGained.p90, 1) })}
-                  </Label>
+                  <Years value={top.yearsGained} source="result" headline={t('years.headline.lever')} pressable={false} showRange />
                 </View>
               </View>
             ) : (
               <Label variant="body">{t('results.noLevers')}</Label>
             )}
-            <Label variant="caption" color={colors.textSecondary}>
+            <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
               {t('results.seeAllChanges', { count: levers.ranked.length + levers.unranked.length })}
             </Label>
           </Card>
-        </Pressable>
       </Reveal>
 
       <Reveal index={4}>
-        <Pressable accessibilityRole="button" onPress={() => router.navigate('/causes' as Href)}>
-          <Card>
+          <Card onPress={() => (!journey.unlocked('causes') && TRACKING ? router.push(CAUSES_INTRO_HREF) : open('causes'))} accessibilityLabel={t('results.causesTitle')}>
             <View style={styles.rowHead}>
-              <Label variant="title" style={{ flex: 1 }}>
+              <Label variant="headline" style={styles.cardTitle}>
                 {t('results.causesTitle')}
               </Label>
-              <Icon name="chevron" color={colors.textTertiary} size={18} />
+              {journey.unlocked('causes') ? <Icon name="chevron" color={colors.textTertiary} size={18} stroke={2.6} /> : <LockBadge day={unlockDay('causes')} />}
             </View>
             {causes.slice(0, 3).map((c) => {
               const avg = averageShare.get(c.cause) ?? 0;
@@ -179,24 +268,23 @@ export default function Results() {
                 </View>
               );
             })}
-            <Label variant="caption" color={colors.textSecondary}>
+            <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
               {t('results.seeAllCauses', { count: causes.length })}
             </Label>
           </Card>
-        </Pressable>
       </Reveal>
 
       <Reveal index={5}>
         <View style={styles.chips}>
-          <Chip icon="improve" label={t('share.open')} onPress={() => router.push('/share' as Href)} />
-          <Chip icon="estimate" label={t('results.whatIf')} onPress={() => router.push('/what-if' as Href)} />
+          <Chip icon="improve" label={t('share.open')} onPress={() => open('share')} />
+          <Chip icon="estimate" label={t('results.whatIf')} onPress={() => open('whatIf')} />
           <Chip icon="causes" label={t('results.sources')} onPress={() => router.push('/library' as Href)} />
           <Chip icon="today" label={t('results.methodology')} onPress={() => router.push('/methodology' as Href)} />
-          <Chip icon="settings" label={t('results.settings')} onPress={() => router.push('/settings' as Href)} />
           <Chip icon="progress" label={t('results.change')} onPress={() => router.replace('/quiz')} />
         </View>
       </Reveal>
 
+      {TRACKING ? <PlusResultCard /> : null}
       <View style={{ gap: space(1) }}>
         <Label variant="caption" color={colors.textSecondary}>
           {t('results.tapHint')}
@@ -211,19 +299,26 @@ export default function Results() {
 
 const styles = StyleSheet.create({
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  leverRow: { flexDirection: 'row', gap: space(1.5) },
-  leverMark: { width: 3, alignSelf: 'stretch' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
+  gear: { width: 44, height: 44, borderRadius: radius.control, borderWidth: 2, borderBottomWidth: 4, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { flex: 1, fontSize: 21, lineHeight: 27 },
+  leverRow: { flexDirection: 'row', gap: space(1.5), alignItems: 'center' },
   causeHead: { flexDirection: 'row', gap: space(1), alignItems: 'baseline' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -space(0.75) },
+  gridItem: { width: '50%', padding: space(0.75) },
+  entry: { flex: 1, gap: space(1), padding: space(2) },
+  lockedEntry: { backgroundColor: jobs.locked.tint, borderColor: jobs.locked.fill },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space(0.75),
     paddingHorizontal: space(1.5),
     paddingVertical: space(1),
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: withAlpha(colors.hairline, 0.9),
-    backgroundColor: withAlpha(colors.surface1, 0.8),
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: colors.hairline,
+    backgroundColor: colors.base,
   },
 });

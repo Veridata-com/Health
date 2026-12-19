@@ -3,18 +3,29 @@
  * the level and the streak freezes held.
  */
 import { router } from 'expo-router';
+import { BackBar } from '@/components/BackBar';
+import { Gate } from '@/components/journey';
 import { BadgeGrid, FreezeRow, LevelBar } from '@/components/retention';
 import { Button, Card, Label, Reveal, Screen } from '@/components/ui';
 import { t } from '@/i18n';
 import { useRetention } from '@/retention/useRetention';
-import { colors } from '@/theme';
+import { colors, space } from '@/theme';
 
-export default function Milestones() {
-  const retention = useRetention();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/progress'));
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function MilestonesRoute() {
   return (
-    <Screen chapter="safety" corner="substances" footer={<Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />}>
-      <Reveal index={0}>
+    <Gate feature="badges">
+      <Milestones />
+    </Gate>
+  );
+}
+
+function Milestones() {
+  const retention = useRetention();
+  return (
+    <Screen>
+      <BackBar fallback="/league" />
+      <Reveal index={0} style={{ gap: space(1) }}>
         <Label variant="title">{t('retention.milestonesTitle')}</Label>
         <Label variant="body" color={colors.textSecondary}>
           {t('retention.milestonesHelp')}
@@ -32,7 +43,7 @@ export default function Milestones() {
           </Reveal>
           <Reveal index={2}>
             <Card>
-              <FreezeRow freezes={retention.state.freezes} />
+              <FreezeRow freezes={retention.state.freezes} max={retention.state.maxFreezes} />
             </Card>
           </Reveal>
           <Reveal index={3}>
@@ -40,7 +51,10 @@ export default function Milestones() {
           </Reveal>
         </>
       ) : (
-        <Label variant="body">{t('results.missing')}</Label>
+        <>
+          <Label variant="body">{t('results.missing')}</Label>
+          <Button label={t('results.toQuiz')} onPress={() => router.replace('/quiz')} />
+        </>
       )}
     </Screen>
   );

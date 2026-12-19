@@ -2,16 +2,19 @@
  * The sources library: every study row the app uses, searchable by study,
  * habit or cause.
  */
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Linking, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Label, TextLink } from '@/components/ui';
+import { QuestBanner } from '@/components/QuestBanner';
+import { BackBar } from '@/components/BackBar';
+import { factorColor } from '@/components/parts';
+import { IconTile, Label, TextLink } from '@/components/ui';
 import { causeText, exposureText, isModelFactor, SOURCE_ROWS, sexText } from '@/data/sources';
 import type { SourceRow } from '@/data/sources';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
-import { colors, radius, space } from '@/theme';
+import { useQuiz } from '@/quiz/store';
+import { colors, fontFamily, radius, space } from '@/theme';
 import { useMarkVisit } from '@/retention/useRetention';
 
 const digits = (v: number) => (v >= 10 ? 1 : 2);
@@ -24,6 +27,8 @@ function searchText(r: SourceRow): string {
 export default function Library() {
   useMarkVisit('sources');
   const [query, setQuery] = useState('');
+  const { answers } = useQuiz();
+  const country = typeof answers.country === 'string' ? answers.country : '';
   const index = useMemo(() => shown.map((r) => ({ r, text: searchText(r) })), []);
   const rows = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -33,7 +38,9 @@ export default function Library() {
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
-        <Label variant="display">{t('library.title')}</Label>
+        <BackBar fallback="/results" />
+        <QuestBanner />
+        <Label variant="title">{t('library.title')}</Label>
         <TextInput
           value={query}
           onChangeText={setQuery}
@@ -53,9 +60,12 @@ export default function Library() {
         contentContainerStyle={styles.list}
         renderItem={({ item: r }) => (
           <View style={styles.row}>
-            <Label variant="caption" color={colors.textSecondary}>
-              {`${t(`factors.${r.factor}.name` as StringKey)} · ${r.citation}`}
-            </Label>
+            <View style={styles.rowHead}>
+              <IconTile name="causes" color={factorColor(country, r.factor)} size={32} />
+              <Label variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
+                {`${t(`factors.${r.factor}.name` as StringKey)} · ${r.citation}`}
+              </Label>
+            </View>
             <Label variant="body">{exposureText(r)}</Label>
             <Label variant="caption" color={colors.textSecondary}>
               {t('sources.who', { sex: sexText(r.sex), cause: causeText(r.cause) })}
@@ -73,9 +83,6 @@ export default function Library() {
           </View>
         )}
       />
-      <View style={styles.footer}>
-        <Button label={t('common.back')} onPress={() => router.back()} />
-      </View>
     </SafeAreaView>
   );
 }
@@ -83,8 +90,8 @@ export default function Library() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.base },
   header: { padding: space(3), gap: space(1.5) },
-  input: { minHeight: 48, borderRadius: radius.inner, backgroundColor: colors.surface1, color: colors.text, paddingHorizontal: space(2), fontSize: 17 },
+  input: { minHeight: 52, borderRadius: radius.control, borderWidth: 2, borderColor: colors.hairline, backgroundColor: colors.base, color: colors.text, paddingHorizontal: space(2), fontSize: 17, fontFamily: fontFamily(700) },
+  rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
   list: { paddingHorizontal: space(3), gap: space(2), paddingBottom: space(3) },
-  row: { gap: space(0.5), padding: space(2), borderRadius: radius.inner, borderWidth: 1, borderColor: colors.hairline },
-  footer: { paddingHorizontal: space(3), paddingBottom: space(2) },
+  row: { gap: space(0.5), padding: space(2), borderRadius: radius.card, borderWidth: 2, borderColor: colors.hairline },
 });

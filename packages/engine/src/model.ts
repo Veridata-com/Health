@@ -121,6 +121,9 @@ export interface Prepared {
   /** Number of distinct ln RRbar values a run computes. */
   barCount: number;
   seed: number;
+  /** Spread of the whole-table multiplier, and the draw it uses (-1 when the table is official). */
+  baselineLogSd: number;
+  baselineDraw: number;
 }
 
 function prevalenceFor(factor: Factor, sex: Profile['sex'], age: number): PrevalenceBand {
@@ -257,7 +260,9 @@ export function prepare(
   }
 
   const seed = options.seed ?? (hashString(stableStringify(profile)) ^ hashString(bundle.version)) >>> 0;
-  return { age, maxAge, causeIds, baseRates, factors, drawsPerRun: drawBase, barCount: barIds.size, seed };
+  const baselineLogSd = lifeTable.logSd ?? 0;
+  const baselineDraw = baselineLogSd > 0 ? drawBase++ : -1;
+  return { age, maxAge, causeIds, baseRates, factors, drawsPerRun: drawBase, barCount: barIds.size, seed, baselineLogSd, baselineDraw };
 }
 
 /** Draw every random number one run needs, in a fixed order, so lever reruns pair exactly. */
@@ -380,12 +385,13 @@ export function runOnce(
   const causeRates = new Float64Array(nCauses);
   survival[0] = 1;
   let remaining = 0;
+  const tableMult = prepared.baselineDraw >= 0 ? Math.exp(prepared.baselineLogSd * (normals[prepared.baselineDraw] as number)) : 1;
   for (let i = 0; i < nAges; i++) {
     const rates = baseRates[i] as Float64Array;
     let mu = 0;
     const off = i * nCauses;
     for (let c = 0; c < nCauses; c++) {
-      const rate = (rates[c] as number) * Math.exp(logMult[off + c] as number);
+      const rate = (rates[c] as number) * tableMult * Math.exp(logMult[off + c] as number);
       causeRates[c] = rate;
       mu += rate;
     }

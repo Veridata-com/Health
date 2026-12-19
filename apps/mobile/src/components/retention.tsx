@@ -7,7 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -23,25 +23,35 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useCountUp } from '@/components/CountUp';
+import { GameIcon } from '@/components/GameIcon';
+import { LeagueBadge } from '@/components/leagueBadge/LeagueBadge';
+import { Vito } from '@/components/Vito';
+import { playSound } from '@/sound';
+import { VitoSays } from '@/components/VitoSays';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
-import { Button, Eyebrow, Label } from '@/components/ui';
-import { num, t } from '@/i18n';
+import { Button, Eyebrow, IconTile, Label, shade } from '@/components/ui';
+import { language, num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
+import { compactCount } from '@/retention/compact';
+import { DROPS } from '@/retention/drops';
+import { useFlyFrom } from '@/components/RewardFlight';
+import type { Measurable } from '@/components/RewardFlight';
 import { LEAGUES, MASTERY, MAX_FREEZES, XP } from '@/retention/engine';
 import type { BadgeState, Celebration, Chest, HabitMastery, QuestProgress, RetentionState } from '@/retention/engine';
-import { chapterColors, chapterGradient, chapterOrder, colors, space, springs, withAlpha } from '@/theme';
+import { chapterColors, chapterGradient, chapterOrder, colors, jobs, radius, space, springs, withAlpha } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { MIN_DAYS, parseDay, SMOKE_FREE_DAYS } from '@/tracking/habits';
 import type { Habit, HabitStatus } from '@/tracking/habits';
 import { habitName } from '@/tracking/format';
+import { questHeadline, useWorths, worthForQuest, worthLabel, Years } from '@/years';
 
-/** The streak color: warm, the color of a flame. */
-export const STREAK_COLOR = chapterColors.substances;
+/** The streak color: warm, the color of a flame (the text tone, so it reads on white). */
+export const STREAK_COLOR = jobs.streak.text;
 /** Points and levels. */
-export const LEVEL_COLOR = chapterColors.safety;
+export const LEVEL_COLOR = jobs.points.text;
 /** Freezes. */
-export const FREEZE_COLOR = chapterColors.mind;
+export const FREEZE_COLOR = jobs.freeze.text;
 
 /** A pulse that draws the eye while something waits for today. */
 function usePulse(on: boolean) {
@@ -71,10 +81,9 @@ function useFlicker(on: boolean) {
   return useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value}deg` }] }));
 }
 
-/** The streak in the header: lit once today is full, waiting before that. */
+/** The streak in the top bar: lit once today is full, grey and waiting before that. */
 export function StreakChip({ state, onPress }: { state: RetentionState; onPress?: () => void }) {
   const lit = state.today.full;
-  const color = lit ? STREAK_COLOR : state.streak > 0 ? withAlpha(STREAK_COLOR, 0.7) : colors.textTertiary;
   const pulse = usePulse(state.atRisk);
   const flicker = useFlicker(lit);
   return (
@@ -83,19 +92,18 @@ export function StreakChip({ state, onPress }: { state: RetentionState; onPress?
       accessibilityLabel={state.streak > 0 ? streakText(state.streak) : t('retention.streakNone')}
       onPress={onPress}
       hitSlop={6}
-      style={[styles.chip, lit && { borderColor: withAlpha(STREAK_COLOR, 0.6), backgroundColor: withAlpha(STREAK_COLOR, 0.12) }]}
+      style={styles.chip}
     >
-      {lit ? <LinearGradient colors={[withAlpha(STREAK_COLOR, 0.28), withAlpha(chapterColors.money, 0.08)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       <Animated.View style={[pulse, flicker]}>
-        <Icon name="flame" color={color} size={18} stroke={2} />
+        <GameIcon name="flame" size={26} muted={!lit && state.streak === 0} />
       </Animated.View>
-      <Label variant="headline" color={lit ? colors.text : colors.textSecondary} style={styles.chipNum}>
+      <Label variant="headline" color={lit || state.streak > 0 ? jobs.streak.text : colors.textTertiary} style={styles.chipNum}>
         {num(state.streak)}
       </Label>
       {state.freezes > 0 ? (
         <View style={styles.freezeDots}>
           {Array.from({ length: state.freezes }, (_, i) => (
-            <View key={i} style={[styles.freezeDot, { backgroundColor: FREEZE_COLOR }]} />
+            <View key={i} style={[styles.freezeDot, { backgroundColor: jobs.freeze.fill }]} />
           ))}
         </View>
       ) : null}
@@ -103,23 +111,20 @@ export function StreakChip({ state, onPress }: { state: RetentionState; onPress?
   );
 }
 
-/** The level in the header. */
+/** Points in the top bar, with the level read out for screen readers. */
 export function LevelChip({ state, onPress }: { state: RetentionState; onPress?: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={t('retention.level', { level: state.level.level })} onPress={onPress} hitSlop={6} style={[styles.chip, { borderColor: withAlpha(LEVEL_COLOR, 0.4) }]}>
-      <LinearGradient colors={[withAlpha(LEVEL_COLOR, 0.2), withAlpha(chapterColors.substances, 0.04)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      <View>
-        <Icon name="bolt" color={LEVEL_COLOR} size={16} stroke={2} />
-      </View>
-      <Label variant="headline" color={colors.text} style={styles.chipNum}>
-        {num(state.level.level)}
+    <Pressable accessibilityRole="button" accessibilityLabel={t('retention.level', { level: state.level.level })} onPress={onPress} hitSlop={6} style={styles.chip}>
+      <GameIcon name="bolt" size={24} />
+      <Label variant="headline" color={LEVEL_COLOR} style={styles.chipNum}>
+        {compactCount(state.xp, language() === 'nl' ? ',' : '.')}
       </Label>
     </Pressable>
   );
 }
 
 /** A thin bar that fills with a spring. */
-export function FillBar({ value, colors: fill, height = 6, delay = 0 }: { value: number; colors: readonly [string, string]; height?: number; delay?: number }) {
+export function FillBar({ value, colors: fill, height = 12, delay = 0 }: { value: number; colors: readonly [string, string]; height?: number; delay?: number }) {
   const reduce = useReducedMotion();
   const w = useSharedValue(reduce ? value : 0);
   const sweep = useSharedValue(-1);
@@ -134,10 +139,12 @@ export function FillBar({ value, colors: fill, height = 6, delay = 0 }: { value:
   }, [reduce, value, delay, sweep]);
   const style = useAnimatedStyle(() => ({ width: `${Math.max(0, Math.min(1, w.value)) * 100}%` }));
   const shine = useAnimatedStyle(() => ({ left: `${sweep.value * 50}%` }));
+  const stripe = Math.max(2, Math.round(height * 0.24));
   return (
     <View style={[styles.track, { height }]}>
-      <Animated.View style={[{ height: '100%', overflow: 'hidden' }, style]}>
+      <Animated.View style={[{ height: '100%', overflow: 'hidden', borderRadius: height / 2, minWidth: value > 0 ? height : 0 }, style]}>
         <LinearGradient colors={[fill[0], fill[1]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+        {height >= 8 ? <View pointerEvents="none" style={[styles.stripe, { top: Math.round(height * 0.2), height: stripe, left: height / 2, right: height / 2 }]} /> : null}
         {!reduce ? (
           <Animated.View style={[styles.shine, shine]} pointerEvents="none">
             <LinearGradient colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
@@ -154,7 +161,7 @@ export function LevelBar({ state, delay = 0 }: { state: RetentionState; delay?: 
   return (
     <View style={{ gap: space(1) }}>
       <View style={styles.rowHead}>
-        <Icon name="bolt" color={LEVEL_COLOR} size={18} />
+        <GameIcon name="bolt" size={24} />
         <Label variant="headline" style={{ flex: 1 }}>
           {t('retention.levelRank', { level, rank: t(`retention.rank.${state.rank}` as StringKey) })}
         </Label>
@@ -162,7 +169,7 @@ export function LevelBar({ state, delay = 0 }: { state: RetentionState; delay?: 
           {t('retention.points', { into: num(into), span: num(span), next: level + 1 })}
         </Label>
       </View>
-      <FillBar value={span > 0 ? into / span : 0} colors={[LEVEL_COLOR, chapterColors.substances]} delay={delay} />
+      <FillBar value={span > 0 ? into / span : 0} colors={[jobs.points.fill, jobs.points.fill]} delay={delay} />
     </View>
   );
 }
@@ -209,18 +216,15 @@ function WeekCell({ full, frozen, paused, today, future, index }: { full: boolea
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   if (full) {
     return (
-      <Animated.View style={[styles.cell, { borderColor: STREAK_COLOR, overflow: 'hidden' }, pop]}>
-        <LinearGradient colors={[chapterColors.money, STREAK_COLOR]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        <View>
-          <Icon name="flame" color={colors.base} size={16} stroke={2.2} />
-        </View>
+      <Animated.View style={[styles.cell, { backgroundColor: jobs.streak.fill, borderColor: jobs.streak.lip, borderBottomWidth: 4 }, pop]}>
+        <Icon name="flame" color={jobs.streak.on} size={18} stroke={2.6} />
       </Animated.View>
     );
   }
   if (frozen) {
     return (
-      <View style={[styles.cell, { backgroundColor: withAlpha(FREEZE_COLOR, 0.18), borderColor: FREEZE_COLOR }]} accessibilityLabel={t('retention.weekFrozen')}>
-        <Icon name="freeze" color={FREEZE_COLOR} size={16} stroke={1.8} />
+      <View style={[styles.cell, { backgroundColor: jobs.freeze.tint, borderColor: jobs.freeze.fill, borderBottomWidth: 4 }]} accessibilityLabel={t('retention.weekFrozen')}>
+        <Icon name="freeze" color={FREEZE_COLOR} size={18} stroke={2.4} />
       </View>
     );
   }
@@ -234,7 +238,7 @@ function WeekCell({ full, frozen, paused, today, future, index }: { full: boolea
       </View>
     );
   }
-  return <Animated.View style={[styles.cell, { borderColor: today ? withAlpha(STREAK_COLOR, 0.8) : colors.hairline, backgroundColor: future ? 'transparent' : colors.surface2 }, pulse]} />;
+  return <Animated.View style={[styles.cell, { borderColor: today ? jobs.streak.fill : colors.hairline, backgroundColor: future ? colors.base : colors.surface2 }, pulse]} />;
 }
 
 const QUEST_ICON: Record<QuestProgress['kind'], IconName> = {
@@ -270,28 +274,34 @@ export function questText(q: QuestProgress): string {
 }
 
 /** Where a quest is done. */
-function questHref(q: QuestProgress, topLever: string | null): Href | null {
+export function questHref(q: QuestProgress, topLever: string | null): Href | null {
+  const base = questPath(q, topLever);
+  if (!base) return null;
+  return (typeof base === 'string' ? { pathname: base, params: { quest: q.id } } : { ...base, params: { ...base.params, quest: q.id } }) as Href;
+}
+
+function questPath(q: QuestProgress, topLever: string | null): string | { pathname: string; params: Record<string, string> } | null {
   switch (q.kind) {
     case 'logAll':
     case 'twoTargets':
     case 'perfect':
     case 'morningSleep':
-      return '/checkin' as Href;
+      return '/checkin';
     case 'weighIn':
     case 'target':
-      return { pathname: '/checkin', params: { habit: q.habit } } as Href;
+      return { pathname: '/checkin', params: { habit: q.habit ?? '' } };
     case 'explore':
       switch (q.action) {
         case 'lever':
-          return topLever ? ({ pathname: '/lever/[id]', params: { id: topLever } } as Href) : ('/improve' as Href);
+          return topLever ? { pathname: '/lever/[id]', params: { id: topLever } } : '/improve';
         case 'whatIf':
-          return '/what-if' as Href;
+          return '/what-if';
         case 'causes':
-          return '/causes' as Href;
+          return '/causes';
         case 'sources':
-          return '/library' as Href;
+          return '/library';
         case 'progress':
-          return '/progress' as Href;
+          return '/progress';
         default:
           return null;
       }
@@ -305,14 +315,33 @@ export function QuestList({
   topLever,
   chest = null,
   compact = false,
+  day,
 }: {
   quests: QuestProgress[];
   habits: Habit[];
   topLever: string | null;
   chest?: Chest | null;
   compact?: boolean;
+  /** The quests' day: done quests not yet collected fly their Drops to the counter. */
+  day?: string;
 }) {
   const reduce = useReducedMotion();
+  const flyFrom = useFlyFrom();
+  const pills = useRef<Record<string, Measurable>>({});
+  const doneKey = quests.filter((q) => q.done).map((q) => q.id).join(',');
+  useEffect(() => {
+    if (!day) return;
+    // Wait for the rows to settle so the drops start from the right place.
+    const timer = setTimeout(() => {
+      quests.filter((q) => q.done).forEach((q, i) => setTimeout(() => flyFrom(pills.current[q.id] ?? null, `${day}|${q.id}`, DROPS.quest), i * 250));
+    }, 450);
+    return () => clearTimeout(timer);
+    // The done list stands for the quests.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day, doneKey, flyFrom]);
+  const worths = useWorths();
+  // Heights of the worth chips, so each row leaves room for the chip laid over it.
+  const [worthHeights, setWorthHeights] = useState<Record<string, number>>({});
   const done = quests.filter((q) => q.done).length;
   const all = quests.length > 0 && done === quests.length;
   return (
@@ -329,6 +358,7 @@ export function QuestList({
       {quests.map((q, i) => {
         const color = questColor(q, habits);
         const href = questHref(q, topLever);
+        const worth = worthForQuest(q, worths);
         return (
           <Animated.View key={q.id} entering={reduce || compact ? undefined : FadeInDown.delay(i * 60).springify().damping(springs.move.damping)}>
             <Pressable
@@ -337,25 +367,41 @@ export function QuestList({
               accessibilityLabel={`${questText(q)}. ${num(q.progress)} / ${num(q.goal)}`}
               disabled={!href || q.done}
               onPress={() => href && router.push(href)}
-              style={[styles.quest, q.done && { borderColor: withAlpha(color, 0.5), backgroundColor: withAlpha(color, 0.08) }]}
+              style={[styles.quest, q.done && { borderColor: withAlpha(jobs.primary.fill, 0.4), backgroundColor: jobs.primary.tint }]}
             >
-              <View style={[styles.accent, { backgroundColor: color }]} />
-              {q.done ? <LinearGradient colors={[withAlpha(color, 0.22), withAlpha(color, 0)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} pointerEvents="none" /> : null}
-              <View style={[styles.questIcon, { borderColor: color, backgroundColor: q.done ? color : 'transparent' }]}>
-                <Icon name={q.done ? 'check' : QUEST_ICON[q.kind]} color={q.done ? colors.base : color} size={16} stroke={2.2} />
-              </View>
+              {q.done ? <IconTile name="check" color={jobs.primary.fill} filled /> : <IconTile name={QUEST_ICON[q.kind]} color={color} />}
               <View style={{ flex: 1, gap: space(0.75) }}>
                 <Label variant="body" color={q.done ? colors.textSecondary : colors.text} style={q.done ? styles.struck : undefined}>
                   {questText(q)}
                 </Label>
-                {q.goal > 1 && !q.done ? <FillBar value={q.progress / q.goal} colors={[color, color]} height={4} /> : null}
+                {q.goal > 1 && !q.done ? <FillBar value={q.progress / q.goal} colors={[jobs.primary.fill, jobs.primary.fill]} height={10} /> : null}
+                {worth ? <View style={{ height: worthHeights[q.id] ?? 28 }} /> : null}
               </View>
-              <View style={[styles.pill, { backgroundColor: withAlpha(q.done ? color : LEVEL_COLOR, 0.14), borderColor: withAlpha(q.done ? color : LEVEL_COLOR, 0.45) }]}>
-                <Label variant="caption" color={q.done ? color : LEVEL_COLOR}>
-                  {t('retention.pointsEarned', { xp: XP.quest })}
+              <View
+                ref={(r) => {
+                  pills.current[q.id] = r as Measurable;
+                }}
+                collapsable={false}
+                style={[styles.pill, { backgroundColor: q.done ? withAlpha(jobs.primary.fill, 0.14) : jobs.drops.tint }]}
+              >
+                <GameIcon name="drop" size={16} muted={q.done} />
+                <Label variant="caption" color={q.done ? jobs.primary.text : jobs.drops.text} style={styles.pillText}>
+                  {`+${num(DROPS.quest)}`}
                 </Label>
               </View>
             </Pressable>
+            {/* A sibling over the row, since a button cannot sit inside another. */}
+            {worth ? (
+              <View
+                style={styles.questWorth}
+                onLayout={(e) => {
+                  const h = Math.ceil(e.nativeEvent.layout.height);
+                  setWorthHeights((prev) => (prev[q.id] === h ? prev : { ...prev, [q.id]: h }));
+                }}
+              >
+                <Years value={worth} source="quest" headline={questHeadline(q)} label={worthLabel(worth)} />
+              </View>
+            ) : null}
           </Animated.View>
         );
       })}
@@ -377,14 +423,14 @@ export function ChestRow({ chest }: { chest: Chest | null }) {
   }, [open, reduce, scale, tilt]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }, { rotate: `${tilt.value}deg` }] }));
   return (
-    <View style={[styles.bonus, open && { borderStyle: 'solid', borderColor: LEVEL_COLOR, backgroundColor: withAlpha(LEVEL_COLOR, 0.1) }]}>
+    <View style={[styles.bonus, open && { borderStyle: 'solid', borderColor: jobs.points.fill, backgroundColor: jobs.points.tint }]}>
       <Animated.View style={style}>
-        <Icon name="chest" color={open ? LEVEL_COLOR : colors.textTertiary} size={22} stroke={1.8} />
+        <GameIcon name="chest" size={32} muted={!open} />
       </Animated.View>
       <Label variant="caption" color={open ? colors.text : colors.textSecondary} style={{ flex: 1 }}>
         {chest ? (chest.freeze ? t('retention.chest.freeze', { xp: chest.points }) : t('retention.chest.opened', { xp: chest.points })) : t('retention.chest.closed')}
       </Label>
-      {chest?.freeze ? <Icon name="freeze" color={FREEZE_COLOR} size={18} stroke={1.8} /> : null}
+      {chest?.freeze ? <GameIcon name="freeze" size={24} /> : null}
     </View>
   );
 }
@@ -416,18 +462,11 @@ export function LeagueCard({ state, today }: { state: RetentionState; today: str
       : t('retention.league.toPromote', { points: num(promoteAt - points), next: leagueName(tier + 1) });
   const danger = tier > 0 && points < demoteBelow && daysLeft <= 2;
   return (
-    <View style={[styles.league, { borderColor: withAlpha(color, 0.5) }]}>
-      <LinearGradient colors={[withAlpha(color, 0.16), withAlpha(color, 0)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+    <View style={[styles.league, { borderColor: withAlpha(color, 0.3), backgroundColor: withAlpha(color, 0.05) }]}>
+      <Eyebrow label={t('retention.league.title')} color={color} />
       <View style={styles.rowHead}>
-        <View style={[styles.shield, { overflow: 'hidden' }]}>
-          <LinearGradient colors={[color, leagueColor(Math.min(LEAGUES.length - 1, tier + 1))]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          {/* Wrapped so the icon sits above the gradient in the browser too. */}
-          <View>
-            <Icon name="shield" color={colors.base} size={22} stroke={2.2} />
-          </View>
-        </View>
+        <LeagueBadge tier={tier} size={64} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Eyebrow label={t('retention.league.title')} color={color} />
           <Label variant="headline">{t('retention.league.suffix', { name: leagueName(tier) })}</Label>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
@@ -439,33 +478,35 @@ export function LeagueCard({ state, today }: { state: RetentionState; today: str
           </Label>
         </View>
       </View>
-      <FillBar value={goal > 0 ? points / goal : 1} colors={[color, leagueColor(Math.min(LEAGUES.length - 1, tier + 1))]} />
+      <FillBar value={goal > 0 ? points / goal : 1} colors={[color, color]} />
       <Label variant="caption" color={danger ? STREAK_COLOR : colors.textSecondary}>
         {danger ? t('retention.league.danger', { floor: num(demoteBelow) }) : line}
       </Label>
       <View style={styles.ladder} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {LEAGUES.map((l, i) => (
-          <Rung key={l.id} index={i} color={i <= tier ? chapterColors[l.chapter] : colors.surface2} height={6 + i * 3} current={i === tier} />
+          <Rung key={l.id} index={i} tier={i} reached={i <= tier} current={i === tier} />
         ))}
       </View>
     </View>
   );
 }
 
-/** One step of the league ladder; the steps rise in turn and the current one breathes. */
-function Rung({ index, color, height, current }: { index: number; color: string; height: number; current: boolean }) {
+/** One step of the league ladder: each league's badge, rising in turn; the current one is bigger and breathes. */
+function Rung({ index, tier, reached, current }: { index: number; tier: number; reached: boolean; current: boolean }) {
   const reduce = useReducedMotion();
-  const h = useSharedValue(reduce ? 1 : 0);
+  const pop = useSharedValue(reduce ? 1 : 0);
   const glow = useSharedValue(1);
   useEffect(() => {
     if (reduce) return;
-    h.value = withDelay(150 + index * 80, withSpring(1, { damping: 10, stiffness: 200 }));
-    if (current) glow.value = withDelay(900, withRepeat(withSequence(withTiming(0.55, { duration: 800 }), withTiming(1, { duration: 800 })), -1));
-  }, [reduce, h, glow, index, current]);
-  const style = useAnimatedStyle(() => ({ height: height * h.value, opacity: glow.value }));
+    pop.value = withDelay(150 + index * 80, withSpring(1, { damping: 10, stiffness: 200 }));
+    if (current) glow.value = withDelay(900, withRepeat(withSequence(withTiming(1.08, { duration: 800 }), withTiming(1, { duration: 800 })), -1));
+  }, [reduce, pop, glow, index, current]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: pop.value * glow.value }] }));
   return (
-    <View style={[styles.rung, { height, justifyContent: 'flex-end' }]}>
-      <Animated.View style={[{ backgroundColor: color, width: '100%' }, style]} />
+    <View style={styles.rung}>
+      <Animated.View style={style}>
+        <LeagueBadge tier={tier} size={current ? 44 : 32} dim={!reached} />
+      </Animated.View>
     </View>
   );
 }
@@ -478,7 +519,7 @@ export function MonthCard({ state }: { state: RetentionState }) {
   return (
     <View style={{ gap: space(1) }}>
       <View style={styles.rowHead}>
-        <Icon name="medal" color={color} size={18} stroke={1.8} />
+        <IconTile name="medal" color={color} size={32} />
         <Label variant="headline" style={{ flex: 1 }}>
           {t('retention.month.title')}
         </Label>
@@ -486,7 +527,7 @@ export function MonthCard({ state }: { state: RetentionState }) {
           {t('retention.month.left', { days: daysLeft })}
         </Label>
       </View>
-      <FillBar value={full / goal} colors={[color, chapterColors.mind]} />
+      <FillBar value={full / goal} colors={[color, color]} />
       <Label variant="caption" color={met ? color : colors.textSecondary}>
         {met ? t('retention.month.met', { xp: XP.monthGoal }) : t('retention.month.goal', { done: full, goal })}
       </Label>
@@ -507,9 +548,8 @@ export function MasteryList({ mastery, habits }: { mastery: HabitMastery[]; habi
         return (
           <View key={m.habit} style={{ gap: space(0.75) }}>
             <View style={styles.rowHead}>
-              <View style={[styles.levelBox, { borderColor: color, overflow: 'hidden' }]}>
-                {m.level > 0 ? <LinearGradient colors={[color, withAlpha(color, 0.45)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
-                <Label variant="caption" color={m.level > 0 ? colors.base : colors.textTertiary} style={styles.chipNum}>
+              <View style={[styles.levelBox, m.level > 0 ? { backgroundColor: color, borderColor: shade(color) } : null]}>
+                <Label variant="caption" color={m.level > 0 ? colors.onFill : colors.textTertiary} style={styles.levelNum}>
                   {num(m.level)}
                 </Label>
               </View>
@@ -518,14 +558,14 @@ export function MasteryList({ mastery, habits }: { mastery: HabitMastery[]; habi
               </Label>
               {m.streak > 0 ? (
                 <View style={styles.rowHead}>
-                  <Icon name="flame" color={color} size={14} stroke={2} />
-                  <Label variant="caption" color={color}>
+                  <GameIcon name="flame" size={18} />
+                  <Label variant="caption" color={jobs.streak.text} style={{ fontWeight: '800' }}>
                     {num(m.streak)}
                   </Label>
                 </View>
               ) : null}
             </View>
-            <FillBar value={progress} colors={[color, color]} height={4} />
+            <FillBar value={progress} colors={[color, color]} height={10} />
             <Label variant="micro" color={colors.textTertiary}>
               {m.next === null ? t('retention.mastery.top') : t('retention.mastery.next', { days: num(m.days), next: num(m.next) })}
               {m.streak > 1 ? `  ·  ${t('retention.mastery.run', { days: m.streak })}` : ''}
@@ -541,33 +581,11 @@ export function MasteryList({ mastery, habits }: { mastery: HabitMastery[]; habi
 export function ComebackCard({ onStart }: { onStart: () => void }) {
   const color = chapterColors.you;
   return (
-    <View style={[styles.upNext, { borderColor: color, gap: space(1.5) }]}>
+    <View style={[styles.upNext, { borderColor: withAlpha(color, 0.35), backgroundColor: withAlpha(color, 0.05), gap: space(1.5) }]}>
       <Eyebrow label={t('retention.comeback.title')} color={color} />
+      <VitoSays line={t('vito.welcomeBack')} pose="hello" width={120} />
       <Label variant="headline">{t('retention.comeback.body', { xp: XP.comeback })}</Label>
-      <Button label={t('home.checkinGo')} gradient={chapterGradient('you')} onPress={onStart} />
-    </View>
-  );
-}
-
-/** A short intro to the loop, shown until it is dismissed. */
-export function IntroCard({ onDismiss }: { onDismiss: () => void }) {
-  const rows: [IconName, string, string][] = [
-    ['flame', STREAK_COLOR, t('retention.intro.streak')],
-    ['chest', LEVEL_COLOR, t('retention.intro.quests')],
-    ['shield', chapterColors.sleep, t('retention.intro.league')],
-  ];
-  return (
-    <View style={[styles.upNext, { borderColor: withAlpha(LEVEL_COLOR, 0.5), gap: space(1.5) }]}>
-      <Label variant="headline">{t('retention.intro.title')}</Label>
-      {rows.map(([icon, color, text]) => (
-        <View key={icon} style={styles.rowHead}>
-          <Icon name={icon} color={color} size={20} stroke={1.8} />
-          <Label variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
-            {text}
-          </Label>
-        </View>
-      ))}
-      <Button label={t('retention.intro.ok')} variant="outline" color={colors.text} onPress={onDismiss} />
+      <Button label={t('home.checkinGo')} job="action" onPress={onStart} />
     </View>
   );
 }
@@ -596,7 +614,7 @@ export function UpNextCard({ next }: { next: { habit: Habit; days: number; smoke
       ? t('retention.upNextOne', { habit: name })
       : t('retention.upNext', { days: next.days, habit: name });
   return (
-    <View style={[styles.upNext, { borderColor: withAlpha(color, 0.45) }]}>
+    <View style={[styles.upNext, { borderColor: withAlpha(color, 0.35), backgroundColor: withAlpha(color, 0.05) }]}>
       <Eyebrow label={t('retention.upNextTitle')} color={color} />
       <Label variant="body">{text}</Label>
       <View style={styles.dots}>
@@ -626,12 +644,9 @@ export function BadgeTile({ badge }: { badge: BadgeState }) {
   const prev = badge.tier > 0 ? (badge.def.tiers[badge.tier - 1] as number) : 0;
   const progress = badge.next === null ? 1 : (badge.value - prev) / (badge.next - prev);
   return (
-    <View style={[styles.badge, earned && { borderColor: withAlpha(color, 0.55) }]}>
-      {earned ? <LinearGradient colors={[withAlpha(color, 0.18), withAlpha(color, 0)]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" /> : null}
+    <View style={[styles.badge, earned && { borderColor: withAlpha(color, 0.35), backgroundColor: withAlpha(color, 0.05) }]}>
       <View style={styles.rowHead}>
-        <View style={[styles.badgeIcon, { borderColor: earned ? color : colors.hairline, backgroundColor: earned ? withAlpha(color, 0.16) : 'transparent' }]}>
-          <Icon name="medal" color={earned ? color : colors.textTertiary} size={20} stroke={1.8} />
-        </View>
+        <IconTile name="medal" color={earned ? color : jobs.locked.text} filled={earned} size={40} />
         <View style={styles.tiers}>
           {badge.def.tiers.map((n, i) => (
             <View key={n} style={[styles.tierMark, { backgroundColor: i < badge.tier ? color : colors.surface2 }]} />
@@ -642,7 +657,7 @@ export function BadgeTile({ badge }: { badge: BadgeState }) {
       <Label variant="micro" color={colors.textSecondary}>
         {earned ? t('retention.tier', { tier: badge.tier, total }) : t('retention.tierNone')}
       </Label>
-      <FillBar value={progress} colors={[color, color]} height={4} />
+      <FillBar value={progress} colors={[color, color]} height={10} />
       <Label variant="micro" color={colors.textTertiary}>
         {badge.next === null ? t('retention.tierTop') : `${t('retention.tierNext', { value: num(badge.value), next: num(badge.next) })} ${t(`retention.badge.${badge.def.id}.unit` as StringKey)}`}
       </Label>
@@ -663,16 +678,16 @@ export function BadgeGrid({ badges }: { badges: BadgeState[] }) {
 }
 
 /** Streak freezes held, out of the most you can hold. */
-export function FreezeRow({ freezes }: { freezes: number }) {
+export function FreezeRow({ freezes, max = MAX_FREEZES }: { freezes: number; max?: number }) {
   return (
     <View style={{ gap: space(1) }}>
       <View style={styles.rowHead}>
-        <Icon name="freeze" color={FREEZE_COLOR} size={18} stroke={1.8} />
+        <GameIcon name="freeze" size={26} />
         <Label variant="headline" style={{ flex: 1 }}>
           {t('retention.freezes')}
         </Label>
         <Label variant="caption" color={colors.textSecondary}>
-          {t('retention.freezeCount', { count: freezes, max: MAX_FREEZES })}
+          {t('retention.freezeCount', { count: freezes, max })}
         </Label>
       </View>
       <Label variant="caption" color={colors.textSecondary}>
@@ -686,13 +701,14 @@ export function FreezeRow({ freezes }: { freezes: number }) {
  * The full-screen moment for something new: a streak milestone, a level or
  * a milestone tier. One at a time, each with a success tap.
  */
-export function CelebrationModal({ item, onClose, onShare }: { item: Celebration | null; onClose: () => void; onShare: () => void }) {
+export function CelebrationModal({ item, onClose, onShare }: { item: Celebration | null; onClose: () => void; onShare?: () => void }) {
   const reduce = useReducedMotion();
   const scale = useSharedValue(0.3);
   const spin = useSharedValue(-20);
   useEffect(() => {
     if (!item) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    playSound('chime', 0.5);
     if (reduce) {
       scale.value = 1;
       spin.value = 0;
@@ -706,18 +722,28 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
   const markStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }, { rotate: `${spin.value}deg` }] }));
 
   if (!item) return null;
-  const { color, icon, title, body, gradient } = celebrationContent(item);
+  const { color, icon, title, body } = celebrationContent(item);
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.overlay}>
-        <LinearGradient colors={[withAlpha(color, 0.35), withAlpha(colors.base, 0.96), colors.base]} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={[withAlpha(color, 0.12), colors.base]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
         <Confetti />
         <View style={styles.celebrate}>
           <View style={styles.markWrap}>
             <Rays color={color} />
-            <Animated.View style={[styles.bigMark, { backgroundColor: color }, markStyle]}>
-              <Icon name={icon} color={colors.base} size={64} stroke={2.4} />
-            </Animated.View>
+            {item.kind === 'league' ? (
+              <Animated.View style={markStyle}>
+                <LeagueBadge tier={item.tier} size={144} />
+              </Animated.View>
+            ) : item.kind === 'streak' ? (
+              <Vito pose="proud" width={200} popIn />
+            ) : item.kind === 'level' && item.newRank ? (
+              <Vito pose="curious" width={200} popIn />
+            ) : (
+              <Animated.View style={[styles.bigMark, { backgroundColor: color, borderColor: shade(color) }, markStyle]}>
+                <Icon name={icon} color={colors.onFill} size={64} stroke={2.8} />
+              </Animated.View>
+            )}
           </View>
           {item.kind === 'streak' ? <BigCount value={item.days} color={color} /> : null}
           <Animated.View entering={reduce ? FadeIn : FadeInDown.delay(200).springify().damping(springs.move.damping)} style={{ gap: space(1), alignItems: 'center' }}>
@@ -730,15 +756,15 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
           </Animated.View>
         </View>
         <View style={styles.celebrateFooter}>
-          {item.kind === 'streak' ? <Button label={t('retention.celebrate.share')} variant="outline" color={color} onPress={onShare} /> : null}
-          <Button label={t('retention.celebrate.continue')} gradient={gradient} onPress={onClose} />
+          {item.kind === 'streak' && onShare ? <Button label={t('retention.celebrate.share')} variant="outline" job="drops" onPress={onShare} /> : null}
+          <Button label={t('retention.celebrate.continue')} job="action" onPress={onClose} />
         </View>
       </View>
     </Modal>
   );
 }
 
-/** Square confetti in the chapter colors, falling once behind the moment. */
+/** Rounded confetti in the chapter colors, falling once behind the moment. */
 function Confetti() {
   const reduce = useReducedMotion();
   const pieces = useMemo(
@@ -778,7 +804,7 @@ function Piece({ x, delay, size, spin, drift, color }: { x: number; delay: numbe
     opacity: o.value,
     transform: [{ translateY: y.value }, { translateX: (y.value / Math.max(1, height)) * drift }, { rotate: `${r.value}deg` }],
   }));
-  return <Animated.View style={[{ position: 'absolute', top: 0, left: `${x * 100}%`, width: size, height: size * 0.6, backgroundColor: color }, style]} />;
+  return <Animated.View style={[{ position: 'absolute', top: 0, left: `${x * 100}%`, width: size, height: size * 0.6, borderRadius: size * 0.3, backgroundColor: color }, style]} />;
 }
 
 function BigCount({ value, color }: { value: number; color: string }) {
@@ -802,7 +828,7 @@ function Rays({ color }: { color: string }) {
   return (
     <Animated.View pointerEvents="none" style={[styles.rays, style]}>
       {Array.from({ length: 12 }, (_, i) => (
-        <View key={i} style={[styles.ray, { backgroundColor: withAlpha(color, i % 2 ? 0.025 : 0.05), transform: [{ rotate: `${i * 15}deg` }] }]} />
+        <View key={i} style={[styles.ray, { backgroundColor: withAlpha(color, i % 2 ? 0.04 : 0.07), transform: [{ rotate: `${i * 15}deg` }] }]} />
       ))}
     </Animated.View>
   );
@@ -823,8 +849,9 @@ function celebrationContent(item: Celebration): { color: string; icon: IconName;
       return {
         color: STREAK_COLOR,
         icon: 'flame',
-        title: t('retention.celebrate.streakTitle', { days: item.days }),
-        body: t('retention.celebrate.streakBody', { days: item.days }),
+        // Day 7 is where habits stick: it makes you a member of the 7-day Society.
+        title: item.days === 7 ? t('retention.celebrate.societyTitle') : t('retention.celebrate.streakTitle', { days: item.days }),
+        body: item.days === 7 ? t('retention.celebrate.societyBody') : t('retention.celebrate.streakBody', { days: item.days }),
         gradient: chapterGradient('substances'),
       };
     case 'level':
@@ -867,43 +894,44 @@ function celebrationContent(item: Celebration): { color: string; icon: IconName;
 }
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: space(0.75), height: 44, paddingHorizontal: space(1.25), borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.surface1, overflow: 'hidden' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: space(0.5), height: 44, paddingHorizontal: space(0.75) },
   chipNum: { fontVariant: ['tabular-nums'] },
+  levelNum: { fontVariant: ['tabular-nums'], fontWeight: '900' },
   freezeDots: { gap: 3, marginLeft: 2 },
-  freezeDot: { width: 4, height: 4 },
-  track: { backgroundColor: colors.surface2, overflow: 'hidden' },
+  freezeDot: { width: 5, height: 5, borderRadius: 3 },
+  track: { backgroundColor: colors.surface2, overflow: 'hidden', borderRadius: radius.pill },
+  stripe: { position: 'absolute', borderRadius: radius.pill, backgroundColor: colors.highlight },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   week: { flexDirection: 'row', justifyContent: 'space-between', gap: space(0.75) },
   weekCol: { flex: 1, alignItems: 'center', gap: space(0.75) },
-  cell: { width: '100%', maxWidth: 40, aspectRatio: 1, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  quest: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(1.5), paddingLeft: space(2), overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, backgroundColor: withAlpha(colors.surface2, 0.5) },
-  questIcon: { width: 30, height: 30, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  cell: { width: '100%', maxWidth: 40, aspectRatio: 1, borderWidth: 2, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  quest: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(1.5), overflow: 'hidden', borderWidth: 2, borderBottomWidth: 4, borderRadius: radius.control, borderColor: colors.hairline, backgroundColor: colors.base },
+  // The worth chip sits under the quest text: padding, icon and gap from the row's left edge.
+  questWorth: { position: 'absolute', left: space(1.5) + 2 + 40 + space(1.5), right: space(12), bottom: space(1.5) + 4 },
   struck: { textDecorationLine: 'line-through' },
-  bonus: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(1.5), borderWidth: 1, borderStyle: 'dashed', borderColor: colors.hairline },
-  upNext: { borderWidth: 1, padding: space(2.5), gap: space(1.25), backgroundColor: withAlpha(colors.surface1, 0.9) },
+  bonus: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(1.5), borderWidth: 2, borderRadius: radius.control, borderStyle: 'dashed', borderColor: colors.hairline },
+  upNext: { borderWidth: 2, borderRadius: radius.card, padding: space(2.5), gap: space(1.25), backgroundColor: colors.base },
   dots: { flexDirection: 'row', gap: 4, flexWrap: 'wrap' },
-  dayDot: { width: 18, height: 6 },
+  dayDot: { width: 18, height: 10, borderRadius: radius.pill },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -space(0.75) },
   gridItem: { width: '50%', padding: space(0.75) },
-  badge: { borderWidth: 1, borderColor: colors.hairline, backgroundColor: colors.surface1, padding: space(2), gap: space(0.75), minHeight: 168, overflow: 'hidden' },
-  badgeIcon: { width: 36, height: 36, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  badge: { borderWidth: 2, borderRadius: radius.card, borderColor: colors.hairline, backgroundColor: colors.base, padding: space(2), gap: space(0.75), minHeight: 168, overflow: 'hidden' },
   tiers: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end', gap: 3 },
-  tierMark: { width: 10, height: 10 },
+  tierMark: { width: 10, height: 10, borderRadius: 5 },
   shine: { position: 'absolute', top: 0, bottom: 0, width: '50%' },
-  pill: { paddingHorizontal: space(1), paddingVertical: 2, borderWidth: 1 },
-  accent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingLeft: space(0.75), paddingRight: space(1.25), paddingVertical: 3, borderRadius: radius.pill },
+  pillText: { fontWeight: '800' },
   pauseBars: { flexDirection: 'row', gap: 3 },
-  pauseBar: { width: 3, height: 12, backgroundColor: colors.textTertiary },
-  league: { borderWidth: 1, padding: space(2.5), gap: space(1.5), backgroundColor: withAlpha(colors.surface1, 0.9), overflow: 'hidden' },
-  shield: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  ladder: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
-  rung: { flex: 1 },
-  levelBox: { width: 28, height: 28, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  pauseBar: { width: 4, height: 12, borderRadius: 2, backgroundColor: colors.textTertiary },
+  league: { borderWidth: 2, borderRadius: radius.card, padding: space(2.5), gap: space(1.5), overflow: 'hidden' },
+  ladder: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  rung: { alignItems: 'center', justifyContent: 'flex-end', height: 48 },
+  levelBox: { width: 32, height: 32, borderRadius: 10, borderWidth: 2, borderBottomWidth: 3, borderColor: colors.hairline, backgroundColor: colors.surface1, alignItems: 'center', justifyContent: 'center' },
   overlay: { flex: 1, backgroundColor: colors.base, justifyContent: 'space-between' },
   celebrate: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(4), gap: space(3) },
-  bigMark: { width: 128, height: 128, alignItems: 'center', justifyContent: 'center' },
+  bigMark: { width: 128, height: 128, borderRadius: 40, borderBottomWidth: 8, alignItems: 'center', justifyContent: 'center' },
   celebrateFooter: { paddingHorizontal: space(3), paddingBottom: space(5), gap: space(1.5), width: '100%', maxWidth: 640, alignSelf: 'center' },
   markWrap: { alignItems: 'center', justifyContent: 'center' },
   rays: { position: 'absolute', top: '50%', left: '50%', width: 0, height: 0 },
-  ray: { position: 'absolute', left: -360, top: -10, width: 720, height: 20 },
+  ray: { position: 'absolute', left: -360, top: -12, width: 720, height: 24, borderRadius: 12 },
 });

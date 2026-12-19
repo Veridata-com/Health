@@ -73,6 +73,21 @@ describe('streak', () => {
     expect(yesterdayOpen.repairable).toBe(true);
     expect(run([...gap, ...full(1, addDays(TODAY, -1))]).streak).toBe(5);
   });
+
+  it('earns a broken streak back with two full days right after the miss', () => {
+    // 3 full days, a miss three days ago, then yesterday full: one more day to go.
+    const start = full(3, addDays(TODAY, -3));
+    const halfway = run([...start, ...full(1, addDays(TODAY, -1))]);
+    expect(halfway.streak).toBe(1);
+    expect(halfway.earnBack).toEqual({ day: addDays(TODAY, -2), streak: 3, left: 1 });
+    // Today full too: the missed day counts as covered and the streak runs on.
+    const earned = run([...start, ...full(2)]);
+    expect(earned.streak).toBe(5);
+    expect(earned.days.find((d) => d.day === addDays(TODAY, -2))?.frozen).toBe(true);
+    expect(earned.earnBack).toBeNull();
+    // A second missed day ends the chance.
+    expect(run([...full(3, addDays(TODAY, -3)), ...full(1)]).earnBack).toBeNull();
+  });
 });
 
 describe('points and levels', () => {
@@ -241,6 +256,16 @@ describe('quests over time', () => {
       const a = questsFor(addDays(TODAY, -i), DAILY)[2]?.action;
       const b = questsFor(addDays(TODAY, -i - 1), DAILY)[2]?.action;
       expect(a).not.toBe(b);
+    }
+  });
+
+  it('hands an explore quest on to a page that is open', () => {
+    for (let i = 0; i < 10; i++) {
+      const day = addDays(TODAY, -i);
+      const action = questsFor(day, DAILY, { explore: ['lever', 'sources'] })[2]?.action;
+      expect(['lever', 'sources']).toContain(action);
+      const open = questsFor(day, DAILY)[2]?.action;
+      if (open === 'lever' || open === 'sources') expect(action).toBe(open);
     }
   });
 

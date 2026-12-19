@@ -10,9 +10,10 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Backdrop';
-import { colors, radius, space, springs, type, withAlpha } from '@/theme';
-import type { ChapterId } from '@/theme';
+import { Icon } from '@/components/icons';
+import type { IconName } from '@/components/icons';
+import { brand, colors, DISPLAY_VARIANTS, displayFamily, fontFamily, jobs, radius, space, springs, type, withAlpha } from '@/theme';
+import type { Job, JobId } from '@/theme';
 
 /** Room under the content for the tab bar. */
 export const TAB_BAR_HEIGHT = 64;
@@ -20,23 +21,62 @@ export const TAB_BAR_HEIGHT = 64;
 /** Widest a column of content gets, so lines stay readable on tablets and desktop browsers. */
 export const MAX_CONTENT = 640;
 
+/** The width inside a Card on a screen this wide: screen padding, card padding and border taken off. */
+export function cardContentWidth(screenWidth: number): number {
+  return Math.min(screenWidth, MAX_CONTENT) - space(6) - space(5) - 4;
+}
+
 type TextVariant = keyof typeof type;
 
 /** Letter spacing per size, in points: tighter as type gets bigger. */
-const TRACKING_FOR: Partial<Record<TextVariant, number>> = { hero: -3, display: -1.5, title: -0.6, headline: -0.2 };
+const TRACKING_FOR: Partial<Record<TextVariant, number>> = { hero: -2, display: -1, title: -0.4 };
+
+/** True when a text color is light, so the text sits on a dark background. */
+function isLight(hex: string): boolean {
+  const m = /^#([0-9a-f]{6})/i.exec(hex);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 > 0.6;
+}
+
+/**
+ * Splits "How long will you *live*?" into plain runs and the starred word,
+ * which is set in Fraunces italic in sand: the Vitalic italic word.
+ */
+function italicWord(children: ReactNode, size: number, weight: number, accent: string): ReactNode {
+  if (typeof children !== 'string' || !children.includes('*')) return children;
+  const parts = children.split(/\*([^*]+)\*/);
+  if (parts.length < 3) return children.replace(/\*/g, '');
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <Text key={i} style={{ fontFamily: displayFamily(weight, true), color: accent, fontSize: size * 1.04 }}>
+        {part}
+      </Text>
+    ) : (
+      part
+    ),
+  );
+}
 
 export function Label({
   children,
   variant = 'body',
   color = colors.text,
+  accent,
   style,
 }: {
   children: ReactNode;
   variant?: TextVariant;
   color?: string;
+  /** Color of the starred italic word; sand by default. */
+  accent?: string;
   style?: TextStyle;
 }) {
   const t = type[variant];
+  // A weight set on the style picks the font file; it never reaches the platform as a synthetic weight.
+  const { fontWeight, ...rest } = StyleSheet.flatten(style) ?? {};
+  const weight = fontWeight && fontWeight !== 'normal' && fontWeight !== 'bold' ? Number(fontWeight) : fontWeight === 'bold' ? 800 : t.weight;
+  const display = DISPLAY_VARIANTS.has(variant);
   return (
     <Text
       style={[
@@ -44,47 +84,41 @@ export function Label({
           color,
           fontSize: t.size,
           lineHeight: Math.round(t.size * (t.size >= 28 ? 1.15 : 1.4)),
-          fontWeight: String(t.weight) as TextStyle['fontWeight'],
-          // Big type sits tighter, as print headlines do; small type keeps its default spacing.
-          letterSpacing: TRACKING_FOR[variant] ?? 0,
-          // Tabular digits keep the big animated numbers steady; other text keeps normal hyphens and spacing.
-          fontVariant: variant === 'hero' || variant === 'display' ? ['tabular-nums'] : [],
+          // Titles are set in Fraunces; the rest in Nunito. One file per weight, so no synthetic bold is applied.
+          fontFamily: display ? displayFamily(Math.min(weight, 700)) : fontFamily(weight),
+          // Big type sits tighter; small type keeps its default spacing.
+          letterSpacing: display ? -0.3 : (TRACKING_FOR[variant] ?? 0),
+          // Nunito's digits are tabular by default, so big animated numbers stay steady.
         },
-        style,
+        rest,
       ]}
       maxFontSizeMultiplier={variant === 'hero' ? 1.3 : 2}
     >
-      {children}
+      {italicWord(children, (rest.fontSize as number | undefined) ?? t.size, display ? Math.min(weight, 700) : 700, accent ?? (isLight(color) ? brand.sand : brand.sandText))}
     </Text>
   );
 }
 
 /**
- * A scrolling screen. With a chapter it sits on that chapter's glow; inside
- * the tabs it leaves room for the floating tab bar.
+ * A scrolling white screen; inside the tabs it leaves room for the floating
+ * tab bar.
  */
 export function Screen({
   children,
   footer,
   background = colors.base,
-  chapter,
-  corner,
   tabs = false,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   background?: string;
-  chapter?: ChapterId;
-  /** The chapter for the corner glow; defaults to the next one in the sweep. */
-  corner?: ChapterId;
   tabs?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: background }]} edges={tabs ? ['top', 'left', 'right'] : undefined}>
-      {chapter ? <Backdrop chapter={chapter} corner={corner} /> : null}
       <ScrollView contentContainerStyle={[styles.content, tabs && { paddingBottom: TAB_BAR_HEIGHT + insets.bottom + space(4) }]}>{children}</ScrollView>
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? <View style={[styles.footer, tabs && { marginBottom: TAB_BAR_HEIGHT + insets.bottom }]}>{footer}</View> : null}
     </SafeAreaView>
   );
 }
@@ -111,7 +145,7 @@ export function GlowCard({ children, gradient, style }: { children: ReactNode; g
     <LinearGradient colors={[gradient[0], gradient[1]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.glowEdge}>
       <View style={[styles.glowInner, style]}>
         <LinearGradient
-          colors={[withAlpha(gradient[0], 0.16), withAlpha(gradient[1], 0.04)]}
+          colors={[withAlpha(gradient[0], 0.1), withAlpha(gradient[1], 0.03)]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -123,13 +157,12 @@ export function GlowCard({ children, gradient, style }: { children: ReactNode; g
 }
 
 /**
- * A small label in capitals with a square marker in front: for a grade, a
- * status or a chapter name. It replaces rounded tags.
+ * A small label in capitals on a tinted pill: for a grade, a status or a
+ * chapter name.
  */
 export function Eyebrow({ label, color, marker = true }: { label: string; color: string; marker?: boolean }) {
   return (
-    <View style={styles.eyebrow}>
-      {marker ? <View style={[styles.eyebrowMark, { backgroundColor: color }]} /> : null}
+    <View style={[styles.eyebrow, marker && { backgroundColor: withAlpha(color, 0.1), paddingHorizontal: space(1.25), paddingVertical: 3 }]}>
       <Label variant="micro" color={color} style={styles.eyebrowText}>
         {label.toLocaleUpperCase()}
       </Label>
@@ -139,47 +172,80 @@ export function Eyebrow({ label, color, marker = true }: { label: string; color:
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
+/** The darker edge under a pressable thing, and how far it sinks when pressed. */
+const LIP = radius.lip;
+
+/** Darken a hex color, for the lip under a custom color. */
+export function shade(hex: string, amount = 0.22): string {
+  const parse = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  return `#${parse(hex).map((v) => Math.round(v * (1 - amount)).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** The job colors for a button: a named job, or a custom color with a lip worked out from it. */
+function buttonJob(job: JobId | undefined, color: string | undefined): Job {
+  if (job) return jobs[job];
+  if (color) return { fill: color, lip: shade(color), tint: withAlpha(color, 0.1), on: colors.onFill, text: color };
+  return jobs.action;
+}
+
 /**
- * The main action. With a gradient it runs from the chapter color to the
- * next chapter's color, the direction the quiz is heading.
+ * The main action: a chunky button with a solid lip under it. On press it
+ * sinks onto the lip, so a tap feels physical. Outline is the quieter second
+ * action: white with a grey edge and the same press.
  */
 export function Button({
   label,
   onPress,
   disabled = false,
-  color = colors.text,
+  color,
   gradient,
+  job,
   variant = 'solid',
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** A custom fill; prefer job. */
   color?: string;
+  /** A two-color fill, for hero moments. */
   gradient?: readonly [string, string];
-  /** Outline is the quieter second action: a frame, no fill. */
+  job?: JobId;
   variant?: 'solid' | 'outline';
 }) {
-  const scale = useSharedValue(1);
-  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const fill = disabled ? ([colors.surface2, colors.surface2] as const) : (gradient ?? ([color, color] as const));
+  const sink = useSharedValue(0);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ translateY: sink.value }] }));
+  const j = buttonJob(job, gradient ? gradient[0] : color);
+  const solid = variant === 'solid';
+  const fill = disabled ? jobs.locked.fill : solid ? j.fill : colors.base;
+  const lip = disabled ? jobs.locked.lip : solid ? (gradient ? shade(gradient[1]) : j.lip) : colors.hairline;
+  const text = disabled ? jobs.locked.on : solid ? j.on : (job || color ? j.text : colors.textSecondary);
   return (
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPressIn={() => (scale.value = withSpring(0.97, springs.move))}
-      onPressOut={() => (scale.value = withSpring(1, springs.move))}
+      onPressIn={() => (sink.value = withSpring(LIP, { damping: 30, stiffness: 900 }))}
+      onPressOut={() => (sink.value = withSpring(0, springs.move))}
       onPress={() => {
-        Haptics.selectionAsync();
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         onPress();
       }}
-      style={[styles.button, variant === 'outline' && { borderWidth: 1, borderColor: disabled ? colors.hairline : withAlpha(color, 0.7) }, pressStyle]}
+      style={styles.buttonWrap}
     >
-      {variant === 'solid' ? <LinearGradient colors={fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
-      <Label variant="headline" color={disabled ? colors.textTertiary : variant === 'outline' ? color : colors.base}>
-        {label}
-      </Label>
+      <View style={[styles.buttonLip, { backgroundColor: lip }]} />
+      <Animated.View
+        style={[
+          styles.button,
+          { backgroundColor: fill, borderColor: solid ? fill : colors.hairline, borderWidth: solid ? 0 : 2 },
+          pressStyle,
+        ]}
+      >
+        {solid && gradient && !disabled ? <LinearGradient colors={[gradient[0], gradient[1]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+        <Label variant="headline" color={text} style={styles.buttonText}>
+          {label.toLocaleUpperCase()}
+        </Label>
+      </Animated.View>
     </AnimatedPressable>
   );
 }
@@ -187,7 +253,7 @@ export function Button({
 export function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} hitSlop={space(1)}>
-      <Label variant="caption" color={colors.textSecondary} style={{ textDecorationLine: 'underline' }}>
+      <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
         {label}
       </Label>
     </Pressable>
@@ -221,7 +287,7 @@ export function Checkbox({
       style={styles.checkRow}
     >
       <View style={[styles.box, checked && { backgroundColor: accent, borderColor: accent }]}>
-        {checked ? <View style={styles.tick} /> : null}
+        {checked ? <Icon name="check" color={colors.onFill} size={18} stroke={3.2} /> : null}
       </View>
       <View style={styles.checkText}>
         <Label variant="body">{label}</Label>
@@ -235,7 +301,7 @@ export function Checkbox({
   );
 }
 
-/** An on and off switch with square corners; the block slides to the side that is set. */
+/** A round on and off switch; the knob slides to the side that is set. */
 export function Toggle({ value, onChange, label, color, disabled = false }: { value: boolean; onChange: (next: boolean) => void; label: string; color: string; disabled?: boolean }) {
   const x = useSharedValue(value ? 1 : 0);
   useEffect(() => {
@@ -261,41 +327,105 @@ export function Toggle({ value, onChange, label, color, disabled = false }: { va
   );
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+/**
+ * A white card with a light border. With onPress it gets a lip and sinks
+ * when tapped, like a button; info cards stay flat.
+ */
+export function Card({ children, style, onPress, tint, accessibilityLabel }: { children: ReactNode; style?: ViewStyle; onPress?: () => void; tint?: string; accessibilityLabel?: string }) {
+  const sink = useSharedValue(0);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ translateY: sink.value }], borderBottomWidth: 2 + LIP - sink.value }));
+  if (!onPress) return <View style={[styles.card, tint ? { backgroundColor: withAlpha(tint, 0.08), borderColor: withAlpha(tint, 0.35) } : null, style]}>{children}</View>;
+  return (
+    <AnimatedPressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPressIn={() => (sink.value = withSpring(LIP, { damping: 30, stiffness: 900 }))}
+      onPressOut={() => (sink.value = withSpring(0, springs.move))}
+      onPress={() => {
+        Haptics.selectionAsync();
+        onPress();
+      }}
+      style={[styles.card, tint ? { backgroundColor: withAlpha(tint, 0.08), borderColor: withAlpha(tint, 0.35) } : null, style, pressStyle]}
+    >
+      {children}
+    </AnimatedPressable>
+  );
+}
+
+/**
+ * A rounded square with a line icon on a light tint of its color: the
+ * leading mark of a list row.
+ */
+export function IconTile({ name, color, size = 40, filled = false }: { name: IconName; color: string; size?: number; filled?: boolean }) {
+  return (
+    <View style={[styles.iconTile, { width: size, height: size, borderRadius: Math.round(size * 0.32), backgroundColor: filled ? color : withAlpha(color, 0.12) }]}>
+      <Icon name={name} color={filled ? colors.onFill : color} size={Math.round(size * 0.55)} stroke={2.4} />
+    </View>
+  );
+}
+
+/**
+ * A thick, fully rounded bar with a light stripe along the fill, for
+ * progress that does not animate.
+ */
+export function Meter({ value, color, height = 16, track = colors.surface2 }: { value: number; color: string; height?: number; track?: string }) {
+  const v = Math.max(0, Math.min(1, value));
+  return (
+    <View style={{ height, borderRadius: height / 2, backgroundColor: track, overflow: 'hidden' }}>
+      {v > 0 ? (
+        <View style={{ width: `${v * 100}%`, minWidth: height, height: '100%', borderRadius: height / 2, backgroundColor: color }}>
+          {height >= 8 ? <View style={[styles.stripe, { top: Math.round(height * 0.2), height: Math.max(2, Math.round(height * 0.24)), left: height / 2, right: height / 2 }]} /> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** A small round dot, for legends and bullets. */
+export function Dot({ color, size = 10 }: { color: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
+}
+
+/** A rounded counter: an icon and a number, for the top bar and rewards. */
+export function Pill({ children, color, style }: { children: ReactNode; color?: string; style?: ViewStyle }) {
+  return <View style={[styles.pill, color ? { backgroundColor: withAlpha(color, 0.12) } : null, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: space(3), gap: space(3), flexGrow: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   footer: { paddingHorizontal: space(3), paddingBottom: space(2), gap: space(2), width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
-  button: { minHeight: 56, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
+  buttonWrap: { paddingBottom: LIP, borderRadius: radius.control },
+  buttonLip: { position: 'absolute', left: 0, right: 0, bottom: 0, top: LIP, borderRadius: radius.control },
+  button: { minHeight: 52, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
+  buttonText: { letterSpacing: 0.8, fontSize: 17 },
   checkRow: { flexDirection: 'row', gap: space(2), alignItems: 'flex-start', paddingVertical: space(1) },
   box: {
     width: 28,
     height: 28,
-    borderRadius: 2,
+    borderRadius: 8,
     borderWidth: 2,
-    borderColor: colors.textTertiary,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  tick: { width: 12, height: 12, borderRadius: 1, backgroundColor: colors.base },
   checkText: { flex: 1, gap: space(0.5) },
   card: {
-    backgroundColor: withAlpha(colors.surface1, 0.82),
+    backgroundColor: colors.base,
     borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: withAlpha(colors.hairline, 0.7),
-    padding: space(3),
+    borderWidth: 2,
+    borderColor: colors.hairline,
+    padding: space(2.5),
     gap: space(2),
   },
-  glowEdge: { borderRadius: radius.card, padding: 1.5 },
-  glowInner: { backgroundColor: colors.surface1, borderRadius: radius.card - 1.5, padding: space(3), gap: space(2), overflow: 'hidden' },
-  toggle: { width: 50, height: 28, borderWidth: 1, padding: 3, justifyContent: 'center' },
-  toggleKnob: { width: 20, height: 20 },
-  eyebrow: { flexDirection: 'row', alignItems: 'center', gap: space(0.75) },
-  eyebrowMark: { width: 6, height: 6 },
-  eyebrowText: { letterSpacing: 1.4, fontWeight: '600' },
+  stripe: { position: 'absolute', borderRadius: radius.pill, backgroundColor: colors.highlight },
+  iconTile: { alignItems: 'center', justifyContent: 'center' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: space(0.75), borderRadius: radius.pill, paddingHorizontal: space(1.25), paddingVertical: space(0.5), backgroundColor: colors.surface1 },
+  glowEdge: { borderRadius: radius.hero, padding: 2, borderBottomWidth: 0 },
+  glowInner: { backgroundColor: colors.base, borderRadius: radius.hero - 2, padding: space(3), gap: space(2), overflow: 'hidden' },
+  toggle: { width: 52, height: 30, borderWidth: 2, borderRadius: radius.pill, padding: 3, justifyContent: 'center' },
+  toggleKnob: { width: 20, height: 20, borderRadius: radius.pill },
+  eyebrow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', borderRadius: radius.pill },
+  eyebrowText: { letterSpacing: 1.2, fontWeight: '800' },
 });

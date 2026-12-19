@@ -3,6 +3,7 @@
  * the last seven days and the level, and no health data. The preview is the
  * exact image that is shared.
  */
+import { MissingAnswers } from '@/components/MissingAnswers';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,10 +12,13 @@ import type { ComponentRef } from 'react';
 import { Image, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { TextStyle } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
-import { PATHS } from '@/components/iconPaths';
+import { Gate } from '@/components/journey';
 import { STREAK_COLOR } from '@/components/retention';
 import { iconImage, ringImage } from '@/components/ringImage';
 import { Segmented } from '@/components/tracking';
+import { BackBar } from '@/components/BackBar';
+import { Wordmark } from '@/components/Wordmark';
+import { Vito } from '@/components/Vito';
 import { Button, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { useMarkVisit, useRetention } from '@/retention/useRetention';
@@ -30,7 +34,16 @@ const FORMATS = {
 type Format = keyof typeof FORMATS;
 type Theme = 'ink' | 'vivid';
 
-export default function ShareStreak() {
+/** Opens on a later day of the path; until then a link here shows the lock. */
+export default function ShareStreakRoute() {
+  return (
+    <Gate feature="share">
+      <ShareStreak />
+    </Gate>
+  );
+}
+
+function ShareStreak() {
   useMarkVisit('share');
   const retention = useRetention();
   const { today } = useTracking();
@@ -41,14 +54,12 @@ export default function ShareStreak() {
   const card = useRef<ComponentRef<typeof View>>(null);
   const ring = useMemo(() => ringImage(240, 30), []);
   const inkRing = useMemo(() => ringImage(240, 30, shareColors.ink), []);
-  const flames = useMemo(() => ({ ink: iconImage(PATHS.flame, 280, STREAK_COLOR), vivid: iconImage(PATHS.flame, 280, shareColors.ink) }), []);
+  const flames = useMemo(() => ({ ink: iconImage('flame', 280, STREAK_COLOR), vivid: iconImage('flame', 280, shareColors.ink) }), []);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   if (!retention) {
     return (
-      <Screen footer={<Button label={t('common.back')} variant="outline" onPress={back} />}>
-        <Label variant="body">{t('results.missing')}</Label>
-      </Screen>
+      <MissingAnswers />
     );
   }
   const { state } = retention;
@@ -84,19 +95,9 @@ export default function ShareStreak() {
 
   return (
     <Screen
-      chapter="substances"
-      corner="money"
-      footer={
-        <View style={styles.footer}>
-          <View style={{ flex: 1 }}>
-            <Button label={t('common.back')} variant="outline" color={colors.text} onPress={back} />
-          </View>
-          <View style={{ flex: 2 }}>
-            <Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} gradient={[STREAK_COLOR, chapterColors.money]} disabled={busy} onPress={share} />
-          </View>
-        </View>
-      }
+      footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} job="action" disabled={busy} onPress={share} />}
     >
+      <BackBar fallback="/results" />
       <Label variant="title">{t('retention.share.title')}</Label>
       <Segmented
         color={STREAK_COLOR}
@@ -115,12 +116,13 @@ export default function ShareStreak() {
           {!vivid ? (
             <LinearGradient colors={[withAlpha(STREAK_COLOR, 0.42), withAlpha(STREAK_COLOR, 0.08), withAlpha(STREAK_COLOR, 0)]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.85, y: 0.85 }} style={StyleSheet.absoluteFill} />
           ) : null}
+          <View style={{ position: 'absolute', right: px(50), top: px(330), transform: [{ rotate: '6deg' }] }}>
+            <Vito pose={state.streak >= 7 ? 'proud' : 'hello'} width={px(380)} />
+          </View>
           <View style={{ flex: 1, padding: px(96) }}>
             <View style={[styles.brand, { gap: px(22) }]}>
               {(vivid ? inkRing : ring) ? <Image source={{ uri: (vivid ? inkRing : ring) as string }} accessibilityIgnoresInvertColors style={{ width: px(64), height: px(64) }} /> : null}
-              <Label variant="caption" color={ink} style={type(34, '700', { letterSpacing: px(12) })}>
-                {'VITALIC'}
-              </Label>
+              <Wordmark size={px(58)} color={ink} />
             </View>
             <View style={{ flex: 1 }} />
             {flames[theme] ? <Image source={{ uri: flames[theme] as string }} accessibilityIgnoresInvertColors style={{ width: px(140), height: px(140) }} /> : null}
@@ -137,6 +139,7 @@ export default function ShareStreak() {
                   style={{
                     flex: 1,
                     aspectRatio: 1,
+                    borderRadius: px(999),
                     borderWidth: px(4),
                     borderColor: d?.full ? accent : withAlpha(ink, 0.3),
                     backgroundColor: d?.full ? accent : 'transparent',
@@ -157,7 +160,6 @@ export default function ShareStreak() {
 }
 
 const styles = StyleSheet.create({
-  footer: { flexDirection: 'row', gap: space(1.5) },
   brand: { flexDirection: 'row', alignItems: 'center' },
   week: { flexDirection: 'row' },
 });

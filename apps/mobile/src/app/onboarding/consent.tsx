@@ -1,25 +1,27 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Button, Checkbox, Label, Screen, TextLink } from '@/components/ui';
+import { StyleSheet, View } from 'react-native';
+import { GameIcon } from '@/components/GameIcon';
+import { OnboardingProgress } from '@/components/OnboardingProgress';
+import { Button, Card, Checkbox, Label, Screen, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
 import { t } from '@/i18n';
 import { giveConsent } from '@/storage/consent';
-import { chapterColors, colors } from '@/theme';
+import { jobs, space } from '@/theme';
 
 export default function ConsentScreen() {
   const [adult, setAdult] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const accent = chapterColors.you;
+  const accent = jobs.primary.fill;
   const ready = adult && agreed && !saving;
   return (
     <Screen
-      chapter="you"
       footer={
         <>
           <Button
             label={t('onboarding.consent.start')}
-            gradient={[chapterColors.you, chapterColors.sleep]}
+            job="action"
             disabled={!ready}
             onPress={async () => {
               setSaving(true);
@@ -40,18 +42,28 @@ export default function ConsentScreen() {
         </>
       }
     >
-      <Label variant="caption" color={colors.textTertiary}>
-        {t('onboarding.progress', { step: 3, total: 3 })}
-      </Label>
+      <OnboardingProgress step={3} />
+      <View style={styles.hero}>
+        <GameIcon name="check" size={72} />
+      </View>
       <Label variant="title">{t('onboarding.consent.title')}</Label>
-      <Checkbox checked={adult} onChange={setAdult} label={t('onboarding.consent.ageLabel')} help={t('onboarding.consent.ageHelp')} accent={accent} />
-      <Checkbox
-        checked={agreed}
-        onChange={setAgreed}
-        label={t('onboarding.consent.consentLabel')}
-        help={t('onboarding.consent.consentHelp')}
-        accent={accent}
-      />
+      <Card style={adult ? styles.on : undefined}>
+        <Checkbox checked={adult} onChange={setAdult} label={t('onboarding.consent.ageLabel')} help={t('onboarding.consent.ageHelp')} accent={accent} />
+      </Card>
+      <Card style={agreed ? styles.on : undefined}>
+        <Checkbox
+          checked={agreed}
+          onChange={setAgreed}
+          label={t('onboarding.consent.consentLabel')}
+          help={t('onboarding.consent.consentHelp')}
+          accent={accent}
+        />
+      </Card>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  hero: { alignItems: 'flex-start', marginTop: space(1) },
+  on: { borderColor: jobs.primary.fill, backgroundColor: jobs.primary.tint },
+});

@@ -4,3 +4,4 @@ dist/
 web-build/
 apps/mobile/public/canvaskit.wasm
 .cache/
+store/screenshots/app/

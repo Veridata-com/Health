@@ -68,12 +68,12 @@ export function EstimateBar({ estimate, color }: { estimate: Percentiles | null;
         </Label>
         <Animated.View style={chipStyle}>
           {delta !== null ? (
-            <Label variant="caption" color={color}>
+            <Label variant="caption" color={color} style={{ fontWeight: '800' }}>
               {t('quiz.change', { sign: delta > 0 ? '+' : '−', value: num(Math.abs(delta), 1) })}
             </Label>
           ) : null}
         </Animated.View>
-        <Label variant="headline">{`~${rounded}`}</Label>
+        <Label variant="headline" color={color}>{`~${rounded}`}</Label>
       </View>
       <View style={styles.track}>
         <Animated.View style={[styles.band, { backgroundColor: color }, bandStyle]} />
@@ -86,7 +86,7 @@ export function EstimateBar({ estimate, color }: { estimate: Percentiles | null;
 const styles = StyleSheet.create({
   wrap: { gap: space(1), paddingVertical: space(1) },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
-  track: { height: 8, borderRadius: radius.control, backgroundColor: colors.surface2, overflow: 'hidden' },
-  band: { position: 'absolute', top: 0, bottom: 0, opacity: bandOpacity, borderRadius: radius.control },
-  mid: { position: 'absolute', top: 0, bottom: 0, width: 2, marginLeft: -1 },
+  track: { height: 12, borderRadius: radius.pill, backgroundColor: colors.surface2, overflow: 'hidden' },
+  band: { position: 'absolute', top: 0, bottom: 0, opacity: bandOpacity * 1.6, borderRadius: radius.pill },
+  mid: { position: 'absolute', top: 0, bottom: 0, width: 12, marginLeft: -6, borderRadius: radius.pill },
 });
