@@ -15,6 +15,8 @@ create table if not exists public.waitlist (
   country text check (char_length(country) <= 4),
   region text check (char_length(region) <= 12)
 );
+-- The page language at signup, so the launch email can go out in it.
+alter table public.waitlist add column if not exists lang text check (lang in ('en', 'es'));
 
 -- 2. Events: anonymous page and button activity for the dashboard.
 create table if not exists public.events (

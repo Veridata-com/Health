@@ -5,7 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { store } from '@/storage/db';
-import { deviceLanguage, setLanguage } from './index';
+import { deviceLanguage, isLanguage, setLanguage } from './index';
 import type { Language } from './index';
 
 const Ctx = createContext<{ language: Language; choose: (l: Language) => void } | null>(null);
@@ -14,7 +14,7 @@ export function LanguageProvider({ children }: { children: (language: Language) 
   const [language, setState] = useState<Language>(deviceLanguage());
   useEffect(() => {
     store.getSetting('language').then((saved) => {
-      if (saved === 'en' || saved === 'nl') {
+      if (isLanguage(saved)) {
         setLanguage(saved);
         setState(saved);
       }

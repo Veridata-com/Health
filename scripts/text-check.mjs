@@ -32,6 +32,9 @@ export const BANNED_PHRASES = [
   'supercharge', 'revolutionize', 'holistic', "let's", "in today's world",
   // Dutch counterparts of the same filler.
   'ontgrendel', 'reis naar', 'naadloos', 'holistisch', 'laten we', 'in de wereld van vandaag',
+  // Spanish counterparts.
+  'desbloque', 'tu viaje', 'sin fisuras', 'holístic', 'empoder', 'revolucion', 'sumérgete',
+  'en el mundo actual', 'en el mundo de hoy', 'potencia tu', 'lleva tu', 'al siguiente nivel',
 ];
 const MAX_WORDS = 15;
 
@@ -92,7 +95,8 @@ for (const file of files) {
   }
 }
 
-// Every string exists in English and Dutch.
+// Every string exists in English, Dutch and Spanish.
+const LANGS = ['en', 'nl', 'es'];
 const localeDirs = [...new Set(files.filter((f) => f.split(sep).includes('locales')).map((f) => dirname(f)))];
 for (const dir of localeDirs) {
   const read = (lang) => {
@@ -102,14 +106,16 @@ for (const dir of localeDirs) {
       return null;
     }
   };
-  const en = read('en');
-  const nl = read('nl');
-  if (!en || !nl) {
-    failures.push(`${relative(root, dir)}: needs both en.json and nl.json`);
+  const tables = Object.fromEntries(LANGS.map((lang) => [lang, read(lang)]));
+  const missing = LANGS.filter((lang) => !tables[lang]);
+  if (missing.length) {
+    failures.push(`${relative(root, dir)}: needs ${LANGS.map((l) => `${l}.json`).join(', ')}`);
     continue;
   }
-  for (const k of en.keys()) if (!nl.has(k)) failures.push(`${relative(root, dir)}: "${k}" missing in nl.json`);
-  for (const k of nl.keys()) if (!en.has(k)) failures.push(`${relative(root, dir)}: "${k}" missing in en.json`);
+  for (const lang of LANGS.slice(1)) {
+    for (const k of tables.en.keys()) if (!tables[lang].has(k)) failures.push(`${relative(root, dir)}: "${k}" missing in ${lang}.json`);
+    for (const k of tables[lang].keys()) if (!tables.en.has(k)) failures.push(`${relative(root, dir)}: "${k}" missing in en.json`);
+  }
 }
 
 if (failures.length) {

@@ -17,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GameIcon } from '@/components/GameIcon';
 import { Icon } from '@/components/icons';
 import { AccentSurface, Button, Label, MAX_CONTENT, TextLink } from '@/components/ui';
-import { language, t } from '@/i18n';
+import { intlLocale, language, t } from '@/i18n';
 import { CompareTable } from '@/plus/components';
 import { setDevEntitlement, setStoreEntitlement, storeReady } from '@/plus/entitlementSource';
 import { FALLBACK_PLANS, money, weeklyPrice, yearlySaving } from '@/plus/pricing';
@@ -45,7 +45,7 @@ export default function Paywall() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const hasStore = storeReady();
-  const locale = language() === 'nl' ? 'nl-NL' : 'en-US';
+  const locale = intlLocale(language(), 'US');
 
   useEffect(() => {
     storePlans().then((p) => {

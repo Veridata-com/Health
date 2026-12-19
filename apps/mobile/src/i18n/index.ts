@@ -1,20 +1,34 @@
 /**
- * All interface text lives in the English and Dutch string files. Components
+ * All interface text lives in the English, Dutch and Spanish string files. Components
  * never hold text of their own; they call t() with a key.
  */
 import { getLocales } from 'expo-localization';
 import en from './locales/en.json';
 import nl from './locales/nl.json';
+import es from './locales/es.json';
 
-export type Language = 'en' | 'nl';
+export type Language = 'en' | 'nl' | 'es';
+export const LANGUAGES: readonly Language[] = ['en', 'nl', 'es'];
 type Strings = typeof en;
-const tables: Record<Language, Strings> = { en, nl };
+const tables: Record<Language, Strings> = { en, nl, es };
+
+/** True for a language code the app has strings for. */
+export function isLanguage(value: unknown): value is Language {
+  return typeof value === 'string' && (LANGUAGES as readonly string[]).includes(value);
+}
+
+/** The locale for numbers, dates and prices in a language. */
+export function intlLocale(l: Language = current, region: 'GB' | 'US' = 'GB'): string {
+  if (l === 'nl') return 'nl-NL';
+  if (l === 'es') return 'es-ES';
+  return `en-${region}`;
+}
 
 let current: Language = deviceLanguage();
 
 export function deviceLanguage(): Language {
   const code = getLocales()[0]?.languageCode;
-  return code === 'nl' ? 'nl' : 'en';
+  return isLanguage(code) ? code : 'en';
 }
 
 export function setLanguage(language: Language): void {
@@ -47,7 +61,7 @@ export function t(key: StringKey, values: Record<string, string | number> = {}):
 
 /** A number in the current language's style, with a fixed number of decimals. */
 export function num(value: number, digits = 0): string {
-  return new Intl.NumberFormat(current === 'nl' ? 'nl-NL' : 'en-GB', {
+  return new Intl.NumberFormat(intlLocale(), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);

@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../src/i18n/locales/en.json';
 import nl from '../src/i18n/locales/nl.json';
+import es from '../src/i18n/locales/es.json';
 import { nextAfter } from '../src/profile/flow';
 import { cleanUsername, isBlocked, suggestUsernames, themesFor, usernameProblem } from '../src/profile/username';
 import type { SuggestionWords } from '../src/profile/username';
@@ -40,13 +41,18 @@ describe('word filter', () => {
       expect(isBlocked(bad), bad).toBe(true);
     }
   });
+  it('blocks swearing and slurs in Spanish', () => {
+    for (const bad of ['mierda', 'Pendejo22', 'cabrón', 'Maricón', 'gilipollas', 'Puta', 'big_puto', 'Verga', 'HijoDePuta', 'Culero_1']) {
+      expect(isBlocked(bad), bad).toBe(true);
+    }
+  });
   it('sees through leetspeak, accents and repeated letters', () => {
     for (const bad of ['FUUUUCK', 'fuuuuck', 'sh1t', '5h1t', 'fück', 'kank3r', 'b1tch', 'D1ck', '455', 'cuuunt', 'k4nk3r_lol', 'f_u_c_k', 'N1ggaa']) {
       expect(isBlocked(bad), bad).toBe(true);
     }
   });
   it('lets innocent names through', () => {
-    for (const ok of ['Cassandra', 'Dickens', 'Scunthorpe', 'Peacock', 'Cumberland', 'Assen', 'Catering', 'Hoera', 'Lulu', 'Pikachu', 'Niger', 'Nigel', 'Swanky', 'Shiitake', 'Yoshitaka', 'Classic', 'Mila', 'Therapist']) {
+    for (const ok of ['Cassandra', 'Dickens', 'Scunthorpe', 'Peacock', 'Cumberland', 'Assen', 'Catering', 'Hoera', 'Lulu', 'Pikachu', 'Niger', 'Nigel', 'Swanky', 'Shiitake', 'Yoshitaka', 'Classic', 'Mila', 'Therapist', 'Computadora', 'Zorro', 'Cono', 'Disputa', 'Película', 'Vergara']) {
       expect(isBlocked(ok), ok).toBe(false);
     }
   });
@@ -57,7 +63,7 @@ describe('suggestions', () => {
   const words = wordsFrom(en);
 
   it('are three different names that pass the rules', () => {
-    for (const table of [en, nl]) {
+    for (const table of [en, nl, es]) {
       for (let roll = 0; roll < 40; roll++) {
         const names = suggestUsernames(sleeper, wordsFrom(table as typeof en), roll);
         expect(names).toHaveLength(3);
@@ -78,7 +84,7 @@ describe('suggestions', () => {
     for (const n of suggestUsernames({}, words)) expect(words.calm.first.some((w) => n.startsWith(w))).toBe(true);
   });
   it('use no blocked words', () => {
-    for (const table of [en, nl]) {
+    for (const table of [en, nl, es]) {
       for (const theme of Object.values(wordsFrom(table as typeof en))) {
         for (const w of [...theme.first, ...theme.second]) expect(isBlocked(w), w).toBe(false);
       }

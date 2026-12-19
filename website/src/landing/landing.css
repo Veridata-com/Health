@@ -228,6 +228,23 @@ body {
   animation: fade-in 600ms var(--ease-out) both;
 }
 
+.hero-lang {
+  position: absolute;
+  top: 28px;
+  right: 22px;
+  z-index: 2;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--night);
+  opacity: 0.7;
+  text-decoration: none;
+  animation: fade-in 600ms var(--ease-out) both;
+}
+
+.hero-lang:hover {
+  opacity: 1;
+}
+
 .hero-inner {
   flex: 1;
   width: 100%;

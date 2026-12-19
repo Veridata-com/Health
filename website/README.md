@@ -8,6 +8,12 @@ It reuses the app's code directly, so the website and the app give the same numb
 - the quiz questions and answer mapping (`apps/mobile/src/quiz`)
 - Nunio's drawing (`apps/mobile/src/brand/nunio.ts`) and the design tokens
 
+## Languages
+
+The site is in English and Spanish. Spanish lives under `/es` (`/es`, `/es/quiz`, `/es/privacy`). On the bare paths the last choice from the language link wins, then the browser's language. The website's own words are in `src/shared/strings.ts`; the quiz questions and report labels come from the app's `en.json` and `es.json`. Waitlist signups and analytics events record the page language, and Stripe Checkout opens in Spanish for Spanish visitors.
+
+If you set up Supabase before the language column existed, run `supabase/schema.sql` again: it adds `waitlist.lang` and changes nothing else. Signups keep working without it.
+
 ## What runs where
 
 | Part | Where |

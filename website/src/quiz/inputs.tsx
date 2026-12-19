@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import type { ChoiceQuestion, NumberQuestion } from '@/quiz/definition';
 import { COUNTRIES, flagOf } from '../shared/countries';
 import { countryName, t } from './content';
+import { LOCALE, num, S } from '../shared/i18n';
 
 export type Units = 'metric' | 'imperial';
 
@@ -18,12 +19,12 @@ export function display(q: NumberQuestion, value: number, units: Units): { big: 
   if (units === 'imperial') {
     if (q.id === 'height') {
       const inches = Math.round(value / CM_PER_IN);
-      return { big: `${Math.floor(inches / 12)}′${inches % 12}″`, unit: 'feet and inches' };
+      return { big: `${Math.floor(inches / 12)}′${inches % 12}″`, unit: S.quiz.feetInches };
     }
-    if (q.id === 'weight') return { big: String(Math.round(value * LB_PER_KG)), unit: 'pounds' };
-    if (q.id === 'carKm' || q.id === 'motoKm') return { big: String(Math.round(value / KM_PER_MI)), unit: 'miles a week' };
+    if (q.id === 'weight') return { big: String(Math.round(value * LB_PER_KG)), unit: S.quiz.pounds };
+    if (q.id === 'carKm' || q.id === 'motoKm') return { big: String(Math.round(value / KM_PER_MI)), unit: S.quiz.milesWeek };
   }
-  const big = q.step < 1 ? value.toFixed(1).replace(/\.0$/, '') : String(value);
+  const big = q.step < 1 && !Number.isInteger(value) ? num(value, 1) : String(value);
   return { big, unit: t(q.unit) };
 }
 
@@ -37,14 +38,14 @@ export function NumberInput({ q, value, onChange, units, setUnits }: { q: Number
   return (
     <div className="num">
       <div className="num-row">
-        <button className="num-step" onClick={() => onChange(clamp(value - bigStep))} aria-label="Less" disabled={value <= q.min}>
+        <button className="num-step" onClick={() => onChange(clamp(value - bigStep))} aria-label={S.quiz.less} disabled={value <= q.min}>
           −
         </button>
         <output className="num-big tnum" aria-live="polite">
           {shown.big}
           <span>{shown.unit}</span>
         </output>
-        <button className="num-step" onClick={() => onChange(clamp(value + bigStep))} aria-label="More" disabled={value >= q.max}>
+        <button className="num-step" onClick={() => onChange(clamp(value + bigStep))} aria-label={S.quiz.more} disabled={value >= q.max}>
           +
         </button>
       </div>
@@ -65,12 +66,12 @@ export function NumberInput({ q, value, onChange, units, setUnits }: { q: Number
         <span>{display(q, q.max, units).big}</span>
       </div>
       {hasUnits(q.id) ? (
-        <div className="units" role="group" aria-label="Units">
+        <div className="units" role="group" aria-label={S.quiz.units}>
           <button className={units === 'metric' ? 'on' : ''} onClick={() => setUnits('metric')}>
             {q.id === 'height' ? 'cm' : q.id === 'weight' ? 'kg' : 'km'}
           </button>
           <button className={units === 'imperial' ? 'on' : ''} onClick={() => setUnits('imperial')}>
-            {q.id === 'height' ? 'ft/in' : q.id === 'weight' ? 'lb' : 'miles'}
+            {q.id === 'height' ? 'ft/in' : q.id === 'weight' ? 'lb' : S.quiz.miles}
           </button>
         </div>
       ) : null}
@@ -84,7 +85,7 @@ export function DaysInput({ value, onChange }: { value: number | null; onChange:
       {Array.from({ length: 8 }, (_, d) => (
         <button key={d} role="radio" aria-checked={value === d} className={`day ${value === d ? 'on' : ''}`} onClick={() => onChange(d)}>
           <strong>{d}</strong>
-          <span>{d === 0 ? 'none' : d === 1 ? 'day' : 'days'}</span>
+          <span>{d === 0 ? S.quiz.dayNone : d === 1 ? S.quiz.dayOne : S.quiz.dayMany}</span>
         </button>
       ))}
     </div>
@@ -108,13 +109,14 @@ export function ChoiceInput({ q, value, onChange }: { q: ChoiceQuestion; value: 
 export function CountryInput({ value, onChange }: { value: string | null; onChange: (v: string) => void }) {
   const [query, setQuery] = useState('');
   const list = useMemo(() => {
-    const all = [...COUNTRIES].sort((a, b) => (a === 'XX' ? 1 : b === 'XX' ? -1 : countryName(a).localeCompare(countryName(b))));
-    const q = query.trim().toLowerCase();
-    return q ? all.filter((c) => countryName(c).toLowerCase().includes(q) || c === 'XX') : all;
+    const all = [...COUNTRIES].sort((a, b) => (a === 'XX' ? 1 : b === 'XX' ? -1 : countryName(a).localeCompare(countryName(b), LOCALE)));
+    const plain = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const q = plain(query.trim());
+    return q ? all.filter((c) => plain(countryName(c)).includes(q) || c === 'XX') : all;
   }, [query]);
   return (
     <div className="country">
-      <input className="field" placeholder="Search your country" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search your country" />
+      <input className="field" placeholder={S.quiz.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={S.quiz.search} />
       <div className="country-list" role="radiogroup">
         {list.map((c) => (
           <button key={c} role="radio" aria-checked={value === c} className={`country-item ${value === c ? 'on' : ''}`} onClick={() => onChange(c)}>

@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { track } from '../shared/api';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH } from '../shared/brand';
-import { Footer, InstagramIcon } from '../shared/Chrome';
+import { Footer, InstagramIcon, LanguageLink } from '../shared/Chrome';
+import { href, S } from '../shared/i18n';
 import { Nunio, Wordmark } from '../shared/Nunio';
 import { CareSnippet, ChangeSnippet, Phone, QuestSnippet, QuizSnippet, ResultSnippet, ShareSnippet } from '../shared/Snippets';
 import { WaitlistModal } from '../shared/Waitlist';
@@ -14,7 +15,7 @@ import { Check, Flame, Heart, Hourglass, PLATES, Plate, Sparkle } from './items'
 
 const goQuiz = (button: string) => {
   track('cta_click', { button });
-  window.location.href = '/quiz';
+  window.location.href = href('/quiz');
 };
 
 /** Adds .in to elements as they scroll into view, once. */
@@ -112,9 +113,10 @@ const BAND_SPOTS: [string, string][] = [
 function Hero({ onWaitlist }: { onWaitlist: () => void }) {
   return (
     <section className="hero" data-par>
-      <a href="/" className="hero-logo" aria-label="Nunio home">
+      <a href={href('/')} className="hero-logo" aria-label={S.home}>
         <Wordmark size={34} />
       </a>
+      <LanguageLink className="hero-lang" />
       <div className="hero-inner">
         <div className="hero-art">
           <div className="hero-glow" aria-hidden />
@@ -148,14 +150,16 @@ function Hero({ onWaitlist }: { onWaitlist: () => void }) {
         </div>
         <div className="hero-copy">
           <h1 className="hero-title">
-            How long will <span className="hl">you</span> live?
+            {S.landing.titleA}
+            <span className="hl">{S.landing.titleYou}</span>
+            {S.landing.titleB}
           </h1>
           <div className="hero-actions">
             <button className="btn btn-lg btn-block" onClick={() => goQuiz('hero_reveal')}>
-              Reveal my life expectancy
+              {S.landing.reveal}
             </button>
             <button className="btn btn-lg btn-block btn-ghost" onClick={onWaitlist}>
-              Sign up for app waitlist
+              {S.landing.waitlist}
             </button>
           </div>
         </div>
@@ -197,11 +201,11 @@ export function Landing() {
   return (
     <>
       <header className={`topbar ${scrolled ? 'show' : ''}`}>
-        <a href="/" aria-label="Nunio home">
+        <a href={href('/')} aria-label={S.home}>
           <Wordmark size={28} />
         </a>
         <button className="btn topbar-cta" onClick={() => goQuiz('nav')} tabIndex={scrolled ? 0 : -1}>
-          Take the quiz
+          {S.landing.takeQuiz}
         </button>
       </header>
 
@@ -210,8 +214,8 @@ export function Landing() {
 
         <Feature
           color="#6113cb"
-          title="Just a few questions"
-          line="Sleep, food, moving, stress. Nunio asks, you tap. About three minutes."
+          title={S.landing.f1Title}
+          line={S.landing.f1Line}
           art={
             <div className="art">
               <Float x="4%" y="8%" d={50} r={-10}>
@@ -235,8 +239,8 @@ export function Landing() {
         <Feature
           flip
           color="#1c6bff"
-          title="Your number, right away"
-          line="See how long people with habits like yours tend to live."
+          title={S.landing.f2Title}
+          line={S.landing.f2Line}
           art={
             <div className="art">
               <Float x="78%" y="6%" d={110} r={10}>
@@ -257,14 +261,14 @@ export function Landing() {
           }
         >
           <button className="btn feature-cta" onClick={() => goQuiz('feature_number')}>
-            Find out mine
+            {S.landing.f2Cta}
           </button>
         </Feature>
 
         <Feature
           color="#0b7f5c"
-          title="Years you can win back"
-          line="Find the few changes that would add the most time for you."
+          title={S.landing.f3Title}
+          line={S.landing.f3Line}
           art={
             <div className="art">
               <Float x="74%" y="12%" d={90} r={-8}>
@@ -299,21 +303,21 @@ export function Landing() {
           <div className="band-inner">
             <div className="band-copy" data-reveal>
               <h2 className="feature-title" style={{ color: 'var(--night)' }}>
-                Nunio, every day
+                {S.landing.bandTitle}
               </h2>
-              <p className="feature-line">In the app your habits keep Nunio bright. Skip them and he gets sleepy.</p>
+              <p className="feature-line">{S.landing.bandLine}</p>
               <ol className="when">
                 <li className="now">
                   <span className="when-dot" />
-                  <b>Now</b> the quiz
+                  <b>{S.landing.now}</b> {S.landing.theQuiz}
                 </li>
                 <li>
                   <span className="when-dot" />
-                  <b>{LAUNCH}</b> the app
+                  <b>{LAUNCH}</b> {S.landing.theApp}
                 </li>
               </ol>
               <button className="btn btn-lg btn-night band-cta" onClick={() => openWaitlist('band_waitlist')}>
-                Join the app waitlist
+                {S.landing.joinWaitlist}
               </button>
             </div>
             <div className="band-art" data-reveal>
@@ -348,11 +352,12 @@ export function Landing() {
               <ShareSnippet />
             </div>
             <h2 className="night-title">
-              See you at <span className="hl">190</span>
+              {S.landing.nightA}
+              <span className="hl">190</span>
             </h2>
-            <p className="night-line">Follow Nunio while the app gets built.</p>
+            <p className="night-line">{S.landing.nightLine}</p>
             <a className="btn btn-lg btn-insta" href={INSTAGRAM_URL} target="_blank" rel="noopener" onClick={() => track('instagram_click', { button: 'night' })}>
-              <InstagramIcon /> Follow {INSTAGRAM_HANDLE}
+              <InstagramIcon /> {S.landing.follow(INSTAGRAM_HANDLE)}
             </a>
           </div>
         </section>
@@ -360,10 +365,12 @@ export function Landing() {
         <section className="finale" data-par>
           <div className="finale-copy" data-reveal>
             <h2 className="finale-title">
-              How long will <span className="hl">you</span> live?
+              {S.landing.titleA}
+              <span className="hl">{S.landing.titleYou}</span>
+              {S.landing.titleB}
             </h2>
             <button className="btn btn-lg finale-cta" onClick={() => goQuiz('finale')}>
-              Reveal my life expectancy
+              {S.landing.reveal}
             </button>
           </div>
           <div className="finale-art" aria-hidden>

@@ -19,7 +19,7 @@ import { applyReminders, refreshReminders } from '@/reminders';
 import { DEFAULT_REMINDERS } from '@/reminders/settings';
 import { useTracking } from '@/tracking/TrackingProvider';
 import { countryLabel, countryOptions } from '@/data/countries';
-import { t } from '@/i18n';
+import { intlLocale, isLanguage, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useUnits } from '@/units/UnitsProvider';
@@ -101,13 +101,14 @@ export default function Settings() {
           color={accent}
           selected={language}
           onSelect={(v) => {
-            choose(v === 'nl' ? 'nl' : 'en');
+            if (isLanguage(v)) choose(v);
             // Reminder texts are scheduled in a language, so they follow the change.
             refreshReminders();
           }}
           options={[
             { value: 'en', label: 'English' },
             { value: 'nl', label: 'Nederlands' },
+            { value: 'es', label: 'Español' },
           ]}
         />
       </Card>
@@ -161,7 +162,7 @@ export default function Settings() {
         <Label variant="headline">{t('settings.consent')}</Label>
         {consents.map((c, i) => (
           <Label key={`${c.kind}-${i}`} variant="caption" color={colors.textSecondary}>
-            {t(c.kind === 'age18' ? 'settings.consentAge' : 'settings.consentHealth', { version: c.version, at: new Date(c.at).toLocaleString(language === 'nl' ? 'nl-NL' : 'en-GB') })}
+            {t(c.kind === 'age18' ? 'settings.consentAge' : 'settings.consentHealth', { version: c.version, at: new Date(c.at).toLocaleString(intlLocale(language)) })}
           </Label>
         ))}
         <Label variant="body">{t('settings.deleteHelp')}</Label>
