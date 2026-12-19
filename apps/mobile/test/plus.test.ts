@@ -1,5 +1,5 @@
 /**
- * Vitalic Plus rules: Drops earned and spent, the weekly Peek and its
+ * Nunio Plus rules: Drops earned and spent, the weekly Peek and its
  * expiry, freezes by plan, the Plus streak repair, the weekly re-score for
  * free users, when the Plus page opens by itself, and prices.
  */

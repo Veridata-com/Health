@@ -1,5 +1,5 @@
 /**
- * What Vitalic Plus adds, the one list behind the comparison table on the
+ * What Nunio Plus adds, the one list behind the comparison table on the
  * Plus page and the Plus tab. Each row names its text keys under
  * `plus.features`; `free` and `plus` say what each plan gets: a check, a
  * lock, or a few words (keys under `plus.limits`).

@@ -5,15 +5,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
-import { hourglassSvg } from '@/brand/vito';
-import { vitoPalette } from '@/components/Vito';
+import { hourglassSvg } from '@/brand/nunio';
+import { nunioPalette } from '@/components/Nunio';
 import { playSound } from '@/sound';
 
 const STEPS = 8;
 
 export function Hourglass({ size = 36, duration = 1400 }: { size?: number; duration?: number }) {
   const reduce = useReducedMotion();
-  const frames = useMemo(() => Array.from({ length: STEPS + 1 }, (_, i) => hourglassSvg(vitoPalette, i / STEPS)), []);
+  const frames = useMemo(() => Array.from({ length: STEPS + 1 }, (_, i) => hourglassSvg(nunioPalette, i / STEPS)), []);
   const [step, setStep] = useState(reduce ? STEPS : 0);
   const turn = useSharedValue(reduce ? 0 : 180);
   useEffect(() => {

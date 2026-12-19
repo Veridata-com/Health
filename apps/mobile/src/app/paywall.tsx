@@ -295,7 +295,7 @@ function PlanCard({
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.base },
+  screen: { flex: 1, backgroundColor: colors.canvas },
   scroll: { flexGrow: 1 },
   header: { borderBottomLeftRadius: radius.hero, borderBottomRightRadius: radius.hero, backgroundColor: jobs.plus.fill, borderBottomWidth: 6, borderBottomColor: jobs.plus.lip, overflow: 'hidden' },
   sparkle: { position: 'absolute', backgroundColor: '#ffffff' },
@@ -314,6 +314,6 @@ const styles = StyleSheet.create({
   radioOn: { borderColor: jobs.plus.fill },
   radioDot: { width: 12, height: 12, borderRadius: radius.pill, backgroundColor: jobs.plus.fill },
   save: { position: 'absolute', top: -12, right: space(2), paddingHorizontal: space(1), paddingVertical: 2, borderRadius: radius.pill, backgroundColor: jobs.points.fill },
-  footer: { paddingHorizontal: space(3), paddingTop: space(1.5), paddingBottom: space(1.5), borderTopWidth: 2, borderTopColor: colors.hairline, backgroundColor: colors.base, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
+  footer: { paddingHorizontal: space(3), paddingTop: space(1.5), paddingBottom: space(1.5), borderTopWidth: 2, borderTopColor: colors.hairline, backgroundColor: colors.canvas, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(2), paddingBottom: space(2) },
 });

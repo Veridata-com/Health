@@ -14,7 +14,7 @@ export default function TabsLayout() {
     <LockSheetProvider>
       <Tabs
         tabBar={(props) => <TabBar {...props} />}
-        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.base }, animation: 'shift' }}
+        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.canvas }, animation: 'shift' }}
       >
         {Object.entries(TABS).map(([name, tab]) => (
           <Tabs.Screen key={name} name={name} options={{ href: TRACKING || !tab.trackingOnly ? undefined : null }} />

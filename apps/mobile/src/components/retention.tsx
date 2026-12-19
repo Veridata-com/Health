@@ -25,9 +25,9 @@ import Animated, {
 import { useCountUp } from '@/components/CountUp';
 import { GameIcon } from '@/components/GameIcon';
 import { LeagueBadge } from '@/components/leagueBadge/LeagueBadge';
-import { Vito } from '@/components/Vito';
+import { Nunio } from '@/components/Nunio';
 import { playSound } from '@/sound';
-import { VitoSays } from '@/components/VitoSays';
+import { NunioSays } from '@/components/NunioSays';
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { Button, Eyebrow, IconTile, Label, shade } from '@/components/ui';
@@ -583,7 +583,7 @@ export function ComebackCard({ onStart }: { onStart: () => void }) {
   return (
     <View style={[styles.upNext, { borderColor: withAlpha(color, 0.35), backgroundColor: withAlpha(color, 0.05), gap: space(1.5) }]}>
       <Eyebrow label={t('retention.comeback.title')} color={color} />
-      <VitoSays line={t('vito.welcomeBack')} pose="hello" width={120} />
+      <NunioSays line={t('nunio.welcomeBack')} pose="hello" width={120} />
       <Label variant="headline">{t('retention.comeback.body', { xp: XP.comeback })}</Label>
       <Button label={t('home.checkinGo')} job="action" onPress={onStart} />
     </View>
@@ -726,7 +726,7 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.overlay}>
-        <LinearGradient colors={[withAlpha(color, 0.12), colors.base]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={[withAlpha(color, 0.12), colors.canvas]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
         <Confetti />
         <View style={styles.celebrate}>
           <View style={styles.markWrap}>
@@ -736,9 +736,9 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
                 <LeagueBadge tier={item.tier} size={144} />
               </Animated.View>
             ) : item.kind === 'streak' ? (
-              <Vito pose="proud" width={200} popIn />
+              <Nunio pose="proud" width={200} popIn />
             ) : item.kind === 'level' && item.newRank ? (
-              <Vito pose="curious" width={200} popIn />
+              <Nunio pose="curious" width={200} popIn />
             ) : (
               <Animated.View style={[styles.bigMark, { backgroundColor: color, borderColor: shade(color) }, markStyle]}>
                 <Icon name={icon} color={colors.onFill} size={64} stroke={2.8} />
@@ -927,7 +927,7 @@ const styles = StyleSheet.create({
   ladder: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   rung: { alignItems: 'center', justifyContent: 'flex-end', height: 48 },
   levelBox: { width: 32, height: 32, borderRadius: 10, borderWidth: 2, borderBottomWidth: 3, borderColor: colors.hairline, backgroundColor: colors.surface1, alignItems: 'center', justifyContent: 'center' },
-  overlay: { flex: 1, backgroundColor: colors.base, justifyContent: 'space-between' },
+  overlay: { flex: 1, backgroundColor: colors.canvas, justifyContent: 'space-between' },
   celebrate: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(4), gap: space(3) },
   bigMark: { width: 128, height: 128, borderRadius: 40, borderBottomWidth: 8, alignItems: 'center', justifyContent: 'center' },
   celebrateFooter: { paddingHorizontal: space(3), paddingBottom: space(5), gap: space(1.5), width: '100%', maxWidth: 640, alignSelf: 'center' },

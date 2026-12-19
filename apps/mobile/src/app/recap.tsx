@@ -46,7 +46,7 @@ function Recap() {
   const week = retention ? lastWeek(retention.state) : null;
   if (!retention || !week) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.base, justifyContent: 'center', padding: space(3) }}>
+      <View style={{ flex: 1, backgroundColor: colors.canvas, justifyContent: 'center', padding: space(3) }}>
         <Button label={t('retention.recap.close')} variant="outline" onPress={close} />
       </View>
     );
@@ -56,8 +56,8 @@ function Recap() {
   const color = slideColor(index, week, habits);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.base }}>
-      <LinearGradient colors={[withAlpha(color, 0.12), colors.base]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <LinearGradient colors={[withAlpha(color, 0.12), colors.canvas]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
       <SafeAreaView style={styles.column}>
         <View style={styles.bars}>
           {Array.from({ length: SLIDES }, (_, i) => (

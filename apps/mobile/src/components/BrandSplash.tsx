@@ -1,5 +1,5 @@
 /**
- * The opening moment, on Night: the Vitalic ring spins in, Vito pops his
+ * The opening moment, on Night: the Nunio ring spins in, Nunio pops his
  * head out of his shell and blinks, the wordmark settles under him, and the
  * whole scene fades into the app. About 1.9 seconds; a still frame with
  * Reduce Motion on.
@@ -19,17 +19,17 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
-import { ringSvg } from '@/brand/vito';
+import { ringSvg } from '@/brand/nunio';
 import { playSound } from '@/sound';
-import { Vito, vitoPalette } from '@/components/Vito';
+import { Nunio, nunioPalette } from '@/components/Nunio';
 import { brand, displayFamily } from '@/theme';
 
 const RING = 150;
 
 export function BrandSplash({ onDone }: { onDone: () => void }) {
   const reduce = useReducedMotion();
-  const ring = useMemo(() => ringSvg(vitoPalette), []);
-  const [showVito, setShowVito] = useState(reduce);
+  const ring = useMemo(() => ringSvg(nunioPalette), []);
+  const [showNunio, setShowNunio] = useState(reduce);
 
   const ringScale = useSharedValue(reduce ? 0 : 0.2);
   const ringTurn = useSharedValue(0);
@@ -48,9 +48,9 @@ export function BrandSplash({ onDone }: { onDone: () => void }) {
     // 0 to 0.5 s: the ring grows in and spins half a turn.
     ringScale.value = withSpring(1, { damping: 11, stiffness: 140 });
     ringTurn.value = withTiming(180, { duration: 700, easing: Easing.out(Easing.cubic) });
-    // 0.6 s: the ring becomes the shell; Vito takes its place and pops out.
+    // 0.6 s: the ring becomes the shell; Nunio takes its place and pops out.
     ringOpacity.value = withDelay(620, withTiming(0, { duration: 160 }));
-    const t1 = setTimeout(() => setShowVito(true), 600);
+    const t1 = setTimeout(() => setShowNunio(true), 600);
     // 1.1 s: the wordmark.
     word.value = withDelay(1100, withTiming(1, { duration: 300 }));
     // 1.9 s: fade into the app.
@@ -71,11 +71,11 @@ export function BrandSplash({ onDone }: { onDone: () => void }) {
         <Animated.View style={[styles.ring, ringStyle]}>
           <SvgXml xml={ring} width={RING} height={RING} />
         </Animated.View>
-        {showVito ? <Vito pose="hello" width={220} popIn={!reduce} delay={60} /> : null}
+        {showNunio ? <Nunio pose="hello" width={220} popIn={!reduce} delay={60} /> : null}
       </View>
       <Animated.View style={wordStyle}>
         <Text style={styles.word} maxFontSizeMultiplier={1.2}>
-          vitalic
+          nunio
         </Text>
       </Animated.View>
     </Animated.View>

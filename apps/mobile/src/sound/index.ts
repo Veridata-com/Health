@@ -1,5 +1,5 @@
 /**
- * The Vitalic sound set: a wooden tick, a sand pour, a rising chime and an
+ * The Nunio sound set: a wooden tick, a sand pour, a rising chime and an
  * ice crack, made by scripts/make-sounds.py. Each sound loads once and
  * plays quietly; the phone's silent switch mutes them on iPhone.
  */

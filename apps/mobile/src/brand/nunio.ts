@@ -1,6 +1,6 @@
 /**
- * Vito, the Vitalic tortoise. He is 190 years old and his shell is the
- * Vitalic ring: nine plates in the chapter colors, seen from the side as a
+ * Nunio, the Nunio tortoise. He is 190 years old and his shell is the
+ * Nunio ring: nine plates in the chapter colors, seen from the side as a
  * dome.
  *
  * Pure drawing code with no React Native imports, so the app (through Skia's
@@ -8,9 +8,9 @@
  * the same tortoise. Every pose is a set of numbers on one drawing.
  */
 
-export type VitoPose = 'hello' | 'curious' | 'proud' | 'gentle' | 'hiding' | 'unhinged' | 'asleep' | 'gift' | 'frozen';
+export type NunioPose = 'hello' | 'curious' | 'proud' | 'gentle' | 'hiding' | 'unhinged' | 'asleep' | 'gift' | 'frozen' | 'tired';
 
-export interface VitoPalette {
+export interface NunioPalette {
   /** The nine shell plates, in ring order. */
   plates: readonly string[];
   sand: string;
@@ -19,7 +19,7 @@ export interface VitoPalette {
   white: string;
 }
 
-export interface VitoParts {
+export interface NunioParts {
   /** Shell, feet, tail and shadow: everything that stays still. */
   body: string;
   /** Head and neck, drawn on top; animate it as one piece. */
@@ -30,8 +30,8 @@ export interface VitoParts {
   height: number;
 }
 
-export const VITO_W = 280;
-export const VITO_H = 200;
+export const NUNIO_W = 280;
+export const NUNIO_H = 200;
 
 interface PoseShape {
   /** 0 closed, 1 fully open. */
@@ -48,7 +48,7 @@ interface PoseShape {
   extra?: 'zzz' | 'shake' | 'hourglass' | 'wave' | 'sparkle' | 'scarf';
 }
 
-const POSES: Record<VitoPose, PoseShape> = {
+const POSES: Record<NunioPose, PoseShape> = {
   hello: { eye: 1, lid: 0.28, look: [1.5, 0], tilt: -6, out: 1, mouth: 'smile', extra: 'wave' },
   curious: { eye: 1, lid: 0.1, look: [2.5, -1.5], tilt: 12, out: 1, mouth: 'o' },
   proud: { eye: 0, lid: 0, look: [0, 0], tilt: -16, out: 1, mouth: 'grin', extra: 'sparkle' },
@@ -58,6 +58,7 @@ const POSES: Record<VitoPose, PoseShape> = {
   asleep: { eye: 0, lid: 0, look: [0, 0], tilt: 18, out: 0.55, mouth: 'flat', extra: 'zzz' },
   gift: { eye: 1, lid: 0.3, look: [1.5, 0.5], tilt: -4, out: 1, mouth: 'smile', extra: 'hourglass' },
   frozen: { eye: 1, lid: 0.35, look: [1, 0], tilt: 6, out: 0.85, mouth: 'soft', extra: 'scarf' },
+  tired: { eye: 1, lid: 0.62, look: [0.5, 2], tilt: 22, out: 0.7, mouth: 'flat' },
 };
 
 const r = (n: number) => Math.round(n * 100) / 100;
@@ -77,7 +78,7 @@ function plate(cx: number, cy: number, ro: number, ri: number, a0: number, a1: n
 }
 
 /** The shell, feet, tail and ground shadow. */
-function bodySvg(p: VitoPalette, pose: PoseShape): string {
+function bodySvg(p: NunioPalette, pose: PoseShape): string {
   const cx = 116;
   const cy = 142;
   const ro = 92;
@@ -162,7 +163,7 @@ function lid(cx: number, cy: number, radius: number, lidY: number, fill: string,
 }
 
 /** The head and neck, drawn facing right with its pivot at the neck. */
-function headSvg(p: VitoPalette, pose: PoseShape, blink: boolean): string {
+function headSvg(p: NunioPalette, pose: PoseShape, blink: boolean): string {
   const ol = p.night;
   const eyeOpen = blink ? 0 : pose.eye;
   const ex = 226;
@@ -229,27 +230,27 @@ function headSvg(p: VitoPalette, pose: PoseShape, blink: boolean): string {
   );
 }
 
-/** The two layers of Vito in one pose, as SVG documents sharing one viewBox. */
-export function vitoParts(palette: VitoPalette, pose: VitoPose, opts: { blink?: boolean } = {}): VitoParts {
+/** The two layers of Nunio in one pose, as SVG documents sharing one viewBox. */
+export function nunioParts(palette: NunioPalette, pose: NunioPose, opts: { blink?: boolean } = {}): NunioParts {
   const shape = POSES[pose];
   const wrap = (inner: string) =>
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VITO_W} ${VITO_H}" width="${VITO_W}" height="${VITO_H}">${inner}</svg>`;
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${NUNIO_W} ${NUNIO_H}" width="${NUNIO_W}" height="${NUNIO_H}">${inner}</svg>`;
   return {
     body: wrap(bodySvg(palette, shape)),
     head: wrap(headSvg(palette, shape, !!opts.blink)),
     neck: { x: 182, y: 128 },
-    width: VITO_W,
-    height: VITO_H,
+    width: NUNIO_W,
+    height: NUNIO_H,
   };
 }
 
 /** How far out of the shell the head sits in this pose, 0 to 1. */
-export function vitoHeadOut(pose: VitoPose): number {
+export function nunioHeadOut(pose: NunioPose): number {
   return POSES[pose].out;
 }
 
 /** Head rotation for this pose, in degrees around the neck. */
-export function vitoTilt(pose: VitoPose): number {
+export function nunioTilt(pose: NunioPose): number {
   return POSES[pose].tilt;
 }
 
@@ -257,16 +258,16 @@ export function vitoTilt(pose: VitoPose): number {
  * The whole tortoise as one SVG, with the head placed as the pose says. For
  * still pictures: icons, share cards and store screenshots.
  */
-export function vitoSvg(palette: VitoPalette, pose: VitoPose, opts: { blink?: boolean; background?: string } = {}): string {
-  const parts = vitoParts(palette, pose, opts);
+export function nunioSvg(palette: NunioPalette, pose: NunioPose, opts: { blink?: boolean; background?: string } = {}): string {
+  const parts = nunioParts(palette, pose, opts);
   const shape = POSES[pose];
   const inner = (doc: string) => doc.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
   const dx = r((1 - shape.out) * -46);
   const dy = r((1 - shape.out) * 30);
-  const bg = opts.background ? `<rect width="${VITO_W}" height="${VITO_H}" fill="${opts.background}"/>` : '';
+  const bg = opts.background ? `<rect width="${NUNIO_W}" height="${NUNIO_H}" fill="${opts.background}"/>` : '';
   // The head goes behind the shell's rim so it can slide in.
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VITO_W} ${VITO_H}" width="${VITO_W}" height="${VITO_H}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${NUNIO_W} ${NUNIO_H}" width="${NUNIO_W}" height="${NUNIO_H}">` +
     bg +
     `<g transform="translate(${dx} ${dy}) rotate(${shape.tilt} ${parts.neck.x} ${parts.neck.y})">${inner(parts.head)}</g>` +
     inner(parts.body) +
@@ -275,10 +276,10 @@ export function vitoSvg(palette: VitoPalette, pose: VitoPose, opts: { blink?: bo
 }
 
 /**
- * Vito from above, for the app icon: the full ring as his shell, four feet
+ * Nunio from above, for the app icon: the full ring as his shell, four feet
  * and his head poking out at the top right. Drawn on a 1024 square.
  */
-export function vitoTopSvg(palette: VitoPalette, opts: { background?: string; size?: number; mono?: string } = {}): string {
+export function nunioTopSvg(palette: NunioPalette, opts: { background?: string; size?: number; mono?: string } = {}): string {
   const S = 1024;
   const c = S / 2 + 30;
   const ro = 280;
@@ -324,8 +325,8 @@ export function vitoTopSvg(palette: VitoPalette, opts: { background?: string; si
   );
 }
 
-/** The bare Vitalic ring, the shell before it becomes Vito: nine plates on a square of 200. */
-export function ringSvg(palette: VitoPalette): string {
+/** The bare Nunio ring, the shell before it becomes Nunio: nine plates on a square of 200. */
+export function ringSvg(palette: NunioPalette): string {
   const n = palette.plates.length;
   const step = 360 / n;
   const plates = palette.plates.map((color, i) => `<path d="${plate(100, 100, 92, 56, -90 + i * step + 2.5, -90 + (i + 1) * step - 2.5)}" fill="${color}"/>`).join('');
@@ -333,10 +334,10 @@ export function ringSvg(palette: VitoPalette): string {
 }
 
 /**
- * The Vitalic hourglass with the sand part way through: 0 all sand on top,
+ * The Nunio hourglass with the sand part way through: 0 all sand on top,
  * 1 all sand below. On a 60 by 80 box.
  */
-export function hourglassSvg(palette: VitoPalette, progress: number): string {
+export function hourglassSvg(palette: NunioPalette, progress: number): string {
   const p = Math.max(0, Math.min(1, progress));
   const ol = palette.night;
   // Top bulb: a triangle from y 10 to 40; the sand sinks from its top.

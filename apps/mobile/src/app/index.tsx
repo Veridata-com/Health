@@ -21,7 +21,7 @@ export default function Entry() {
       SplashScreen.hideAsync();
     });
   }, []);
-  if (ready === null || !loaded) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
+  if (ready === null || !loaded) return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
   if (!ready) return <Redirect href="/onboarding" />;
   const finished = visibleQuestions(answers).every((q) => answers[q.id] !== undefined);
   return <Redirect href={finished ? (TRACKING ? '/home' : '/results') : '/quiz'} />;

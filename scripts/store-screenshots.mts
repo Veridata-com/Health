@@ -1,6 +1,6 @@
 /**
- * App Store screenshots in the Vitalic brand: six images, one idea each, on
- * alternating Night and Sand, a headline with one word on a tile, and Vito
+ * App Store screenshots in the Nunio brand: six images, one idea each, on
+ * alternating Night and Sand, a headline with one word on a tile, and Nunio
  * climbing from one image into the next so a swipe reads as one scene.
  *
  * 1. Captures the app screens from the web build (start it with
@@ -15,8 +15,8 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { vitoSvg } from '../apps/mobile/src/brand/vito.ts';
-import type { VitoPose } from '../apps/mobile/src/brand/vito.ts';
+import { nunioSvg } from '../apps/mobile/src/brand/nunio.ts';
+import type { NunioPose } from '../apps/mobile/src/brand/nunio.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -50,8 +50,8 @@ const PANELS: Panel[] = [
   { bg: 'sand', headline: 'No AI. No account. Just [you.]', shot: 'privacy' },
 ];
 
-/** Vito's walk across the strip: x is from the strip's left edge, so some sit on a seam. */
-const VITOS: { x: number; y: number; w: number; pose: VitoPose; flip?: boolean; rotate?: number }[] = [
+/** Nunio's walk across the strip: x is from the strip's left edge, so some sit on a seam. */
+const NUNIOS: { x: number; y: number; w: number; pose: NunioPose; flip?: boolean; rotate?: number }[] = [
   { x: 980, y: 2520, w: 620, pose: 'hello' },
   { x: W * 2, y: 2560, w: 700, pose: 'curious', rotate: -4 },
   { x: W * 3 - 300, y: 2600, w: 520, pose: 'proud' },
@@ -116,9 +116,9 @@ async function compose() {
       `</div>`
     );
   });
-  const vitos = VITOS.map((v) => {
-    const svg = vitoSvg(palette, v.pose).replace('<svg ', `<svg style="width:${v.w}px;height:${(v.w * 200) / 280}px" `);
-    return `<div class="vito" style="left:${v.x - v.w / 2}px;top:${v.y - (v.w * 200) / 280 / 2}px;transform:rotate(${v.rotate ?? 0}deg)${v.flip ? ' scaleX(-1)' : ''}">${svg}</div>`;
+  const nunios = NUNIOS.map((v) => {
+    const svg = nunioSvg(palette, v.pose).replace('<svg ', `<svg style="width:${v.w}px;height:${(v.w * 200) / 280}px" `);
+    return `<div class="nunio" style="left:${v.x - v.w / 2}px;top:${v.y - (v.w * 200) / 280 / 2}px;transform:rotate(${v.rotate ?? 0}deg)${v.flip ? ' scaleX(-1)' : ''}">${svg}</div>`;
   });
   const html = `<!DOCTYPE html><html><head><style>
     @font-face{font-family:Fraunces;font-weight:900;src:url(data:font/ttf;base64,${font('900Black/Fraunces_900Black.ttf')})}
@@ -129,8 +129,8 @@ async function compose() {
     .tile{display:inline-block;font-style:italic;padding:0 34px 10px;border-radius:36px;transform:rotate(-2deg);margin-top:14px}
     .phone{position:absolute;left:175px;top:720px;width:940px;height:2038px;border:22px solid;border-radius:120px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.28)}
     .phone img{width:100%;height:100%;object-fit:cover;object-position:top}
-    .vito{position:absolute;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}
-  </style></head><body>${panels.join('')}${vitos.join('')}</body></html>`;
+    .nunio{position:absolute;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}
+  </style></head><body>${panels.join('')}${nunios.join('')}</body></html>`;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   await page.setContent(html, { waitUntil: 'load' });

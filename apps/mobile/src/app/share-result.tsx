@@ -70,7 +70,7 @@ export default function ShareResult() {
         const uri = await captureRef(card, { format: 'png', result: 'data-uri', width: f.w, height: f.h });
         const a = document.createElement('a');
         a.href = uri;
-        a.download = `vitalic-result-${format}.png`;
+        a.download = `nunio-result-${format}.png`;
         a.click();
       } else {
         const uri = await captureRef(card, { format: 'png', result: 'tmpfile', width: f.w, height: f.h });

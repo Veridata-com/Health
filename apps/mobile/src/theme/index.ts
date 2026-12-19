@@ -8,6 +8,8 @@ type ChapterId = (typeof tokens.chapters)[number]['id'];
 
 export const colors = {
   base: tokens.neutrals.base.hex,
+  /** The app's background: a slightly warm off-white, so white cards stand out. */
+  canvas: tokens.neutrals.canvas.hex,
   surface1: tokens.neutrals.surface1.hex,
   surface2: tokens.neutrals.surface2.hex,
   hairline: tokens.neutrals.hairline.hex,
@@ -100,7 +102,7 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-/** The Vitalic brand colors: Sand for action and reward, Night for the stage. */
+/** The Nunio brand colors: Sand for action and reward, Night for the stage. */
 export const brand = Object.fromEntries(Object.entries(tokens.brand).map(([k, v]) => [k, v.hex])) as Record<keyof typeof tokens.brand, string>;
 
 /** The Fraunces display face, for titles and the one italic word in a headline. */

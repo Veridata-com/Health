@@ -105,7 +105,7 @@ function Share() {
         const uri = await captureRef(card, { format: 'png', result: 'data-uri', width: f.w, height: f.h });
         const a = document.createElement('a');
         a.href = uri;
-        a.download = `vitalic-${format}-${theme}.png`;
+        a.download = `nunio-${format}-${theme}.png`;
         a.click();
       } else {
         const uri = await captureRef(card, { format: 'png', result: 'tmpfile', width: f.w, height: f.h });

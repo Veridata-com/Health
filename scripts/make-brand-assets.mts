@@ -1,5 +1,5 @@
 /**
- * Draws the brand pictures from Vito's drawing code: the app icon, the
+ * Draws the brand pictures from Nunio's drawing code: the app icon, the
  * Android adaptive icon layers, the splash image and the favicon.
  *
  * Run: node --experimental-strip-types scripts/make-brand-assets.mts
@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { vitoSvg, vitoTopSvg } from '../apps/mobile/src/brand/vito.ts';
+import { nunioSvg, nunioTopSvg } from '../apps/mobile/src/brand/nunio.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -40,12 +40,12 @@ async function shoot(name: string, svg: string, size: number, opts: { background
   await page.screenshot({ path: join(out, `${name}.png`), omitBackground: !opts.background });
 }
 
-await shoot('icon', vitoTopSvg(palette, { background: night }), 1024);
-// Android crops the foreground to a circle: keep Vito inside the middle two thirds.
-await shoot('android-icon-foreground', vitoTopSvg(palette), 1024, { inset: 190 });
+await shoot('icon', nunioTopSvg(palette, { background: night }), 1024);
+// Android crops the foreground to a circle: keep Nunio inside the middle two thirds.
+await shoot('android-icon-foreground', nunioTopSvg(palette), 1024, { inset: 190 });
 await shoot('android-icon-background', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="${night}"/></svg>`, 1024, { background: night });
-await shoot('android-icon-monochrome', vitoTopSvg(palette, { mono: '#ffffff' }), 1024, { inset: 190 });
-await shoot('splash-icon', vitoSvg(palette, 'hello'), 512, { inset: 16 });
-await shoot('favicon', vitoTopSvg(palette, { background: night }), 48);
+await shoot('android-icon-monochrome', nunioTopSvg(palette, { mono: '#ffffff' }), 1024, { inset: 190 });
+await shoot('splash-icon', nunioSvg(palette, 'hello'), 512, { inset: 16 });
+await shoot('favicon', nunioTopSvg(palette, { background: night }), 48);
 await browser.close();
 console.log('Brand pictures written to', out);

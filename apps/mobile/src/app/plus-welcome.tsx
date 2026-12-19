@@ -62,7 +62,7 @@ export default function PlusWelcome() {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.base }}>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <SafeAreaView style={styles.column}>
         <ScrollView contentContainerStyle={styles.body}>
           <TopBar state={retention?.state ?? null} />

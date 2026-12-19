@@ -309,7 +309,7 @@ function FitnessCard({ answers, color }: { answers: Answers; color: string }) {
 const OUTSIDE_ROWS = SOURCE_ROWS.filter((r) => ['mind', 'vaping', 'cannabis'].includes(r.factor));
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.base },
+  screen: { flex: 1, backgroundColor: colors.canvas },
   header: { paddingHorizontal: space(3), paddingTop: space(2) },
   content: { padding: space(3), gap: space(3) },
   footer: { paddingHorizontal: space(3), paddingBottom: space(2) },
