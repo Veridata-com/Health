@@ -13,13 +13,15 @@ import { colors } from '@/theme';
 import { DevMenu } from '@/dev/DevMenu';
 import { RewardFlightProvider } from '@/components/RewardFlight';
 import { BrandSplash } from '@/components/BrandSplash';
+import { CareProvider } from '@/care/CareProvider';
+import { RescueHost } from '@/components/care/RescueHost';
 import { useCallback, useState } from 'react';
 
 SplashScreen.preventAutoHideAsync();
 
 const theme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: colors.base, card: colors.surface1, text: colors.text, border: colors.hairline },
+  colors: { ...DefaultTheme.colors, background: colors.canvas, card: colors.surface1, text: colors.text, border: colors.hairline },
 };
 
 export default function RootLayout() {
@@ -47,10 +49,11 @@ export default function RootLayout() {
           <UnitsProvider>
           <QuizProvider>
           <TrackingProvider>
+            <CareProvider>
             <RewardFlightProvider>
             <StatusBar style={splash ? 'light' : 'dark'} />
             {/* Keyed by language so every screen redraws in the new language. */}
-            <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
+            <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: 'fade' }}>
               <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
               <Stack.Screen name="checkin" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
               <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
@@ -58,9 +61,11 @@ export default function RootLayout() {
               <Stack.Screen name="plus-welcome" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
               <Stack.Screen name="drops" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             </Stack>
+            <RescueHost blocked={splash} />
             {splash ? <BrandSplash onDone={endSplash} /> : null}
             {__DEV__ ? <DevMenu /> : null}
             </RewardFlightProvider>
+            </CareProvider>
           </TrackingProvider>
           </QuizProvider>
           </UnitsProvider>

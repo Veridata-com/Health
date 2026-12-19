@@ -229,7 +229,7 @@ export function LockedScreen({ feature, tabs = false }: { feature: FeatureId; ta
 /** A route that opens on a later day: the screen once open, the lock before. */
 export function Gate({ feature, tabs = false, children }: { feature: FeatureId; tabs?: boolean; children: ReactNode }) {
   const journey = useJourney();
-  if (!journey.loaded) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
+  if (!journey.loaded) return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
   return journey.unlocked(feature) ? <>{children}</> : <LockedScreen feature={feature} tabs={tabs} />;
 }
 
@@ -279,7 +279,7 @@ export function UnlockCelebration({ feature, onClose }: { feature: FeatureId | n
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.overlay}>
-        <LinearGradient colors={[jobs.primary.tint, colors.base]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={[jobs.primary.tint, colors.canvas]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
         <View style={styles.moment}>
           <View style={styles.markWrap}>
             <Animated.View style={[styles.mark, iconStyle]}>
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: colors.base, borderTopLeftRadius: radius.hero, borderTopRightRadius: radius.hero, padding: space(3), paddingBottom: space(5), gap: space(3), width: '100%', maxWidth: 640, alignSelf: 'center' },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: radius.pill, backgroundColor: colors.hairline },
   lockedScreen: { flex: 1, justifyContent: 'center', paddingVertical: space(6) },
-  overlay: { flex: 1, backgroundColor: colors.base, justifyContent: 'space-between' },
+  overlay: { flex: 1, backgroundColor: colors.canvas, justifyContent: 'space-between' },
   moment: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(4), gap: space(4) },
   markWrap: { width: 160, height: 160, alignItems: 'center', justifyContent: 'center' },
   mark: { position: 'absolute', width: 160, height: 160, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: jobs.primary.tint },

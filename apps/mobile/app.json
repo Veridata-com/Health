@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "Vitalic",
+    "name": "Nunio",
     "slug": "vitalic",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "vitalic",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#ffffff",
+    "backgroundColor": "#fbf9f5",
     "ios": {
       "bundleIdentifier": "app.vitalic",
       "supportsTablet": false,
@@ -58,8 +58,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Vitalic opens your photos only when you add one as proof of a task.",
-          "cameraPermission": "Vitalic opens the camera only when you take a photo as proof of a task."
+          "photosPermission": "Nunio opens your photos only when you add one as proof of a task.",
+          "cameraPermission": "Nunio opens the camera only when you take a photo as proof of a task."
         }
       ]
     ],

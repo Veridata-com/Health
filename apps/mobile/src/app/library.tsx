@@ -88,7 +88,7 @@ export default function Library() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.base },
+  screen: { flex: 1, backgroundColor: colors.canvas },
   header: { padding: space(3), gap: space(1.5) },
   input: { minHeight: 52, borderRadius: radius.control, borderWidth: 2, borderColor: colors.hairline, backgroundColor: colors.base, color: colors.text, paddingHorizontal: space(2), fontSize: 17, fontFamily: fontFamily(700) },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },

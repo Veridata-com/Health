@@ -33,7 +33,9 @@ export type Spend =
   | { kind: 'freeze'; day: string; cost: number }
   | { kind: 'peek'; day: string; cost: number; key: string; until: string }
   /** A gift of Drops, such as the Plus welcome; its cost is the Drops given, below zero. */
-  | { kind: 'gift'; day: string; cost: number };
+  | { kind: 'gift'; day: string; cost: number }
+  /** Drops earned caring for Nunio; like a gift, its cost is below zero. */
+  | { kind: 'care'; day: string; cost: number };
 
 /** The Plus welcome gift. */
 export const WELCOME_GIFT = { drops: 100, freezes: 2 } as const;

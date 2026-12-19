@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Vito } from '@/components/Vito';
+import { Nunio } from '@/components/Nunio';
 import { StyleSheet, View } from 'react-native';
 import { GameIcon } from '@/components/GameIcon';
 import type { GameIconName } from '@/components/GameIcon';
@@ -21,7 +21,7 @@ export default function PrivacyScreen() {
     <Screen footer={<Button label={t('common.continue')} job="action" onPress={() => router.push('/onboarding/consent')} />}>
       <OnboardingProgress step={2} />
       <View style={styles.hero}>
-        <Vito pose="hiding" width={170} label={t('onboarding.privacy.vitoLabel')} />
+        <Nunio pose="hiding" width={170} label={t('onboarding.privacy.nunioLabel')} />
       </View>
       <Label variant="title" style={{ textAlign: 'center' }}>
         {t('onboarding.privacy.title')}

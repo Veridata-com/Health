@@ -49,7 +49,7 @@ async function keyFor(code: string, salt: Uint8Array): Promise<Crypto.AESEncrypt
 }
 
 interface BackupFile {
-  app: 'Vitalic';
+  app: 'Nunio';
   kind: 'backup';
   format: 1;
   salt: string;
@@ -61,7 +61,7 @@ export async function sealBackup(data: BackupData, code: string): Promise<string
   const key = await keyFor(code, salt);
   const plain = new TextEncoder().encode(JSON.stringify(data));
   const sealed = await Crypto.aesEncryptAsync(plain, key);
-  const file: BackupFile = { app: 'Vitalic', kind: 'backup', format: 1, salt: toHex(salt), data: await sealed.combined('base64') };
+  const file: BackupFile = { app: 'Nunio', kind: 'backup', format: 1, salt: toHex(salt), data: await sealed.combined('base64') };
   return JSON.stringify(file);
 }
 
@@ -78,7 +78,7 @@ export async function openBackup(text: string, code: string): Promise<BackupData
   } catch {
     throw new BackupError('notBackup');
   }
-  if (file.app !== 'Vitalic' || file.kind !== 'backup' || file.format !== 1) throw new BackupError('notBackup');
+  if (file.app !== 'Nunio' || file.kind !== 'backup' || file.format !== 1) throw new BackupError('notBackup');
   const key = await keyFor(code, fromHex(file.salt));
   let plain: Uint8Array;
   try {

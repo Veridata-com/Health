@@ -18,7 +18,7 @@ import { iconImage, ringImage } from '@/components/ringImage';
 import { Segmented } from '@/components/tracking';
 import { BackBar } from '@/components/BackBar';
 import { Wordmark } from '@/components/Wordmark';
-import { Vito } from '@/components/Vito';
+import { Nunio } from '@/components/Nunio';
 import { Button, Label, Screen } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { useMarkVisit, useRetention } from '@/retention/useRetention';
@@ -82,7 +82,7 @@ function ShareStreak() {
         const uri = await captureRef(card, { format: 'png', result: 'data-uri', width: f.w, height: f.h });
         const a = document.createElement('a');
         a.href = uri;
-        a.download = `vitalic-streak-${format}.png`;
+        a.download = `nunio-streak-${format}.png`;
         a.click();
       } else {
         const uri = await captureRef(card, { format: 'png', result: 'tmpfile', width: f.w, height: f.h });
@@ -117,7 +117,7 @@ function ShareStreak() {
             <LinearGradient colors={[withAlpha(STREAK_COLOR, 0.42), withAlpha(STREAK_COLOR, 0.08), withAlpha(STREAK_COLOR, 0)]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0 }} end={{ x: 0.85, y: 0.85 }} style={StyleSheet.absoluteFill} />
           ) : null}
           <View style={{ position: 'absolute', right: px(50), top: px(330), transform: [{ rotate: '6deg' }] }}>
-            <Vito pose={state.streak >= 7 ? 'proud' : 'hello'} width={px(380)} />
+            <Nunio pose={state.streak >= 7 ? 'proud' : 'hello'} width={px(380)} />
           </View>
           <View style={{ flex: 1, padding: px(96) }}>
             <View style={[styles.brand, { gap: px(22) }]}>

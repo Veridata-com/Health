@@ -10,6 +10,7 @@ import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { ChoiceList } from '@/components/inputs';
 import { BackBar } from '@/components/BackBar';
+import { CareSettings } from '@/components/care/CareSettings';
 import { Button, Card, IconTile, Label, Screen, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
 import { reloadAvatar } from '@/avatar/useAvatar';
@@ -58,7 +59,7 @@ export default function Settings() {
   }, []);
 
   const exportData = async () => {
-    const data = { app: 'Vitalic', language, ...(await store.exportAll()) };
+    const data = { app: 'Nunio', language, ...(await store.exportAll()) };
     await Share.share({ title: t('settings.exportTitle'), message: JSON.stringify(data, null, 2) });
   };
 
@@ -91,6 +92,8 @@ export default function Settings() {
           <LinkRow icon="shield" color={chapterColors.food} label={t('settings.backup')} help={t('settings.backupHelp')} onPress={() => router.push('/backup' as Href)} />
         </Card>
       ) : null}
+
+      {TRACKING ? <CareSettings /> : null}
 
       <Card>
         <Label variant="headline">{t('settings.language')}</Label>

@@ -1,32 +1,35 @@
 /**
- * Vito and one line in a speech bubble. The bubble pops in a moment after
+ * Nunio and one line in a speech bubble. The bubble pops in a moment after
  * he does, so the line reads as his.
  */
 import Animated, { FadeIn, ZoomIn, useReducedMotion } from 'react-native-reanimated';
 import { StyleSheet, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { Label } from '@/components/ui';
-import { Vito } from '@/components/Vito';
-import type { VitoPose } from '@/components/Vito';
+import { Nunio } from '@/components/Nunio';
+import type { NunioPose } from '@/components/Nunio';
 import { brand, space } from '@/theme';
 
-export function VitoSays({
+export function NunioSays({
   line,
   pose = 'hello',
   width = 150,
   popIn = true,
   dark = false,
   side = false,
+  chroma = 1,
   style,
 }: {
   line: string;
-  pose?: VitoPose;
+  pose?: NunioPose;
   width?: number;
   popIn?: boolean;
   /** On a night background: a night-blue bubble with light words. */
   dark?: boolean;
-  /** Vito on the left and the bubble beside him, for tight screens. */
+  /** Nunio on the left and the bubble beside him, for tight screens. */
   side?: boolean;
+  /** Nunio's colour: 0 grey, 1 normal, 1.15 vivid. */
+  chroma?: number;
   style?: ViewStyle;
 }) {
   const reduce = useReducedMotion();
@@ -34,7 +37,7 @@ export function VitoSays({
   const border = dark ? brand.sand : brand.night;
   return (
     <View style={[side ? styles.row : styles.wrap, style]} accessible accessibilityRole="text" accessibilityLabel={line}>
-      {side ? <Vito pose={pose} width={width} popIn={popIn} delay={150} /> : null}
+      {side ? <Nunio pose={pose} width={width} popIn={popIn} delay={150} chroma={chroma} /> : null}
       <Animated.View
         entering={reduce ? FadeIn.duration(120) : ZoomIn.delay(popIn ? 450 : 0).springify().damping(12)}
         style={[styles.bubble, side && styles.bubbleSide, { backgroundColor: bubbleBg, borderColor: border }]}
@@ -45,7 +48,7 @@ export function VitoSays({
         {side ? null : <View style={[styles.tail, { borderTopColor: border }]} />}
         {side ? null : <View style={[styles.tailInner, { borderTopColor: bubbleBg }]} />}
       </Animated.View>
-      {side ? null : <Vito pose={pose} width={width} popIn={popIn} delay={150} />}
+      {side ? null : <Nunio pose={pose} width={width} popIn={popIn} delay={150} chroma={chroma} />}
     </View>
   );
 }
