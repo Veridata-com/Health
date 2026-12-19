@@ -18,7 +18,7 @@ const ITEMS: [GameIconName, StringKey][] = [
 
 export default function PrivacyScreen() {
   return (
-    <Screen footer={<Button label={t('common.continue')} job="action" onPress={() => router.push('/onboarding/consent')} />}>
+    <Screen footer={<Button label={t('common.continue')} onPress={() => router.push('/onboarding/consent')} />}>
       <OnboardingProgress step={2} />
       <View style={styles.hero}>
         <Nunio pose="hiding" width={170} label={t('onboarding.privacy.nunioLabel')} />

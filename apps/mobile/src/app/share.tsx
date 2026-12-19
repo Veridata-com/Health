@@ -19,7 +19,7 @@ import { ringImage } from '@/components/ringImage';
 import { Segmented, signed } from '@/components/tracking';
 import { BackBar } from '@/components/BackBar';
 import { Wordmark } from '@/components/Wordmark';
-import { Button, Checkbox, Eyebrow, Label, Screen } from '@/components/ui';
+import { Button, Checkbox, Eyebrow, Label, Screen, TextLink } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { factorOf, isCountry, resultsFor } from '@/model/run';
@@ -79,7 +79,7 @@ function Share() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/results'));
   if (!estimate || !lever || !isCountry(answers.country)) {
     return (
-      <Screen footer={<Button label={t('common.back')} variant="outline" onPress={back} />}>
+      <Screen footer={<TextLink center label={t('common.back')} onPress={back} />}>
         <Label variant="body">{t('share.noLever')}</Label>
       </Screen>
     );
@@ -118,7 +118,7 @@ function Share() {
 
   return (
     <Screen
-      footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} job="action" disabled={busy} onPress={share} />}
+      footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} disabled={busy} onPress={share} />}
     >
       <BackBar fallback="/results" />
       <Label variant="title">{t('share.title')}</Label>

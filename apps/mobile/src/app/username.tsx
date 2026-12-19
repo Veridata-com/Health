@@ -58,7 +58,7 @@ export default function Username() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
-      footer={<Button job="action" label={edit ? t('username.save') : t('username.continue')} disabled={!valid || saving} onPress={submit} />}
+      footer={<Button label={edit ? t('username.save') : t('username.continue')} disabled={!valid || saving} onPress={submit} />}
       >
         <View style={{ gap: space(1) }}>
           <Label variant="display">{edit ? t('username.editTitle') : t('username.title')}</Label>

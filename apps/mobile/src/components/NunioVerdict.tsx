@@ -8,7 +8,7 @@ import { View } from 'react-native';
 import { applyReminders, remindersSupported } from '@/reminders';
 import { loadReminders, REMINDER_IDS, saveReminders } from '@/reminders/settings';
 import { store } from '@/storage/db';
-import { Button, Card, Label } from '@/components/ui';
+import { Button, Card, Label, TextLink } from '@/components/ui';
 import { NunioSays } from '@/components/NunioSays';
 import { t } from '@/i18n';
 import { colors, space } from '@/theme';
@@ -48,8 +48,8 @@ export function NunioVerdict({ diff }: { diff: number }) {
       {ask === 'ask' ? (
         <View style={{ gap: space(1.5), marginTop: space(1) }}>
           <Label variant="headline">{t('nunio.remind.ask')}</Label>
-          <Button label={t('nunio.remind.yes')} job="action" onPress={yes} />
-          <Button label={t('nunio.remind.no')} variant="outline" onPress={no} />
+          <Button label={t('nunio.remind.yes')} onPress={yes} />
+          <TextLink center label={t('nunio.remind.no')} onPress={no} />
         </View>
       ) : null}
       {ask === 'done' ? (

@@ -5,7 +5,7 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
@@ -13,7 +13,6 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon } from '@/components/icons';
 import type { IconName } from '@/components/icons';
 import { brand, colors, DISPLAY_VARIANTS, displayFamily, fontFamily, jobs, radius, space, springs, type, withAlpha } from '@/theme';
-import type { Job, JobId } from '@/theme';
 
 /** Room under the content for the tab bar. */
 export const TAB_BAR_HEIGHT = 64;
@@ -41,7 +40,8 @@ function isLight(hex: string): boolean {
 
 /**
  * Splits "How long will you *live*?" into plain runs and the starred word,
- * which is set in Fraunces italic in sand: the Nunio italic word.
+ * which is set upright in the same display face, in the accent colour: the
+ * one highlighted word in a Nunio headline.
  */
 function italicWord(children: ReactNode, size: number, weight: number, accent: string): ReactNode {
   if (typeof children !== 'string' || !children.includes('*')) return children;
@@ -49,7 +49,7 @@ function italicWord(children: ReactNode, size: number, weight: number, accent: s
   if (parts.length < 3) return children.replace(/\*/g, '');
   return parts.map((part, i) =>
     i % 2 === 1 ? (
-      <Text key={i} style={{ fontFamily: displayFamily(weight, true), color: accent, fontSize: size * 1.04 }}>
+      <Text key={i} style={{ fontFamily: displayFamily(weight), color: accent, fontSize: size }}>
         {part}
       </Text>
     ) : (
@@ -84,8 +84,8 @@ export function Label({
           color,
           fontSize: t.size,
           lineHeight: Math.round(t.size * (t.size >= 28 ? 1.15 : 1.4)),
-          // Titles are set in Fraunces; the rest in Nunito. One file per weight, so no synthetic bold is applied.
-          fontFamily: display ? displayFamily(Math.min(weight, 700)) : fontFamily(weight),
+          // Titles are set in Baloo 2; the rest in Nunito. One file per weight, so no synthetic bold is applied.
+          fontFamily: display ? displayFamily(weight) : fontFamily(weight),
           // Big type sits tighter; small type keeps its default spacing.
           letterSpacing: display ? -0.3 : (TRACKING_FOR[variant] ?? 0),
           // Nunito's digits are tabular by default, so big animated numbers stay steady.
@@ -181,44 +181,53 @@ export function shade(hex: string, amount = 0.22): string {
   return `#${parse(hex).map((v) => Math.round(v * (1 - amount)).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** The job colors for a button: a named job, or a custom color with a lip worked out from it. */
-function buttonJob(job: JobId | undefined, color: string | undefined): Job {
-  if (job) return jobs[job];
-  if (color) return { fill: color, lip: shade(color), tint: withAlpha(color, 0.1), on: colors.onFill, text: color };
-  return jobs.action;
-}
+/**
+ * Set to true by a screen whose whole background is the accent (the Plus
+ * page). The colours flip there: the main button turns warm white with
+ * Night text, the way the accent fills a button everywhere else.
+ */
+export const AccentSurface = createContext(false);
 
 /**
  * The main action: a chunky button with a solid lip under it. On press it
- * sinks onto the lip, so a tap feels physical. Outline is the quieter second
- * action: white with a grey edge and the same press.
+ * sinks onto the lip, so a tap feels physical.
+ *
+ * Sand is the one accent colour in the app and it is kept for these main
+ * buttons alone: one on most screens, never more than three. Every other
+ * action is an outline button or a text link, in neutral colours. A
+ * destructive confirmation is the only solid button that is not Sand.
+ * Solid buttons stand taller than outline ones, so the main action is set
+ * apart by size as well as colour.
  */
 export function Button({
   label,
   onPress,
   disabled = false,
-  color,
-  gradient,
-  job,
+  destructive = false,
   variant = 'solid',
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  /** A custom fill; prefer job. */
-  color?: string;
-  /** A two-color fill, for hero moments. */
-  gradient?: readonly [string, string];
-  job?: JobId;
+  /** Red, for the button that confirms a delete. */
+  destructive?: boolean;
   variant?: 'solid' | 'outline';
 }) {
+  const onAccent = useContext(AccentSurface);
   const sink = useSharedValue(0);
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ translateY: sink.value }] }));
-  const j = buttonJob(job, gradient ? gradient[0] : color);
   const solid = variant === 'solid';
-  const fill = disabled ? jobs.locked.fill : solid ? j.fill : colors.base;
-  const lip = disabled ? jobs.locked.lip : solid ? (gradient ? shade(gradient[1]) : j.lip) : colors.hairline;
-  const text = disabled ? jobs.locked.on : solid ? j.on : (job || color ? j.text : colors.textSecondary);
+  const main = onAccent
+    ? { fill: brand.warmWhite, lip: brand.sandLip, on: brand.night }
+    : destructive
+      ? { fill: jobs.risk.fill, lip: jobs.risk.lip, on: jobs.risk.on }
+      : { fill: jobs.action.fill, lip: jobs.action.lip, on: jobs.action.on };
+  const quiet = onAccent
+    ? { fill: 'transparent', lip: withAlpha(brand.night, 0.25), edge: withAlpha(brand.night, 0.25), on: brand.night }
+    : { fill: colors.base, lip: colors.hairline, edge: colors.hairline, on: destructive ? jobs.risk.text : colors.text };
+  const fill = disabled ? jobs.locked.fill : solid ? main.fill : quiet.fill;
+  const lip = disabled ? jobs.locked.lip : solid ? main.lip : quiet.lip;
+  const text = disabled ? jobs.locked.on : solid ? main.on : quiet.on;
   return (
     <AnimatedPressable
       accessibilityRole="button"
@@ -237,12 +246,12 @@ export function Button({
       <Animated.View
         style={[
           styles.button,
-          { backgroundColor: fill, borderColor: solid ? fill : colors.hairline, borderWidth: solid ? 0 : 2 },
+          solid ? styles.buttonMain : styles.buttonQuiet,
+          { backgroundColor: fill, borderColor: solid ? fill : quiet.edge, borderWidth: solid ? 0 : 2 },
           pressStyle,
         ]}
       >
-        {solid && gradient && !disabled ? <LinearGradient colors={[gradient[0], gradient[1]]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
-        <Label variant="headline" color={text} style={styles.buttonText}>
+        <Label variant="headline" color={text} style={solid ? styles.buttonText : { ...styles.buttonText, ...styles.buttonTextQuiet }}>
           {label.toLocaleUpperCase()}
         </Label>
       </Animated.View>
@@ -250,10 +259,15 @@ export function Button({
   );
 }
 
-export function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
+/**
+ * A quiet action in plain text: Skip, Back, Not now, a link to another
+ * page. Neutral ink with an underline, so the accent stays on the main button.
+ */
+export function TextLink({ label, onPress, color, center = false }: { label: string; onPress: () => void; color?: string; center?: boolean }) {
+  const onAccent = useContext(AccentSurface);
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} hitSlop={space(1)}>
-      <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
+    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} hitSlop={space(1)} style={center ? styles.linkCenter : undefined}>
+      <Label variant={center ? 'body' : 'caption'} color={color ?? (onAccent ? brand.night : colors.text)} style={{ fontWeight: '800', textDecorationLine: 'underline' }}>
         {label}
       </Label>
     </Pressable>
@@ -265,13 +279,14 @@ export function Checkbox({
   onChange,
   label,
   help,
-  accent,
+  accent = brand.night,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
   help?: string;
-  accent: string;
+  /** The fill when ticked: neutral ink unless a screen needs otherwise. */
+  accent?: string;
 }) {
   return (
     <Pressable
@@ -397,8 +412,12 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: space(3), paddingBottom: space(2), gap: space(2), width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   buttonWrap: { paddingBottom: LIP, borderRadius: radius.control },
   buttonLip: { position: 'absolute', left: 0, right: 0, bottom: 0, top: LIP, borderRadius: radius.control },
-  button: { minHeight: 52, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
+  button: { borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space(3), overflow: 'hidden' },
+  buttonMain: { minHeight: 58 },
+  linkCenter: { alignSelf: 'center', paddingVertical: space(1.25), paddingHorizontal: space(2) },
+  buttonQuiet: { minHeight: 48 },
   buttonText: { letterSpacing: 0.8, fontSize: 17 },
+  buttonTextQuiet: { fontSize: 15 },
   checkRow: { flexDirection: 'row', gap: space(2), alignItems: 'flex-start', paddingVertical: space(1) },
   box: {
     width: 28,
