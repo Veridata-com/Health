@@ -26,7 +26,7 @@ import { useUnits } from '@/units/UnitsProvider';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
 import type { ConsentRecord } from '@/storage/types';
-import { chapterColors, colors, jobs, space } from '@/theme';
+import { brand, chapterColors, colors, jobs, space } from '@/theme';
 
 function LinkRow({ icon, color, label, help, onPress }: { icon: IconName; color: string; label: string; help: string; onPress: () => void }) {
   return (
@@ -52,7 +52,7 @@ export default function Settings() {
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [showCountries, setShowCountries] = useState(false);
-  const accent = jobs.primary.fill;
+  const accent = brand.night;
 
   useEffect(() => {
     store.consentHistory().then(setConsents);
@@ -170,11 +170,11 @@ export default function Settings() {
             <Label variant="body" color={colors.risk}>
               {t('settings.deleteConfirm')}
             </Label>
-            <Button label={t('settings.deleteYes')} job="risk" onPress={deleteAll} />
-            <Button label={t('settings.deleteNo')} variant="outline" onPress={() => setConfirming(false)} />
+            <Button label={t('settings.deleteYes')} destructive onPress={deleteAll} />
+            <TextLink center label={t('settings.deleteNo')} onPress={() => setConfirming(false)} />
           </View>
         ) : (
-          <Button label={t('settings.delete')} variant="outline" job="risk" onPress={() => setConfirming(true)} />
+          <Button label={t('settings.delete')} variant="outline" destructive onPress={() => setConfirming(true)} />
         )}
       </Card>
 

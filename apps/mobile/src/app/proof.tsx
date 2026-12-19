@@ -19,7 +19,6 @@ import { useTracking } from '@/tracking/TrackingProvider';
 import { router } from 'expo-router';
 import type { Href } from 'expo-router';
 
-const GRADIENT = [jobs.plus.fill, jobs.plus.fill] as const;
 
 export default function ProofLibrary() {
   const { ticks } = useTracking();
@@ -35,7 +34,7 @@ export default function ProofLibrary() {
       <BackBar fallback="/ranks" />
       <View style={{ gap: space(1) }}>
         <View style={styles.tag}>
-          <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
+          <Label variant="caption" color={colors.text} style={{ fontWeight: '800', textDecorationLine: 'underline' }}>
             {t('proof.tag')}
           </Label>
         </View>
@@ -77,7 +76,7 @@ export default function ProofLibrary() {
           <Label variant="body" color={colors.textSecondary}>
             {t('proof.plusBody', { free: num(FREE_PHOTOS) })}
           </Label>
-          <Button label={t('plus.tab.cta')} gradient={GRADIENT} onPress={() => openPaywall({ source: 'proof', headline: t('proof.plusHeadline') })} />
+          <Button label={t('plus.tab.cta')} onPress={() => openPaywall({ source: 'proof', headline: t('proof.plusHeadline') })} />
         </Card>
       ) : null}
 

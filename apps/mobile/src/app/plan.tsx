@@ -138,7 +138,7 @@ export default function PlanPage() {
             <Label variant="body" color={colors.textSecondary}>
               {t('plus.plan.lockedBody')}
             </Label>
-            <Button label={t('plus.tab.cta')} gradient={GRADIENT} onPress={() => openPaywall({ source: 'plan', headline: t('plus.plan.lockedHeadline') })} />
+            <Button label={t('plus.tab.cta')} onPress={() => openPaywall({ source: 'plan', headline: t('plus.plan.lockedHeadline') })} />
           </Card>
         </Reveal>
       ) : week && plan.rank && week.climbing && !done ? (

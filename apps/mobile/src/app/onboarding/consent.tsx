@@ -7,13 +7,13 @@ import { Button, Card, Checkbox, Label, Screen, TextLink } from '@/components/ui
 import { TRACKING } from '@/features';
 import { t } from '@/i18n';
 import { giveConsent } from '@/storage/consent';
-import { jobs, space } from '@/theme';
+import { brand, colors, space } from '@/theme';
 
 export default function ConsentScreen() {
   const [adult, setAdult] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const accent = jobs.primary.fill;
+  const accent = brand.night;
   const ready = adult && agreed && !saving;
   return (
     <Screen
@@ -21,7 +21,6 @@ export default function ConsentScreen() {
         <>
           <Button
             label={t('onboarding.consent.start')}
-            job="action"
             disabled={!ready}
             onPress={async () => {
               setSaving(true);
@@ -65,5 +64,5 @@ export default function ConsentScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'flex-start', marginTop: space(1) },
-  on: { borderColor: jobs.primary.fill, backgroundColor: jobs.primary.tint },
+  on: { borderColor: brand.night, backgroundColor: colors.base },
 });

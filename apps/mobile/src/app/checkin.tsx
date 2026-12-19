@@ -224,15 +224,13 @@ export default function CheckIn() {
 
         <View style={styles.footer}>
           {index > 0 ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={t('checkin.previous')} onPress={back} style={styles.back}>
-              <Icon name="back" color={colors.textSecondary} size={24} stroke={2.8} />
-            </Pressable>
+            <TextLink center label={t('common.back')} onPress={back} />
           ) : null}
           <View style={{ flex: 1 }}>
-            <Button label={t('checkin.skip')} variant="outline" onPress={advance} />
+            <TextLink center label={t('checkin.skip')} onPress={advance} />
           </View>
           <View style={{ flex: 1.6 }}>
-            <Button label={isLast ? t('checkin.save') : t('checkin.next')} job="action" disabled={value === null} onPress={save} />
+            <Button label={isLast ? t('checkin.save') : t('checkin.next')} disabled={value === null} onPress={save} />
           </View>
         </View>
       </SafeAreaView>
@@ -292,11 +290,9 @@ function TasksPage({
           </ScrollView>
         </Animated.View>
         <View style={styles.footer}>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('checkin.previous')} onPress={onBack} style={styles.back}>
-            <Icon name="back" color={colors.textSecondary} size={24} stroke={2.8} />
-          </Pressable>
+          <TextLink center label={t('common.back')} onPress={onBack} />
           <View style={{ flex: 1 }}>
-            <Button label={t('checkin.save')} job="action" onPress={onSave} />
+            <Button label={t('checkin.save')} onPress={onSave} />
           </View>
         </View>
       </SafeAreaView>
@@ -494,7 +490,6 @@ function Saved({ day, isToday, steps, asked }: { day: string; isToday: boolean; 
           <View style={{ flex: 1 }}>
             <Button
               label={params.then === 'causes' ? t('causesPage.open') : t('checkin.done')}
-              job="action"
               onPress={() => (params.then === 'causes' ? openCauses() : router.canGoBack() ? router.back() : router.replace('/home'))}
             />
           </View>

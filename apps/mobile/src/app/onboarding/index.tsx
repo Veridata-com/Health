@@ -18,12 +18,12 @@ export default function WhatScreen() {
   const { width } = useWindowDimensions();
   const cardW = Math.min(cardContentWidth(width) - space(6), 230);
   return (
-    <Screen background={brand.night} footer={<Button label={t('onboarding.what.cta')} job="action" onPress={() => router.push('/onboarding/privacy')} />}>
+    <Screen background={brand.night} footer={<Button label={t('onboarding.what.cta')} onPress={() => router.push('/onboarding/privacy')} />}>
       <StatusBar style="light" />
       <OnboardingProgress step={1} dark />
       <NunioSays line={t('onboarding.what.nunio')} pose="hello" width={170} dark />
       <View style={{ gap: space(1) }}>
-        <Label variant="display" color="#ffffff" style={{ textAlign: 'center' }}>
+        <Label variant="display" color={brand.warmWhite} style={{ textAlign: 'center' }}>
           {t('onboarding.what.title')}
         </Label>
         <Label variant="body" color="rgba(255,255,255,0.72)" style={{ textAlign: 'center' }}>

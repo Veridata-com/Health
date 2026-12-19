@@ -28,7 +28,7 @@ export function PlusResultCard() {
           {t('plus.nudges.resultCard')}
         </Label>
       </View>
-      <Button label={t('plus.nudges.resultCardCta')} job="plus" onPress={() => openPaywall({ source: 'resultCard', headline: t('years.headline.ranking') })} />
+      <Button label={t('plus.nudges.resultCardCta')} onPress={() => openPaywall({ source: 'resultCard', headline: t('years.headline.ranking') })} />
       <View style={styles.close}>
         <TextLink label={t('plus.nudges.resultCardClose')} onPress={() => closeResultCard(today)} />
       </View>

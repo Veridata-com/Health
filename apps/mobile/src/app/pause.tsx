@@ -47,7 +47,7 @@ export default function PauseStreak() {
               <Label variant="headline">
                 {active.from <= today ? t('retention.pause.active', { date: dateText(active.to) }) : t('retention.pause.upcoming', { date: dateText(active.from) })}
               </Label>
-              <Button label={t('retention.pause.end')} variant="outline" job="drops" onPress={() => setPauses(endPause(pauses, today))} />
+              <Button label={t('retention.pause.end')} variant="outline" onPress={() => setPauses(endPause(pauses, today))} />
             </>
           ) : left === 0 ? (
             <Label variant="body">{t('retention.pause.none')}</Label>
@@ -75,7 +75,6 @@ export default function PauseStreak() {
               </View>
               <Button
                 label={chosenDays === 1 ? t('retention.pause.startOne') : t('retention.pause.start', { days: chosenDays })}
-                job="action"
                 disabled={!proposed}
                 onPress={() => {
                   if (proposed) {
