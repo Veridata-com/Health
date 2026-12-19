@@ -789,7 +789,8 @@
       "help": "Een seintje om vandaag in te vullen.",
       "title": "Tijd voor je check-in",
       "body": "Vul je slaap, bewegen en eten van vandaag in. Het kost seconden.",
-      "titleNamed": "{name}, je opdrachten van vandaag staan klaar"
+      "titleNamed": "{name}, je opdrachten van vandaag staan klaar",
+      "bodyNunio": "Nunio vervaagt een beetje. Open de app en help hem."
     },
     "streak": {
       "name": "Reeksredder",
@@ -1909,5 +1910,89 @@
       "more": "Je reeks van {count} dagen brak. {days} volle dagen op rij verdienen hem terug."
     },
     "frozen": "Een bevriezing redde je reeks van {count} dagen. Ik leende hem mijn sjaal."
+  },
+  "care": {
+    "intro": "Ik vervaag. Help je me snel?",
+    "help": "Help Nunio",
+    "later": "Later",
+    "step": "{n} van {total}",
+    "need": {
+      "fruitVeg": "Ik heb zo'n honger. Geef je me fruit?",
+      "sleep": "Mijn ogen vallen bijna dicht.",
+      "activity": "Mijn pootjes willen een rondje lopen.",
+      "fitness": "Ik ben stijf. Rek je mee?",
+      "alcohol": "Voor mij vanavond alleen water, graag.",
+      "smokeFree": "De lucht voelt zwaar. Maak je hem schoon?",
+      "weight": "Mijn schild voelt zwaar vandaag."
+    },
+    "how": {
+      "fruitVeg": {
+        "drag": "Sleep het eten naar Nunio.",
+        "tap": "Tik op het eten om hem te voeren."
+      },
+      "sleep": {
+        "tap": "Tik de lampjes uit.",
+        "hold": "Houd vast om hem in te stoppen."
+      },
+      "activity": {
+        "tap": "Tik op de stappen om te lopen.",
+        "hold": "Houd vast voor een rondje om de vijver."
+      },
+      "fitness": {
+        "hold": "Houd vast om samen te rekken.",
+        "tap": "Tik op de stappen om op te warmen."
+      },
+      "alcohol": {
+        "drag": "Sleep het water naar Nunio.",
+        "tap": "Tik op het water om in te schenken."
+      },
+      "smokeFree": {
+        "tap": "Tik de rook weg.",
+        "drag": "Sleep de planten naar Nunio."
+      },
+      "weight": {
+        "drag": "Pak een lichte picknick voor hem in.",
+        "tap": "Tik op de lichte hapjes."
+      }
+    },
+    "hold": "Vasthouden",
+    "give": "Geef dit aan Nunio",
+    "thanks": "Dank je! Ik voel me weer *stralend*.",
+    "turn": {
+      "title": "Nu ben *jij* aan de beurt.",
+      "body": "Doe dit vandaag, dan stralen we allebei.",
+      "go": "Nu invullen",
+      "later": "Later vandaag",
+      "item": {
+        "fruitVeg": "Eet een portie fruit of groente",
+        "sleep": "Lig vanavond op tijd in bed",
+        "activity": "Maak een wandeling van 10 minuten",
+        "fitness": "Doe een training of een fitheidstest",
+        "alcohol": "Houd vanavond alcoholvrij",
+        "smokeFree": "Blijf vandaag rookvrij",
+        "weight": "Weeg jezelf en vul het in"
+      }
+    },
+    "settings": {
+      "title": "Wat Nunio nodig heeft",
+      "body": "Nunio vervaagt als een gewoonte achterloopt. Help hem en hij geeft het aan jou terug.",
+      "on": "Vraag om hulp als ik de app open",
+      "habits": "Gewoontes waar Nunio om mag vragen"
+    },
+    "a11y": {
+      "nunio": "Nunio de schildpad, {look}.",
+      "look": {
+        "vivid": "stralend en blij",
+        "normal": "het gaat goed",
+        "fading": "een beetje vervaagd",
+        "grey": "bijna grijs",
+        "frozen": "rust uit met zijn sjaal"
+      }
+    },
+    "home": {
+      "fading": "Ik ben vandaag wat vervaagd. Help je me?",
+      "grey": "Ik word grijs. Kun je me helpen?",
+      "vivid": "Kijk me eens stralen. Dankzij jou!"
+    }
   }
 }

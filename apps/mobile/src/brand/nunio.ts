@@ -8,7 +8,7 @@
  * the same tortoise. Every pose is a set of numbers on one drawing.
  */
 
-export type NunioPose = 'hello' | 'curious' | 'proud' | 'gentle' | 'hiding' | 'unhinged' | 'asleep' | 'gift' | 'frozen';
+export type NunioPose = 'hello' | 'curious' | 'proud' | 'gentle' | 'hiding' | 'unhinged' | 'asleep' | 'gift' | 'frozen' | 'tired';
 
 export interface NunioPalette {
   /** The nine shell plates, in ring order. */
@@ -58,6 +58,7 @@ const POSES: Record<NunioPose, PoseShape> = {
   asleep: { eye: 0, lid: 0, look: [0, 0], tilt: 18, out: 0.55, mouth: 'flat', extra: 'zzz' },
   gift: { eye: 1, lid: 0.3, look: [1.5, 0.5], tilt: -4, out: 1, mouth: 'smile', extra: 'hourglass' },
   frozen: { eye: 1, lid: 0.35, look: [1, 0], tilt: 6, out: 0.85, mouth: 'soft', extra: 'scarf' },
+  tired: { eye: 1, lid: 0.62, look: [0.5, 2], tilt: 22, out: 0.7, mouth: 'flat' },
 };
 
 const r = (n: number) => Math.round(n * 100) / 100;

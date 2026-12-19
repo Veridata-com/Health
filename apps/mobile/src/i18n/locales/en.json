@@ -789,7 +789,8 @@
       "help": "A nudge to log today.",
       "title": "Time to check in",
       "body": "Log today's sleep, exercise and food. It takes seconds.",
-      "titleNamed": "{name}, today's quests are ready"
+      "titleNamed": "{name}, today's quests are ready",
+      "bodyNunio": "Nunio is fading a little. Open the app and help him."
     },
     "streak": {
       "name": "Streak saver",
@@ -1909,5 +1910,89 @@
       "more": "Your {count}-day streak broke. {days} full days in a row earn it back."
     },
     "frozen": "A freeze saved your {count}-day streak. I lent it my scarf."
+  },
+  "care": {
+    "intro": "I'm fading. Help me quick?",
+    "help": "Help Nunio",
+    "later": "Later",
+    "step": "{n} of {total}",
+    "need": {
+      "fruitVeg": "I'm so hungry. Feed me some fruit?",
+      "sleep": "I can barely keep my eyes open.",
+      "activity": "My legs want a little walk.",
+      "fitness": "I feel stiff. Stretch with me?",
+      "alcohol": "Just water for me tonight, please.",
+      "smokeFree": "The air feels heavy. Can you clear it?",
+      "weight": "My shell feels heavy today."
+    },
+    "how": {
+      "fruitVeg": {
+        "drag": "Drag the food onto Nunio.",
+        "tap": "Tap the food to feed him."
+      },
+      "sleep": {
+        "tap": "Tap the lights off.",
+        "hold": "Hold to tuck him in."
+      },
+      "activity": {
+        "tap": "Tap the steps to walk him.",
+        "hold": "Hold to walk him round the pond."
+      },
+      "fitness": {
+        "hold": "Hold to stretch with him.",
+        "tap": "Tap the steps to warm up."
+      },
+      "alcohol": {
+        "drag": "Drag the water onto Nunio.",
+        "tap": "Tap the water to pour it."
+      },
+      "smokeFree": {
+        "tap": "Tap the smoke away.",
+        "drag": "Drag the plants onto Nunio."
+      },
+      "weight": {
+        "drag": "Pack him a light picnic.",
+        "tap": "Tap the light snacks."
+      }
+    },
+    "hold": "Hold",
+    "give": "Give Nunio this",
+    "thanks": "Thank you! I feel *bright* again.",
+    "turn": {
+      "title": "Now it's *your* turn.",
+      "body": "Do these today and we both stay bright.",
+      "go": "Log it now",
+      "later": "Later today",
+      "item": {
+        "fruitVeg": "Eat a portion of fruit or veg",
+        "sleep": "Be in bed on time tonight",
+        "activity": "Take a 10 minute walk",
+        "fitness": "Do a workout or a fitness test",
+        "alcohol": "Keep tonight alcohol-free",
+        "smokeFree": "Stay smoke-free today",
+        "weight": "Weigh yourself and log it"
+      }
+    },
+    "settings": {
+      "title": "Nunio's needs",
+      "body": "Nunio fades when a habit falls behind. Help him and he hands it back to you.",
+      "on": "Ask for help when I open the app",
+      "habits": "Habits Nunio can ask about"
+    },
+    "a11y": {
+      "nunio": "Nunio the tortoise, {look}.",
+      "look": {
+        "vivid": "bright and happy",
+        "normal": "doing fine",
+        "fading": "fading a little",
+        "grey": "turning grey",
+        "frozen": "resting in his scarf"
+      }
+    },
+    "home": {
+      "fading": "I'm a little faded today. Help me?",
+      "grey": "I'm turning grey. Can you help me?",
+      "vivid": "Look at me shine. Thanks to you!"
+    }
   }
 }

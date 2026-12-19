@@ -17,6 +17,7 @@ export function NunioSays({
   popIn = true,
   dark = false,
   side = false,
+  chroma = 1,
   style,
 }: {
   line: string;
@@ -27,6 +28,8 @@ export function NunioSays({
   dark?: boolean;
   /** Nunio on the left and the bubble beside him, for tight screens. */
   side?: boolean;
+  /** Nunio's colour: 0 grey, 1 normal, 1.15 vivid. */
+  chroma?: number;
   style?: ViewStyle;
 }) {
   const reduce = useReducedMotion();
@@ -34,7 +37,7 @@ export function NunioSays({
   const border = dark ? brand.sand : brand.night;
   return (
     <View style={[side ? styles.row : styles.wrap, style]} accessible accessibilityRole="text" accessibilityLabel={line}>
-      {side ? <Nunio pose={pose} width={width} popIn={popIn} delay={150} /> : null}
+      {side ? <Nunio pose={pose} width={width} popIn={popIn} delay={150} chroma={chroma} /> : null}
       <Animated.View
         entering={reduce ? FadeIn.duration(120) : ZoomIn.delay(popIn ? 450 : 0).springify().damping(12)}
         style={[styles.bubble, side && styles.bubbleSide, { backgroundColor: bubbleBg, borderColor: border }]}
@@ -45,7 +48,7 @@ export function NunioSays({
         {side ? null : <View style={[styles.tail, { borderTopColor: border }]} />}
         {side ? null : <View style={[styles.tailInner, { borderTopColor: bubbleBg }]} />}
       </Animated.View>
-      {side ? null : <Nunio pose={pose} width={width} popIn={popIn} delay={150} />}
+      {side ? null : <Nunio pose={pose} width={width} popIn={popIn} delay={150} chroma={chroma} />}
     </View>
   );
 }

@@ -67,6 +67,7 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
   }
   // Read on every apply, so a changed name shows from the next schedule on.
   const name = await store.getSetting('username');
+  const careOn = (await store.getSetting('nunioCareOn')) !== '0';
   for (const id of wanted) {
     const { hour, minute } = fireTime(id, s[id]);
     if (id === 'comeback') {
@@ -122,8 +123,10 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
       }
       continue;
     }
+    // With Nunio's rescues on, the daily nudge comes from him: one note, never an extra one.
+    const body = id === 'checkIn' && careOn ? t('reminders.checkIn.bodyNunio') : t(`reminders.${id}.body`);
     await Notifications.scheduleNotificationAsync({
-      content: { title: named(name, `reminders.${id}.title`, `reminders.${id}.titleNamed`), body: t(`reminders.${id}.body`) },
+      content: { title: named(name, `reminders.${id}.title`, `reminders.${id}.titleNamed`), body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL },
     });
   }

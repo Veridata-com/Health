@@ -13,6 +13,8 @@ import { colors } from '@/theme';
 import { DevMenu } from '@/dev/DevMenu';
 import { RewardFlightProvider } from '@/components/RewardFlight';
 import { BrandSplash } from '@/components/BrandSplash';
+import { CareProvider } from '@/care/CareProvider';
+import { RescueHost } from '@/components/care/RescueHost';
 import { useCallback, useState } from 'react';
 
 SplashScreen.preventAutoHideAsync();
@@ -47,6 +49,7 @@ export default function RootLayout() {
           <UnitsProvider>
           <QuizProvider>
           <TrackingProvider>
+            <CareProvider>
             <RewardFlightProvider>
             <StatusBar style={splash ? 'light' : 'dark'} />
             {/* Keyed by language so every screen redraws in the new language. */}
@@ -58,9 +61,11 @@ export default function RootLayout() {
               <Stack.Screen name="plus-welcome" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
               <Stack.Screen name="drops" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             </Stack>
+            <RescueHost blocked={splash} />
             {splash ? <BrandSplash onDone={endSplash} /> : null}
             {__DEV__ ? <DevMenu /> : null}
             </RewardFlightProvider>
+            </CareProvider>
           </TrackingProvider>
           </QuizProvider>
           </UnitsProvider>

@@ -22,6 +22,8 @@ export interface ConsentRecord {
  * Plus streak repairs used. plusMoments: which Plus moments were shown.
  * plusCache: the last Plus entitlement from the store, for offline starts.
  * avatar: the pixel avatar's parts, as JSON.
+ * nunioCare: the last two weeks of Nunio rescues. nunioCareOff: habits left
+ * out of rescues. nunioCareOn: '0' when rescues on opening the app are off.
  */
 export type SettingKey =
   | 'language'
@@ -47,7 +49,10 @@ export type SettingKey =
   | 'planProgram'
   | 'plusWelcomed'
   | 'rewardsCollected'
-  | 'nunioAsked';
+  | 'nunioAsked'
+  | 'nunioCare'
+  | 'nunioCareOff'
+  | 'nunioCareOn';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {

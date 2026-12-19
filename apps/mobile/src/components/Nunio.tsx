@@ -20,6 +20,7 @@ import Animated, {
 import { SvgXml } from 'react-native-svg';
 import { nunioHeadOut, nunioParts, nunioTilt, NUNIO_H, NUNIO_W } from '@/brand/nunio';
 import type { NunioPalette, NunioPose } from '@/brand/nunio';
+import { scaleChroma } from '@/brand/color';
 import { brand, chapterOrder, chapterVivid } from '@/theme';
 
 export type { NunioPose };
@@ -32,6 +33,20 @@ export const nunioPalette: NunioPalette = {
   white: '#ffffff',
 };
 
+/** Nunio's colours with their chroma scaled: 0 grey, 1 normal, above 1 extra vivid. */
+export function nunioPaletteAt(chroma: number): NunioPalette {
+  if (chroma === 1) return nunioPalette;
+  return {
+    ...nunioPalette,
+    plates: nunioPalette.plates.map((c) => scaleChroma(c, chroma)),
+    sand: scaleChroma(nunioPalette.sand, chroma),
+    sandLip: scaleChroma(nunioPalette.sandLip, chroma),
+  };
+}
+
+/** How long the colour takes to change. */
+const COLOR_MS = 600;
+
 export function Nunio({
   pose = 'hello',
   width = 160,
@@ -39,6 +54,7 @@ export function Nunio({
   delay = 0,
   label,
   style,
+  chroma = 1,
 }: {
   pose?: NunioPose;
   width?: number;
@@ -49,11 +65,30 @@ export function Nunio({
   /** Read out by screen readers; Nunio is decoration when left out. */
   label?: string;
   style?: ViewStyle;
+  /** How much colour shows: 0 grey, 1 normal, 1.15 vivid. Changes fade over 600 ms. */
+  chroma?: number;
 }) {
   const reduce = useReducedMotion();
   const [blink, setBlink] = useState(false);
-  const open = useMemo(() => nunioParts(nunioPalette, pose), [pose]);
-  const closed = useMemo(() => nunioParts(nunioPalette, pose, { blink: true }), [pose]);
+  // The colour shown underneath while a new one fades in on top.
+  const [under, setUnder] = useState(chroma);
+  const fade = useSharedValue(1);
+  useEffect(() => {
+    if (chroma === under) return;
+    if (reduce) {
+      setUnder(chroma);
+      return;
+    }
+    fade.value = 0;
+    fade.value = withTiming(1, { duration: COLOR_MS, easing: Easing.out(Easing.quad) });
+    const done = setTimeout(() => setUnder(chroma), COLOR_MS + 30);
+    return () => clearTimeout(done);
+  }, [chroma, under, reduce, fade]);
+  const palette = useMemo(() => nunioPaletteAt(chroma), [chroma]);
+  const underPalette = useMemo(() => nunioPaletteAt(under), [under]);
+  const open = useMemo(() => nunioParts(palette, pose), [palette, pose]);
+  const closed = useMemo(() => nunioParts(palette, pose, { blink: true }), [palette, pose]);
+  const below = useMemo(() => (under === chroma ? null : nunioParts(underPalette, pose, { blink })), [under, chroma, underPalette, pose, blink]);
   const height = (width * NUNIO_H) / NUNIO_W;
   const scale = width / NUNIO_W;
 
@@ -101,6 +136,7 @@ export function Nunio({
     ],
   }));
   const bodyStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${shake.value * 2.5}deg` }, { translateX: shake.value * 2 }] }));
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
   const parts = blink ? closed : open;
   const origin = `${(open.neck.x / NUNIO_W) * 100}% ${(open.neck.y / NUNIO_H) * 100}%`;
@@ -112,12 +148,22 @@ export function Nunio({
       accessibilityLabel={label}
       importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
     >
-      <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: origin }, headStyle]}>
-        <SvgXml xml={parts.head} width={width} height={height} />
+      {below ? (
+        <View style={{ position: 'absolute', width, height }}>
+          <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: origin }, headStyle]}>
+            <SvgXml xml={below.head} width={width} height={height} />
+          </Animated.View>
+          <SvgXml xml={below.body} width={width} height={height} />
+        </View>
+      ) : null}
+      <Animated.View style={[{ position: 'absolute', width, height }, below ? fadeStyle : null]}>
+        <Animated.View style={[{ position: 'absolute', width, height, transformOrigin: origin }, headStyle]}>
+          <SvgXml xml={parts.head} width={width} height={height} />
+        </Animated.View>
+        <View style={{ position: 'absolute', width, height }}>
+          <SvgXml xml={open.body} width={width} height={height} />
+        </View>
       </Animated.View>
-      <View style={{ position: 'absolute', width, height }}>
-        <SvgXml xml={open.body} width={width} height={height} />
-      </View>
     </Animated.View>
   );
 }

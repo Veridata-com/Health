@@ -9,6 +9,7 @@ import { now } from '@/dev/clock';
 import { MissingAnswers } from '@/components/MissingAnswers';
 import { router } from 'expo-router';
 import { NunioSays } from '@/components/NunioSays';
+import { NunioCareCard } from '@/components/care/NunioCareCard';
 import { playSound } from '@/sound';
 import type { Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -152,6 +153,10 @@ export default function Home() {
             <Label variant="title">{greetingFor(name, now())}</Label>
           </View>
         </View>
+      </Reveal>
+
+      <Reveal index={1}>
+        <NunioCareCard />
       </Reveal>
 
       <Reveal index={1}>
