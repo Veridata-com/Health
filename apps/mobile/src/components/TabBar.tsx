@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.base,
+    backgroundColor: colors.canvas,
     borderTopWidth: 2,
     borderTopColor: colors.hairline,
   },

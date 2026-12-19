@@ -96,7 +96,7 @@ export default function CheckIn() {
   });
 
   if (!isCountry(answers.country) || steps.length === 0 || index === null) {
-    return <View style={{ flex: 1, backgroundColor: colors.base }} />;
+    return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
   }
   const country = answers.country;
 
@@ -164,7 +164,7 @@ export default function CheckIn() {
   const exiting = reduce ? FadeOut.duration(120) : (direction === 'forward' ? FadeOutLeft : FadeOutRight).duration(160);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.base }}>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <SafeAreaView style={styles.column}>
         <View style={styles.header}>
           <View style={styles.headRow}>
@@ -262,7 +262,7 @@ function TasksPage({
 }) {
   const reduce = useReducedMotion();
   return (
-    <View style={{ flex: 1, backgroundColor: colors.base }}>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <SafeAreaView style={styles.column}>
         <View style={styles.header}>
           <View style={styles.headRow}>
@@ -432,7 +432,7 @@ function Saved({ day, isToday, steps, asked }: { day: string; isToday: boolean; 
   const photoTasks = useOpenTasks().filter((x) => taskProof(x.id).kind === 'photo');
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.base }}>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <SafeAreaView style={styles.column}>
         <ScrollView contentContainerStyle={styles.savedBody}>
           <Animated.View style={[styles.savedMark, markStyle]}>

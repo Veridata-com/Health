@@ -2,7 +2,7 @@
   "common": {
     "continue": "Verder",
     "back": "Terug",
-    "appName": "Vitalic",
+    "appName": "Nunio",
     "sources": "Bronnen"
   },
   "onboarding": {
@@ -13,8 +13,8 @@
       "sub": "Ongeveer 3 minuten vragen. Daarna krijg je jouw getal.",
       "cta": "Vind mijn getal",
       "cardLabel": "Je resultaatkaart, wazig tot je antwoordt.",
-      "vito": "Hoi, ik ben Vito. Ik ben 190 jaar oud.",
-      "vitoLabel": "Vito de schildpad, de mascotte van Vitalic, zwaait hallo."
+      "nunio": "Hoi, ik ben Nunio. Ik ben 190 jaar oud.",
+      "nunioLabel": "Nunio de schildpad, die hallo zwaait."
     },
     "privacy": {
       "title": "Je antwoorden blijven op *deze* telefoon",
@@ -22,13 +22,13 @@
       "item1": "Niets wat je invult verlaat je telefoon",
       "item2": "Alles wissen kan altijd",
       "note": "Versleuteld, en buiten cloudback-ups gehouden.",
-      "vitoLabel": "Vito de schildpad, die uit zijn schild gluurt."
+      "nunioLabel": "Nunio de schildpad, die uit zijn schild gluurt."
     },
     "consent": {
       "title": "Twee checks, dan jouw *getal*",
       "ageLabel": "Ik ben 18 jaar of ouder.",
       "ageHelp": "De vragen gaan over alcohol en je gemoed, en wat een leven kan verkorten.",
-      "consentLabel": "Ik geef Vitalic toestemming om mijn gezondheidsantwoorden op deze telefoon te verwerken.",
+      "consentLabel": "Ik geef Nunio toestemming om mijn gezondheidsantwoorden op deze telefoon te verwerken.",
       "consentHelp": "Je kunt dit intrekken in Instellingen. Dan worden je antwoorden gewist.",
       "start": "Vind mijn getal",
       "privacyLink": "Privacybeleid",
@@ -522,7 +522,7 @@
     "yourData": "Je gegevens",
     "retake": "Doe de vragenlijst opnieuw",
     "export": "Exporteer mijn gegevens",
-    "exportTitle": "Vitalic-gegevensexport",
+    "exportTitle": "Nunio-gegevensexport",
     "exportHelp": "Deelt een leesbaar bestand met je antwoorden, check-ins en toestemming.",
     "consent": "Toestemming",
     "consentAge": "Leeftijdscheck, versie {version}, gegeven {at}",
@@ -542,7 +542,7 @@
   },
   "legal": {
     "disclaimerTitle": "Medische disclaimer",
-    "disclaimer": "Vitalic geeft schattingen uit bevolkingsstudies voor mensen met gewoonten zoals de jouwe. Het is geen medisch advies, geen diagnose en geen persoonlijke voorspelling. Praat met een arts over je gezondheid.",
+    "disclaimer": "Nunio geeft schattingen uit bevolkingsstudies voor mensen met gewoonten zoals de jouwe. Het is geen medisch advies, geen diagnose en geen persoonlijke voorspelling. Praat met een arts over je gezondheid.",
     "licensesTitle": "Bronnen en licenties",
     "data": {
       "eurostat": "Overlevingstafels, doodsoorzaken en gezondheidsenquête: Eurostat. Hergebruikt volgens de auteursrechtverklaring van Eurostat.",
@@ -585,7 +585,7 @@
     "body1": "Veel mensen voelen zich soms zo. Praten met iemand helpt vaak.",
     "available": "Er is hulp beschikbaar.",
     "trusted": "Vertel iemand die je vertrouwt hoe je je voelt.",
-    "body2": "Vitalic gebruikt deze antwoorden in geen enkele schatting.",
+    "body2": "Nunio gebruikt deze antwoorden in geen enkele schatting.",
     "doctor": "Je huisarts kan helpen, ook bij somberheid of angst.",
     "continue": "Door naar mijn schatting"
   },
@@ -782,7 +782,7 @@
     "time": "Tijd",
     "bedtime": "Bedtijd",
     "web": "Herinneringen werken in de app op je telefoon.",
-    "denied": "Meldingen staan uit voor Vitalic. Zet ze aan in de instellingen van je telefoon.",
+    "denied": "Meldingen staan uit voor Nunio. Zet ze aan in de instellingen van je telefoon.",
     "openSettings": "Open de instellingen van je telefoon",
     "checkIn": {
       "name": "Dagelijkse check-in",
@@ -793,19 +793,19 @@
     },
     "streak": {
       "name": "Reeksredder",
-      "help": "Avonden waarop vandaag nog open staat. Vito wordt luider richting middernacht.",
+      "help": "Avonden waarop vandaag nog open staat. Nunio wordt luider richting middernacht.",
       "title": "Je reeks wacht op je",
       "titleCount": "Houd je reeks van {count} dagen vast",
       "body": "De check-in van vandaag staat nog open. Het kost minder dan een minuut.",
       "titleNamed": "Je reeks wacht op je, {name}",
       "titleCountNamed": "Je reeks van {count} dagen staat nog open, {name}",
       "bodyNamed": "Eén check-in houdt hem vast.",
-      "vito1": {
-        "title": "Vito hier. Vandaag staat nog open.",
-        "titleCount": "Vito hier. Je reeks van {count} dagen staat nog open.",
+      "nunio1": {
+        "title": "Nunio hier. Vandaag staat nog open.",
+        "titleCount": "Nunio hier. Je reeks van {count} dagen staat nog open.",
         "body": "Ik heb drie rijken overleefd. Jij redt één check-in wel."
       },
-      "vito2": {
+      "nunio2": {
         "title": "Ik ben een schildpad en ik ren.",
         "titleCount": "Je reeks van {count} dagen eindigt om middernacht. Ik ren.",
         "body": "Eén minuut redt hem. Ik deed het zelf, maar ik heb geen duimen."
@@ -845,7 +845,7 @@
     "codeHelp": "Met deze code open je je back-ups. Schrijf hem op en bewaar hem goed.",
     "codeWarn": "Zonder code kan niemand het bestand openen, wij ook niet.",
     "make": "Maak een back-upbestand",
-    "shareTitle": "Vitalic back-up",
+    "shareTitle": "Nunio back-up",
     "working": "Bezig",
     "last": "Laatste back-up {date}",
     "never": "Nog geen back-up",
@@ -856,7 +856,7 @@
     "picked": "Bestand gekozen. Typ nu de herstelcode.",
     "codeInput": "Herstelcode",
     "restore": "Herstel",
-    "notBackup": "Dit bestand is geen Vitalic-back-up.",
+    "notBackup": "Dit bestand is geen Nunio-back-up.",
     "wrongCode": "Deze code opent het bestand niet. Controleer hem en probeer opnieuw.",
     "startFresh": "Begin liever opnieuw met de vragenlijst"
   },
@@ -1027,7 +1027,7 @@
       "continue": "Verder",
       "share": "Deel mijn reeks",
       "societyTitle": "Welkom bij de *7-dagenclub*",
-      "societyBody": "Rond dag 7 blijven gewoontes vaak hangen. Vito maakte je lid."
+      "societyBody": "Rond dag 7 blijven gewoontes vaak hangen. Nunio maakte je lid."
     },
     "saved": {
       "streakUp": "Reeks nu {count} dagen",
@@ -1378,7 +1378,7 @@
     "rangeOne": "Ongeveer {value} jaar, schatting"
   },
   "plus": {
-    "title": "Vitalic Plus",
+    "title": "Nunio Plus",
     "close": "Sluiten",
     "defaultHeadline": "Zie wat je gewoontes waard zijn",
     "table": {
@@ -1843,14 +1843,14 @@
     "title": "Deel mijn resultaat",
     "help": "Een kaart voor je stories. Hij toont je resultaat, nooit je antwoorden.",
     "label": "Mensen met mijn gewoontes worden ongeveer",
-    "footer": "Hoe lang laten jouw gewoontes je leven? Ontdek het in Vitalic.",
+    "footer": "Hoe lang laten jouw gewoontes je leven? Ontdek het in Nunio.",
     "biggestRisk": "Mijn grootste risico",
     "topChange": "Mijn grootste verandering",
     "onTarget": "Al op elk doel",
     "above": "{value} jaar boven het gemiddelde van {country}",
     "causesLater": "Je grootste risico komt op de kaart zodra je doodsoorzaken onthuld zijn.",
     "open": "Deel mijn resultaat",
-    "vito": "Vito zegt: ik ben 190. Jij bent."
+    "nunio": "Nunio zegt: ik ben 190. Jij bent."
   },
   "proof": {
     "eyebrow": "Rangtaken",
@@ -1883,7 +1883,7 @@
     "progressTitle": "Je rangtaken",
     "addPhoto": "Foto toevoegen"
   },
-  "vito": {
+  "nunio": {
     "chapter": {
       "you": "Eerst iets over jou. Er zijn geen foute antwoorden.",
       "sleep": "Nu slaap. Zelf doe ik veertien uur per dag.",

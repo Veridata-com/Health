@@ -2,7 +2,7 @@
   "common": {
     "continue": "Continue",
     "back": "Back",
-    "appName": "Vitalic",
+    "appName": "Nunio",
     "sources": "Sources"
   },
   "onboarding": {
@@ -13,8 +13,8 @@
       "sub": "About 3 minutes of questions. Then you get your number.",
       "cta": "Find my number",
       "cardLabel": "Your result card, blurred until you answer.",
-      "vito": "Hi, I'm Vito. I'm 190 years old.",
-      "vitoLabel": "Vito the tortoise, the Vitalic mascot, waving hello."
+      "nunio": "Hi, I'm Nunio. I'm 190 years old.",
+      "nunioLabel": "Nunio the tortoise, waving hello."
     },
     "privacy": {
       "title": "Your answers stay on *this* phone",
@@ -22,13 +22,13 @@
       "item1": "Nothing you answer leaves your phone",
       "item2": "Delete everything at any time",
       "note": "Encrypted, and kept out of cloud backups.",
-      "vitoLabel": "Vito the tortoise, peeking out of his shell."
+      "nunioLabel": "Nunio the tortoise, peeking out of his shell."
     },
     "consent": {
       "title": "Two checks, then your *number*",
       "ageLabel": "I am 18 or older.",
       "ageHelp": "The questions cover alcohol and mood, and what can shorten a life.",
-      "consentLabel": "I agree that Vitalic processes my health answers on this phone.",
+      "consentLabel": "I agree that Nunio processes my health answers on this phone.",
       "consentHelp": "You can withdraw this in Settings. Withdrawing deletes your answers.",
       "start": "Find my number",
       "privacyLink": "Privacy Policy",
@@ -522,7 +522,7 @@
     "yourData": "Your data",
     "retake": "Answer the questions again",
     "export": "Export my data",
-    "exportTitle": "Vitalic data export",
+    "exportTitle": "Nunio data export",
     "exportHelp": "Shares a readable file of your answers, check-ins and consent record.",
     "consent": "Consent",
     "consentAge": "Age check, version {version}, given {at}",
@@ -542,7 +542,7 @@
   },
   "legal": {
     "disclaimerTitle": "Medical disclaimer",
-    "disclaimer": "Vitalic gives estimates from population studies for people with habits like yours. It is not medical advice, a diagnosis or a personal prediction. Talk to a doctor about your health.",
+    "disclaimer": "Nunio gives estimates from population studies for people with habits like yours. It is not medical advice, a diagnosis or a personal prediction. Talk to a doctor about your health.",
     "licensesTitle": "Sources and licenses",
     "data": {
       "eurostat": "Life tables, causes of death and health survey data: Eurostat. Reused under the Eurostat copyright notice.",
@@ -585,7 +585,7 @@
     "body1": "Many people feel this way at times. Talking to someone often helps.",
     "available": "Help is available.",
     "trusted": "Share how you feel with someone you trust.",
-    "body2": "Vitalic does not use these answers in any estimate.",
+    "body2": "Nunio does not use these answers in any estimate.",
     "doctor": "Your doctor can help, also with feeling low or anxious.",
     "continue": "Continue to my estimate"
   },
@@ -782,7 +782,7 @@
     "time": "Time",
     "bedtime": "Bedtime",
     "web": "Reminders work in the phone app.",
-    "denied": "Notifications are off for Vitalic. Turn them on in your phone settings.",
+    "denied": "Notifications are off for Nunio. Turn them on in your phone settings.",
     "openSettings": "Open phone settings",
     "checkIn": {
       "name": "Daily check-in",
@@ -793,19 +793,19 @@
     },
     "streak": {
       "name": "Streak saver",
-      "help": "Evenings when today is not logged. Vito gets louder closer to midnight.",
+      "help": "Evenings when today is not logged. Nunio gets louder closer to midnight.",
       "title": "Your streak is waiting",
       "titleCount": "Keep your {count} day streak",
       "body": "Today's check-in is still open. It takes under a minute.",
       "titleNamed": "Your streak is waiting, {name}",
       "titleCountNamed": "Your {count}-day streak is still open, {name}",
       "bodyNamed": "One check-in keeps it.",
-      "vito1": {
-        "title": "Vito here. Today is still open.",
-        "titleCount": "Vito here. Your {count}-day streak is still open.",
+      "nunio1": {
+        "title": "Nunio here. Today is still open.",
+        "titleCount": "Nunio here. Your {count}-day streak is still open.",
         "body": "I've outlived three empires. You can manage one check-in."
       },
-      "vito2": {
+      "nunio2": {
         "title": "I am a tortoise and I am running.",
         "titleCount": "Your {count}-day streak ends at midnight. I am running.",
         "body": "One minute saves it. I'd do it myself, but no thumbs."
@@ -845,7 +845,7 @@
     "codeHelp": "This code opens your backups. Write it down and keep it safe.",
     "codeWarn": "Without it nobody can open the file, not even us.",
     "make": "Make a backup file",
-    "shareTitle": "Vitalic backup",
+    "shareTitle": "Nunio backup",
     "working": "Working",
     "last": "Last backup {date}",
     "never": "No backup yet",
@@ -856,7 +856,7 @@
     "picked": "File chosen. Now type its recovery code.",
     "codeInput": "Recovery code",
     "restore": "Restore",
-    "notBackup": "This file is not a Vitalic backup.",
+    "notBackup": "This file is not a Nunio backup.",
     "wrongCode": "This code does not open the file. Check it and try again.",
     "startFresh": "Start fresh with the questions instead"
   },
@@ -1027,7 +1027,7 @@
       "continue": "Continue",
       "share": "Share my streak",
       "societyTitle": "Welcome to the *7-day Society*",
-      "societyBody": "Habits tend to stick around day 7. Vito made you a member."
+      "societyBody": "Habits tend to stick around day 7. Nunio made you a member."
     },
     "saved": {
       "streakUp": "Streak now {count} days",
@@ -1378,7 +1378,7 @@
     "rangeOne": "About {value} years, estimate"
   },
   "plus": {
-    "title": "Vitalic Plus",
+    "title": "Nunio Plus",
     "close": "Close",
     "defaultHeadline": "See what your habits are worth",
     "table": {
@@ -1843,14 +1843,14 @@
     "title": "Share my result",
     "help": "A card for your stories. It shows your result, never your answers.",
     "label": "People with my habits live to about",
-    "footer": "How long could your habits let you live? Find out in Vitalic.",
+    "footer": "How long could your habits let you live? Find out in Nunio.",
     "biggestRisk": "My biggest risk",
     "topChange": "My top change",
     "onTarget": "Already on every target",
     "above": "{value} years above the {country} average",
     "causesLater": "Your biggest risk joins the card once your causes are revealed.",
     "open": "Share my result",
-    "vito": "Vito says: I'm 190. Your move."
+    "nunio": "Nunio says: I'm 190. Your move."
   },
   "proof": {
     "eyebrow": "Rank tasks",
@@ -1883,7 +1883,7 @@
     "progressTitle": "Your rank tasks",
     "addPhoto": "Add photo"
   },
-  "vito": {
+  "nunio": {
     "chapter": {
       "you": "First, a bit about you. No wrong answers here.",
       "sleep": "Sleep next. I do fourteen hours a day, personally.",

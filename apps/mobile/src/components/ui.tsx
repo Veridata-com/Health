@@ -41,7 +41,7 @@ function isLight(hex: string): boolean {
 
 /**
  * Splits "How long will you *live*?" into plain runs and the starred word,
- * which is set in Fraunces italic in sand: the Vitalic italic word.
+ * which is set in Fraunces italic in sand: the Nunio italic word.
  */
 function italicWord(children: ReactNode, size: number, weight: number, accent: string): ReactNode {
   if (typeof children !== 'string' || !children.includes('*')) return children;
@@ -106,7 +106,7 @@ export function Label({
 export function Screen({
   children,
   footer,
-  background = colors.base,
+  background = colors.canvas,
   tabs = false,
 }: {
   children: ReactNode;

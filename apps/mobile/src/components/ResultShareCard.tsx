@@ -10,7 +10,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { Vito } from '@/components/Vito';
+import { Nunio } from '@/components/Nunio';
 import { Wordmark } from '@/components/Wordmark';
 import type { TextStyle } from 'react-native';
 import { ringImage } from '@/components/ringImage';
@@ -109,10 +109,10 @@ export function ResultShareCard({ data, width, height, theme = 'ink' }: { data: 
         <View style={{ position: 'absolute', right: px(40), bottom: px(60), alignItems: 'flex-end', transform: [{ rotate: '-5deg' }] }}>
           <View style={{ backgroundColor: '#ffffff', borderColor: brand.night, borderWidth: px(6), borderRadius: px(36), paddingHorizontal: px(30), paddingVertical: px(16), marginRight: px(40) }}>
             <Text style={{ fontFamily: fontFamily(800), fontSize: px(32), color: brand.night }} maxFontSizeMultiplier={1}>
-              {t('shareResult.vito')}
+              {t('shareResult.nunio')}
             </Text>
           </View>
-          <Vito pose="hello" width={px(330)} />
+          <Nunio pose="hello" width={px(330)} />
         </View>
       ) : null}
     </View>

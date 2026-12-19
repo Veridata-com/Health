@@ -47,7 +47,7 @@ export type SettingKey =
   | 'planProgram'
   | 'plusWelcomed'
   | 'rewardsCollected'
-  | 'vitoAsked';
+  | 'nunioAsked';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {

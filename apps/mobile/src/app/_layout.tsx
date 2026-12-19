@@ -19,7 +19,7 @@ SplashScreen.preventAutoHideAsync();
 
 const theme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: colors.base, card: colors.surface1, text: colors.text, border: colors.hairline },
+  colors: { ...DefaultTheme.colors, background: colors.canvas, card: colors.surface1, text: colors.text, border: colors.hairline },
 };
 
 export default function RootLayout() {
@@ -50,7 +50,7 @@ export default function RootLayout() {
             <RewardFlightProvider>
             <StatusBar style={splash ? 'light' : 'dark'} />
             {/* Keyed by language so every screen redraws in the new language. */}
-            <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.base }, animation: 'fade' }}>
+            <Stack key={language} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: 'fade' }}>
               <Stack.Screen name="sources" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
               <Stack.Screen name="checkin" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
               <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />

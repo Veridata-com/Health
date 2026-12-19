@@ -58,7 +58,7 @@ export default function Settings() {
   }, []);
 
   const exportData = async () => {
-    const data = { app: 'Vitalic', language, ...(await store.exportAll()) };
+    const data = { app: 'Nunio', language, ...(await store.exportAll()) };
     await Share.share({ title: t('settings.exportTitle'), message: JSON.stringify(data, null, 2) });
   };
 

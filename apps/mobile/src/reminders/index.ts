@@ -25,13 +25,13 @@ const STREAK_DAYS_AHEAD = 7;
 let streakContext: StreakContext = { today: dayKey(new Date()), doneToday: false, streak: 0, pauseEnd: null };
 
 /**
- * Vito's late notes on an evening when today is still open: cheeky at
+ * Nunio's late notes on an evening when today is still open: cheeky at
  * 21:30, unhinged at 23:15. Only those later than the user's own time fire,
  * so an evening holds three notes at most.
  */
-const VITO_LATE: { minutes: number; key: 'vito1' | 'vito2' }[] = [
-  { minutes: 21 * 60 + 30, key: 'vito1' },
-  { minutes: 23 * 60 + 15, key: 'vito2' },
+const NUNIO_LATE: { minutes: number; key: 'nunio1' | 'nunio2' }[] = [
+  { minutes: 21 * 60 + 30, key: 'nunio1' },
+  { minutes: 23 * 60 + 15, key: 'nunio2' },
 ];
 
 /** Days away after which the come-back notes fire. */
@@ -105,8 +105,8 @@ export async function applyReminders(s: ReminderSettings): Promise<'ok' | 'denie
           },
           trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
         });
-        // Vito gets louder as midnight gets closer; the next check-in cancels these with the rest.
-        for (const late of VITO_LATE) {
+        // Nunio gets louder as midnight gets closer; the next check-in cancels these with the rest.
+        for (const late of NUNIO_LATE) {
           if (late.minutes <= hour * 60 + minute) continue;
           const lateAt = parseDay(day);
           lateAt.setHours(Math.floor(late.minutes / 60), late.minutes % 60, 0, 0);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Synthesizes the Vitalic sound set, so no recording or licence is needed:
+Synthesizes the Nunio sound set, so no recording or licence is needed:
 a wooden plate tick, a sand pour, a rising chime and an ice crack.
 Writes 16-bit mono WAV files into apps/mobile/assets/sounds. Needs numpy.
 """

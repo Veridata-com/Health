@@ -8,7 +8,7 @@
 import { now } from '@/dev/clock';
 import { MissingAnswers } from '@/components/MissingAnswers';
 import { router } from 'expo-router';
-import { VitoSays } from '@/components/VitoSays';
+import { NunioSays } from '@/components/NunioSays';
 import { playSound } from '@/sound';
 import type { Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -190,8 +190,8 @@ export default function Home() {
       {state?.earnBack && !state.repairable ? (
         <Reveal index={2}>
           <Card tint={STREAK_COLOR}>
-            <VitoSays
-              line={state.earnBack.left === 1 ? t('vito.earnBack.one', { count: state.earnBack.streak }) : t('vito.earnBack.more', { count: state.earnBack.streak, days: state.earnBack.left })}
+            <NunioSays
+              line={state.earnBack.left === 1 ? t('nunio.earnBack.one', { count: state.earnBack.streak }) : t('nunio.earnBack.more', { count: state.earnBack.streak, days: state.earnBack.left })}
               pose="unhinged"
               width={100}
               side
@@ -349,14 +349,14 @@ const styles = StyleSheet.create({
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: space(1.5) },
 });
 
-/** Yesterday was covered by a freeze: Vito in the scarf, with the ice crack once. */
+/** Yesterday was covered by a freeze: Nunio in the scarf, with the ice crack once. */
 function FreezeNote({ streak }: { streak: number }) {
   useEffect(() => {
     playSound('crack', 0.4);
   }, []);
   return (
     <Card tint={jobs.freeze.fill}>
-      <VitoSays line={t('vito.frozen', { count: streak })} pose="frozen" width={100} side />
+      <NunioSays line={t('nunio.frozen', { count: streak })} pose="frozen" width={100} side />
     </Card>
   );
 }

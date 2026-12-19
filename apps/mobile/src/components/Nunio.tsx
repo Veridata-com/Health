@@ -1,5 +1,5 @@
 /**
- * Vito, the Vitalic tortoise, drawn live: the shell stays still, the head
+ * Nunio, the Nunio tortoise, drawn live: the shell stays still, the head
  * pops out of the shell, blinks every few seconds and, when unhinged, the
  * whole tortoise rattles. With Reduce Motion on he is a still picture.
  */
@@ -18,13 +18,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SvgXml } from 'react-native-svg';
-import { vitoHeadOut, vitoParts, vitoTilt, VITO_H, VITO_W } from '@/brand/vito';
-import type { VitoPalette, VitoPose } from '@/brand/vito';
+import { nunioHeadOut, nunioParts, nunioTilt, NUNIO_H, NUNIO_W } from '@/brand/nunio';
+import type { NunioPalette, NunioPose } from '@/brand/nunio';
 import { brand, chapterOrder, chapterVivid } from '@/theme';
 
-export type { VitoPose };
+export type { NunioPose };
 
-export const vitoPalette: VitoPalette = {
+export const nunioPalette: NunioPalette = {
   plates: chapterOrder.map((id) => chapterVivid[id]),
   sand: brand.sand,
   sandLip: brand.sandLip,
@@ -32,7 +32,7 @@ export const vitoPalette: VitoPalette = {
   white: '#ffffff',
 };
 
-export function Vito({
+export function Nunio({
   pose = 'hello',
   width = 160,
   popIn = false,
@@ -40,36 +40,36 @@ export function Vito({
   label,
   style,
 }: {
-  pose?: VitoPose;
+  pose?: NunioPose;
   width?: number;
   /** Start with the head inside the shell and pop it out. */
   popIn?: boolean;
   /** Milliseconds before the head pops out. */
   delay?: number;
-  /** Read out by screen readers; Vito is decoration when left out. */
+  /** Read out by screen readers; Nunio is decoration when left out. */
   label?: string;
   style?: ViewStyle;
 }) {
   const reduce = useReducedMotion();
   const [blink, setBlink] = useState(false);
-  const open = useMemo(() => vitoParts(vitoPalette, pose), [pose]);
-  const closed = useMemo(() => vitoParts(vitoPalette, pose, { blink: true }), [pose]);
-  const height = (width * VITO_H) / VITO_W;
-  const scale = width / VITO_W;
+  const open = useMemo(() => nunioParts(nunioPalette, pose), [pose]);
+  const closed = useMemo(() => nunioParts(nunioPalette, pose, { blink: true }), [pose]);
+  const height = (width * NUNIO_H) / NUNIO_W;
+  const scale = width / NUNIO_W;
 
-  const target = vitoHeadOut(pose);
+  const target = nunioHeadOut(pose);
   const out = useSharedValue(popIn && !reduce ? 0 : target);
-  const tilt = useSharedValue(vitoTilt(pose));
+  const tilt = useSharedValue(nunioTilt(pose));
   const shake = useSharedValue(0);
 
   useEffect(() => {
     if (reduce) {
       out.value = target;
-      tilt.value = vitoTilt(pose);
+      tilt.value = nunioTilt(pose);
       return;
     }
     out.value = withDelay(delay, withSpring(target, { damping: 9, stiffness: 160, mass: 0.7 }));
-    tilt.value = withDelay(delay, withSpring(vitoTilt(pose), { damping: 12, stiffness: 120 }));
+    tilt.value = withDelay(delay, withSpring(nunioTilt(pose), { damping: 12, stiffness: 120 }));
     shake.value =
       pose === 'unhinged'
         ? withRepeat(withSequence(withTiming(1, { duration: 50 }), withTiming(-1, { duration: 50 }), withTiming(0, { duration: 50 }), withDelay(900, withTiming(0, { duration: 1 }))), -1)
@@ -103,7 +103,7 @@ export function Vito({
   const bodyStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${shake.value * 2.5}deg` }, { translateX: shake.value * 2 }] }));
 
   const parts = blink ? closed : open;
-  const origin = `${(open.neck.x / VITO_W) * 100}% ${(open.neck.y / VITO_H) * 100}%`;
+  const origin = `${(open.neck.x / NUNIO_W) * 100}% ${(open.neck.y / NUNIO_H) * 100}%`;
   return (
     <Animated.View
       style={[{ width, height }, bodyStyle, style]}

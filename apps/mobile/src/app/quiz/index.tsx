@@ -26,8 +26,8 @@ import { useUsername } from '@/profile/useUsername';
 import { initialValue, OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
 import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
-import { VitoSays } from '@/components/VitoSays';
-import type { VitoPose } from '@/components/Vito';
+import { NunioSays } from '@/components/NunioSays';
+import type { NunioPose } from '@/components/Nunio';
 import { chapterColors, chapterGradient, colors, jobs, radius, space, springs } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { cmToInches, feetInches, inchesToCm, kgToPounds, kmToMiles, milesToKm, poundsToKg } from '@/units';
@@ -70,7 +70,7 @@ export default function QuizScreen() {
   const answeredCount = counts.reduce((sum, c) => sum + c.answered, 0);
   const totalCount = counts.reduce((sum, c) => sum + c.total, 0);
 
-  if (!loaded || index === null || !q) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
+  if (!loaded || index === null || !q) return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
 
   const position = Math.min(index, visible.length - 1);
   const isLast = position === visible.length - 1;
@@ -108,7 +108,7 @@ export default function QuizScreen() {
   const exiting = reduce ? FadeOut.duration(120) : (direction === 'forward' ? FadeOutLeft : FadeOutRight).duration(180);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.base }}>
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <SafeAreaView style={{ flex: 1, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' }}>
         <View style={styles.header}>
           {/* The lesson bar: the whole quiz, filling with each answer. A tap opens the map. */}
@@ -308,8 +308,8 @@ function NumberInput({
   );
 }
 
-/** Vito's mood for each chapter he introduces. */
-const CHAPTER_POSE: Partial<Record<ChapterId, VitoPose>> = {
+/** Nunio's mood for each chapter he introduces. */
+const CHAPTER_POSE: Partial<Record<ChapterId, NunioPose>> = {
   sleep: 'asleep',
   mind: 'curious',
   movement: 'hello',
@@ -366,7 +366,7 @@ function Checkpoint({
               {`${t('quiz.roadmap.chapterOf', { n: chapter + 1, total: chapters.length })} · ${total === 1 ? t('quiz.roadmap.question') : t('quiz.roadmap.questions', { count: total })}`}
             </Label>
           </Animated.View>
-          <VitoSays line={t(`vito.chapter.${next}` as StringKey)} pose={CHAPTER_POSE[next] ?? 'hello'} width={110} side />
+          <NunioSays line={t(`nunio.chapter.${next}` as StringKey)} pose={CHAPTER_POSE[next] ?? 'hello'} width={110} side />
           <RoadmapFull chapters={chapters} progress={shown} counts={counts} width={Math.min(width, 480) - space(6)} from={travelled(shown) - 1} delayMs={reduce ? 0 : 250} />
         </SafeAreaView>
       </Pressable>
@@ -428,8 +428,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: radius.lip - 4,
   },
-  checkpoint: { flex: 1, backgroundColor: colors.base, paddingHorizontal: space(3), paddingTop: space(5), gap: space(3) },
-  sheet: { backgroundColor: colors.base },
+  checkpoint: { flex: 1, backgroundColor: colors.canvas, paddingHorizontal: space(3), paddingTop: space(5), gap: space(3) },
+  sheet: { backgroundColor: colors.canvas },
   sheetBody: { padding: space(3), gap: space(3) },
 });
 

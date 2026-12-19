@@ -39,7 +39,7 @@ import { chapterColors, colors, jobs, radius, space } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { PlusResultCard } from '@/plus/ResultCard';
 import { Years } from '@/years';
-import { VitoVerdict } from '@/components/VitoVerdict';
+import { NunioVerdict } from '@/components/NunioVerdict';
 import { Hourglass } from '@/components/Hourglass';
 
 /** The ways deeper from the estimate; trends need tracking, so the web leaves them out. */
@@ -104,7 +104,7 @@ export default function Results() {
     if (estimate) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [estimate]);
 
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.base }} />;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
   if (!ready || !estimate || !average || !isCountry(answers.country) || typeof answers.age !== 'number') {
     return (
       <MissingAnswers tabs />
@@ -180,7 +180,7 @@ export default function Results() {
           </Sourced>
         </GlowCard>
         <View style={{ marginTop: space(1.5) }}>
-          <VitoVerdict diff={diff} />
+          <NunioVerdict diff={diff} />
         </View>
         <View style={{ marginTop: space(1.5) }}>
           <Button label={t('shareResult.open')} variant="outline" job="drops" onPress={() => router.push('/share-result' as Href)} />

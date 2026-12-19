@@ -1,5 +1,5 @@
 /**
- * The first screen is the cliff, so it gives before it asks: Vito says
+ * The first screen is the cliff, so it gives before it asks: Nunio says
  * hello, the headline makes the promise, and the result card sits there
  * blurred until the questions are answered. One sand button, no sign-in,
  * no notification ask, no paywall.
@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { OnboardingProgress } from '@/components/OnboardingProgress';
 import { ResultShareCard } from '@/components/ResultShareCard';
 import { Button, cardContentWidth, Label, Screen } from '@/components/ui';
-import { VitoSays } from '@/components/VitoSays';
+import { NunioSays } from '@/components/NunioSays';
 import { t } from '@/i18n';
 import { brand, radius, space } from '@/theme';
 
@@ -21,7 +21,7 @@ export default function WhatScreen() {
     <Screen background={brand.night} footer={<Button label={t('onboarding.what.cta')} job="action" onPress={() => router.push('/onboarding/privacy')} />}>
       <StatusBar style="light" />
       <OnboardingProgress step={1} dark />
-      <VitoSays line={t('onboarding.what.vito')} pose="hello" width={170} dark />
+      <NunioSays line={t('onboarding.what.nunio')} pose="hello" width={170} dark />
       <View style={{ gap: space(1) }}>
         <Label variant="display" color="#ffffff" style={{ textAlign: 'center' }}>
           {t('onboarding.what.title')}

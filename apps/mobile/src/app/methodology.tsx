@@ -90,6 +90,6 @@ export default function Methodology() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.base },
+  screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space(3), gap: space(3) },
 });
