@@ -150,6 +150,7 @@ function Hero({ onWaitlist }: { onWaitlist: () => void }) {
           <h1 className="hero-title">
             How long will <span className="hl">you</span> live?
           </h1>
+          <p className="hero-proof">No AI. Every number has a source.</p>
           <div className="hero-actions">
             <button className="btn btn-lg btn-block" onClick={() => goQuiz('hero_reveal')}>
               Reveal my life expectancy

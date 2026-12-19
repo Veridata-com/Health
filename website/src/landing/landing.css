@@ -306,6 +306,13 @@ body {
   max-width: 11ch;
 }
 
+.hero-proof {
+  margin: -6px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
 .hero-actions {
   width: min(100%, 380px);
   display: grid;
