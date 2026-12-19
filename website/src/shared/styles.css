@@ -1,6 +1,5 @@
 @import '@fontsource-variable/nunito/index.css';
-@import '@fontsource-variable/fraunces/opsz.css';
-@import '@fontsource-variable/fraunces/opsz-italic.css';
+@import '@fontsource-variable/baloo-2/index.css';
 
 :root {
   --canvas: #fbf9f5;
@@ -33,7 +32,7 @@
   --substances: #b65e00;
   --money: #9d1f00;
   --sans: 'Nunito Variable', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --display: 'Baloo 2 Variable', 'Baloo 2', 'Nunito Variable', system-ui, sans-serif;
   --r-card: 20px;
   --r-control: 16px;
   --shadow-card: 0 1px 0 rgba(22, 24, 46, 0.04), 0 12px 32px -12px rgba(22, 24, 46, 0.18);
@@ -93,19 +92,22 @@ button {
   white-space: nowrap;
 }
 
-/* Type */
+/* Type: Baloo 2 for titles, Nunito for everything else. Never italic. */
+
+em {
+  font-style: normal;
+}
 
 .display {
   font-family: var(--display);
-  font-weight: 700;
-  font-variation-settings: 'opsz' 72;
-  letter-spacing: -0.02em;
-  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
   margin: 0;
 }
 
 .display em {
-  font-style: italic;
+  font-style: normal;
   font-weight: 800;
   color: var(--sand-text);
 }
@@ -481,7 +483,7 @@ button {
 
 .bubble em {
   font-family: var(--display);
-  font-style: italic;
+  font-style: normal;
   font-weight: 800;
   color: var(--sand-text);
 }

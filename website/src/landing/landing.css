@@ -297,7 +297,8 @@ body {
 
 .hero-title {
   margin: 0;
-  font-weight: 900;
+  font-family: var(--display);
+  font-weight: 800;
   font-size: clamp(40px, 4.6vw, 64px);
   line-height: 1.05;
   letter-spacing: -0.01em;
@@ -337,7 +338,8 @@ body {
 
 .feature-title {
   margin: 0;
-  font-weight: 900;
+  font-family: var(--display);
+  font-weight: 800;
   font-size: clamp(38px, 4.6vw, 62px);
   line-height: 1.02;
   letter-spacing: -0.015em;
@@ -561,7 +563,8 @@ body {
 
 .night-title {
   margin: 0;
-  font-weight: 900;
+  font-family: var(--display);
+  font-weight: 800;
   font-size: clamp(44px, 6vw, 80px);
   line-height: 1;
 }
@@ -589,7 +592,8 @@ body {
 
 .finale-title {
   margin: 0;
-  font-weight: 900;
+  font-family: var(--display);
+  font-weight: 800;
   font-size: clamp(40px, 5vw, 66px);
   line-height: 1.04;
   color: var(--night);

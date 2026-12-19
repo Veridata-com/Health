@@ -22,7 +22,7 @@ function loadSvg(svg: string): Promise<HTMLImageElement> {
 }
 
 export async function drawCard(age: number, name: string): Promise<Blob> {
-  await Promise.all([document.fonts.load('900 100px "Nunito Variable"'), document.fonts.load('800 100px "Fraunces Variable"'), document.fonts.load('800 40px "Nunito Variable"')]);
+  await Promise.all([document.fonts.load('900 100px "Nunito Variable"'), document.fonts.load('800 100px "Baloo 2 Variable"'), document.fonts.load('800 40px "Nunito Variable"')]);
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -38,7 +38,7 @@ export async function drawCard(age: number, name: string): Promise<Blob> {
   const ring = await loadSvg(ringSvg(nunioPalette));
   ctx.drawImage(ring, 96, 110, 64, 64);
   ctx.fillStyle = brand.night;
-  ctx.font = '800 64px "Fraunces Variable", Georgia, serif';
+  ctx.font = '800 64px "Baloo 2 Variable", "Nunito Variable", sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText('nunio', 182, 140);
 
