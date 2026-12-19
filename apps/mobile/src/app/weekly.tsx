@@ -38,7 +38,7 @@ export default function Weekly() {
   };
 
   return (
-    <Screen footer={<Button label={t('ranks.weekly.save')} job="primary" onPress={save} />}>
+    <Screen footer={<Button label={t('ranks.weekly.save')} job="action" onPress={save} />}>
       <BackBar fallback="/ranks" />
       <View style={{ gap: space(1) }}>
         <Label variant="title">{t('ranks.weekly.title')}</Label>

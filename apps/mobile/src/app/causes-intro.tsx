@@ -19,7 +19,7 @@ export default function CausesIntro() {
     <Screen
       footer={
         <>
-          <Button label={t('causesIntro.start')} job="primary" onPress={() => router.replace(UNLOCK_CAUSES_HREF)} />
+          <Button label={t('causesIntro.start')} job="action" onPress={() => router.replace(UNLOCK_CAUSES_HREF)} />
           <Button label={t('causesIntro.later')} variant="outline" onPress={() => (router.canGoBack() ? router.back() : router.replace('/results'))} />
         </>
       }

@@ -75,7 +75,7 @@ export default function PauseStreak() {
               </View>
               <Button
                 label={chosenDays === 1 ? t('retention.pause.startOne') : t('retention.pause.start', { days: chosenDays })}
-                job="primary"
+                job="action"
                 disabled={!proposed}
                 onPress={() => {
                   if (proposed) {

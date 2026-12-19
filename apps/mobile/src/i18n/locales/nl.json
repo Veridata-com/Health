@@ -8,26 +8,29 @@
   "onboarding": {
     "progress": "Stap {step} van {total}",
     "what": {
-      "title": "Hoe lang ga jij leven?",
+      "title": "Hoe lang ga *jij* leven?",
       "note": "Het beschrijft mensen zoals jij. Het is geen diagnose.",
-      "sub": "Beantwoord ongeveer 3 minuten vragen om jouw getal te onthullen.",
-      "cta": "Onthul mijn getal",
-      "cardLabel": "Je resultaatkaart, wazig tot je antwoordt."
+      "sub": "Ongeveer 3 minuten vragen. Daarna krijg je jouw getal.",
+      "cta": "Vind mijn getal",
+      "cardLabel": "Je resultaatkaart, wazig tot je antwoordt.",
+      "vito": "Hoi, ik ben Vito. Ik ben 190 jaar oud.",
+      "vitoLabel": "Vito de schildpad, de mascotte van Vitalic, zwaait hallo."
     },
     "privacy": {
-      "title": "Je antwoorden blijven op deze telefoon",
+      "title": "Je antwoorden blijven op *deze* telefoon",
       "noAi": "Deze app maakt geen gebruik van AI",
       "item1": "Niets wat je invult verlaat je telefoon",
       "item2": "Alles wissen kan altijd",
-      "note": "Versleuteld, en buiten cloudback-ups gehouden."
+      "note": "Versleuteld, en buiten cloudback-ups gehouden.",
+      "vitoLabel": "Vito de schildpad, die uit zijn schild gluurt."
     },
     "consent": {
-      "title": "Twee vragen voordat je begint",
+      "title": "Twee checks, dan jouw *getal*",
       "ageLabel": "Ik ben 18 jaar of ouder.",
-      "ageHelp": "De quiz vraagt naar alcohol en je gemoed, en gaat over doodsoorzaken.",
+      "ageHelp": "De vragen gaan over alcohol en je gemoed, en wat een leven kan verkorten.",
       "consentLabel": "Ik geef Vitalic toestemming om mijn gezondheidsantwoorden op deze telefoon te verwerken.",
       "consentHelp": "Je kunt dit intrekken in Instellingen. Dan worden je antwoorden gewist.",
-      "start": "Start de quiz",
+      "start": "Vind mijn getal",
       "privacyLink": "Privacybeleid",
       "termsLink": "Gebruiksvoorwaarden",
       "restore": "Ik heb een back-upbestand"
@@ -355,7 +358,7 @@
     "lifeTable": "Sterftecijfers voor {rows} leeftijden in {country} geladen",
     "factors": "{applied} van {total} leefstijlfactoren toegepast",
     "simulations": "{total} simulaties gedraaid",
-    "levers": "{done} van {total} veranderingen getest",
+    "levers": "{done} van {total} veranderingen geprobeerd",
     "waiting": "Wacht",
     "counter": "{count} van {total} runs",
     "dots": "Elke stip is de leeftijd bij overlijden in één run.",
@@ -380,8 +383,8 @@
     "disclaimer2": "Het is geen persoonlijke voorspelling en geen diagnose.",
     "sources": "Bronnenbibliotheek",
     "change": "Wijzig mijn antwoorden",
-    "missing": "Er ontbreken antwoorden. Maak eerst de vragenlijst af.",
-    "toQuiz": "Terug naar de vragenlijst",
+    "missing": "Nog een paar antwoorden. Maak ze af om je getal te zien.",
+    "toQuiz": "Terug naar de vragen",
     "survivalTitle": "Kans om in leven te zijn",
     "ageAtDeathTitle": "Waarschijnlijke leeftijd bij overlijden",
     "averageShare": "Gemiddeld persoon: {value}%",
@@ -393,7 +396,7 @@
     "seeAllCauses": "Bekijk alle {count} oorzaken",
     "named": "{name}, dit is je schatting",
     "unlockCauses": {
-      "title": "Onthul mijn doodsoorzaken",
+      "title": "Zie wat het kan *verkorten*",
       "body": "Log je eerste dag en zie waar je antwoorden op wijzen.",
       "reward": "+{xp} punten"
     }
@@ -594,7 +597,7 @@
     "preview": "Voorbeeld van de kaart. Tik voor de bronnen.",
     "share": "Afbeelding delen",
     "download": "Afbeelding downloaden",
-    "noLever": "Maak de quiz af om een kaart te krijgen.",
+    "noLever": "Beantwoord de vragen om een kaart te krijgen.",
     "open": "Deel mijn belangrijkste verandering",
     "style": "Stijl",
     "size": "Formaat",
@@ -663,7 +666,7 @@
     "needs": "{days} van {min} dagen ingevuld",
     "smokeNeeds": "{days} van {min} rookvrije dagen op rij",
     "weightNeeds": "Telt mee vanaf je eerste weging",
-    "estimateTitle": "Je schatting nu",
+    "estimateTitle": "Jouw getal nu",
     "vsQuiz": "sinds de vragenlijst",
     "topTitle": "Je grootste verandering",
     "remindersTitle": "Herinneringen",
@@ -790,13 +793,23 @@
     },
     "streak": {
       "name": "Reeksredder",
-      "help": "Alleen op avonden als vandaag nog niet is ingevuld.",
+      "help": "Avonden waarop vandaag nog open staat. Vito wordt luider richting middernacht.",
       "title": "Je reeks wacht op je",
       "titleCount": "Houd je reeks van {count} dagen vast",
       "body": "De check-in van vandaag staat nog open. Het kost minder dan een minuut.",
       "titleNamed": "Je reeks wacht op je, {name}",
       "titleCountNamed": "Je reeks van {count} dagen staat nog open, {name}",
-      "bodyNamed": "Eén check-in houdt hem vast."
+      "bodyNamed": "Eén check-in houdt hem vast.",
+      "vito1": {
+        "title": "Vito hier. Vandaag staat nog open.",
+        "titleCount": "Vito hier. Je reeks van {count} dagen staat nog open.",
+        "body": "Ik heb drie rijken overleefd. Jij redt één check-in wel."
+      },
+      "vito2": {
+        "title": "Ik ben een schildpad en ik ren.",
+        "titleCount": "Je reeks van {count} dagen eindigt om middernacht. Ik ren.",
+        "body": "Eén minuut redt hem. Ik deed het zelf, maar ik heb geen duimen."
+      }
     },
     "comeback": {
       "name": "Kom terug",
@@ -867,7 +880,7 @@
     "otherNote1": "Alle oorzaken die hierboven niet staan, bij elkaar opgeteld.",
     "otherNote2": "Bijvoorbeeld infecties, de ziekte van Parkinson, andere long- en darmziekten en ouderdomszwakte.",
     "fitnessYou": "Jouw fitheid: {level} voor je leeftijd.",
-    "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe in de quiz om het mee te tellen.",
+    "fitnessMissing": "Niet in je schatting. Voeg een VO2max toe aan je antwoorden om het mee te tellen.",
     "throughFitness": "Telt mee via je fitheid, dus niet dubbel.",
     "worst": {
       "eyebrow": "Je grootste hefboom",
@@ -1012,7 +1025,9 @@
       "badgeTitle": "{name}, trede {tier}",
       "badgeBody": "{unit}: {value}.",
       "continue": "Verder",
-      "share": "Deel mijn reeks"
+      "share": "Deel mijn reeks",
+      "societyTitle": "Welkom bij de *7-dagenclub*",
+      "societyBody": "Rond dag 7 blijven gewoontes vaak hangen. Vito maakte je lid."
     },
     "saved": {
       "streakUp": "Reeks nu {count} dagen",
@@ -1213,7 +1228,7 @@
     },
     "feature": {
       "result": {
-        "name": "Je schatting",
+        "name": "Jouw getal",
         "teaser": "Waar je gewoontes naar wijzen, met de marge."
       },
       "path": {
@@ -1270,7 +1285,7 @@
       },
       "rescore": {
         "name": "Je nieuwe schatting",
-        "teaser": "Na 7 dagen check-ins vervangen je gewoontes je quizantwoorden."
+        "teaser": "Na 7 dagen check-ins vervangen je gewoontes je eerste antwoorden."
       }
     }
   },
@@ -1358,7 +1373,7 @@
       "lever": "Zie wat deze verandering waard is",
       "whatIf": "Zie wat je veranderingen waard zijn",
       "quest": "Zie wat de opdracht van vandaag waard is",
-      "ranking": "Zie wat elke verandering waard is"
+      "ranking": "Jouw *jaren*, jouw plan"
     },
     "rangeOne": "Ongeveer {value} jaar, schatting"
   },
@@ -1834,7 +1849,8 @@
     "onTarget": "Al op elk doel",
     "above": "{value} jaar boven het gemiddelde van {country}",
     "causesLater": "Je grootste risico komt op de kaart zodra je doodsoorzaken onthuld zijn.",
-    "open": "Deel mijn resultaat"
+    "open": "Deel mijn resultaat",
+    "vito": "Vito zegt: ik ben 190. Jij bent."
   },
   "proof": {
     "eyebrow": "Rangtaken",
@@ -1866,5 +1882,32 @@
     "notToday": "Niet vandaag",
     "progressTitle": "Je rangtaken",
     "addPhoto": "Foto toevoegen"
+  },
+  "vito": {
+    "chapter": {
+      "you": "Eerst iets over jou. Er zijn geen foute antwoorden.",
+      "sleep": "Nu slaap. Zelf doe ik veertien uur per dag.",
+      "mind": "Nu je hoofd. Vrienden tellen meer dan je denkt.",
+      "movement": "Beweging. Ik ben traag, en toch wandel ik elke dag.",
+      "food": "Nu eten. Ik eet al 190 jaar mijn groente.",
+      "safety": "Veiligheid. Wegen zitten me meer dwars dan verjaardagen.",
+      "substances": "Als laatste: drank en roken. Ik oordeel niet."
+    },
+    "welcomeBack": "Je bent terug. Ik ben ook niet ver gekomen.",
+    "result": {
+      "good": "Niet slecht. Zo worden we buren op ons 190e.",
+      "gentle": "Oké. Nu weten we het. Elke gewoonte kan er wat bij doen."
+    },
+    "remind": {
+      "ask": "Zal ik je om 20.00 uur een seintje geven?",
+      "yes": "Ja, herinner me",
+      "no": "Nu niet",
+      "done": "Gedaan. Ik geef je om 20.00 uur een seintje. Wijzig het in Instellingen."
+    },
+    "earnBack": {
+      "one": "Je reeks van {count} dagen brak. Nog één volle dag verdient hem terug.",
+      "more": "Je reeks van {count} dagen brak. {days} volle dagen op rij verdienen hem terug."
+    },
+    "frozen": "Een bevriezing redde je reeks van {count} dagen. Ik leende hem mijn sjaal."
   }
 }

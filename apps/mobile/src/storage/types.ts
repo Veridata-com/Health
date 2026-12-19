@@ -46,7 +46,8 @@ export type SettingKey =
   | 'taskDays'
   | 'planProgram'
   | 'plusWelcomed'
-  | 'rewardsCollected';
+  | 'rewardsCollected'
+  | 'vitoAsked';
 
 /** One day's estimate after the check-ins were applied, with what drove it. */
 export interface Snapshot {

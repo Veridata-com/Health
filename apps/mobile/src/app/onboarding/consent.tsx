@@ -21,7 +21,7 @@ export default function ConsentScreen() {
         <>
           <Button
             label={t('onboarding.consent.start')}
-            job="primary"
+            job="action"
             disabled={!ready}
             onPress={async () => {
               setSaving(true);

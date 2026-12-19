@@ -39,6 +39,8 @@ import { chapterColors, colors, jobs, radius, space } from '@/theme';
 import type { ChapterId } from '@/theme';
 import { PlusResultCard } from '@/plus/ResultCard';
 import { Years } from '@/years';
+import { VitoVerdict } from '@/components/VitoVerdict';
+import { Hourglass } from '@/components/Hourglass';
 
 /** The ways deeper from the estimate; trends need tracking, so the web leaves them out. */
 const ENTRIES: { feature: FeatureId; icon: IconName; chapter: ChapterId; tracking?: boolean }[] = [
@@ -148,6 +150,7 @@ export default function Results() {
         <GlowCard gradient={[jobs.plus.fill, jobs.plus.fill]} style={{ alignItems: 'center' }}>
           <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}. ${range}`}>
             <View style={{ alignItems: 'center', gap: space(1), flex: 1 }}>
+              <Hourglass />
               <Label variant="body" color={colors.textSecondary} style={{ textAlign: 'center' }}>
                 {t('results.label')}
               </Label>
@@ -176,6 +179,9 @@ export default function Results() {
             </View>
           </Sourced>
         </GlowCard>
+        <View style={{ marginTop: space(1.5) }}>
+          <VitoVerdict diff={diff} />
+        </View>
         <View style={{ marginTop: space(1.5) }}>
           <Button label={t('shareResult.open')} variant="outline" job="drops" onPress={() => router.push('/share-result' as Href)} />
         </View>

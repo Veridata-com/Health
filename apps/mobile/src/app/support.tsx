@@ -16,7 +16,7 @@ export default function Support() {
   const { name } = useUsername();
 
   return (
-    <Screen footer={<Button label={t('support.continue')} job="primary" onPress={() => router.replace(nextAfter('support', { needsSupport: true, hasName: name !== null }))} />}>
+    <Screen footer={<Button label={t('support.continue')} job="action" onPress={() => router.replace(nextAfter('support', { needsSupport: true, hasName: name !== null }))} />}>
       <View style={{ gap: space(2) }}>
         <IconTile name="you" color={chapterColors.mind} size={56} />
         <Label variant="title">{t('support.title')}</Label>

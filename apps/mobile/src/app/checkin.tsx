@@ -232,7 +232,7 @@ export default function CheckIn() {
             <Button label={t('checkin.skip')} variant="outline" onPress={advance} />
           </View>
           <View style={{ flex: 1.6 }}>
-            <Button label={isLast ? t('checkin.save') : t('checkin.next')} job="primary" disabled={value === null} onPress={save} />
+            <Button label={isLast ? t('checkin.save') : t('checkin.next')} job="action" disabled={value === null} onPress={save} />
           </View>
         </View>
       </SafeAreaView>
@@ -296,7 +296,7 @@ function TasksPage({
             <Icon name="back" color={colors.textSecondary} size={24} stroke={2.8} />
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Button label={t('checkin.save')} job="primary" onPress={onSave} />
+            <Button label={t('checkin.save')} job="action" onPress={onSave} />
           </View>
         </View>
       </SafeAreaView>
@@ -494,7 +494,7 @@ function Saved({ day, isToday, steps, asked }: { day: string; isToday: boolean; 
           <View style={{ flex: 1 }}>
             <Button
               label={params.then === 'causes' ? t('causesPage.open') : t('checkin.done')}
-              job="primary"
+              job="action"
               onPress={() => (params.then === 'causes' ? openCauses() : router.canGoBack() ? router.back() : router.replace('/home'))}
             />
           </View>
