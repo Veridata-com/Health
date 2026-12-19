@@ -1,17 +1,16 @@
 /**
- * The landing page: Nunio's beach. A living scene first, two buttons, then a
- * trail of footprints down the sand through what Nunio does, ending on the
- * beach at night.
+ * The landing page. One quiet first screen: Nunio, one question, two
+ * buttons. Below it, one idea per screen, each one moving in as you scroll.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { track } from '../shared/api';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH } from '../shared/brand';
 import { Footer, InstagramIcon } from '../shared/Chrome';
 import { Nunio, Wordmark } from '../shared/Nunio';
-import { CareSnippet, CausesSnippet, ChangeSnippet, Phone, QuestSnippet, QuizSnippet, ResultSnippet, ShareSnippet } from '../shared/Snippets';
+import { CareSnippet, ChangeSnippet, Phone, QuestSnippet, QuizSnippet, ResultSnippet, ShareSnippet } from '../shared/Snippets';
 import { WaitlistModal } from '../shared/Waitlist';
-import { BeachBall, Boat, Bubbles, Cloud, Footprints, Gull, Palm, Shell, Sparkles, Starfish, Sun, SwimRing, Wave } from './world';
+import { Check, Flame, Heart, Hourglass, PLATES, Plate, Sparkle } from './items';
 
 const goQuiz = (button: string) => {
   track('cta_click', { button });
@@ -35,297 +34,148 @@ function useReveal() {
           }
         }
       },
-      { rootMargin: '0px 0px -10% 0px' },
+      { rootMargin: '0px 0px -12% 0px' },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 }
 
-/** The scene leans a little toward the pointer, layer by layer. */
-function useParallax(ref: React.RefObject<HTMLElement | null>) {
+/**
+ * Sets --s on every [data-par] element: -1 when it sits a screen below the
+ * middle of the window, 0 in the middle, 1 a screen above. Floating things
+ * drift with it, so the page moves as you scroll.
+ */
+function useScrollDrift() {
   useEffect(() => {
-    const el = ref.current;
-    if (!el || !window.matchMedia('(pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = [...document.querySelectorAll<HTMLElement>('[data-par]')];
     let raf = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        el.style.setProperty('--mx', String(e.clientX / window.innerWidth - 0.5));
-        el.style.setProperty('--my', String(e.clientY / window.innerHeight - 0.5));
-      });
-    };
-    window.addEventListener('pointermove', move);
-    return () => {
-      window.removeEventListener('pointermove', move);
-      cancelAnimationFrame(raf);
-    };
-  }, [ref]);
-}
-
-/** A winding trail drawn through the centre of every numbered stop. */
-function useTrail() {
-  const list = useRef<HTMLOListElement>(null);
-  const [path, setPath] = useState({ d: '', w: 0, h: 0 });
-  useLayoutEffect(() => {
-    const el = list.current;
-    if (!el) return;
-    const draw = () => {
-      const box = el.getBoundingClientRect();
-      const pts = [...el.querySelectorAll<HTMLElement>('.stop-node')].map((n) => {
-        const r = n.getBoundingClientRect();
-        return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top] as const;
-      });
-      if (!pts.length) return;
-      const amp = box.width > 1000 ? 170 : 0;
-      const [x0, y0] = pts[0]!;
-      let d = `M${x0} 0 L${x0} ${y0}`;
-      for (let i = 1; i < pts.length; i++) {
-        const [xa, ya] = pts[i - 1]!;
-        const [xb, yb] = pts[i]!;
-        const dir = i % 2 ? 1 : -1;
-        const dy = (yb - ya) / 3;
-        d += ` C${xa + amp * dir} ${ya + dy} ${xb + amp * dir} ${yb - dy} ${xb} ${yb}`;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > 2 * vh) continue;
+        const s = Math.max(-1.2, Math.min(1.2, (vh / 2 - (r.top + r.height / 2)) / vh));
+        el.style.setProperty('--s', s.toFixed(3));
       }
-      d += ` L${pts[pts.length - 1]![0]} ${box.height}`;
-      setPath({ d, w: box.width, h: box.height });
     };
-    draw();
-    const ro = new ResizeObserver(draw);
-    ro.observe(el);
-    return () => ro.disconnect();
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
-  return { list, path };
 }
 
-/** Chunky title letters that bob one after another, like Nunio's own wordmark. */
-function Bouncy({ text, start = 0, className = '' }: { text: string; start?: number; className?: string }) {
+/** The top bar only shows once the first screen has scrolled away. */
+function useScrolledPast(fraction: number) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const on = () => setPast(window.scrollY > window.innerHeight * fraction);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [fraction]);
+  return past;
+}
+
+/** A floating thing: bobs on its own and drifts with scroll by `d` px. */
+function Float({ children, x, y, d = 60, r = 0, delay = 0, className = '' }: { children: ReactNode; x: string; y: string; d?: number; r?: number; delay?: number; className?: string }) {
   return (
-    <span className={`bouncy ${className}`} aria-hidden>
-      {[...text].map((ch, i) => (
-        <span key={i} className={ch === ' ' ? 'sp' : 'ch'} style={{ ['--i' as string]: start + i }}>
-          {ch === ' ' ? '\u00a0' : ch}
-        </span>
-      ))}
-    </span>
+    <div className={`float ${className}`} style={{ left: x, top: y, ['--d' as string]: d, ['--r' as string]: `${r}deg`, animationDelay: `${delay}s` } as CSSProperties} aria-hidden>
+      {children}
+    </div>
   );
 }
 
-function Arrow() {
+/** Where the shell plates float in the app band: along the edges, clear of the words. */
+const BAND_SPOTS: [string, string][] = [
+  ['2%', '8%'],
+  ['30%', '4%'],
+  ['94%', '10%'],
+  ['3%', '88%'],
+  ['40%', '92%'],
+  ['92%', '84%'],
+  ['60%', '2%'],
+  ['70%', '94%'],
+  ['1%', '48%'],
+];
+
+function Hero({ onWaitlist }: { onWaitlist: () => void }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function Beach({ onWaitlist }: { onWaitlist: () => void }) {
-  const ref = useRef<HTMLElement>(null);
-  useParallax(ref);
-  return (
-    <section className="beach" ref={ref}>
-      <div className="layer sky" aria-hidden>
-        <Sun />
-        <Cloud scale={1.1} style={{ top: '9%', animationDuration: '70s', animationDelay: '-20s' }} />
-        <Cloud scale={0.7} style={{ top: '22%', animationDuration: '95s', animationDelay: '-60s' }} />
-        <Cloud scale={0.9} style={{ top: '4%', animationDuration: '120s', animationDelay: '-5s' }} />
-        <Cloud scale={0.55} style={{ top: '30%', animationDuration: '80s', animationDelay: '-45s' }} />
-        <Gull style={{ top: '16%', animationDuration: '26s' }} />
-        <Gull style={{ top: '24%', animationDuration: '34s', animationDelay: '-12s', scale: '0.7' }} />
-        <Gull style={{ top: '11%', animationDuration: '40s', animationDelay: '-25s', scale: '0.55' }} />
-      </div>
-
-      <div className="layer sea" aria-hidden>
-        <Wave color="#9fe3f0" amp={22} length={240} base={30} speed={26} className="w1" />
-        <Sparkles />
-        <Boat className="sea-boat" />
-        <Wave color="#5fcde0" amp={30} length={360} base={40} speed={18} className="w2" />
-        <SwimRing className="sea-ring" size={120} />
-        <Wave color="#26b5cc" amp={36} length={480} base={50} speed={12} className="w3" />
-      </div>
-
-      <div className="layer floaters" aria-hidden>
-        <div className="floater f-result">
-          <Phone scale={0.56}>
-            <ResultSnippet />
-          </Phone>
-        </div>
-        <div className="floater f-quiz">
-          <Phone scale={0.48}>
-            <QuizSnippet />
-          </Phone>
-        </div>
-        <div className="floater f-share">
-          <ShareSnippet />
-        </div>
-        <div className="floater f-causes">
-          <Phone scale={0.46}>
-            <CausesSnippet />
-          </Phone>
-        </div>
-      </div>
-
-      <div className="layer sand" aria-hidden>
-        <svg className="foam" viewBox="0 0 1440 80" preserveAspectRatio="none">
-          <path d="M0 40 Q120 10 240 34 T480 30 T720 38 T960 26 T1200 36 T1440 30 V80 H0 Z" fill="#fff" opacity="0.9" />
-        </svg>
-        <div className="sand-body" />
-        <Palm className="palm-left" />
-        <Starfish className="sf1" size={58} />
-        <Starfish className="sf2" size={40} color="#e6cf3a" />
-        <Shell className="sh1" size={44} />
-        <Shell className="sh2" size={36} color="#ffb78b" />
-        <BeachBall className="beach-ball" size={92} />
-      </div>
-
-      <div className="layer walker" aria-hidden>
-        <Footprints className="walker-prints" count={6} />
-        <div className="walker-nunio">
-          <div className="walker-bubble">Hi, I’m Nunio. I’m 190.</div>
-          <Nunio pose="hello" width="100%" walk />
-        </div>
-      </div>
-
-      <div className="beach-ui">
-        <h1 className="title" aria-label="How long will you live?">
-          <span className="t-line">
-            <Bouncy text="How long" />
-          </span>
-          <span className="t-line">
-            <Bouncy text="will " start={8} />
-            <Bouncy text="you" start={13} className="t-you" />
-            <Bouncy text=" live?" start={16} />
-          </span>
-        </h1>
-        <div className="beach-actions">
-          <button className="btn btn-lg beach-primary" onClick={() => goQuiz('hero_reveal')}>
-            Reveal my life expectancy <Arrow />
-          </button>
-          <button className="btn beach-secondary" onClick={onWaitlist}>
-            Sign up for app waitlist
-          </button>
-        </div>
-        <p className="beach-note">App lands around {LAUNCH}</p>
-      </div>
-
-      <a className="scroll-cue" href="#trail" aria-label="See what Nunio does">
-        <span />
+    <section className="hero" data-par>
+      <a href="/" className="hero-logo" aria-label="Nunio home">
+        <Wordmark size={34} />
       </a>
+      <div className="hero-inner">
+        <div className="hero-art">
+          <div className="hero-glow" aria-hidden />
+          <Float x="2%" y="10%" d={-90} r={-14}>
+            <Plate color={PLATES[0]} size={64} />
+          </Float>
+          <Float x="78%" y="4%" d={-140} r={12} delay={-1.2}>
+            <Hourglass size={62} />
+          </Float>
+          <Float x="86%" y="52%" d={-70} r={-8} delay={-2.1}>
+            <Heart size={56} />
+          </Float>
+          <Float x="-2%" y="60%" d={-120} r={10} delay={-0.6}>
+            <Flame size={50} />
+          </Float>
+          <Float x="20%" y="-4%" d={-60} r={0} delay={-1.7}>
+            <Sparkle size={30} />
+          </Float>
+          <Float x="62%" y="84%" d={-100} r={14} delay={-2.6}>
+            <Plate color={PLATES[4]} size={48} />
+          </Float>
+          <Float x="14%" y="86%" d={-50} r={-6} delay={-3.1}>
+            <Plate color={PLATES[6]} size={40} />
+          </Float>
+          <Float x="92%" y="26%" d={-40} delay={-0.9}>
+            <Sparkle size={22} color="#77dbff" />
+          </Float>
+          <div className="hero-nunio">
+            <Nunio pose="hello" width="100%" walk />
+          </div>
+        </div>
+        <div className="hero-copy">
+          <h1 className="hero-title">
+            How long will <span className="hl">you</span> live?
+          </h1>
+          <div className="hero-actions">
+            <button className="btn btn-lg btn-block" onClick={() => goQuiz('hero_reveal')}>
+              Reveal my life expectancy
+            </button>
+            <button className="btn btn-lg btn-block btn-ghost" onClick={onWaitlist}>
+              Sign up for app waitlist
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
 
-interface Stop {
-  color: string;
-  title: ReactNode;
-  line: string;
-  snippet: ReactNode;
-  deco: ReactNode;
-}
-
-const STOPS: Stop[] = [
-  { color: '#f5b230', title: <>Answer a few questions</>, line: 'Nunio walks you through it. Three minutes.', snippet: <QuizSnippet />, deco: <Shell size={48} /> },
-  { color: '#6113cb', title: <>Get your number</>, line: 'How long people with your habits live.', snippet: <ResultSnippet />, deco: <Starfish size={52} /> },
-  { color: '#e23744', title: <>See what could cut it short</>, line: 'Your most likely causes of death.', snippet: <CausesSnippet />, deco: <Shell size={44} color="#ffb78b" /> },
-  { color: '#12a77a', title: <>Find your best change</>, line: 'The habit worth the most years for you.', snippet: <ChangeSnippet />, deco: <BeachBall size={56} /> },
-  { color: '#1c6bff', title: <>Keep Nunio bright</>, line: 'Do your habits and he’s happy. Skip them and he gets sleepy.', snippet: <CareSnippet />, deco: <Starfish size={46} color="#e6cf3a" /> },
-  { color: '#eb7018', title: <>Streaks, quests, leagues</>, line: 'A tiny game for every single day.', snippet: <QuestSnippet />, deco: <Shell size={40} color="#77dbff" /> },
-];
-
-function Trail({ onWaitlist }: { onWaitlist: (source: string) => void }) {
-  const { list, path } = useTrail();
+function Feature({ title, line, color, art, flip = false, children }: { title: ReactNode; line: string; color: string; art: ReactNode; flip?: boolean; children?: ReactNode }) {
   return (
-    <section className="trail" id="trail" aria-labelledby="trail-title">
-      <h2 id="trail-title" className="title title-sm" data-reveal aria-label="Follow the footprints">
-        <Bouncy text="Follow the " />
-        <Bouncy text="footprints" start={11} className="t-you" />
-      </h2>
-      <div className="trail-decor" aria-hidden>
-        <Starfish className="td td1" size={64} />
-        <Shell className="td td2" size={50} color="#77dbff" />
-        <BeachBall className="td td3" size={70} />
-        <Starfish className="td td4" size={44} color="#ccc3ff" />
-        <Shell className="td td5" size={42} />
-        <SwimRing className="td td6" size={110} />
-        <Starfish className="td td7" size={52} color="#e6cf3a" />
-        <Shell className="td td8" size={56} color="#ffb78b" />
+    <section className={`feature ${flip ? 'flip' : ''}`} data-par>
+      <div className="feature-copy" data-reveal>
+        <h2 className="feature-title" style={{ color }}>
+          {title}
+        </h2>
+        <p className="feature-line">{line}</p>
+        {children}
       </div>
-      <ol className="stops" ref={list}>
-        <svg className="trail-line" aria-hidden width={path.w} height={path.h} viewBox={`0 0 ${path.w || 1} ${path.h || 1}`}>
-          <path d={path.d} className="trail-wet" />
-          <path d={path.d} className="trail-steps" />
-        </svg>
-        {STOPS.map((s, i) => (
-          <li key={i} className={`stop ${i % 2 ? 'flip' : ''}`} style={{ ['--c' as string]: s.color }} data-reveal>
-            <div className="stop-node" aria-hidden>
-              <span>{i + 1}</span>
-            </div>
-            <div className="stop-text">
-              <h3>{s.title}</h3>
-              <p>{s.line}</p>
-              {i === 1 ? (
-                <button className="btn stop-cta" onClick={() => goQuiz('roadmap_step2')}>
-                  Try it now <Arrow />
-                </button>
-              ) : null}
-            </div>
-            <div className="stop-visual">
-              <div className="stop-phone">
-                <Phone scale={0.66} tilt={i % 2 ? -4 : 4}>
-                  {s.snippet}
-                </Phone>
-              </div>
-              <div className="stop-deco">{s.deco}</div>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="harbour" data-reveal>
-        <div className="harbour-sea" aria-hidden>
-          <Wave color="#5fcde0" amp={26} length={288} base={40} speed={16} className="hw1" />
-          <Wave color="#26b5cc" amp={30} length={360} base={56} speed={11} className="hw2" />
-          <Wave color="#0f1124" amp={22} length={288} base={40} speed={22} className="hw3" />
-        </div>
-        <div className="harbour-boat" aria-hidden>
-          <div className="boat-flag">The app · {LAUNCH}</div>
-          <Boat />
-        </div>
-        <div className="harbour-now">
-          <span className="now-dot" />
-          You are here: the quiz is live
-        </div>
-      </div>
-
-      <div className="night">
-        <div className="stars" aria-hidden>
-          {Array.from({ length: 40 }, (_, i) => (
-            <span key={i} style={{ left: `${(i * 47) % 100}%`, top: `${(i * 31) % 70}%`, animationDelay: `${(i * 0.29) % 4}s`, scale: String(0.5 + ((i * 13) % 10) / 10) }} />
-          ))}
-        </div>
-        <div className="moon" aria-hidden />
-        <div className="night-sea" aria-hidden>
-          <Wave color="#23264a" amp={22} length={288} base={30} speed={20} className="nw1" />
-          <Wave color="#1b1d3a" amp={26} length={360} base={44} speed={14} className="nw2" />
-        </div>
-        <div className="night-ui" data-reveal>
-          <div className="night-nunio">
-            <Nunio pose="asleep" width="100%" />
-          </div>
-          <h2 className="title title-sm on-night-title" aria-label="See you at 190">
-            <Bouncy text="See you at " />
-            <Bouncy text="190" start={11} className="t-you" />
-          </h2>
-          <div className="night-actions">
-            <button className="btn btn-lg" onClick={() => onWaitlist('roadmap_end')}>
-              Join the app waitlist
-            </button>
-            <a className="btn btn-lg btn-insta" href={INSTAGRAM_URL} target="_blank" rel="noopener" onClick={() => track('instagram_click', { button: 'roadmap_end' })}>
-              <InstagramIcon /> {INSTAGRAM_HANDLE}
-            </a>
-          </div>
-        </div>
-        <Bubbles count={8} />
+      <div className="feature-art" data-reveal>
+        {art}
       </div>
     </section>
   );
@@ -333,7 +183,9 @@ function Trail({ onWaitlist }: { onWaitlist: (source: string) => void }) {
 
 export function Landing() {
   const [waitlist, setWaitlist] = useState<string | null>(null);
+  const scrolled = useScrolledPast(0.75);
   useReveal();
+  useScrollDrift();
   useEffect(() => {
     track('page_view', { page: 'landing' });
   }, []);
@@ -344,22 +196,197 @@ export function Landing() {
 
   return (
     <>
-      <header className="nav nav-beach">
-        <a href="/" aria-label="Nunio home" className="nav-logo">
+      <header className={`topbar ${scrolled ? 'show' : ''}`}>
+        <a href="/" aria-label="Nunio home">
           <Wordmark size={28} />
         </a>
-        <nav className="nav-links">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener" aria-label="Nunio on Instagram" className="nav-insta" onClick={() => track('instagram_click', { button: 'nav' })}>
-            <InstagramIcon />
-          </a>
-          <button className="btn nav-cta" onClick={() => goQuiz('nav')}>
-            Take the quiz
-          </button>
-        </nav>
+        <button className="btn topbar-cta" onClick={() => goQuiz('nav')} tabIndex={scrolled ? 0 : -1}>
+          Take the quiz
+        </button>
       </header>
+
       <main>
-        <Beach onWaitlist={() => openWaitlist('hero_waitlist')} />
-        <Trail onWaitlist={openWaitlist} />
+        <Hero onWaitlist={() => openWaitlist('hero_waitlist')} />
+
+        <Feature
+          color="#6113cb"
+          title="Just a few questions"
+          line="Sleep, food, moving, stress. Nunio asks, you tap. About three minutes."
+          art={
+            <div className="art">
+              <Float x="4%" y="8%" d={50} r={-10}>
+                <Sparkle size={34} />
+              </Float>
+              <Float x="80%" y="70%" d={90} r={8} delay={-1}>
+                <Plate color={PLATES[2]} size={52} />
+              </Float>
+              <div className="art-phone">
+                <Phone scale={0.74} tilt={-4}>
+                  <QuizSnippet />
+                </Phone>
+              </div>
+              <div className="art-nunio art-nunio-right">
+                <Nunio pose="curious" width="100%" />
+              </div>
+            </div>
+          }
+        />
+
+        <Feature
+          flip
+          color="#1c6bff"
+          title="Your number, right away"
+          line="See how long people with habits like yours tend to live."
+          art={
+            <div className="art">
+              <Float x="78%" y="6%" d={110} r={10}>
+                <Hourglass size={60} />
+              </Float>
+              <Float x="6%" y="66%" d={70} r={-12} delay={-1.6}>
+                <Heart size={48} />
+              </Float>
+              <div className="art-phone">
+                <Phone scale={0.74} tilt={4}>
+                  <ResultSnippet />
+                </Phone>
+              </div>
+              <div className="art-nunio art-nunio-left">
+                <Nunio pose="proud" width="100%" />
+              </div>
+            </div>
+          }
+        >
+          <button className="btn feature-cta" onClick={() => goQuiz('feature_number')}>
+            Find out mine
+          </button>
+        </Feature>
+
+        <Feature
+          color="#0b7f5c"
+          title="Years you can win back"
+          line="Find the few changes that would add the most time for you."
+          art={
+            <div className="art">
+              <Float x="74%" y="12%" d={90} r={-8}>
+                <Check size={58} />
+              </Float>
+              <Float x="8%" y="14%" d={60} r={12} delay={-2}>
+                <Plate color={PLATES[5]} size={50} />
+              </Float>
+              <Float x="84%" y="78%" d={120} r={-4} delay={-0.8}>
+                <Sparkle size={28} color="#56ecb5" />
+              </Float>
+              <div className="art-phone">
+                <Phone scale={0.74} tilt={-3}>
+                  <ChangeSnippet />
+                </Phone>
+              </div>
+            </div>
+          }
+        />
+
+        <section className="app-band" data-par>
+          <div className="band-floats" aria-hidden>
+            {PLATES.map((c, i) => (
+              <Float key={c} x={BAND_SPOTS[i]![0]} y={BAND_SPOTS[i]![1]} d={80 + (i % 3) * 60} r={(i % 2 ? 1 : -1) * (6 + i * 2)} delay={-i * 0.7}>
+                <Plate color={c} size={30 + (i % 3) * 14} />
+              </Float>
+            ))}
+            <Float x="46%" y="3%" d={140} r={8} delay={-1.3}>
+              <Flame size={44} />
+            </Float>
+          </div>
+          <div className="band-inner">
+            <div className="band-copy" data-reveal>
+              <h2 className="feature-title" style={{ color: 'var(--night)' }}>
+                Nunio, every day
+              </h2>
+              <p className="feature-line">In the app your habits keep Nunio bright. Skip them and he gets sleepy.</p>
+              <ol className="when">
+                <li className="now">
+                  <span className="when-dot" />
+                  <b>Now</b> the quiz
+                </li>
+                <li>
+                  <span className="when-dot" />
+                  <b>{LAUNCH}</b> the app
+                </li>
+              </ol>
+              <button className="btn btn-lg btn-night band-cta" onClick={() => openWaitlist('band_waitlist')}>
+                Join the app waitlist
+              </button>
+            </div>
+            <div className="band-art" data-reveal>
+              <div className="band-phone band-phone-back">
+                <Phone scale={0.62} tilt={8}>
+                  <QuestSnippet />
+                </Phone>
+              </div>
+              <div className="band-phone band-phone-front">
+                <Phone scale={0.74} tilt={-5}>
+                  <CareSnippet />
+                </Phone>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="night" data-par>
+          <div className="stars" aria-hidden>
+            {Array.from({ length: 36 }, (_, i) => (
+              <span key={i} style={{ left: `${(i * 47) % 100}%`, top: `${(i * 31) % 100}%`, animationDelay: `${(i * 0.29) % 4}s` }} />
+            ))}
+          </div>
+          <div className="night-inner" data-reveal>
+            <div className="night-card">
+              <Float x="-14%" y="8%" d={90} r={-10}>
+                <Sparkle size={34} color="#ccc3ff" />
+              </Float>
+              <Float x="92%" y="70%" d={130} r={10} delay={-1}>
+                <Heart size={40} />
+              </Float>
+              <ShareSnippet />
+            </div>
+            <h2 className="night-title">
+              See you at <span className="hl">190</span>
+            </h2>
+            <p className="night-line">Follow Nunio while the app gets built.</p>
+            <a className="btn btn-lg btn-insta" href={INSTAGRAM_URL} target="_blank" rel="noopener" onClick={() => track('instagram_click', { button: 'night' })}>
+              <InstagramIcon /> Follow {INSTAGRAM_HANDLE}
+            </a>
+          </div>
+        </section>
+
+        <section className="finale" data-par>
+          <div className="finale-copy" data-reveal>
+            <h2 className="finale-title">
+              How long will <span className="hl">you</span> live?
+            </h2>
+            <button className="btn btn-lg finale-cta" onClick={() => goQuiz('finale')}>
+              Reveal my life expectancy
+            </button>
+          </div>
+          <div className="finale-art" aria-hidden>
+            <Float x="6%" y="8%" d={70} r={-12}>
+              <Plate color={PLATES[8]} size={54} />
+            </Float>
+            <Float x="22%" y="40%" d={110} r={8} delay={-1}>
+              <Heart size={44} />
+            </Float>
+            <Float x="74%" y="30%" d={90} r={-6} delay={-2}>
+              <Flame size={46} />
+            </Float>
+            <Float x="88%" y="2%" d={60} r={14} delay={-0.5}>
+              <Plate color={PLATES[3]} size={46} />
+            </Float>
+            <div className="finale-nunio">
+              <Nunio pose="gift" width="100%" />
+            </div>
+            <svg className="finale-wave" viewBox="0 0 1440 160" preserveAspectRatio="none">
+              <path d="M0 60 C240 10 420 10 600 70 S960 150 1140 90 S1380 30 1440 50 V160 H0 Z" />
+            </svg>
+          </div>
+        </section>
       </main>
       <Footer />
       {waitlist ? <WaitlistModal source={waitlist} onClose={() => setWaitlist(null)} /> : null}
