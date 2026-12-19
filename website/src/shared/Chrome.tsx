@@ -1,5 +1,6 @@
 import { track } from './api';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH } from './brand';
+import { href, S, switchLanguage } from './i18n';
 import { Wordmark } from './Nunio';
 
 export function InstagramIcon({ size = 22 }: { size?: number }) {
@@ -12,22 +13,38 @@ export function InstagramIcon({ size = 22 }: { size?: number }) {
   );
 }
 
+/** Switches the page between English and Spanish. */
+export function LanguageLink({ className }: { className?: string }) {
+  return (
+    <a
+      href="#"
+      className={className}
+      title={S.langSwitch.title}
+      onClick={(e) => {
+        e.preventDefault();
+        switchLanguage();
+      }}
+    >
+      {S.langSwitch.label}
+    </a>
+  );
+}
+
 export function Footer() {
   return (
     <footer className="footer">
       <div className="footer-inner">
         <Wordmark />
-        <p className="footer-copy">
-          Results are averages for people with similar habits. They are not a personal prediction, a diagnosis or medical advice.
-        </p>
+        <p className="footer-copy">{S.footer.copy}</p>
         <nav className="footer-links">
-          <a href="/quiz">Take the quiz</a>
-          <a href="/privacy">Privacy</a>
+          <a href={href('/quiz')}>{S.footer.quiz}</a>
+          <a href={href('/privacy')}>{S.footer.privacy}</a>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener" onClick={() => track('instagram_click', { button: 'footer' })}>
             Instagram {INSTAGRAM_HANDLE}
           </a>
+          <LanguageLink />
         </nav>
-        <p className="footer-fine">© 2026 Nunio · App launching around {LAUNCH}</p>
+        <p className="footer-fine">{S.footer.fine(LAUNCH)}</p>
       </div>
     </footer>
   );

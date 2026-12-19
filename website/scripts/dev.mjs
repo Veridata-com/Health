@@ -21,7 +21,14 @@ for (const { route } of apiEntries()) {
 }
 
 const vite = await createVite({ configFile: path.join(SITE, 'vite.config.ts'), server: { middlewareMode: true }, appType: 'mpa' });
-const pages = { '/quiz': '/quiz.html', '/trynunioadminlogin': '/admin.html', '/privacy': '/privacy.html' };
+const pages = {
+  '/quiz': '/quiz.html',
+  '/trynunioadminlogin': '/admin.html',
+  '/privacy': '/privacy.html',
+  '/es': '/es/index.html',
+  '/es/quiz': '/es/quiz.html',
+  '/es/privacy': '/es/privacy.html',
+};
 
 http
   .createServer((req, res) => {

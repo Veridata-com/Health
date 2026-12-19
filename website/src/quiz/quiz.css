@@ -157,6 +157,16 @@
   max-width: 640px;
   width: 100%;
   margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.qz-lang {
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  opacity: 0.75;
 }
 
 .qz-top a {
@@ -948,8 +958,7 @@
   color: var(--teal-text);
 }
 
-.lv-gain::after {
-  content: ' yrs';
+.lv-gain small {
   font-size: 14px;
 }
 

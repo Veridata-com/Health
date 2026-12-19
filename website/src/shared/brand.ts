@@ -1,6 +1,7 @@
 /** Brand colours and Nunio's palette, read from the app's design tokens. */
 import tokens from '@vitalic/design/tokens.json';
 import type { NunioPalette } from '@/brand/nunio';
+import { LOCALE, S } from './i18n';
 
 export const brand = Object.fromEntries(Object.entries(tokens.brand).map(([k, v]) => [k, v.hex])) as Record<keyof typeof tokens.brand, string>;
 export const chapterColors = Object.fromEntries(tokens.chapters.map((c) => [c.id, c.hex])) as Record<string, string>;
@@ -18,5 +19,5 @@ export const nunioPalette: NunioPalette = {
 export const SITE_URL = 'trynunio.app';
 export const INSTAGRAM_URL = 'https://www.instagram.com/trynunio/';
 export const INSTAGRAM_HANDLE = '@trynunio';
-export const LAUNCH = 'January 2027';
-export const PRICE = '$4.99';
+export const LAUNCH = S.launch;
+export const PRICE = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'USD' }).format(4.99);

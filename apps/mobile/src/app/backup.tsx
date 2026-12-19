@@ -10,7 +10,7 @@ import { BackupError, formatCode, isCodeShaped, makeBackup, pickBackupFile, reco
 import { Button, Card, GlowCard, IconTile, Label, Reveal, Screen, TextLink } from '@/components/ui';
 import { reloadAvatar } from '@/avatar/useAvatar';
 import { reloadUsername } from '@/profile/useUsername';
-import { setLanguage, t } from '@/i18n';
+import { isLanguage, setLanguage, t } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
@@ -69,7 +69,7 @@ export default function Backup() {
     try {
       await restoreBackup(file, typed);
       const [language, units] = await Promise.all([store.getSetting('language'), store.getSetting('units')]);
-      if (language === 'en' || language === 'nl') {
+      if (isLanguage(language)) {
         setLanguage(language);
         choose(language);
       }

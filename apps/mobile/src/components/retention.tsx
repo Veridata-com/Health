@@ -117,7 +117,7 @@ export function LevelChip({ state, onPress }: { state: RetentionState; onPress?:
     <Pressable accessibilityRole="button" accessibilityLabel={t('retention.level', { level: state.level.level })} onPress={onPress} hitSlop={6} style={styles.chip}>
       <GameIcon name="bolt" size={24} />
       <Label variant="headline" color={LEVEL_COLOR} style={styles.chipNum}>
-        {compactCount(state.xp, language() === 'nl' ? ',' : '.')}
+        {compactCount(state.xp, language() === 'en' ? '.' : ',')}
       </Label>
     </Pressable>
   );
