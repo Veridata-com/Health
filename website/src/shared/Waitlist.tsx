@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { joinWaitlist, track } from './api';
 import { LAUNCH } from './brand';
+import { href, S } from './i18n';
 import { Nunio } from './Nunio';
 import { CareSnippet, Phone, QuestSnippet } from './Snippets';
 
@@ -31,7 +32,7 @@ export function WaitlistForm({ source, onDone, dark = false, compact = false }: 
     e.preventDefault();
     const value = email.trim();
     if (!EMAIL.test(value)) {
-      setError('That email address looks incomplete.');
+      setError(S.waitlist.badEmail);
       setState('error');
       return;
     }
@@ -47,7 +48,7 @@ export function WaitlistForm({ source, onDone, dark = false, compact = false }: 
       setState('done');
       onDone?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Try again in a moment.');
+      setError(err instanceof Error ? err.message : S.waitlist.failed);
       setState('error');
     }
   };
@@ -61,7 +62,8 @@ export function WaitlistForm({ source, onDone, dark = false, compact = false }: 
           </svg>
         </span>
         <span>
-          <strong>You're on the list.</strong> We'll email you when Nunio launches in {LAUNCH}.
+          <strong>{S.waitlist.doneA}</strong>
+          {S.waitlist.doneB(LAUNCH)}
         </span>
       </div>
     );
@@ -70,7 +72,7 @@ export function WaitlistForm({ source, onDone, dark = false, compact = false }: 
   return (
     <form className={`wl-form ${compact ? 'compact' : ''}`} onSubmit={submit} noValidate>
       <label htmlFor={id} className="sr-only">
-        Email address
+        {S.waitlist.email}
       </label>
       <input
         id={id}
@@ -78,7 +80,7 @@ export function WaitlistForm({ source, onDone, dark = false, compact = false }: 
         type="email"
         inputMode="email"
         autoComplete="email"
-        placeholder="you@email.com"
+        placeholder={S.waitlist.emailHint}
         value={email}
         onChange={(e) => {
           setEmail(e.target.value);
@@ -88,7 +90,7 @@ export function WaitlistForm({ source, onDone, dark = false, compact = false }: 
         aria-describedby={error ? `${id}-err` : undefined}
       />
       <button className={`btn ${compact ? '' : 'btn-lg'} btn-teal`} type="submit" disabled={state === 'sending'}>
-        {state === 'sending' ? 'Joining…' : 'Join the waitlist'}
+        {state === 'sending' ? S.waitlist.joining : S.waitlist.join}
       </button>
       {error ? (
         <p id={`${id}-err`} className="wl-error" role="alert">
@@ -112,7 +114,7 @@ function useEscape(onClose: () => void) {
   }, [onClose]);
 }
 
-function Close({ onClose, label = 'Close' }: { onClose: () => void; label?: string }) {
+function Close({ onClose, label = S.waitlist.close }: { onClose: () => void; label?: string }) {
   return (
     <button className="modal-close" onClick={onClose} aria-label={label}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -152,16 +154,19 @@ export function WaitlistModal({ source, onClose }: { source: string; onClose: ()
           <Nunio pose="gift" width={150} />
         </div>
         <p className="eyebrow" style={{ textAlign: 'center' }}>
-          Launching around {LAUNCH}
+          {S.waitlist.launching(LAUNCH)}
         </p>
         <h2 id={titleId} className="display" style={{ fontSize: 32, textAlign: 'center', margin: '8px 0 12px' }}>
-          Get Nunio <em>first</em>
+          {S.waitlist.titleA}
+          <em>{S.waitlist.titleFirst}</em>
         </h2>
-        <p className="wl-copy">The Nunio app turns your number into small daily habits, with a 190 year old tortoise who keeps you going.</p>
-        <Points items={[<>One email on launch day, then only news you'd want.</>, <>Free. Unsubscribe in one click.</>, <>We never sell or share your email.</>]} />
+        <p className="wl-copy">{S.waitlist.copy}</p>
+        <Points items={S.waitlist.points} />
         <WaitlistForm source={source} />
         <p className="wl-fine">
-          By joining you agree to our <a href="/privacy">privacy note</a>.
+          {S.waitlist.agreeA}
+          <a href={href('/privacy')}>{S.waitlist.agreeLink}</a>
+          {S.waitlist.agreeB}
         </p>
       </div>
     </div>
@@ -199,22 +204,22 @@ export function ResultsGate({ onClose }: { onClose: (signedUp: boolean) => void 
             </Phone>
           </div>
           <div className="gate-nunio">
-            <div className="bubble tail-down gate-bubble">Your number is ready!</div>
+            <div className="bubble tail-down gate-bubble">{S.waitlist.gateBubble}</div>
             <Nunio pose="proud" width={150} />
           </div>
         </div>
         <p className="eyebrow" style={{ textAlign: 'center' }}>
-          The Nunio app · around {LAUNCH}
+          {S.waitlist.gateEyebrow(LAUNCH)}
         </p>
         <h2 id={titleId} className="display" style={{ fontSize: 'clamp(26px, 6vw, 32px)', textAlign: 'center', margin: '8px 0 10px' }}>
-          Want to <em>add</em> years, not just count them?
+          {S.waitlist.gateTitleA}
+          <em>{S.waitlist.gateTitleAdd}</em>
+          {S.waitlist.gateTitleB}
         </h2>
-        <p className="wl-copy">
-          In the app, Nunio turns your result into daily quests. Skip your habits and he gets tired. Keep them and you both stay bright. Free to join the waitlist.
-        </p>
+        <p className="wl-copy">{S.waitlist.gateCopy}</p>
         <WaitlistForm source="results_gate" onDone={() => setSigned(true)} />
         <button className="btn btn-red btn-lg btn-block gate-close" onClick={close} autoFocus={false}>
-          {signed ? 'Show my result' : 'No thanks, show my result'}
+          {signed ? S.waitlist.gateShow : S.waitlist.gateSkip}
         </button>
       </div>
     </div>

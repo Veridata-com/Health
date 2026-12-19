@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { post } from '../shared/api';
 import { Nunio } from '../shared/Nunio';
 import { COMPUTING_LINES, countryName } from './content';
+import { num, S } from '../shared/i18n';
 import type { Answers } from './content';
 import type { FreeResult } from './types';
 
@@ -43,7 +44,7 @@ function DeathDots({ deaths, from, shown }: { deaths: number[]; from: number; sh
       ctx.fill();
     }
   }, [deaths, from, shown]);
-  return <canvas ref={ref} className="dots" aria-label="Each dot is the age at death in one simulated life." role="img" />;
+  return <canvas ref={ref} className="dots" aria-label={S.computing.dotsLabel} role="img" />;
 }
 
 export function Computing({ answers, onDone, onBack }: { answers: Answers; onDone: (r: FreeResult) => void; onBack: () => void }) {
@@ -85,10 +86,10 @@ export function Computing({ answers, onDone, onBack }: { answers: Answers; onDon
   }, [result, step >= 3]);
 
   const steps = [
-    `Loaded 110 ages of death rates for ${country}`,
-    'Applied your habits to the risks from the studies',
-    `Ran ${RUNS.toLocaleString('en-US')} simulated lives`,
-    'Tried every change that could add years',
+    S.computing.loaded(country),
+    S.computing.applied,
+    S.computing.ran(num(RUNS)),
+    S.computing.tried,
   ];
   const done = step >= 4 && result;
   const line = COMPUTING_LINES[Math.min(COMPUTING_LINES.length - 1, Math.max(0, step - 2))]!;
@@ -98,9 +99,9 @@ export function Computing({ answers, onDone, onBack }: { answers: Answers; onDon
       <main className="qz-main computing">
         <div className="qz-nunio">
           <Nunio pose={done ? 'proud' : 'curious'} width={128} />
-          <div className="bubble tail-left qz-bubble">{done ? 'Done! Ready to see it?' : line}</div>
+          <div className="bubble tail-left qz-bubble">{done ? S.computing.done : line}</div>
         </div>
-        <h1 className="qz-title">Working out your number</h1>
+        <h1 className="qz-title">{S.computing.title}</h1>
         <ul className="steps" aria-live="polite">
           {steps.map((s, i) => {
             const ok = i < step || (i === 3 && step >= 4);
@@ -121,30 +122,30 @@ export function Computing({ answers, onDone, onBack }: { answers: Answers; onDon
         {error ? (
           <div className="card error-card" role="alert">
             <p>
-              <strong>Something went wrong.</strong> {error}
+              <strong>{S.computing.wrong}</strong> {error}
             </p>
             <button className="btn btn-ghost" onClick={onBack}>
-              Back to the questions
+              {S.computing.backToQuestions}
             </button>
           </div>
         ) : null}
         {result && step >= 3 ? (
           <div className="card dots-card">
             <p className="dots-count tnum">
-              {shown.toLocaleString('en-US')} of {RUNS.toLocaleString('en-US')} lives
+              {S.computing.lives(num(shown), num(RUNS))}
             </p>
             <DeathDots deaths={result.deaths} from={result.age} shown={shown} />
             <div className="dots-axis tnum">
               <span>{result.age}</span>
               <span>{MAX_AGE}</span>
             </div>
-            <p className="dots-note">Each dot is the age at death in one simulated life like yours.</p>
+            <p className="dots-note">{S.computing.dotsNote}</p>
           </div>
         ) : null}
       </main>
       <footer className="qz-foot">
         <button className="btn btn-lg qz-next" disabled={!done} onClick={() => result && onDone(result)}>
-          {done ? 'Reveal my number' : 'Working…'}
+          {done ? S.computing.reveal : S.computing.working}
         </button>
       </footer>
     </div>

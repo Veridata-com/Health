@@ -3,6 +3,7 @@
  * each visit into a daily changing code and keeps no cookie, no IP address
  * and no answers.
  */
+import { lang } from './i18n';
 
 export type EventName =
   | 'page_view'
@@ -46,7 +47,7 @@ export function track(name: EventName, props: Record<string, string | number | b
       page: location.pathname,
       device: device(),
       referrer: name === 'page_view' && document.referrer && !document.referrer.includes(location.host) ? new URL(document.referrer).host : undefined,
-      props: { ...props, ...(name === 'page_view' ? utm() : {}) },
+      props: { ...props, lang, ...(name === 'page_view' ? utm() : {}) },
     });
     if (navigator.sendBeacon) {
       navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }));
@@ -59,13 +60,14 @@ export function track(name: EventName, props: Record<string, string | number | b
 }
 
 export async function post<T>(url: string, data: unknown): Promise<T> {
-  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  // The server answers errors in the page's language.
+  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-nunio-lang': lang }, body: JSON.stringify(data) });
   const json = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new Error(json.error ?? `Request failed (${res.status})`);
   return json;
 }
 
 export async function joinWaitlist(email: string, source: string): Promise<void> {
-  // The server records the signup with its button; nothing more to send.
-  await post('/api/waitlist', { email, source });
+  // The server records the signup with its button and the page's language.
+  await post('/api/waitlist', { email, source, lang });
 }

@@ -1,6 +1,7 @@
 /** Small helpers shared by the API functions, on plain Node request objects. */
 import { createHash } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { say } from './messages';
 
 export type Req = IncomingMessage;
 export type Res = ServerResponse;
@@ -50,9 +51,9 @@ export function route(methods: string[], fn: Handler): Handler {
     try {
       await fn(req, res);
     } catch (e) {
-      if (e instanceof HttpError) return send(res, e.status, { error: e.message });
+      if (e instanceof HttpError) return send(res, e.status, { error: say(req, e.message) });
       console.error(e);
-      send(res, 500, { error: 'Something went wrong on our side. Try again in a moment.' });
+      send(res, 500, { error: say(req, 'Something went wrong on our side. Try again in a moment.') });
     }
   };
 }
