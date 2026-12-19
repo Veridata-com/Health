@@ -36,7 +36,7 @@ const iconPalette = {
 };
 // Android shows the middle two thirds of an adaptive layer: draw the 100 grid
 // there, with the shell running off the bottom edge.
-const adaptive = { viewBox: '-25 -25 150 150', bleed: true };
+const adaptive = { viewBox: '-25 -25 150 150' };
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
