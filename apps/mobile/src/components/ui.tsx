@@ -40,7 +40,8 @@ function isLight(hex: string): boolean {
 
 /**
  * Splits "How long will you *live*?" into plain runs and the starred word,
- * which is set in Fraunces italic in sand: the Nunio italic word.
+ * which is set upright in the same display face, in the accent colour: the
+ * one highlighted word in a Nunio headline.
  */
 function italicWord(children: ReactNode, size: number, weight: number, accent: string): ReactNode {
   if (typeof children !== 'string' || !children.includes('*')) return children;
@@ -48,7 +49,7 @@ function italicWord(children: ReactNode, size: number, weight: number, accent: s
   if (parts.length < 3) return children.replace(/\*/g, '');
   return parts.map((part, i) =>
     i % 2 === 1 ? (
-      <Text key={i} style={{ fontFamily: displayFamily(weight, true), color: accent, fontSize: size * 1.04 }}>
+      <Text key={i} style={{ fontFamily: displayFamily(weight), color: accent, fontSize: size }}>
         {part}
       </Text>
     ) : (
@@ -83,8 +84,8 @@ export function Label({
           color,
           fontSize: t.size,
           lineHeight: Math.round(t.size * (t.size >= 28 ? 1.15 : 1.4)),
-          // Titles are set in Fraunces; the rest in Nunito. One file per weight, so no synthetic bold is applied.
-          fontFamily: display ? displayFamily(Math.min(weight, 700)) : fontFamily(weight),
+          // Titles are set in Baloo 2; the rest in Nunito. One file per weight, so no synthetic bold is applied.
+          fontFamily: display ? displayFamily(weight) : fontFamily(weight),
           // Big type sits tighter; small type keeps its default spacing.
           letterSpacing: display ? -0.3 : (TRACKING_FOR[variant] ?? 0),
           // Nunito's digits are tabular by default, so big animated numbers stay steady.
