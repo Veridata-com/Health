@@ -382,6 +382,7 @@
     "tapHint": "Toca cualquier número para ver de dónde sale.",
     "disclaimer1": "Son medias para gente con hábitos parecidos.",
     "disclaimer2": "No son una predicción personal ni un diagnóstico.",
+    "doctor": "Habla con un médico antes de cambiar tu medicación, tu alimentación o el ejercicio.",
     "sources": "Biblioteca de fuentes",
     "change": "Cambiar mis respuestas",
     "missing": "Faltan unas respuestas. Termínalas para ver tu número.",
@@ -1437,6 +1438,10 @@
       "devNote": "Versión de desarrollo sin clave de tienda. Este botón activa Plus para probarlo.",
       "devBuy": "Activar Plus para pruebas",
       "web": "Plus se vende en la app del teléfono.",
+      "loading": "Cargando los precios de la tienda",
+      "pricesFailed": "No se pudieron cargar los precios de la tienda. Revisa tu conexión y vuelve a intentarlo.",
+      "retry": "Volver a intentar",
+      "unavailable": "Plus no se puede comprar en esta versión de la app.",
       "member": "Tienes Plus. Todos los números son tuyos.",
       "compare": "Gratis y Plus"
     },

@@ -254,8 +254,24 @@ const en = {
   },
   privacy: {
     title: 'Privacy, in plain words',
-    updated: 'Updated 19 December 2026.',
+    updated: 'Updated 20 December 2026. This covers the Nunio app and this website.',
     sections: [
+      [
+        'The app: your answers stay on your phone',
+        'In the Nunio app, your health answers, check-ins, username and any photo you add as proof of a task are stored only on your phone, in an encrypted database that is kept out of iCloud and other cloud backups. The app has no account and no server for this data, and it does not use AI.',
+      ],
+      [
+        'The app: consent, export and deleting',
+        'Before the first question, the app asks you to confirm you are 18 or older and to agree that it processes your health answers on your phone. In Settings you can export all your data, or withdraw consent, which deletes every answer and the database key at once. Deleting the app also deletes everything.',
+      ],
+      [
+        'The app: purchases',
+        'Nunio Plus is bought through the App Store or Google Play. We use RevenueCat to check whether you have Plus: it receives a random app user ID and your purchase history, never your health answers. Apple, Google and RevenueCat handle this data under their own privacy policies, which protect it at least as well as this one.',
+      ],
+      [
+        'The app: reminders, camera, photos and backups',
+        'Reminders are scheduled on your phone, only if you turn them on. The app opens the camera or your photos only when you add a photo as proof of a task, and the photo stays on your phone. A backup is an encrypted file that you save or share yourself; only your recovery code opens it, and we never receive it.',
+      ],
       [
         'Your quiz answers',
         'Your answers are sent to our server once to work out your number, and once more if you buy the full report. They are not stored there. Your browser keeps a copy so you can come back to your result; “Retake the quiz” clears it.',
@@ -271,7 +287,11 @@ const en = {
       ['Payments', 'Payments are handled by Stripe. We receive only whether the payment went through and the amount, never your card details.'],
       [
         'Not medical advice',
-        'Results are averages for people with similar habits, built from published studies and official life tables. They are not a personal prediction, a diagnosis or medical advice. The quiz is for people aged 18 and over.',
+        'Results are averages for people with similar habits, built from published studies and official life tables. They are not a personal prediction, a diagnosis or medical advice. Talk to a doctor before making health decisions. The quiz and the app are for people aged 18 and over.',
+      ],
+      [
+        'How long we keep data, and contact',
+        'App data stays on your phone until you delete it. Waitlist emails are kept until you ask us to remove them. Quiz answers sent to our server are not stored. For any question or request about your data, write to @trynunio on Instagram.',
       ],
     ] as [string, string][],
   },
@@ -529,8 +549,24 @@ const es: SiteStrings = {
   },
   privacy: {
     title: 'Privacidad, en palabras claras',
-    updated: 'Actualizado el 19 de diciembre de 2026.',
+    updated: 'Actualizado el 20 de diciembre de 2026. Cubre la app de Nunio y esta web.',
     sections: [
+      [
+        'La app: tus respuestas se quedan en tu móvil',
+        'En la app de Nunio, tus respuestas de salud, tus registros diarios, tu nombre de usuario y cualquier foto que añadas como prueba de una tarea se guardan solo en tu móvil, en una base de datos cifrada que queda fuera de iCloud y de otras copias en la nube. La app no tiene cuenta ni servidor para estos datos, y no usa IA.',
+      ],
+      [
+        'La app: consentimiento, exportar y borrar',
+        'Antes de la primera pregunta, la app te pide confirmar que tienes 18 años o más y aceptar que procese tus respuestas de salud en tu móvil. En Ajustes puedes exportar todos tus datos o retirar el consentimiento, lo que borra cada respuesta y la clave de la base de datos a la vez. Borrar la app también lo borra todo.',
+      ],
+      [
+        'La app: compras',
+        'Nunio Plus se compra a través de la App Store o Google Play. Usamos RevenueCat para comprobar si tienes Plus: recibe un identificador de usuario aleatorio y tu historial de compras, nunca tus respuestas de salud. Apple, Google y RevenueCat tratan estos datos según sus propias políticas de privacidad, que los protegen al menos tanto como esta.',
+      ],
+      [
+        'La app: recordatorios, cámara, fotos y copias',
+        'Los recordatorios se programan en tu móvil, solo si los activas. La app abre la cámara o tus fotos solo cuando añades una foto como prueba de una tarea, y la foto se queda en tu móvil. Una copia de seguridad es un archivo cifrado que guardas o compartes tú; solo tu código de recuperación la abre, y nosotros nunca la recibimos.',
+      ],
       [
         'Tus respuestas del test',
         'Tus respuestas se envían a nuestro servidor una vez para calcular tu número, y otra vez si compras el informe completo. Allí no se guardan. Tu navegador guarda una copia para que puedas volver a tu resultado; «Repetir el test» la borra.',
@@ -546,7 +582,11 @@ const es: SiteStrings = {
       ['Pagos', 'Los pagos los gestiona Stripe. Solo recibimos si el pago salió bien y el importe, nunca los datos de tu tarjeta.'],
       [
         'No es consejo médico',
-        'Los resultados son medias para gente con hábitos parecidos, basadas en estudios publicados y tablas de vida oficiales. No son una predicción personal, ni un diagnóstico, ni consejo médico. El test es para mayores de 18 años.',
+        'Los resultados son medias para gente con hábitos parecidos, basadas en estudios publicados y tablas de vida oficiales. No son una predicción personal, ni un diagnóstico, ni consejo médico. Habla con un médico antes de tomar decisiones de salud. El test y la app son para mayores de 18 años.',
+      ],
+      [
+        'Cuánto tiempo guardamos los datos, y contacto',
+        'Los datos de la app se quedan en tu móvil hasta que los borras. Los correos de la lista de espera se guardan hasta que nos pidas borrarlos. Las respuestas del test que llegan a nuestro servidor no se guardan. Para cualquier pregunta o petición sobre tus datos, escribe a @trynunio en Instagram.',
       ],
     ],
   },

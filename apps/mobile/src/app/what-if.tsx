@@ -119,6 +119,9 @@ function WhatIf() {
       <BackBar />
       <QuestBanner />
       <Label variant="title">{t('whatIf.title')}</Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('results.doctor')}
+      </Label>
       <Card tint={jobs.plus.fill}>
         {/* Free users see their estimate as it is now: the changed one would give the gain away. */}
         <Sourced focus="method" label={`${t(isPlus ? 'results.label' : 'home.estimateTitle')} ${t('results.hero', { value: num(shown.p50) })}`}>
@@ -252,7 +255,7 @@ function WhatIf() {
         {t('whatIf.unsureNote')}
       </Label>
       <Label variant="caption" color={colors.textSecondary}>
-        {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+        {`${t('results.disclaimer1')} ${t('results.disclaimer2')} ${t('results.doctor')}`}
       </Label>
     </Screen>
   );

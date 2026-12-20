@@ -20,6 +20,7 @@ import { DEFAULT_REMINDERS } from '@/reminders/settings';
 import { useTracking } from '@/tracking/TrackingProvider';
 import { countryLabel, countryOptions } from '@/data/countries';
 import { intlLocale, isLanguage, t } from '@/i18n';
+import { openPrivacy, openTerms } from '@/legal';
 import type { StringKey } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useUnits } from '@/units/UnitsProvider';
@@ -181,6 +182,8 @@ export default function Settings() {
 
       <Card>
         <Label variant="headline">{t('settings.legal')}</Label>
+        <TextLink label={t('onboarding.consent.privacyLink')} onPress={openPrivacy} />
+        <TextLink label={t('onboarding.consent.termsLink')} onPress={openTerms} />
         <TextLink label={t('results.methodology')} onPress={() => router.push('/methodology' as Href)} />
         <TextLink label={t('legal.disclaimerTitle')} onPress={() => router.push('/methodology?section=disclaimer' as Href)} />
         <TextLink label={t('legal.licensesTitle')} onPress={() => router.push('/methodology?section=licenses' as Href)} />

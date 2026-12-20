@@ -167,6 +167,10 @@ export default function Results() {
               <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>
                 {t('results.rangeHelp')}
               </Label>
+              {/* Guideline 1.4.1: the reminder to see a doctor sits next to the number. */}
+              <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center', fontWeight: '800' }}>
+                {t('results.doctor')}
+              </Label>
             </View>
           </Sourced>
           <Sourced focus="lifeTable" label={nationalText}>
@@ -291,7 +295,7 @@ export default function Results() {
           {t('results.tapHint')}
         </Label>
         <Label variant="caption" color={colors.textSecondary}>
-          {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+          {`${t('results.disclaimer1')} ${t('results.disclaimer2')} ${t('results.doctor')}`}
         </Label>
       </View>
     </Screen>
