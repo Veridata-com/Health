@@ -129,6 +129,10 @@ create table if not exists public.mail_auth (
 create index if not exists mail_auth_recent on public.mail_auth (created_at desc);
 alter table public.mail_auth enable row level security;
 
+-- Belt and braces: the public keys get no rights on these tables at all.
+revoke all on table public.mail_messages, public.mail_reviews, public.mail_autonomy, public.mail_lessons, public.mail_auth
+  from anon, authenticated;
+
 select t.relname as table_name, t.relrowsecurity as rls_on,
        (select count(*) from storage.buckets where id = 'mail') as bucket_ready
 from pg_class t

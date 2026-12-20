@@ -148,7 +148,7 @@ Then point the website at Vercel: in Vercel, add `trynunio.app` and `www.trynuni
 
 ### 4. Storage: Supabase
 
-Use the website's Supabase project (the free plan allows two projects; this keeps one free). Its address is already in `worker/wrangler.toml`. Open the SQL editor, paste all of `mail/supabase/schema.sql` and press **Run**. The result should list five `mail_` tables, each with `rls_on` true and `bucket_ready` 1. The secret key is the same one the website uses.
+**Done already (December 20, 2026):** the tables and the private `mail` bucket are set up in the website's Supabase project, whose address is in `worker/wrangler.toml`. To redo it, for example in a new project, open the SQL editor, paste all of `mail/supabase/schema.sql` and press **Run**. The result should list five `mail_` tables, each with `rls_on` true and `bucket_ready` 1. The secret key is the same one the website uses.
 
 ### 5. The inbox: Vercel
 
