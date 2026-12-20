@@ -23,24 +23,30 @@ export function ChoiceList({
   onSelect,
   gradient,
   columns = 1,
+  multi = false,
 }: {
   options: { value: string; label: string; detail?: string; meter?: number }[];
+  /** The chosen value; for a tick-all list, the chosen values joined by commas. */
   selected: string | undefined;
   color: string;
   onSelect: (value: string) => void;
   gradient?: readonly [string, string];
   /** Two columns suit short labels, such as countries. */
   columns?: 1 | 2;
+  /** Tick all that fit: each card toggles on its own. */
+  multi?: boolean;
 }) {
+  const chosen = multi ? new Set((selected ?? '').split(',')) : null;
   return (
-    <View style={[{ gap: space(1) }, columns === 2 && styles.grid]} accessibilityRole="radiogroup">
+    <View style={[{ gap: space(1) }, columns === 2 && styles.grid]} accessibilityRole={multi ? undefined : 'radiogroup'}>
       {options.map((o) => (
         <ChoiceCard
           key={o.value}
           label={o.label}
           detail={o.detail}
           meter={o.meter}
-          on={o.value === selected}
+          on={chosen ? chosen.has(o.value) : o.value === selected}
+          multi={multi}
           color={color}
           gradient={gradient ?? [color, color]}
           compact={columns === 2}
@@ -60,7 +66,9 @@ function ChoiceCard({
   gradient,
   compact,
   onPress,
+  multi,
 }: {
+  multi: boolean;
   label: string;
   detail?: string;
   /** 0 to 3 filled bars, for frequency scales. */
@@ -75,7 +83,7 @@ function ChoiceCard({
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ translateY: sink.value }], borderBottomWidth: 2 + LIP - sink.value }));
   return (
     <AnimatedPressable
-      accessibilityRole="radio"
+      accessibilityRole={multi ? 'checkbox' : 'radio'}
       accessibilityState={{ checked: on }}
       aria-checked={on}
       accessibilityLabel={label}
@@ -87,7 +95,7 @@ function ChoiceCard({
       }}
       style={[styles.choice, compact && styles.choiceCompact, on && { borderColor: color, backgroundColor: withAlpha(color, 0.08) }, pressStyle]}
     >
-          <View style={[styles.dot, on && { borderColor: color, backgroundColor: color }]}>{on ? <Icon name="check" color={colors.onFill} size={16} stroke={3.4} /> : null}</View>
+          <View style={[styles.dot, multi && styles.box, on && { borderColor: color, backgroundColor: color }]}>{on ? <Icon name="check" color={colors.onFill} size={16} stroke={3.4} /> : null}</View>
           <View style={{ flex: 1, gap: 2 }}>
             <Label color={on ? color : colors.text} style={{ fontWeight: '700' }}>{label}</Label>
             {detail ? (
@@ -144,6 +152,7 @@ const styles = StyleSheet.create({
   meter: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
   meterBar: { width: 6, borderRadius: 3 },
   dot: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
+  box: { borderRadius: 8 },
   notSure: {
     alignSelf: 'flex-start',
     paddingHorizontal: space(2),

@@ -17,7 +17,8 @@ import { Label, MAX_CONTENT, Meter } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { pickProofPhoto } from '@/proof/photo';
 import type { PhotoSource } from '@/proof/photo';
-import { taskIds } from '@/ranks/engine';
+import { tasksFor } from '@/ranks/engine';
+import { useQuiz } from '@/quiz/store';
 import type { MarkerId } from '@/ranks/engine';
 import { taskHave, taskProof, TASK_DROPS } from '@/ranks/tasks';
 import { useRankList } from '@/ranks/useRanks';
@@ -34,11 +35,12 @@ export interface OpenTask {
 export function useOpenTasks(): OpenTask[] {
   const ranks = useRankList();
   const { ticks } = useTracking();
+  const { answers } = useQuiz();
   return useMemo(() => {
     if (!ranks) return [];
     const done = new Set(ticks.map((x) => x.id));
-    return ranks.flatMap((r) => taskIds(r.marker, r.rank).filter((id) => !done.has(id)).map((id) => ({ id, marker: r.marker })));
-  }, [ranks, ticks]);
+    return ranks.flatMap((r) => tasksFor(r.marker, r.rank, answers).filter((id) => !done.has(id)).map((id) => ({ id, marker: r.marker })));
+  }, [ranks, ticks, answers]);
 }
 
 /** The Drops a task pays, as a small pill. */

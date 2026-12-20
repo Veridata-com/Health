@@ -306,7 +306,7 @@ function FitnessCard({ answers, color }: { answers: Answers; color: string }) {
 }
 
 /** Evidence behind questions that are asked but feed no number. */
-const OUTSIDE_ROWS = SOURCE_ROWS.filter((r) => ['mind', 'vaping', 'cannabis'].includes(r.factor));
+const OUTSIDE_ROWS = SOURCE_ROWS.filter((r) => ['mind', 'diet', 'vaping', 'cannabis'].includes(r.factor));
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },

@@ -557,6 +557,8 @@ const CITATIONS = {
   'https://doi.org/10.5694/mja2.51890': 'Banks et al. Med J Aust, 2023',
   'https://doi.org/10.1002/hsr2.71212': 'Alimoradi et al. Health Sci Rep, 2025',
   'https://doi.org/10.1097/01.MLR.0000093487.78664.3C': 'Kroenke et al. Med Care, 2003',
+  'https://doi.org/10.1038/ejcn.2016.52': 'Kromhout et al. Eur J Clin Nutr, 2016 (Dutch dietary guidelines 2015)',
+  'https://doi.org/10.1111/nure.12001': 'Pawlak et al. Nutr Rev, 2013',
   'https://doi.org/10.1002/14651858.CD015455': 'Cochrane Database Syst Rev, 2025 (GAD-7 and GAD-2)',
   'https://doi.org/10.1371/journal.pone.0064319': 'Loe et al. PLoS One, 2013 (HUNT 3 Fitness Study)',
   'https://doi.org/10.1136/bjsm.2009.066209': 'Lee et al. Br J Sports Med, 2011',

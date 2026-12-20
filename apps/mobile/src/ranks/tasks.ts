@@ -49,6 +49,8 @@ const PHOTO = new Set([
   'smoking.2.1',
   'smoking.3.1',
   'smoking.4.1',
+  // Diet variety: the pack on the shelf proves a B12 source.
+  'diet.v.b12',
 ]);
 
 /** Days of yes a check-in task needs, when it is more than one. */
@@ -65,6 +67,13 @@ const DAYS: Record<string, number> = {
   'alcohol.0.2': 2,
   'alcohol.2.1': 3,
   'alcohol.3.1': 2,
+  // Diet variety, as often as the guideline asks: nuts and whole grains on
+  // most days, so three days; beans or lentils and fish once a week.
+  'diet.v.wholeGrains': 3,
+  'diet.v.nuts': 3,
+  'diet.v.legumes': 1,
+  'diet.v.fish': 1,
+  'diet.v.dairy': 3,
 };
 
 export function taskProof(id: string): TaskProof {

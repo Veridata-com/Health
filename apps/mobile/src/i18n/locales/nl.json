@@ -185,7 +185,8 @@
       "mind": "Niet in je schatting. Deze antwoorden bepalen alleen of we laten zien dat er hulp is.",
       "vaping": "Nog niet in je schatting. Langlopende studies naar vapen en sterfte ontbreken.",
       "cannabis": "Nog niet in je schatting. Studies kunnen cannabis nog niet scheiden van andere gewoontes.",
-      "why": "Waarom?"
+      "why": "Waarom?",
+      "diet": "Niet in je schatting. Deze antwoorden checken hoe gevarieerd je eet."
     },
     "carKm": {
       "title": "Hoeveel km reis je in een gewone week met de auto?",
@@ -215,6 +216,25 @@
       "last": "Laatste vraag",
       "underMinute": "Nog minder dan een minuut",
       "minutes": "Nog ongeveer {n} min"
+    },
+    "dietType": {
+      "title": "Hoe eet je?",
+      "help": "Kies wat op de meeste dagen past.",
+      "omnivore": "Vlees en vis",
+      "pescatarian": "Vis, geen vlees",
+      "vegetarian": "Vegetarisch",
+      "vegan": "Veganistisch"
+    },
+    "dietFoods": {
+      "title": "Welke hiervan eet je in een gewone week?",
+      "help": "Vink alles aan wat past. Een ruwe schatting is goed.",
+      "wholeGrains": "Volkoren op de meeste dagen, zoals volkorenbrood, havermout of zilvervliesrijst",
+      "nuts": "Een handje noten of zaden op de meeste dagen",
+      "legumes": "Bonen, linzen, kikkererwten of tofu minstens één keer",
+      "fish": "Vis minstens één keer",
+      "dairy": "Melk, yoghurt of kaas op de meeste dagen",
+      "b12": "Een B12-supplement of producten met toegevoegd B12",
+      "none": "Geen van deze"
     }
   },
   "countries": {
@@ -431,13 +451,15 @@
     "causeFactors": "Gewoonten die deze oorzaak veranderen",
     "disclaimer": "Schattingen uit bevolkingsstudies, geen medisch advies.",
     "outsideTitle": "Niet in je schatting",
-    "outsideBody": "Deze vragen hebben geen studies die aan onze lat voldoen, of sturen alleen hulp.",
+    "outsideBody": "Geen studies die aan onze lat voldoen, of ze sturen alleen hulp en checks.",
     "sleepMix": "Slaap: geen Europese officiële enquête meet slaapuren. De bevolkingsmix komt uit de Amerikaanse National Health Interview Survey 2004 tot 2006.",
     "outside": {
       "phq2-instrument": "PHQ-2 vraagt naar somberheid. Bij een score van 3 of meer wijzen we op hulp.",
       "gad2-instrument": "GAD-2 vraagt naar angst. Bij een score van 3 of meer wijzen we op hulp.",
       "vape-banks-2023": "Een overzicht van 400 publicaties. Bewijs over hartziekte en kanker ontbreekt of is onvoldoende.",
-      "cannabis-mortality-2025": "14 cohorten: risicoverhouding 1,53 (1,09 tot 2,14). De uitkomsten waren niet gecorrigeerd en de zekerheid is laag."
+      "cannabis-mortality-2025": "14 cohorten: risicoverhouding 1,53 (1,09 tot 2,14). De uitkomsten waren niet gecorrigeerd en de zekerheid is laag.",
+      "diet-guide-nl-2015": "De Richtlijnen goede voeding 2015. De check op gevarieerd eten volgt hun voedselgroepen.",
+      "diet-b12-pawlak": "18 studies: veel vegetariërs en veganisten hebben te weinig B12. Supplementen helpen."
     },
     "road": {
       "car": "{country}, {years}: {deaths} auto-inzittenden overleden over {km} miljoen reizigerskilometers.",
@@ -747,7 +769,7 @@
     "unsureTitle": "Beantwoord met weet ik niet",
     "unsureBody": "Beantwoord deze om te zien wat een verandering oplevert.",
     "outsideTitle": "Niet in je schatting",
-    "outsideBody": "Stemming, vapen en cannabis. Lees waarom het bewijs te zwak is.",
+    "outsideBody": "Stemming, gevarieerd eten, vapen en cannabis. Lees waarom ze niet meetellen.",
     "throughFitness": "Telt mee via je fitheid. Studies vinden dat beweging weinig toevoegt als je fitheid bekend is.",
     "addFitness": "Nog niet in je schatting. Voeg een VO2max van een horloge of test toe."
   },
@@ -1839,7 +1861,17 @@
       }
     },
     "sleepWhy": "In de slaapstudies van het model had ongeveer 7 uur het laagste risico. 9 uur ging samen met 15% meer risico, 10 uur met 32% meer. Dus de ladder klimt naar 7, van beide kanten.",
-    "youAreHere": "JIJ"
+    "youAreHere": "JIJ",
+    "variety": {
+      "title": "Variatietaken",
+      "help": "Uit je check op gevarieerd eten. Elke taak voegt een voedselgroep toe.",
+      "wholeGrains": "Eet een volkorenmaaltijd of een snee volkorenbrood.",
+      "nuts": "Eet een handje ongezouten noten of zaden.",
+      "legumes": "Kook een maaltijd met bonen, linzen of kikkererwten.",
+      "fish": "Eet een maaltijd met vis.",
+      "dairy": "Neem een glas melk of een kom yoghurt.",
+      "b12": "Maak een foto van je B12-supplement of verrijkte product."
+    }
   },
   "shareResult": {
     "title": "Deel mijn resultaat",
@@ -1994,6 +2026,37 @@
       "fading": "Ik ben vandaag wat vervaagd. Help je me?",
       "grey": "Ik word grijs. Kun je me helpen?",
       "vivid": "Kijk me eens stralen. Dankzij jou!"
+    }
+  },
+  "diet": {
+    "eyebrow": "Gevarieerd eten",
+    "title": "Hoe gevarieerd eet je?",
+    "ask": "Twee korte vragen over wat je eet. We leggen het naast de voedingsrichtlijnen.",
+    "askButton": "Beantwoord twee vragen",
+    "covered": "{covered} van {checked} voedselgroepen gedekt, {diet}.",
+    "keepItUp": "Je dekt elke groep die we checken. Blijf afwisselen.",
+    "tasks": "Bekijk je variatietaken",
+    "update": "Mijn antwoorden aanpassen",
+    "verdict": {
+      "varied": "Je eet waarschijnlijk gevarieerd genoeg",
+      "mostly": "Je eet grotendeels gevarieerd",
+      "narrow": "Je kunt gevarieerder eten"
+    },
+    "type": {
+      "omnivore": "met vlees en vis",
+      "pescatarian": "met vis maar zonder vlees",
+      "vegetarian": "vegetarisch",
+      "vegan": "veganistisch"
+    },
+    "tips": {
+      "fruitVeg": "Voeg één portie groente of fruit toe aan een maaltijd per dag.",
+      "wholeGrains": "Ruil wit brood, pasta of rijst in voor volkoren.",
+      "nuts": "Neem een handje ongezouten noten als tussendoortje.",
+      "legumes": "Eet minstens één keer per week bonen, linzen of kikkererwten.",
+      "fish": "Eet één keer per week vis, liefst vette vis.",
+      "dairy": "Neem melk of yoghurt bij het ontbijt.",
+      "b12": "Haal B12 uit zuivel en eieren, of neem een supplement.",
+      "b12Vegan": "Veganisten hebben extra B12 nodig. Neem een supplement of verrijkte producten."
     }
   }
 }

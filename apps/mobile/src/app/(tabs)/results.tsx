@@ -41,6 +41,7 @@ import { PlusResultCard } from '@/plus/ResultCard';
 import { Years } from '@/years';
 import { NunioVerdict } from '@/components/NunioVerdict';
 import { Hourglass } from '@/components/Hourglass';
+import { DietVarietyCard } from '@/components/DietVarietyCard';
 
 /** The ways deeper from the estimate; trends need tracking, so the web leaves them out. */
 const ENTRIES: { feature: FeatureId; icon: IconName; chapter: ChapterId; tracking?: boolean }[] = [
@@ -273,6 +274,10 @@ export default function Results() {
               {t('results.seeAllCauses', { count: causes.length })}
             </Label>
           </Card>
+      </Reveal>
+
+      <Reveal index={5}>
+        <DietVarietyCard />
       </Reveal>
 
       <Reveal index={5}>

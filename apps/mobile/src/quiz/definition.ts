@@ -5,12 +5,18 @@
  * number: the mind questions only decide whether the support screen shows.
  * The app says so next to each of them. Vaping and cannabis were asked until
  * December 2026; no study for them met the evidence bar, so they were cut to
- * shorten the quiz.
+ * shorten the quiz. The diet type and food group questions feed the diet
+ * variety check, which follows the 2015 Dutch dietary guidelines; the food
+ * group studies in the evidence table overlap too much to add them to the
+ * number yet, so the check stands beside the estimate.
  */
 import type { StringKey } from '@/i18n';
 import type { ChapterId } from '@/theme';
 import { COUNTRIES } from '@/data/registry';
 import { fitnessNorm, VO2_MAX, VO2_MIN } from './fitness';
+import { dietGroupsFor, NONE } from './diet';
+export { DIET_TYPES, dietGroupsFor, multiValues, NONE, toggleMulti } from './diet';
+export type { DietType, FoodGroup } from './diet';
 
 export type Answer = number | string | 'unsure';
 export type Answers = Record<string, Answer>;
@@ -30,6 +36,11 @@ interface Base {
   allowUnsure: boolean;
   /** Shown only when this returns true for the answers so far. */
   showIf?: (a: Answers) => boolean;
+  /**
+   * Added after launch: a quiz finished before it came is still finished
+   * without it, and the results screen asks for it instead.
+   */
+  optional?: boolean;
 }
 
 export interface NumberQuestion extends Base {
@@ -44,6 +55,13 @@ export interface NumberQuestion extends Base {
 export interface ChoiceQuestion extends Base {
   kind: 'choice';
   options: { value: string; label: StringKey }[];
+  /**
+   * Tick all that fit. The answer is the chosen values joined by commas, in
+   * option order, or NONE for none of them.
+   */
+  multi?: boolean;
+  /** Only these options show, for the answers so far. */
+  optionsIf?: (a: Answers) => string[];
 }
 
 export type Question = NumberQuestion | ChoiceQuestion;
@@ -150,6 +168,44 @@ export const QUESTIONS: Question[] = [
     ],
     allowUnsure: true,
     evidence: ['fv-chd', 'fv-stroke', 'fv-cancer'],
+  },
+  {
+    id: 'dietType',
+    chapter: 'food',
+    kind: 'choice',
+    title: 'quiz.dietType.title',
+    help: 'quiz.dietType.help',
+    input: 'grid',
+    options: [
+      { value: 'omnivore', label: 'quiz.dietType.omnivore' },
+      { value: 'pescatarian', label: 'quiz.dietType.pescatarian' },
+      { value: 'vegetarian', label: 'quiz.dietType.vegetarian' },
+      { value: 'vegan', label: 'quiz.dietType.vegan' },
+    ],
+    allowUnsure: false,
+    optional: true,
+    evidence: ['diet-guide-nl-2015', 'diet-b12-pawlak'],
+  },
+  {
+    id: 'dietFoods',
+    chapter: 'food',
+    kind: 'choice',
+    multi: true,
+    title: 'quiz.dietFoods.title',
+    help: 'quiz.dietFoods.help',
+    options: [
+      { value: 'wholeGrains', label: 'quiz.dietFoods.wholeGrains' },
+      { value: 'nuts', label: 'quiz.dietFoods.nuts' },
+      { value: 'legumes', label: 'quiz.dietFoods.legumes' },
+      { value: 'fish', label: 'quiz.dietFoods.fish' },
+      { value: 'dairy', label: 'quiz.dietFoods.dairy' },
+      { value: 'b12', label: 'quiz.dietFoods.b12' },
+      { value: NONE, label: 'quiz.dietFoods.none' },
+    ],
+    optionsIf: (a: Answers) => [...dietGroupsFor(a.dietType), NONE],
+    allowUnsure: true,
+    optional: true,
+    evidence: ['diet-guide-nl-2015', 'diet-b12-pawlak'],
   },
   {
     id: 'carKm',
@@ -279,6 +335,8 @@ export const QUESTIONS: Question[] = [
  * them and the evidence section the note opens.
  */
 export const OUTSIDE_ESTIMATE: Record<string, { note: StringKey; focus: string }> = {
+  dietType: { note: 'quiz.outside.diet', focus: 'outside' },
+  dietFoods: { note: 'quiz.outside.diet', focus: 'outside' },
   phq1: { note: 'quiz.outside.mind', focus: 'outside' },
   phq2: { note: 'quiz.outside.mind', focus: 'outside' },
 };
@@ -293,6 +351,21 @@ export function initialValue(q: NumberQuestion, a: Answers): number {
 export function visibleQuestions(answers: Answers): Question[] {
   return QUESTIONS.filter((q) => !q.showIf || q.showIf(answers));
 }
+
+/** The options a choice question shows for the answers so far. */
+export function visibleOptions(q: ChoiceQuestion, a: Answers): ChoiceQuestion['options'] {
+  if (!q.optionsIf) return q.options;
+  const keep = q.optionsIf(a);
+  return q.options.filter((o) => keep.includes(o.value));
+}
+
+/** Whether the quiz counts as done: every question that applies is answered, optional ones aside. */
+export function quizFinished(answers: Answers): boolean {
+  return visibleQuestions(answers).every((q) => q.optional || answers[q.id] !== undefined);
+}
+
+/** The diet questions, which the results screen can ask on their own. */
+export const DIET_QUESTIONS = ['dietType', 'dietFoods'];
 
 /** Chapters the quiz covers, in the color sweep order. */
 export function quizChapters(): ChapterId[] {

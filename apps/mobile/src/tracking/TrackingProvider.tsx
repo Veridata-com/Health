@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { isCountry, trackedEstimate } from '@/model/run';
 import type { TrackedEstimate } from '@/model/run';
-import { visibleQuestions } from '@/quiz/definition';
+import { quizFinished } from '@/quiz/definition';
 import { hasCore } from '@/quiz/profile';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
@@ -140,7 +140,7 @@ export function TrackingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Tracking needs the finished quiz, so nothing runs while it is being answered.
-  const ready = quizLoaded && hasCore(answers) && isCountry(answers.country) && visibleQuestions(answers).every((q) => answers[q.id] !== undefined);
+  const ready = quizLoaded && hasCore(answers) && isCountry(answers.country) && quizFinished(answers);
   const habits = useMemo(() => (ready ? habitsFor(answers) : []), [ready, answers]);
   const tracked = useMemo(() => (ready ? trackedInputs(answers, checkIns, today) : null), [ready, answers, checkIns, today]);
 

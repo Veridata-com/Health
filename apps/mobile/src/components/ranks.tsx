@@ -42,6 +42,7 @@ export function adviceText(m: MarkerId, rank: number): string {
 
 export function taskText(id: string): string {
   const [m, r, n] = id.split('.');
+  if (r === 'v') return t(`ranks.variety.${n}` as StringKey);
   return t(`ranks.tasks.${m}.r${r}.t${n}` as StringKey);
 }
 

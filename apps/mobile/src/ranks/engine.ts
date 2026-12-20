@@ -23,6 +23,8 @@
 import type { Answers } from '../quiz/definition';
 import { MET_ML, relativeMets } from '../quiz/fitness';
 import { GRAMS_PER_DRINK, IPAQ } from '../quiz/profile';
+import { dietVariety, taskGaps } from '../quiz/variety';
+import type { DietGap } from '../quiz/variety';
 import { addDays, daysBetween, startValue } from '../tracking/habits';
 import type { CheckIn, Habit, HabitId } from '../tracking/habits';
 
@@ -398,6 +400,24 @@ export function rankBonus(ranks: MarkerRank[], ticks: TaskTick[]): Record<string
 export const TASKS_PER_RANK = 2;
 export function taskIds(marker: MarkerId, rank: number): string[] {
   return Array.from({ length: TASKS_PER_RANK }, (_, i) => `${marker}.${rank}.${i + 1}`);
+}
+
+/** The prefix of a diet variety task, which stands beside the ranks: diet.v.legumes and so on. */
+export const VARIETY_PREFIX = 'diet.v.';
+
+/** The variety tasks for the groups your diet misses, from the quiz answers. */
+export function varietyTaskIds(a: Answers): string[] {
+  return taskGaps(dietVariety(a)).map((g) => `${VARIETY_PREFIX}${g}`);
+}
+
+/** The tasks shown for a marker at a rank: its own, and for diet the variety tasks. */
+export function tasksFor(marker: MarkerId, rank: number, a: Answers): string[] {
+  return [...taskIds(marker, rank), ...(marker === 'diet' ? varietyTaskIds(a) : [])];
+}
+
+/** The groups that finished variety tasks have proven, so the variety check counts them. */
+export function provenGroups(ticks: TaskTick[]): DietGap[] {
+  return ticks.filter((x) => x.id.startsWith(VARIETY_PREFIX)).map((x) => x.id.slice(VARIETY_PREFIX.length) as DietGap);
 }
 
 /** The value a step starts at, for the challenge text and the years worked out for it. */

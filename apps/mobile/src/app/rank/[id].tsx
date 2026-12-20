@@ -13,7 +13,7 @@ import { TaskRow } from '@/components/proof';
 import { Card, Eyebrow, Label, Meter, Reveal, Screen, TextLink } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { useQuiz } from '@/quiz/store';
-import { RANK_COUNT, RANK_XP, taskIds } from '@/ranks/engine';
+import { RANK_COUNT, RANK_XP, taskIds, varietyTaskIds } from '@/ranks/engine';
 import type { MarkerId } from '@/ranks/engine';
 import { useRanks } from '@/ranks/useRanks';
 import { colors, jobs, radius, space, withAlpha } from '@/theme';
@@ -29,6 +29,7 @@ export default function RankDetail() {
   const color = MARKER_COLOR[m];
   const challenge = challengeText(m, r, answers);
   const gain = gains[m];
+  const variety = varietyTaskIds(answers);
 
   return (
     <Screen>
@@ -85,6 +86,17 @@ export default function RankDetail() {
           {taskIds(m, r.rank).map((tid) => (
             <TaskRow key={tid} id={tid} color={color} />
           ))}
+          {m === 'diet' && variety.length > 0 ? (
+            <>
+              <Label variant="headline">{t('ranks.variety.title')}</Label>
+              <Label variant="caption" color={colors.textSecondary}>
+                {t('ranks.variety.help')}
+              </Label>
+              {variety.map((tid) => (
+                <TaskRow key={tid} id={tid} color={color} />
+              ))}
+            </>
+          ) : null}
           <TextLink label={t('proof.open')} onPress={() => router.push('/proof' as Href)} />
         </Card>
       </Reveal>

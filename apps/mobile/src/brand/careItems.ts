@@ -50,6 +50,36 @@ export const CARE_ITEMS = {
       `<circle cx="32" cy="14" r="8" fill="#ff8fb8"/><circle cx="44" cy="24" r="8" fill="#ff8fb8"/><circle cx="20" cy="24" r="8" fill="#ff8fb8"/>` +
       `<circle cx="25" cy="37" r="8" fill="#ff8fb8"/><circle cx="39" cy="37" r="8" fill="#ff8fb8"/><circle cx="32" cy="27" r="7" fill="#f5b230"/>`,
   ),
+  bean: wrap(
+    `<path d="M20 14c10-6 26 0 28 12 1 6-4 8-9 9-6 1-8 5-10 11-3 8-16 8-18-4-2-11 1-23 9-28z" fill="#b8603a"/>` +
+      `<path d="M32 30c3-2 6-2 8 0" fill="none"/>` +
+      `<path d="M18 26c1-4 4-7 8-8" fill="none" stroke="${W}" stroke-width="3"/>`,
+  ),
+  nut: wrap(
+    `<path d="M32 8c-12 0-20 12-20 26 0 12 9 22 20 22s20-10 20-22C52 20 44 8 32 8z" fill="#d9a25f"/>` +
+      `<path d="M32 12v40M22 22c4 4 4 20 0 26M42 22c-4 4-4 20 0 26" fill="none"/>` +
+      `<path d="M18 30c0-6 2-10 6-13" fill="none" stroke="${W}" stroke-width="3"/>`,
+  ),
+  grain: wrap(
+    `<path d="M32 58V14" fill="none"/>` +
+      `<path d="M32 16c-6-2-8-8-6-12 5 1 7 6 6 12zm0 0c6-2 8-8 6-12-5 1-7 6-6 12z" fill="#f5b230"/>` +
+      `<path d="M32 28c-7-1-10-7-9-11 6 0 9 5 9 11zm0 0c7-1 10-7 9-11-6 0-9 5-9 11z" fill="#f5b230"/>` +
+      `<path d="M32 40c-7-1-10-7-9-11 6 0 9 5 9 11zm0 0c7-1 10-7 9-11-6 0-9 5-9 11z" fill="#f5b230"/>`,
+  ),
+  fish: wrap(
+    `<path d="M8 32c8-12 24-16 36-8l10-8v32l-10-8C32 48 16 44 8 32z" fill="#4aa8f0"/>` +
+      `<circle cx="20" cy="30" r="2.5" fill="${INK}"/>` +
+      `<path d="M26 22c4-2 8-2 12 0" fill="none" stroke="${W}" stroke-width="3"/>`,
+  ),
+  milk: wrap(
+    `<path d="M22 6h20v8l6 10v34H16V24l6-10z" fill="#ffffff"/><path d="M16 32h32v18H16z" fill="#4aa8f0"/>` +
+      `<path d="M22 14h20" fill="none"/>`,
+  ),
+  pill: wrap(
+    `<path d="M14 40 36 18c6-6 16 4 10 10L24 50c-6 6-16-4-10-10z" fill="#ff8fb8"/>` +
+      `<path d="M25 29l10 10" fill="none"/><path d="M25 29 14 40c-6 6 4 16 10 10l11-11z" fill="#ffffff"/>` +
+      `<path d="M37 22c2-1 5-1 6 1" fill="none" stroke="${W}" stroke-width="3"/>`,
+  ),
 } as const;
 
 export type CareItem = keyof typeof CARE_ITEMS;
