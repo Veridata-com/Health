@@ -70,6 +70,68 @@ insert into storage.buckets (id, name, public)
 values ('mail', 'mail', false)
 on conflict (id) do nothing;
 
-select 'mail_messages' as table_name,
-       (select relrowsecurity from pg_class where oid = 'public.mail_messages'::regclass) as rls_on,
-       (select count(*) from storage.buckets where id = 'mail') as bucket_ready;
+-- What Claude drafted or sent, and what you did with it, so it learns from
+-- your edits. Bodies are cleared after 90 days; the numbers stay.
+create table if not exists public.mail_reviews (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  kind text not null check (kind in ('draft', 'auto')),
+  ref_id uuid not null,
+  original_id uuid,
+  mailbox text not null,
+  category text not null,
+  claude_subject text,
+  claude_body text,
+  note text,
+  outcome text check (outcome in ('sent', 'sent_edited', 'discarded', 'auto_ok', 'auto_flagged')),
+  final_body text,
+  similarity real,
+  changes jsonb,
+  comment text,
+  sent_id uuid,
+  decided_at timestamptz
+);
+create index if not exists mail_reviews_ref on public.mail_reviews (ref_id);
+create index if not exists mail_reviews_category on public.mail_reviews (category, created_at desc);
+create index if not exists mail_reviews_decided on public.mail_reviews (decided_at desc);
+alter table public.mail_reviews enable row level security;
+
+-- Which types of email Claude may send by itself, per address.
+create table if not exists public.mail_autonomy (
+  mailbox text not null,
+  category text not null,
+  mode text not null check (mode in ('auto', 'draft')),
+  reason text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (mailbox, category)
+);
+alter table public.mail_autonomy enable row level security;
+
+-- Lessons Claude wrote down from your edits. You can delete any of them.
+create table if not exists public.mail_lessons (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  category text,
+  text text not null
+);
+alter table public.mail_lessons enable row level security;
+
+-- Login attempts, for the lockout after wrong tries. Kept 30 days.
+-- The network address is stored only as a salted hash.
+create table if not exists public.mail_auth (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  ip_hash text not null,
+  ok boolean not null,
+  kind text not null
+);
+create index if not exists mail_auth_recent on public.mail_auth (created_at desc);
+alter table public.mail_auth enable row level security;
+
+select t.relname as table_name, t.relrowsecurity as rls_on,
+       (select count(*) from storage.buckets where id = 'mail') as bucket_ready
+from pg_class t
+where t.oid in ('public.mail_messages'::regclass, 'public.mail_reviews'::regclass, 'public.mail_autonomy'::regclass,
+                'public.mail_lessons'::regclass, 'public.mail_auth'::regclass)
+order by 1;

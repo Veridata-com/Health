@@ -3,7 +3,7 @@
  * domain still arrives (Cloudflare's catch-all) and shows under "Other".
  *
  * MAILBOXES lists them as `local:Display name`, separated by `|`, for example
- * `hello:Nunio|support:Nunio Support|sam:Sam from Nunio`.
+ * `hello:Nunio|support:Nunio Support|manasse:Manasse from Nunio`.
  */
 export const DOMAIN = (process.env.MAIL_DOMAIN ?? 'trynunio.app').toLowerCase();
 
@@ -16,7 +16,7 @@ export interface Mailbox {
   claude: 'send' | 'draft' | 'off';
 }
 
-const DEFAULTS = 'hello:Nunio|support:Nunio Support|privacy:Nunio Privacy|billing:Nunio Billing';
+const DEFAULTS = 'hello:Nunio|support:Nunio Support|privacy:Nunio Privacy|billing:Nunio Billing|manasse:Manasse from Nunio';
 
 const PURPOSE: Record<string, { purpose: string; claude: Mailbox['claude'] }> = {
   hello: { purpose: 'General questions, partners and press', claude: 'draft' },

@@ -11,6 +11,7 @@ export interface Mailbox {
 
 export interface Session {
   signedIn: boolean;
+  needsCode?: boolean;
   domain?: string;
   mailboxes?: Mailbox[];
   ready?: { storage: boolean; sending: boolean };
@@ -23,6 +24,37 @@ export interface Page {
   sentByClaudeToday: number;
   dailyLimit: number;
   claudeLimit: number;
+  toReview: number;
+}
+
+export interface Stat {
+  category: string;
+  label: string;
+  drafts: number;
+  sentUnchanged: number;
+  sentEdited: number;
+  discarded: number;
+  waiting: number;
+  autoSent: number;
+  autoFlagged: number;
+  unchangedShare: number | null;
+  recentClean: boolean;
+  locked: boolean;
+  modes: { mailbox: string; mode: 'auto' | 'draft' | 'off' }[];
+  ready: boolean;
+}
+
+export interface ReviewData {
+  drafts: {
+    draft: Message;
+    category: string;
+    original: { id: string; from_addr: string; from_name: string | null; subject: string; text_body: string; sent_at: string; mailbox: string } | null;
+  }[];
+  autoSent: { reviewId: string; category: string; message: { id: string; to: string[]; subject: string; text_body: string | null; sent_at: string; mailbox: string; note: string | null } }[];
+  stats: Stat[];
+  lessons: { id: string; text: string; category: string | null; created_at: string }[];
+  categories: Record<string, string>;
+  promote: { minDrafts: number; unchangedShare: number; recent: number };
 }
 
 export interface Draft {
@@ -53,7 +85,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   session: () => call<Session>('/api/session'),
-  login: (password: string) => call<{ ok: true }>('/api/session', { method: 'POST', body: JSON.stringify({ password }) }),
+  login: (password: string, code: string) => call<{ ok: true }>('/api/session', { method: 'POST', body: JSON.stringify({ password, code }) }),
+  review: () => call<ReviewData>('/api/review'),
+  reviewAction: (body: { action: 'discard' | 'rate' | 'mode' | 'deleteLesson'; id?: string; comment?: string; ok?: boolean; mailbox?: string; category?: string; mode?: string }) =>
+    call<{ ok: true }>('/api/review', { method: 'POST', body: JSON.stringify(body) }),
   logout: () => call<{ ok: true }>('/api/session', { method: 'DELETE' }),
   list: (p: { mailbox?: string; folder: string; q?: string; offset?: number }) => {
     const q = new URLSearchParams({ folder: p.folder });

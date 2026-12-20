@@ -1,6 +1,6 @@
 # Nunio Mail
 
-A private web inbox for your own addresses on trynunio.app: `hello@`, `support@`, `privacy@`, `billing@` and a personal one. Read, reply, forward, search and switch between addresses, in Nunio's style. Claude can answer the simple support mail for you and draft the rest for your approval.
+A private web inbox at **mail.trynunio.app** for your own addresses: `hello@`, `support@`, `privacy@`, `billing@` and `manasse@`. Read, reply, forward, search and switch between addresses, in Nunio's style. Claude can answer the simple support mail for you and draft the rest for your approval.
 
 It runs on free plans only, and you don't run a mail server:
 
@@ -42,21 +42,43 @@ Set in `MAILBOXES` as `local:Display name`, separated by `|`. The default is:
 | support@ | Nunio Support | Help with the app, the quiz and the report | Sends the simple replies itself, drafts the rest |
 | privacy@ | Nunio Privacy | Data requests (GDPR, deletion) | Drafts for approval |
 | billing@ | Nunio Billing | Payments, receipts and refunds | Drafts for approval |
+| manasse@ | Manasse from Nunio | Personal | Off limits |
 
-Add your personal address the same way, for example `MAILBOXES=hello:Nunio|support:Nunio Support|privacy:Nunio Privacy|billing:Nunio Billing|yourname:Your Name`. Any address not in the table above is personal: Claude never reads or answers it through the connector.
+To change them, set `MAILBOXES` in Vercel, for example `hello:Nunio|support:Nunio Support|privacy:Nunio Privacy|billing:Nunio Billing|manasse:Manasse from Nunio`. Any address not in the first four rows is personal: Claude never reads or answers it through the connector.
+
+## Security
+
+- **Two steps to log in:** your password and a 6-digit code from an authenticator app (Google Authenticator, 1Password, Authy, Microsoft Authenticator). The live inbox refuses to open without the code set up. Each code works once.
+- **Lockout:** 5 wrong tries from one network address pause logins from it for 15 minutes; 30 wrong tries in total pause all logins for 15 minutes. Logins are kept 30 days, with the network address only as a salted hash.
+- **Sessions** last 14 days in a cookie scripts can't read, only sent to this site. Changing `MAIL_PASSWORD` or `SESSION_SECRET` logs every device out.
+- **Requests from other sites are refused**, so a page elsewhere can't act on your inbox while you're logged in.
+- **Strong secrets enforced:** the live inbox won't start with a password under 12 characters or a session secret, Worker secret or Claude token under 32.
+- **Emails can't run code:** an email's HTML shows in a locked-down frame with no scripts or forms, pictures from the web are blocked until you allow them (so senders can't track opens), and attachments download instead of opening as pages.
+- **The data is closed off:** the database tables have row level security on with no public access, files are in a private bucket, and only the server holds the secret key.
+- **Strict browser rules** on every page: HTTPS only (HSTS), no framing, a content security policy, and no search engine indexing.
+- **Mail authenticity:** SPF, DKIM and DMARC records (below) stop others from sending mail that pretends to be from trynunio.app.
+
+## Review page and learning
+
+**To review** at the top of the sidebar is where everything waiting for you sits. Each draft from Claude shows next to the email it answers, with Claude's note on why it waits. Edit the text right there and press **Send** (or Ctrl + Enter), or **Discard** with a short reason.
+
+Every draft is logged with what you did: sent as written, sent with edits (and exactly which words you took out and put in), or discarded (and why). Claude reads this log at the start of each session, writes what it learns as short **lessons** you can see and delete on the same page, and writes the next drafts that way. Draft texts are kept 90 days; after that only the numbers stay.
+
+Claude earns more freedom one type of email at a time. The table on the Review page shows, per type, how many drafts you sent unchanged. Once a type has 8 or more drafts sent unchanged at least 85% of the time, including the last 5, it's marked **ready to hand over**, and one click lets Claude send that type itself from that address. Replies Claude sent itself appear on the page for a thumbs up or down; a thumbs down hands that type back to drafts at once. Payments, privacy requests, health worries and complaints always wait for you, whatever the numbers say.
 
 ## Claude and your support mail
 
 The inbox has a connector for Claude (an MCP server at `/mcp/<MCP_TOKEN>`). With it, Claude can:
 
 - list and search mail, and read conversations
-- **send a reply** to the person who wrote, from the address they wrote to, but only on addresses in "send" mode (support@) and only for cases [the playbook](support-playbook.md) lists as safe
-- **draft a reply** for everything else, with a one-line note on why it waits for you. Drafts show in **Drafts** with a purple "Claude draft" badge; open one, edit it if you like, and press **Review and send**
+- **send a reply** to the person who wrote, from the address they wrote to, but only for types of email you've let it send there (at the start: launch date, how it works, report access and thank-yous on support@), as [the playbook](support-playbook.md) describes
+- **draft a reply** for everything else, with a one-line note on why it waits for you. Drafts show on the **To review** page
+- read what you did with its earlier drafts and save **lessons**
 - mark mail read, star it, archive it or mark it as spam
 
-It can't write to anyone new, add people to a reply, send from hello@, privacy@, billing@ or a personal address, or delete anything. These rules are checked by the server, not left to Claude. Replies Claude sends carry a short line saying an assistant helped and that a person is one reply away, in English or Spanish. Every one shows in **Sent** with a "Sent by Claude" badge and the reason Claude gave.
+It can't write to anyone new, add people to a reply, send a type of email you haven't handed over, touch a personal address, or delete anything. These rules are checked by the server, not left to Claude. Replies Claude sends carry a short line saying an assistant helped and that a person is one reply away, in English or Spanish. Every one shows in **Sent** with a "Sent by Claude" badge and the reason Claude gave.
 
-To change what Claude may send, edit [support-playbook.md](support-playbook.md) and redeploy. To change which addresses it may send from, edit `PURPOSE` in `server/config.ts`.
+To change what Claude knows, edit [support-playbook.md](support-playbook.md) and redeploy. What it may send by itself you change on the Review page.
 
 ### Connect it
 
@@ -96,9 +118,9 @@ Then point the website at Vercel: in Vercel, add `trynunio.app` and `www.trynuni
    cd mail/worker
    npm install
    npx wrangler login
-   # edit wrangler.toml: SUPABASE_URL, and BACKUP_TO = your verified Gmail
    npx wrangler secret put INBOUND_SECRET        # the same long random text as in Vercel
    npx wrangler secret put SUPABASE_SECRET_KEY   # sb_secret_... from Supabase
+   npx wrangler secret put BACKUP_TO             # your Gmail from step 2, for a copy if the inbox is down
    npx wrangler deploy
    ```
 
@@ -126,7 +148,7 @@ Then point the website at Vercel: in Vercel, add `trynunio.app` and `www.trynuni
 
 ### 4. Storage: Supabase
 
-Use the website's Supabase project (the free plan allows two projects; this keeps one free). Open the SQL editor, paste all of `mail/supabase/schema.sql` and press **Run**. The last row should show `rls_on` true and `bucket_ready` 1. The URL and secret key are the same ones the website uses.
+Use the website's Supabase project (the free plan allows two projects; this keeps one free). Its address is already in `worker/wrangler.toml`. Open the SQL editor, paste all of `mail/supabase/schema.sql` and press **Run**. The result should list five `mail_` tables, each with `rls_on` true and `bucket_ready` 1. The secret key is the same one the website uses.
 
 ### 5. The inbox: Vercel
 
@@ -135,20 +157,21 @@ Use the website's Supabase project (the free plan allows two projects; this keep
 
    | Variable | Value |
    | --- | --- |
-   | `MAIL_PASSWORD` | a long password: it opens your inbox |
-   | `SESSION_SECRET` | any long random text |
+   | `MAIL_PASSWORD` | a long password (12 characters or more) that you use nowhere else |
+   | `SESSION_SECRET` | random text, 32 characters or more |
    | `MAIL_DOMAIN` | `trynunio.app` |
-   | `MAILBOXES` | your addresses (see above); leave out for the default four |
+   | `MAILBOXES` | only to change the addresses (see above) |
    | `SUPABASE_URL` | `https://<project>.supabase.co` |
    | `SUPABASE_SECRET_KEY` | the `sb_secret_...` key |
    | `RESEND_API_KEY` | `re_...` from step 3 |
-   | `INBOUND_SECRET` | long random text, the same as the Worker's |
-   | `MCP_TOKEN` | long random text, for Claude's connector |
+   | `INBOUND_SECRET` | random text, 32 characters or more, the same as the Worker's |
+   | `MCP_TOKEN` | random text, 32 characters or more, for Claude's connector |
+   | `MAIL_TOTP_SECRET` | the key for login codes: run `node scripts/login-code-setup.mjs`, add the key to your authenticator app, and paste the same key here |
    | `CLAUDE_DAILY_SEND_LIMIT` | optional, default 40 |
 
    Make random text with `openssl rand -base64 32`.
 3. Deploy, then under **Settings**, **Domains** add `mail.trynunio.app`, and add the CNAME Vercel shows to Cloudflare DNS (proxy off).
-4. Open https://mail.trynunio.app, log in, and send yourself a test email from your phone to `hello@trynunio.app`. It should appear within a few seconds. Reply to it, and check the reply lands in your phone's inbox, not in spam.
+4. Open https://mail.trynunio.app, log in with your password and the code from your app, and send yourself a test email from your phone to `hello@trynunio.app`. It should appear within a few seconds. Reply to it, and check the reply lands in your phone's inbox, not in spam.
 
 Then connect Claude (above).
 
@@ -158,11 +181,11 @@ Then connect Claude (above).
 cd mail
 npm install
 npm run dev                    # http://localhost:3100, password: nunio-local
-node scripts/seed-demo.mjs     # a few made-up emails
+node scripts/code.mjs          # the login code for the local test key
 npm test                       # end-to-end checks, with npm run dev running
 ```
 
-Locally, mail is kept in `mail/.data/`, sending only pretends (nothing leaves your computer), and the connector is at `http://localhost:3100/mcp/local-mcp`.
+Locally, mail is kept in `mail/.data/`, sending only pretends (nothing leaves your computer), and the connector is at `http://localhost:3100/mcp/local-mcp`. The tests put their own made-up emails there; delete `mail/.data/` to start empty. None of it reaches the live inbox.
 
 ## Checks
 

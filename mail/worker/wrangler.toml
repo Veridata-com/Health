@@ -8,10 +8,11 @@ compatibility_date = "2026-12-01"
 [vars]
 # The inbox's address for new mail.
 INBOUND_URL = "https://mail.trynunio.app/api/inbound"
-SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
-# Optional: a verified Email Routing destination (e.g. your Gmail) that gets a
-# copy whenever the inbox can't be reached, so nothing is ever lost.
-BACKUP_TO = ""
+# The Supabase project the website already uses.
+SUPABASE_URL = "https://infnamwnhvpfpodtgqtq.supabase.co"
+# Strongly recommended: a verified Email Routing destination (your own Gmail,
+# for example) that gets a copy whenever the inbox can't be reached, so no
+# mail is lost. Set it with: npx wrangler secret put BACKUP_TO
 
 # Secrets, set once with:
 #   npx wrangler secret put INBOUND_SECRET       (same value as in Vercel)

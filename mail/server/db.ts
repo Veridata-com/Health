@@ -27,7 +27,18 @@ export interface Store {
   putFile(filePath: string, bytes: Uint8Array, type: string): Promise<void>;
   getFile(filePath: string): Promise<Uint8Array | null>;
   removeFiles(paths: string[]): Promise<void>;
+  /** Plain table access for the smaller tables, with PostgREST filters like `eq.x` or `gte.<iso>`. */
+  select(table: Table, filter: Filter, opts?: { order?: string; limit?: number }): Promise<Row[]>;
+  insertRow(table: Table, row: Row): Promise<Row>;
+  upsertRow(table: Table, row: Row, onConflict: string): Promise<void>;
+  patchRows(table: Table, filter: Filter, patch: Row): Promise<void>;
+  deleteRows(table: Table, filter: Filter): Promise<void>;
+  countRows(table: Table, filter: Filter): Promise<number>;
 }
+
+export type Table = 'mail_reviews' | 'mail_autonomy' | 'mail_lessons' | 'mail_auth';
+export type Row = Record<string, unknown>;
+export type Filter = Record<string, string>;
 
 export const BUCKET = 'mail';
 
@@ -133,7 +144,49 @@ const supabase: Store = {
       body: JSON.stringify({ prefixes: paths }),
     });
   },
+  async select(table, filter, opts = {}) {
+    const p = new URLSearchParams(filter);
+    if (opts.order) p.set('order', opts.order);
+    p.set('limit', String(opts.limit ?? 500));
+    return (await (await call(`${table}?${p}`)).json()) as Row[];
+  },
+  async insertRow(table, row) {
+    const res = await call(table, { method: 'POST', body: JSON.stringify(row), headers: { prefer: 'return=representation' } });
+    return ((await res.json()) as Row[])[0]!;
+  },
+  async upsertRow(table, row, onConflict) {
+    await call(`${table}?on_conflict=${onConflict}`, { method: 'POST', body: JSON.stringify(row), headers: { prefer: 'return=minimal,resolution=merge-duplicates' } });
+  },
+  async patchRows(table, filter, patch) {
+    await call(`${table}?${new URLSearchParams(filter)}`, { method: 'PATCH', body: JSON.stringify(patch), headers: { prefer: 'return=minimal' } });
+  },
+  async deleteRows(table, filter) {
+    if (!Object.keys(filter).length) throw new Error('Refusing to delete a whole table');
+    await call(`${table}?${new URLSearchParams(filter)}`, { method: 'DELETE' });
+  },
+  async countRows(table, filter) {
+    const p = new URLSearchParams({ select: 'id', ...filter });
+    const res = await call(`${table}?${p}`, { headers: { prefer: 'count=exact', range: '0-0', 'range-unit': 'items' } });
+    return Number(res.headers.get('content-range')?.split('/')[1] ?? 0);
+  },
 };
+
+/** The few PostgREST filters the local store understands. */
+function matches(row: Row, filter: Filter): boolean {
+  return Object.entries(filter).every(([col, cond]) => {
+    const v = row[col];
+    const [op, ...rest] = cond.split('.');
+    const arg = rest.join('.');
+    if (op === 'eq') return String(v) === arg;
+    if (op === 'neq') return String(v) !== arg;
+    if (op === 'gte') return String(v ?? '') >= arg;
+    if (op === 'lt') return String(v ?? '') < arg;
+    if (op === 'is') return arg === 'null' ? v == null : String(v) === arg;
+    if (op === 'not' && arg === 'is.null') return v != null;
+    if (op === 'in') return arg.replace(/^\(|\)$/g, '').split(',').includes(String(v));
+    throw new Error(`Local store: unsupported filter ${cond}`);
+  });
+}
 
 /** Everything in one JSON file plus a folder of files, for local development only. */
 function fileStore(dir: string): Store {
@@ -145,6 +198,12 @@ function fileStore(dir: string): Store {
     writeFileSync(file, JSON.stringify(rows, null, 1));
   };
   const byDate = (a: Message, b: Message) => b.sent_at.localeCompare(a.sent_at);
+  const tableFile = (t: Table) => path.join(dir, `${t}.json`);
+  const readTable = (t: Table): Row[] => (existsSync(tableFile(t)) ? (JSON.parse(readFileSync(tableFile(t), 'utf8')) as Row[]) : []);
+  const writeTable = (t: Table, rows: Row[]) => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(tableFile(t), JSON.stringify(rows, null, 1));
+  };
   const summary = (m: Message): Summary => Object.fromEntries(SUMMARY_COLUMNS.split(',').map((c) => [c, m[c as keyof Message]])) as Summary;
   return {
     async list({ mailbox, folder = 'inbox', q, unread, limit = 50, offset = 0 }) {
@@ -222,6 +281,38 @@ function fileStore(dir: string): Store {
     },
     async removeFiles(paths) {
       for (const p of paths) rmSync(path.join(files, p), { force: true });
+    },
+    async select(t, filter, opts = {}) {
+      let rows = readTable(t).filter((r) => matches(r, filter));
+      if (opts.order) {
+        const [col, dir] = opts.order.split('.');
+        rows = rows.sort((a, b) => String(a[col!] ?? '').localeCompare(String(b[col!] ?? '')) * (dir === 'desc' ? -1 : 1));
+      }
+      return rows.slice(0, opts.limit ?? 500);
+    },
+    async insertRow(t, row) {
+      const rows = readTable(t);
+      const r = { id: randomUUID(), created_at: new Date().toISOString(), ...row };
+      rows.push(r);
+      writeTable(t, rows);
+      return r;
+    },
+    async upsertRow(t, row, onConflict) {
+      const keys = onConflict.split(',');
+      const rows = readTable(t);
+      const i = rows.findIndex((r) => keys.every((k) => r[k] === row[k]));
+      if (i >= 0) rows[i] = { ...rows[i], ...row };
+      else rows.push({ created_at: new Date().toISOString(), ...row });
+      writeTable(t, rows);
+    },
+    async patchRows(t, filter, patch) {
+      writeTable(t, readTable(t).map((r) => (matches(r, filter) ? { ...r, ...patch } : r)));
+    },
+    async deleteRows(t, filter) {
+      writeTable(t, readTable(t).filter((r) => !matches(r, filter)));
+    },
+    async countRows(t, filter) {
+      return readTable(t).filter((r) => matches(r, filter)).length;
     },
   };
 }

@@ -7,9 +7,10 @@ import { hue, initial, local, shortDate } from './format';
 import { Icon } from './icons';
 import { Login } from './Login';
 import { Reader } from './Reader';
+import { Review } from './Review';
 import type { Action } from './Reader';
 
-type View = Folder | 'starred';
+type View = Folder | 'starred' | 'review';
 const FOLDERS: { id: View; label: string }[] = [
   { id: 'inbox', label: 'Inbox' },
   { id: 'starred', label: 'Starred' },
@@ -28,7 +29,7 @@ export function App() {
   const load = useCallback(() => api.session().then(setSession).catch(() => setSession({ signedIn: false })), []);
   useEffect(() => void load(), [load]);
   if (!session) return <div className="splash" />;
-  if (!session.signedIn) return <Login onDone={load} />;
+  if (!session.signedIn) return <Login onDone={load} needsCode={Boolean(session.needsCode)} />;
   return <Inbox session={session} onLogout={() => api.logout().then(load)} />;
 }
 
@@ -61,7 +62,7 @@ function Inbox({ session, onLogout }: { session: Session; onLogout: () => void }
       if (!quiet) setLoading(true);
       try {
         const key = listKey;
-        const next = await api.list({ mailbox: mailbox || undefined, folder, q: search || undefined });
+        const next = await api.list({ mailbox: mailbox || undefined, folder: folder === 'review' ? 'inbox' : folder, q: search || undefined });
         if (latestKey.current !== key) return;
         setPage(next);
         setMore(next.messages.length === 50);
@@ -123,7 +124,7 @@ function Inbox({ session, onLogout }: { session: Session; onLogout: () => void }
   }, [page?.counts]);
 
   const folderCount = (f: View) => {
-    if (f === 'starred' || f === 'sent' || f === 'archive' || f === 'trash') return 0;
+    if (f === 'starred' || f === 'sent' || f === 'archive' || f === 'trash' || f === 'review') return 0;
     return (page?.counts ?? []).filter((c) => c.folder === f && (!mailbox || c.mailbox === mailbox)).reduce((n, c) => n + (f === 'drafts' ? c.total : c.unread), 0);
   };
 
@@ -236,10 +237,10 @@ function Inbox({ session, onLogout }: { session: Session; onLogout: () => void }
     setMenu(false);
   };
 
-  const title = search ? `Search: ${search}` : `${FOLDERS.find((f) => f.id === folder)?.label}${current ? ` · ${local(current.address)}@` : mailbox ? ` · ${mailbox}` : ''}`;
+  const title = search ? `Search: ${search}` : `${FOLDERS.find((f) => f.id === folder)?.label ?? 'Review'}${current ? ` · ${local(current.address)}@` : mailbox ? ` · ${mailbox}` : ''}`;
 
   return (
-    <div className={`app ${selected ? 'reading' : ''} ${menu ? 'menu-open' : ''}`}>
+    <div className={`app ${selected ? 'reading' : ''} ${menu ? 'menu-open' : ''} ${folder === 'review' ? 'reviewing' : ''}`}>
       <aside className="side" aria-label="Addresses and folders">
         <div className="brand">
           <img src="/favicon.svg" alt="" width={34} height={34} />
@@ -249,6 +250,10 @@ function Inbox({ session, onLogout }: { session: Session; onLogout: () => void }
         </div>
         <button className="btn btn-primary compose-btn" onClick={() => setCompose({ from: defaultFrom, to: [], cc: [], bcc: [], subject: '', text: '' })}>
           <Icon name="compose" size={18} /> Write
+        </button>
+        <button className={`side-item review-item ${folder === 'review' ? 'on' : ''}`} onClick={() => choose('', 'review')}>
+          <Icon name="sparkle" size={18} /> <span>To review</span>
+          {page?.toReview ? <em>{page.toReview}</em> : null}
         </button>
 
         <nav className="side-group">
@@ -321,6 +326,7 @@ function Inbox({ session, onLogout }: { session: Session; onLogout: () => void }
       </aside>
       <button className="scrim" aria-label="Close menu" onClick={() => setMenu(false)} />
 
+      {folder === 'review' && <Review onChange={() => void refresh(true)} say={say} onMenu={() => setMenu(true)} />}
       <section className="list" aria-label={title}>
         <header className="list-head">
           <button className="icon-btn only-narrow" onClick={() => setMenu(true)} aria-label="Addresses and folders">
@@ -374,7 +380,7 @@ function Inbox({ session, onLogout }: { session: Session; onLogout: () => void }
 
       <main className="pane">
         {selected && thread && selectedMsg ? (
-          <Reader key={selected} thread={thread} selected={selectedMsg} folder={folder} onAction={(a, m) => void act(a, m)} onBack={() => { setSelected(null); setThread(null); }} />
+          <Reader key={selected} thread={thread} selected={selectedMsg} folder={folder === 'review' ? 'inbox' : folder} onAction={(a, m) => void act(a, m)} onBack={() => { setSelected(null); setThread(null); }} />
         ) : selected ? (
           <div className="pane-empty"><span className="spinner" /></div>
         ) : (

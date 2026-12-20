@@ -13,7 +13,7 @@ export default route(['GET'], async (req, res) => {
   const folderParam = q.get('folder') ?? 'inbox';
   const folder = (FOLDERS as string[]).includes(folderParam) || folderParam === 'starred' ? (folderParam as Folder | 'starred') : 'inbox';
   const db = store();
-  const [messages, counts, sent, sentByClaude] = await Promise.all([
+  const [messages, counts, sent, sentByClaude, drafts] = await Promise.all([
     db.list({
       mailbox: q.get('mailbox') || undefined,
       folder,
@@ -25,6 +25,8 @@ export default route(['GET'], async (req, res) => {
     db.counts(),
     sentToday(),
     sentToday('claude'),
+    db.list({ folder: 'drafts', limit: 100 }),
   ]);
-  send(res, 200, { messages, counts, sentToday: sent, sentByClaudeToday: sentByClaude, dailyLimit: DAILY_SEND_LIMIT, claudeLimit: CLAUDE_DAILY_LIMIT });
+  const toReview = drafts.filter((d) => d.author === 'claude').length;
+  send(res, 200, { messages, counts, sentToday: sent, sentByClaudeToday: sentByClaude, dailyLimit: DAILY_SEND_LIMIT, claudeLimit: CLAUDE_DAILY_LIMIT, toReview });
 });

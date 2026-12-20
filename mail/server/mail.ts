@@ -7,6 +7,7 @@ import PostalMime from 'postal-mime';
 import { DAILY_SEND_LIMIT, isOurs, mailboxFor, mailboxes, normalizeAddress } from './config';
 import { store } from './db';
 import { HttpError } from './http';
+import { draftDiscarded, draftSent } from './learn';
 import { messageIdOf, sendEmail } from './resend';
 import { cap, escapeHtml, htmlToText, isReplySubject, quoteText, snippetOf, subjectKey, textToHtml } from './text';
 import type { Address, Attachment, Folder, Message } from './types';
@@ -251,7 +252,11 @@ export async function send(c: Compose): Promise<Message> {
     author: c.author,
     note: c.author === 'claude' ? c.note ?? null : null,
   });
-  if (c.draftId) await db.remove(c.draftId).catch(() => undefined);
+  if (c.draftId) {
+    const draft = await db.get(c.draftId);
+    if (draft?.author === 'claude') await draftSent(c.draftId, c.text, row.id).catch((e) => console.error('Learning log', e));
+    if (draft?.folder === 'drafts') await db.remove(c.draftId).catch(() => undefined);
+  }
   if (original && !original.is_read) await db.update(original.id, { is_read: true }).catch(() => undefined);
   return row;
 }
@@ -286,7 +291,8 @@ export async function saveDraft(c: Compose): Promise<Message> {
   };
   if (c.draftId) {
     const old = await db.get(c.draftId);
-    if (old?.folder === 'drafts') return db.update(c.draftId, row);
+    // Your edits to Claude's draft stay Claude's draft, so the log can compare them when you send.
+    if (old?.folder === 'drafts') return db.update(c.draftId, { ...row, author: old.author ?? row.author, note: old.note ?? row.note });
   }
   return db.insert(row);
 }
@@ -303,11 +309,12 @@ export async function move(idsToMove: string[], patch: { folder?: Folder; is_rea
 }
 
 /** Deletes for good: the rows, their files and the original .eml. */
-export async function destroy(idsToDelete: string[]): Promise<void> {
+export async function destroy(idsToDelete: string[], comment: string | null = null): Promise<void> {
   const db = store();
   for (const id of idsToDelete.slice(0, 200)) {
     const m = await db.get(id);
     if (!m) continue;
+    if (m.folder === 'drafts' && m.author === 'claude') await draftDiscarded(id, comment).catch((e) => console.error('Learning log', e));
     const paths = m.attachments.map((a) => a.path);
     if (m.raw_path) paths.push(m.raw_path);
     await db.removeFiles(paths);

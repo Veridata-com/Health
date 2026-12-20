@@ -10,7 +10,8 @@ process.env.LOCAL_STORE ??= path.join(MAIL, '.data');
 process.env.MAIL_PASSWORD ??= 'nunio-local';
 process.env.INBOUND_SECRET ??= 'local-inbound';
 process.env.MCP_TOKEN ??= 'local-mcp';
-process.env.MAILBOXES ??= 'hello:Nunio|support:Nunio Support|privacy:Nunio Privacy|billing:Nunio Billing|me:Me at Nunio';
+// The RFC 6238 test key, so local login codes work in any authenticator.
+process.env.MAIL_TOTP_SECRET ??= 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 const port = Number(process.env.PORT ?? 3100);
 
 const fnDir = path.join(MAIL, '.dev/functions');
@@ -35,4 +36,4 @@ http
     if (fn) return fn(req, res);
     vite.middlewares(req, res);
   })
-  .listen(port, () => console.log(`Nunio inbox on http://localhost:${port}  (password: ${process.env.MAIL_PASSWORD})`));
+  .listen(port, () => console.log(`Nunio inbox on http://localhost:${port}  (password: ${process.env.MAIL_PASSWORD}, code: node scripts/code.mjs)`));
