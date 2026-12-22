@@ -15,8 +15,9 @@ function key(): string {
 const sign = (value: string) => createHmac('sha256', key()).update(value).digest('base64url');
 
 export function checkPassword(given: string): boolean {
-  const want = Buffer.from(process.env.ADMIN_PASSWORD ?? '');
-  const got = Buffer.from(given);
+  // Trim both sides: a stray space from copy-paste or a phone keyboard should not lock the owner out.
+  const want = Buffer.from((process.env.ADMIN_PASSWORD ?? '').trim());
+  const got = Buffer.from(given.trim());
   if (!want.length) throw new HttpError(503, 'Set ADMIN_PASSWORD in Vercel to use the dashboard.');
   return want.length === got.length && timingSafeEqual(want, got);
 }
