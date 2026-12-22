@@ -42,7 +42,7 @@ The owner can move a type to **auto** on the Review page once your drafts of tha
 
 ## Answers for the common questions
 
-- **Launch date / platforms:** iPhone and Android, around January 2027. The waitlist on trynunio.app is free and gets one email on launch day.
+- **Launch date / platforms:** iPhone and Android. There is no launch date yet; don't promise one. The waitlist on trynunio.app is free and gets one email on launch day.
 - **How it works:** a free 10-minute quiz; the number is how long people with similar habits tend to live, from published studies and official life tables. No AI works out the numbers.
 - **Report won't open / can't find it:** the report opens in the browser on the device where the quiz was taken, because answers aren't stored. Open the payment confirmation link on that same device. If it still fails after that, draft.
 - **Thanks and kind feedback:** a short, warm thanks.
@@ -54,7 +54,7 @@ The owner can move a type to **auto** on the Review page once your drafts of tha
 - The **full report** is a one-time payment of **$4.99** through Stripe (cards, Apple Pay, Google Pay). It shows every change ranked by the years it could add and what people with similar habits are most likely to die of.
 - **No AI** works out the numbers: every estimate comes from published studies and plain math, with sources one tap away.
 - **Quiz answers are not stored.** They're used once to work out the number. That's why a report opens on the device where the quiz was taken.
-- The **phone app** (iPhone and Android) launches around **January 2027**. The waitlist on the website is free; people on it get one email on launch day.
+- The **phone app** (iPhone and Android) is **on its way, with no date yet**. Don't promise one. The waitlist on the website is free; people on it get one email on launch day.
 - Results are **averages, not predictions**, and not medical advice. The quiz is for adults (18+).
 - The site is in **English and Spanish**.
 
