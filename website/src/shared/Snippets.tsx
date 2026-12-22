@@ -5,6 +5,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Nunio, Ring } from './Nunio';
 import { SITE_URL } from './brand';
+import { S } from './i18n';
 
 export function Phone({ children, scale = 1, tilt = 0, style }: { children: ReactNode; scale?: number; tilt?: number; style?: CSSProperties }) {
   return (
@@ -52,15 +53,15 @@ export function ResultSnippet() {
         <span className="snip-stat">⚡ 420</span>
         <span className="snip-stat" style={{ color: '#1d99e6' }}>💧 25</span>
       </div>
-      <h4 className="snip-title">Vito, here's your estimate</h4>
+      <h4 className="snip-title">{S.snippets.resultTitle}</h4>
       <div className="snip-card">
-        <p className="snip-small">People with your answers live to about</p>
+        <p className="snip-small">{S.snippets.resultLabel}</p>
         <Gauge value={87} from={34} size={190}>
           <span className="snip-big">~87</span>
-          <span className="snip-small">years</span>
+          <span className="snip-small">{S.snippets.years}</span>
         </Gauge>
-        <p className="snip-range">Likely range 85 to 89</p>
-        <p className="snip-plus">+3.5 years above average</p>
+        <p className="snip-range">{S.snippets.resultRange}</p>
+        <p className="snip-plus">{S.snippets.resultPlus}</p>
       </div>
     </div>
   );
@@ -74,13 +75,15 @@ export function ShareSnippet({ age = 87, name = 'Vito' }: { age?: number; name?:
         <span>nunio</span>
       </div>
       <Nunio pose="proud" width="72%" className="snip-share-nunio" />
-      <p className="snip-share-label">{name ? `${name}'s habits point to about` : 'People with my habits live to about'}</p>
+      <p className="snip-share-label">{name ? S.snippets.shareNamed(name) : S.snippets.shareLabel}</p>
       <p className="snip-share-age">
         <span>~</span>
         {age}
       </p>
-      <p className="snip-share-years">years</p>
-      <p className="snip-share-foot">How long will you live? {SITE_URL}</p>
+      <p className="snip-share-years">{S.snippets.years}</p>
+      <p className="snip-share-foot">
+        {S.snippets.shareFoot} {SITE_URL}
+      </p>
     </div>
   );
 }
@@ -93,14 +96,15 @@ export function QuizSnippet() {
       </div>
       <div className="snip-quiz-nunio">
         <Nunio pose="asleep" width={92} />
-        <div className="bubble tail-left snip-bubble">Sleep next. I do fourteen hours a day, personally.</div>
+        <div className="bubble tail-left snip-bubble">{S.snippets.quizBubble}</div>
       </div>
       <p className="snip-chip" style={{ color: '#1c6bff', background: '#e8efff' }}>
-        SLEEP 1/1
+        {S.snippets.quizChip}
       </p>
-      <h4 className="snip-title">How long do you usually sleep on a weeknight?</h4>
+      <h4 className="snip-title">{S.snippets.quizTitle}</h4>
       <p className="snip-value">
-        7.5<span> hours</span>
+        {S.snippets.quizValue}
+        <span> {S.snippets.hours}</span>
       </p>
       <div className="snip-ruler">
         {Array.from({ length: 19 }, (_, i) => (
@@ -108,7 +112,7 @@ export function QuizSnippet() {
         ))}
         <b />
       </div>
-      <div className="snip-btn">NEXT</div>
+      <div className="snip-btn">{S.snippets.next}</div>
     </div>
   );
 }
@@ -116,7 +120,7 @@ export function QuizSnippet() {
 export function CareSnippet() {
   return (
     <div className="snip snip-care">
-      <div className="bubble snip-care-bubble">I can barely keep my eyes open.</div>
+      <div className="bubble snip-care-bubble">{S.snippets.careBubble}</div>
       <div className="snip-care-stage">
         <span className="snip-bulb" style={{ left: 22, top: 6 }}>💡</span>
         <span className="snip-bulb" style={{ right: 26, top: 0 }}>💡</span>
@@ -124,17 +128,19 @@ export function CareSnippet() {
       </div>
       <div className="snip-sheet">
         <h4 className="snip-title" style={{ textAlign: 'center' }}>
-          Now it's <em>your</em> turn.
+          {S.snippets.careTitleA}
+          <em>{S.snippets.careTitleYour}</em>
+          {S.snippets.careTitleB}
         </h4>
         <div className="snip-task" style={{ borderColor: '#c3d6ff' }}>
           <i style={{ background: '#1c6bff' }} />
-          Be in bed on time tonight
+          {S.snippets.careBed}
         </div>
         <div className="snip-task" style={{ borderColor: '#c4e6b2' }}>
           <i style={{ background: '#228900' }} />
-          Eat a portion of fruit or veg
+          {S.snippets.careFruit}
         </div>
-        <div className="snip-btn">LOG IT NOW</div>
+        <div className="snip-btn">{S.snippets.logNow}</div>
       </div>
     </div>
   );
@@ -147,12 +153,16 @@ export function QuestSnippet() {
         <span className="snip-stat">🔥 12</span>
         <span className="snip-stat">⚡ 420</span>
       </div>
-      <h4 className="snip-title" style={{ fontSize: 26 }}>Quests</h4>
-      <p className="snip-small" style={{ textAlign: 'left' }}>Three new quests every day.</p>
+      <h4 className="snip-title" style={{ fontSize: 26 }}>
+        {S.snippets.quests}
+      </h4>
+      <p className="snip-small" style={{ textAlign: 'left' }}>
+        {S.snippets.questsLine}
+      </p>
       {[
-        ['Log every daily habit', '#6113cb', true],
-        ['Sleep before 23:00', '#1c6bff', true],
-        ['Walk 20 minutes', '#006642', false],
+        [S.snippets.questLog, '#6113cb', true],
+        [S.snippets.questSleep, '#1c6bff', true],
+        [S.snippets.questWalk, '#006642', false],
       ].map(([label, color, done]) => (
         <div className="snip-quest-row" key={label as string}>
           <span className="snip-quest-check" style={{ background: done ? (color as string) : '#fff', borderColor: color as string }}>
@@ -165,8 +175,8 @@ export function QuestSnippet() {
       <div className="snip-streak">
         <Nunio pose="proud" width={84} />
         <div>
-          <strong>12 day streak</strong>
-          <span>Nunio feels bright.</span>
+          <strong>{S.snippets.streak}</strong>
+          <span>{S.snippets.bright}</span>
         </div>
       </div>
     </div>
@@ -175,17 +185,17 @@ export function QuestSnippet() {
 
 export function CausesSnippet({ blur = true }: { blur?: boolean }) {
   const rows: [string, number, string][] = [
-    ['Heart attack and coronary disease', 21, '#e23744'],
-    ['Lung cancer', 14, '#b65e00'],
-    ['Stroke', 9, '#6113cb'],
-    ['Dementia', 8, '#1c6bff'],
+    [S.snippets.causes[0]!, 21, '#e23744'],
+    [S.snippets.causes[1]!, 14, '#b65e00'],
+    [S.snippets.causes[2]!, 9, '#6113cb'],
+    [S.snippets.causes[3]!, 8, '#1c6bff'],
   ];
   return (
     <div className="snip snip-causes">
       <p className="snip-chip" style={{ color: '#e23744', background: '#ffe8ea' }}>
-        DAY 2
+        {S.snippets.day2}
       </p>
-      <h4 className="snip-title">What could cut it short</h4>
+      <h4 className="snip-title">{S.snippets.causesTitle}</h4>
       {rows.map(([label, pct, color]) => (
         <div className="snip-cause" key={label}>
           <div className="snip-cause-top">
@@ -205,14 +215,14 @@ export function ChangeSnippet() {
   return (
     <div className="snip snip-change">
       <p className="snip-chip" style={{ color: '#087d5a', background: '#e3f8f1' }}>
-        YOUR TOP CHANGE
+        {S.snippets.topChange}
       </p>
-      <h4 className="snip-title">Move 150 minutes a week</h4>
+      <h4 className="snip-title">{S.snippets.changeTitle}</h4>
       <div className="snip-gain">
-        <span>+2.1</span> yrs
+        <span>{S.snippets.changeGain}</span> {S.snippets.yrs}
       </div>
       <p className="snip-small" style={{ textAlign: 'left' }}>
-        +2.1 years, range 1.8 to 2.4. Evidence grade B.
+        {S.snippets.changeLine}
       </p>
       <svg viewBox="0 0 240 90" className="snip-curve" aria-hidden>
         <path d="M0 10 C80 12 130 20 170 50 S220 88 240 88" fill="none" stroke="#c7ccd4" strokeWidth="3" strokeDasharray="6 5" />

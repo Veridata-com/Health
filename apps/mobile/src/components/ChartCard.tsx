@@ -23,7 +23,7 @@ export function SourcesButton({ focus }: { focus: string }) {
       onPress={() => openSources(focus)}
       style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]}
     >
-      <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
+      <Label variant="caption" color={colors.text} style={{ fontWeight: '800', textDecorationLine: 'underline' }}>
         {t('common.sources')}
       </Label>
     </Pressable>

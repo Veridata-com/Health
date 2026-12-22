@@ -47,7 +47,7 @@ export default function Ranks() {
                 </Label>
               </View>
             </View>
-            <Button label={t('ranks.weekly.title')} variant={logged ? 'outline' : undefined} job="action" onPress={() => router.push('/weekly' as Href)} />
+            <Button label={t('ranks.weekly.title')} variant={logged ? 'outline' : undefined} onPress={() => router.push('/weekly' as Href)} />
           </Card>
         </Reveal>
       ) : null}

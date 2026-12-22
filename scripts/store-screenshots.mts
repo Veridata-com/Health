@@ -29,7 +29,7 @@ mkdirSync(shots, { recursive: true });
 const tokens = JSON.parse(readFileSync(join(root, 'packages/design/tokens.json'), 'utf8'));
 const B = Object.fromEntries(Object.entries(tokens.brand).map(([k, v]) => [k, (v as { hex: string }).hex])) as Record<string, string>;
 const palette = { plates: tokens.chapters.map((c: { vivid: { hex: string } }) => c.vivid.hex), sand: B.sand, sandLip: B.sandLip, night: B.night, white: '#ffffff' };
-const font = (file: string) => readFileSync(join(root, 'node_modules/@expo-google-fonts/fraunces', file)).toString('base64');
+const font = (file: string) => readFileSync(join(root, 'node_modules/@expo-google-fonts/baloo-2', file)).toString('base64');
 
 const W = 1290;
 const H = 2796;
@@ -121,12 +121,11 @@ async function compose() {
     return `<div class="nunio" style="left:${v.x - v.w / 2}px;top:${v.y - (v.w * 200) / 280 / 2}px;transform:rotate(${v.rotate ?? 0}deg)${v.flip ? ' scaleX(-1)' : ''}">${svg}</div>`;
   });
   const html = `<!DOCTYPE html><html><head><style>
-    @font-face{font-family:Fraunces;font-weight:900;src:url(data:font/ttf;base64,${font('900Black/Fraunces_900Black.ttf')})}
-    @font-face{font-family:Fraunces;font-weight:900;font-style:italic;src:url(data:font/ttf;base64,${font('900Black_Italic/Fraunces_900Black_Italic.ttf')})}
+    @font-face{font-family:'Baloo 2';font-weight:800;src:url(data:font/ttf;base64,${font('800ExtraBold/Baloo2_800ExtraBold.ttf')})}
     body{margin:0;width:${W * PANELS.length}px;height:${H}px;position:relative;overflow:hidden}
     .panel{position:absolute;top:0;width:${W}px;height:${H}px}
-    .h{position:absolute;left:110px;right:110px;top:190px;font:900 128px/1.08 Fraunces;letter-spacing:-2px}
-    .tile{display:inline-block;font-style:italic;padding:0 34px 10px;border-radius:36px;transform:rotate(-2deg);margin-top:14px}
+    .h{position:absolute;left:110px;right:110px;top:190px;font:800 128px/1.08 'Baloo 2';letter-spacing:-1px}
+    .tile{display:inline-block;padding:0 34px 10px;border-radius:36px;transform:rotate(-2deg);margin-top:14px}
     .phone{position:absolute;left:175px;top:720px;width:940px;height:2038px;border:22px solid;border-radius:120px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.28)}
     .phone img{width:100%;height:100%;object-fit:cover;object-position:top}
     .nunio{position:absolute;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}

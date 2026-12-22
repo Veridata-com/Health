@@ -25,7 +25,7 @@ export function NunioCareCard() {
           popIn={false}
           side
         />
-        {canHelp ? <Button label={t('care.help')} job="action" onPress={care.ask} /> : null}
+        {canHelp ? <Button label={t('care.help')} onPress={care.ask} /> : null}
       </View>
     </Card>
   );

@@ -112,7 +112,7 @@ function Causes() {
               </Label>
               <Years value={worst.yearsGained} source="causes" headline={t('years.headline.lever')} pressable={false} />
             </View>
-            <Button label={t('causesPage.worst.cta')} job="streak" onPress={() => router.push({ pathname: '/lever/[id]', params: { id: worst.factor } } as Href)} />
+            <Button label={t('causesPage.worst.cta')} onPress={() => router.push({ pathname: '/lever/[id]', params: { id: worst.factor } } as Href)} />
           </Card>
         </Reveal>
       ) : null}
@@ -165,7 +165,7 @@ function Causes() {
               {t('causesPage.act.allDone')}
             </Label>
           )}
-          <Button label={t('causesPage.act.cta')} job="action" onPress={() => router.navigate('/quests' as Href)} />
+          <Button label={t('causesPage.act.cta')} onPress={() => router.navigate('/quests' as Href)} />
         </Card>
       </Reveal>
 
@@ -253,7 +253,7 @@ function Causes() {
                       {t('causesPage.shareNote')}
                     </Label>
                     <Pressable accessibilityRole="button" onPress={() => openSources(`cause:${c.cause}`)}>
-                      <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
+                      <Label variant="caption" color={colors.text} style={{ fontWeight: '800', textDecorationLine: 'underline' }}>
                         {t('causesPage.whereFrom')}
                       </Label>
                     </Pressable>

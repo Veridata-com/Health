@@ -19,14 +19,14 @@ import { applyReminders, refreshReminders } from '@/reminders';
 import { DEFAULT_REMINDERS } from '@/reminders/settings';
 import { useTracking } from '@/tracking/TrackingProvider';
 import { countryLabel, countryOptions } from '@/data/countries';
-import { t } from '@/i18n';
+import { intlLocale, isLanguage, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useUnits } from '@/units/UnitsProvider';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
 import type { ConsentRecord } from '@/storage/types';
-import { chapterColors, colors, jobs, space } from '@/theme';
+import { brand, chapterColors, colors, jobs, space } from '@/theme';
 
 function LinkRow({ icon, color, label, help, onPress }: { icon: IconName; color: string; label: string; help: string; onPress: () => void }) {
   return (
@@ -52,7 +52,7 @@ export default function Settings() {
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [showCountries, setShowCountries] = useState(false);
-  const accent = jobs.primary.fill;
+  const accent = brand.night;
 
   useEffect(() => {
     store.consentHistory().then(setConsents);
@@ -101,13 +101,14 @@ export default function Settings() {
           color={accent}
           selected={language}
           onSelect={(v) => {
-            choose(v === 'nl' ? 'nl' : 'en');
+            if (isLanguage(v)) choose(v);
             // Reminder texts are scheduled in a language, so they follow the change.
             refreshReminders();
           }}
           options={[
             { value: 'en', label: 'English' },
             { value: 'nl', label: 'Nederlands' },
+            { value: 'es', label: 'Español' },
           ]}
         />
       </Card>
@@ -161,7 +162,7 @@ export default function Settings() {
         <Label variant="headline">{t('settings.consent')}</Label>
         {consents.map((c, i) => (
           <Label key={`${c.kind}-${i}`} variant="caption" color={colors.textSecondary}>
-            {t(c.kind === 'age18' ? 'settings.consentAge' : 'settings.consentHealth', { version: c.version, at: new Date(c.at).toLocaleString(language === 'nl' ? 'nl-NL' : 'en-GB') })}
+            {t(c.kind === 'age18' ? 'settings.consentAge' : 'settings.consentHealth', { version: c.version, at: new Date(c.at).toLocaleString(intlLocale(language)) })}
           </Label>
         ))}
         <Label variant="body">{t('settings.deleteHelp')}</Label>
@@ -170,11 +171,11 @@ export default function Settings() {
             <Label variant="body" color={colors.risk}>
               {t('settings.deleteConfirm')}
             </Label>
-            <Button label={t('settings.deleteYes')} job="risk" onPress={deleteAll} />
-            <Button label={t('settings.deleteNo')} variant="outline" onPress={() => setConfirming(false)} />
+            <Button label={t('settings.deleteYes')} destructive onPress={deleteAll} />
+            <TextLink center label={t('settings.deleteNo')} onPress={() => setConfirming(false)} />
           </View>
         ) : (
-          <Button label={t('settings.delete')} variant="outline" job="risk" onPress={() => setConfirming(true)} />
+          <Button label={t('settings.delete')} variant="outline" destructive onPress={() => setConfirming(true)} />
         )}
       </Card>
 

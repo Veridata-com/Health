@@ -107,7 +107,7 @@ export function ResultShareCard({ data, width, height, theme = 'ink' }: { data: 
       </View>
       {data.hero ? (
         <View style={{ position: 'absolute', right: px(40), bottom: px(60), alignItems: 'flex-end', transform: [{ rotate: '-5deg' }] }}>
-          <View style={{ backgroundColor: '#ffffff', borderColor: brand.night, borderWidth: px(6), borderRadius: px(36), paddingHorizontal: px(30), paddingVertical: px(16), marginRight: px(40) }}>
+          <View style={{ backgroundColor: brand.warmWhite, borderColor: brand.night, borderWidth: px(6), borderRadius: px(36), paddingHorizontal: px(30), paddingVertical: px(16), marginRight: px(40) }}>
             <Text style={{ fontFamily: fontFamily(800), fontSize: px(32), color: brand.night }} maxFontSizeMultiplier={1}>
               {t('shareResult.nunio')}
             </Text>

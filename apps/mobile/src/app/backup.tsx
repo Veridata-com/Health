@@ -10,7 +10,7 @@ import { BackupError, formatCode, isCodeShaped, makeBackup, pickBackupFile, reco
 import { Button, Card, GlowCard, IconTile, Label, Reveal, Screen, TextLink } from '@/components/ui';
 import { reloadAvatar } from '@/avatar/useAvatar';
 import { reloadUsername } from '@/profile/useUsername';
-import { setLanguage, t } from '@/i18n';
+import { isLanguage, setLanguage, t } from '@/i18n';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { useQuiz } from '@/quiz/store';
 import { store } from '@/storage/db';
@@ -69,7 +69,7 @@ export default function Backup() {
     try {
       await restoreBackup(file, typed);
       const [language, units] = await Promise.all([store.getSetting('language'), store.getSetting('units')]);
-      if (language === 'en' || language === 'nl') {
+      if (isLanguage(language)) {
         setLanguage(language);
         choose(language);
       }
@@ -86,7 +86,7 @@ export default function Backup() {
   const footer = fromOnboarding ? (
     <TextLink label={t('backup.startFresh')} onPress={() => router.replace('/quiz')} />
   ) : (
-    <Button label={t('common.back')} variant="outline" onPress={() => router.back()} />
+    <TextLink center label={t('common.back')} onPress={() => router.back()} />
   );
 
   return (
@@ -115,7 +115,7 @@ export default function Backup() {
             <Label variant="caption" color={colors.textSecondary}>
               {`${t('backup.codeHelp')} ${t('backup.codeWarn')}`}
             </Label>
-            <Button label={saving ? t('backup.working') : t('backup.make')} disabled={saving || !code} job="action" onPress={backUp} />
+            <Button label={saving ? t('backup.working') : t('backup.make')} disabled={saving || !code} onPress={backUp} />
             <Label variant="caption" color={colors.textSecondary}>
               {lastBackup ? t('backup.last', { date: dateText(dayKey(new Date(lastBackup))) }) : t('backup.never')}
             </Label>
@@ -129,7 +129,7 @@ export default function Backup() {
           <Label variant="caption" color={colors.textSecondary}>
             {t('backup.restoreHelp')}
           </Label>
-          <Button label={state === 'idle' ? t('backup.pick') : t('backup.pickAgain')} variant="outline" job="drops" onPress={pick} />
+          <Button label={state === 'idle' ? t('backup.pick') : t('backup.pickAgain')} variant="outline" onPress={pick} />
           {state !== 'idle' ? (
             <>
               <Label variant="caption" color={accent}>
@@ -145,7 +145,7 @@ export default function Backup() {
                 onChangeText={setTyped}
                 style={styles.input}
               />
-              <Button label={state === 'working' ? t('backup.working') : t('backup.restore')} disabled={!isCodeShaped(typed) || state === 'working'} job="action" onPress={restore} />
+              <Button label={state === 'working' ? t('backup.working') : t('backup.restore')} disabled={!isCodeShaped(typed) || state === 'working'} onPress={restore} />
             </>
           ) : null}
           {error ? (

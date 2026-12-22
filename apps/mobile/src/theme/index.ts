@@ -105,11 +105,11 @@ export function withAlpha(hex: string, alpha: number): string {
 /** The Nunio brand colors: Sand for action and reward, Night for the stage. */
 export const brand = Object.fromEntries(Object.entries(tokens.brand).map(([k, v]) => [k, v.hex])) as Record<keyof typeof tokens.brand, string>;
 
-/** The Fraunces display face, for titles and the one italic word in a headline. */
-export const displayFamily = (weight: number | string, italic = false): string => {
-  const table = (italic ? tokens.font.display.italic : tokens.font.display.weights) as Record<string, string>;
+/** The Baloo 2 display face, for titles, the wordmark and the one highlighted word in a headline. */
+export const displayFamily = (weight: number | string): string => {
+  const table = tokens.font.display.weights as Record<string, string>;
   const w = Number(weight);
-  const key = w >= 900 ? '900' : w >= 700 ? '700' : '600';
+  const key = w >= 800 ? '900' : w >= 700 ? '700' : '600';
   return table[key] as string;
 };
 

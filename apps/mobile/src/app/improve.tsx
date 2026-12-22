@@ -253,7 +253,7 @@ function Improve() {
       </Reveal>
 
       <Reveal index={6 + ranked.length}>
-        <Button label={t('results.whatIf')} variant="outline" job="drops" onPress={() => router.push('/what-if' as Href)} />
+        <Button label={t('results.whatIf')} variant="outline" onPress={() => router.push('/what-if' as Href)} />
       </Reveal>
       <Label variant="caption" color={colors.textSecondary}>
         {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}

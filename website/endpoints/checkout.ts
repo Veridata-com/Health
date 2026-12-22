@@ -2,6 +2,7 @@
 import { cleanAnswers, answersHash } from '../server/model';
 import { geo, HttpError, origin, readJson, route, send } from '../server/http';
 import { createCheckout } from '../server/stripe';
+import { langOf } from '../server/messages';
 
 export default route(['POST'], async (req, res) => {
   const body = await readJson<{ answers?: unknown }>(req, 8000);
@@ -9,9 +10,10 @@ export default route(['POST'], async (req, res) => {
   if (!answers) throw new HttpError(400, 'Finish the quiz first.');
   if (process.env.DEMO_UNLOCK === '1' && !process.env.VERCEL) {
     // Local preview only: skip Stripe and come straight back as paid.
-    return send(res, 200, { url: `/quiz?paid=cs_demo_${answersHash(answers).slice(0, 12)}` });
+    const quiz = langOf(req) === 'es' ? '/es/quiz' : '/quiz';
+    return send(res, 200, { url: `${quiz}?paid=cs_demo_${answersHash(answers).slice(0, 12)}` });
   }
-  const session = await createCheckout({ origin: origin(req), answersHash: answersHash(answers), country: geo(req).country });
+  const session = await createCheckout({ origin: origin(req), answersHash: answersHash(answers), country: geo(req).country, lang: langOf(req) });
   if (!session.url) throw new HttpError(502, 'Checkout could not open. Try again in a moment.');
   send(res, 200, { url: session.url });
 });

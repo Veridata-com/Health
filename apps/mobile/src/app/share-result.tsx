@@ -82,7 +82,7 @@ export default function ShareResult() {
   };
 
   return (
-    <Screen footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} job="action" disabled={busy} onPress={share} />}>
+    <Screen footer={<Button label={t(Platform.OS === 'web' ? 'share.download' : 'share.share')} disabled={busy} onPress={share} />}>
       <BackBar fallback="/results" />
       <View style={{ gap: space(1) }}>
         <Label variant="title">{t('shareResult.title')}</Label>

@@ -33,7 +33,7 @@ export function NunioSays({
   style?: ViewStyle;
 }) {
   const reduce = useReducedMotion();
-  const bubbleBg = dark ? brand.nightSurface : '#ffffff';
+  const bubbleBg = dark ? brand.nightSurface : brand.warmWhite;
   const border = dark ? brand.sand : brand.night;
   return (
     <View style={[side ? styles.row : styles.wrap, style]} accessible accessibilityRole="text" accessibilityLabel={line}>
@@ -42,7 +42,7 @@ export function NunioSays({
         entering={reduce ? FadeIn.duration(120) : ZoomIn.delay(popIn ? 450 : 0).springify().damping(12)}
         style={[styles.bubble, side && styles.bubbleSide, { backgroundColor: bubbleBg, borderColor: border }]}
       >
-        <Label variant={side ? 'body' : 'headline'} color={dark ? '#ffffff' : brand.night} style={{ textAlign: side ? 'left' : 'center', fontWeight: '800' }}>
+        <Label variant={side ? 'body' : 'headline'} color={dark ? brand.warmWhite : brand.night} style={{ textAlign: side ? 'left' : 'center', fontWeight: '800' }}>
           {line}
         </Label>
         {side ? null : <View style={[styles.tail, { borderTopColor: border }]} />}

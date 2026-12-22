@@ -86,5 +86,5 @@ const styles = StyleSheet.create({
   scene: { backgroundColor: brand.night, alignItems: 'center', justifyContent: 'center', zIndex: 100 },
   stage: { width: 240, height: 180, alignItems: 'center', justifyContent: 'flex-end' },
   ring: { position: 'absolute', top: 15, left: 45 },
-  word: { fontFamily: displayFamily(700, true), fontSize: 44, color: brand.sand, letterSpacing: -0.5, marginTop: 8 },
+  word: { fontFamily: displayFamily(800), fontSize: 44, color: brand.sand, letterSpacing: -0.5, marginTop: 8 },
 });

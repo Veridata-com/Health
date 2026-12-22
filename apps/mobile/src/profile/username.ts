@@ -34,6 +34,7 @@ const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '
 const ANYWHERE = [
   'fuck', 'cunt', 'shit', 'bitch', 'whore', 'twat', 'nigger', 'nigga', 'faggot', 'retard', 'hitler',
   'kanker', 'tyfus', 'klootzak', 'mongool', 'flikker', 'nikker', 'godver',
+  'mierda', 'pendej', 'cabron', 'maricon', 'gilipoll', 'hijueput', 'hijodeput', 'malparid', 'chingad', 'culero',
 ];
 
 /**
@@ -43,7 +44,11 @@ const ANYWHERE = [
  * The trade-off: "Dick" on its own is refused, and a lower-case run such as
  * "bigdick" gets through. A name like that can still be changed later.
  */
-const WHOLE_PART = ['ass', 'dick', 'cock', 'piss', 'tits', 'cum', 'fag', 'slut', 'wank', 'porn', 'nazi', 'kut', 'lul', 'hoer', 'tering', 'pik', 'slet'];
+const WHOLE_PART = [
+  'ass', 'dick', 'cock', 'piss', 'tits', 'cum', 'fag', 'slut', 'wank', 'porn', 'nazi',
+  'kut', 'lul', 'hoer', 'tering', 'pik', 'slet',
+  'puta', 'puto', 'polla', 'verga', 'culo', 'zorra', 'joder',
+];
 const ENDINGS = '(?:s|es|er|ers|y|ie|je)?';
 
 /** Innocent words that contain an ANYWHERE stem; taken out before the check. */
@@ -62,7 +67,7 @@ function deLeet(name: string): string {
     .replace(/[013457@$]/g, (c) => LEET[c] as string);
 }
 
-/** True when the name holds a slur or a swear word, in English or Dutch. */
+/** True when the name holds a slur or a swear word, in English, Dutch or Spanish. */
 export function isBlocked(name: string): boolean {
   const plain = deLeet(name);
   let letters = plain.toLowerCase().replace(/[^a-z]/g, '');

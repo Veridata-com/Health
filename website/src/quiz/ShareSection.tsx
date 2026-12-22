@@ -8,6 +8,7 @@ import { brand, nunioPalette, SITE_URL } from '../shared/brand';
 import { nunioStill } from '../shared/Nunio';
 import { ringSvg } from '@/brand/nunio';
 import { ShareSnippet } from '../shared/Snippets';
+import { lang, S } from '../shared/i18n';
 
 const W = 1080;
 const H = 1920;
@@ -19,6 +20,17 @@ function loadSvg(svg: string): Promise<HTMLImageElement> {
     img.onerror = reject;
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   });
+}
+
+/** Writes one line of text, shrinking the font until it fits the width. */
+function fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, weight: number, size: number) {
+  let s = size;
+  ctx.font = `${weight} ${s}px "Nunito Variable", sans-serif`;
+  while (s > 24 && ctx.measureText(text).width > maxWidth) {
+    s -= 2;
+    ctx.font = `${weight} ${s}px "Nunito Variable", sans-serif`;
+  }
+  ctx.fillText(text, x, y);
 }
 
 export async function drawCard(age: number, name: string): Promise<Blob> {
@@ -49,8 +61,7 @@ export async function drawCard(age: number, name: string): Promise<Blob> {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#4f5560';
-  ctx.font = '800 50px "Nunito Variable", sans-serif';
-  ctx.fillText(name ? `${name}’s habits point to about` : 'People with my habits live to about', W / 2, 1000);
+  fitText(ctx, name ? S.share.cardNamed(name) : S.share.cardLabel, W / 2, 1000, W - 140, 800, 50);
 
   ctx.font = '900 380px "Nunito Variable", sans-serif';
   const num = String(age);
@@ -69,7 +80,7 @@ export async function drawCard(age: number, name: string): Promise<Blob> {
   ctx.textAlign = 'center';
   ctx.fillStyle = brand.sandText;
   ctx.font = '900 64px "Nunito Variable", sans-serif';
-  ctx.fillText('years', W / 2, 1430);
+  ctx.fillText(S.share.cardYears, W / 2, 1430);
 
   // Call to action pill.
   ctx.fillStyle = brand.night;
@@ -81,8 +92,7 @@ export async function drawCard(age: number, name: string): Promise<Blob> {
   ctx.roundRect(px, py, pw, ph, 60);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 46px "Nunito Variable", sans-serif';
-  ctx.fillText(`How long will you live? ${SITE_URL}`, W / 2, py + ph / 2 + 2);
+  fitText(ctx, `${S.share.cardCta} ${SITE_URL}`, W / 2, py + ph / 2 + 2, pw - 80, 800, 46);
 
   return new Promise((resolve) => c.toBlob((b) => resolve(b!), 'image/png'));
 }
@@ -96,17 +106,17 @@ export function ShareSection({ age }: { age: number }) {
     setBusy(true);
     try {
       const blob = await drawCard(age, clean);
-      const file = new File([blob], 'my-nunio-number.png', { type: 'image/png' });
+      const file = new File([blob], S.share.file, { type: 'image/png' });
       const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
       if (window.matchMedia('(pointer: coarse)').matches && nav.canShare?.({ files: [file] })) {
         track('share_download', { method: 'share' });
-        await navigator.share({ files: [file], text: `How long will you live? https://${SITE_URL}` }).catch(() => undefined);
+        await navigator.share({ files: [file], text: `${S.share.cardCta} https://${SITE_URL}${lang === 'es' ? '/es' : ''}` }).catch(() => undefined);
       } else {
         track('share_download', { method: 'download' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'my-nunio-number.png';
+        a.download = S.share.file;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
       }
@@ -118,17 +128,19 @@ export function ShareSection({ age }: { age: number }) {
   return (
     <section className="share" aria-labelledby="share-title">
       <div className="share-copy">
-        <p className="eyebrow">Share your number</p>
+        <p className="eyebrow">{S.share.eyebrow}</p>
         <h2 id="share-title" className="display">
-          Dare your friends to <em>beat</em> it
+          {S.share.titleA}
+          <em>{S.share.beat}</em>
+          {S.share.titleB}
         </h2>
-        <p className="share-sub">A card for your story. It shows your number, never your answers.</p>
+        <p className="share-sub">{S.share.sub}</p>
         <label className="share-name">
-          <span>Name on the card (optional)</span>
+          <span>{S.share.name}</span>
           <input className="field" value={name} maxLength={18} placeholder="Vito" onChange={(e) => setName(e.target.value)} />
         </label>
         <button className="btn btn-lg btn-block" onClick={download} disabled={busy}>
-          {busy ? 'Making your card…' : 'Download my share card'}
+          {busy ? S.share.making : S.share.download}
         </button>
       </div>
       <div className="share-preview">

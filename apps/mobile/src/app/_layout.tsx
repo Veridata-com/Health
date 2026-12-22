@@ -1,4 +1,4 @@
-import { Fraunces_600SemiBold, Fraunces_600SemiBold_Italic, Fraunces_700Bold, Fraunces_700Bold_Italic, Fraunces_900Black, Fraunces_900Black_Italic } from '@expo-google-fonts/fraunces';
+import { Baloo2_600SemiBold, Baloo2_700Bold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
 import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black, useFonts } from '@expo-google-fonts/nunito';
 import { DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router';
@@ -33,12 +33,9 @@ export default function RootLayout() {
     Nunito_700Bold,
     Nunito_800ExtraBold,
     Nunito_900Black,
-    Fraunces_600SemiBold,
-    Fraunces_700Bold,
-    Fraunces_900Black,
-    Fraunces_600SemiBold_Italic,
-    Fraunces_700Bold_Italic,
-    Fraunces_900Black_Italic,
+    Baloo2_600SemiBold,
+    Baloo2_700Bold,
+    Baloo2_800ExtraBold,
   });
   // A font that fails to load falls back to the system font rather than holding the app on the splash screen.
   if (!skiaReady || (!fontsLoaded && !fontError)) return null;

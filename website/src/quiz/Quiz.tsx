@@ -8,6 +8,8 @@ import { initialValue } from '@/quiz/definition';
 import type { NumberQuestion } from '@/quiz/definition';
 import { track } from '../shared/api';
 import { Nunio, Wordmark } from '../shared/Nunio';
+import { LanguageLink } from '../shared/Chrome';
+import { href, S } from '../shared/i18n';
 import { appCountryFor } from '../shared/countries';
 import { Computing } from './Computing';
 import { CHAPTER_COLOR, CHAPTER_TINT, minutesLeft, NUNIO_LINES, t, webVisible } from './content';
@@ -132,23 +134,28 @@ export function Quiz() {
     return (
       <div className="qz qz-intro">
         <header className="qz-top">
-          <a href="/" aria-label="Nunio home">
+          <a href={href('/')} aria-label={S.home}>
             <Wordmark dark />
           </a>
+          <LanguageLink className="qz-lang" />
         </header>
         <main className="intro">
           <div className="bubble dark tail-down intro-bubble">
-            Hi, I’m Nunio. I’m <em>190</em> years old.
+            {S.quiz.introBubbleA}
+            <em>190</em>
+            {S.quiz.introBubbleB}
           </div>
           <Nunio pose="hello" width="min(300px, 70vw)" />
           <h1 className="display on-dark intro-title">
-            How long will <em>you</em> live?
+            {S.quiz.titleA}
+            <em>{S.quiz.titleYou}</em>
+            {S.quiz.titleB}
           </h1>
-          <p className="intro-copy">I’ve seen a lot of birthdays. Answer a few questions about your habits and I’ll show you how long people like you tend to live. About three minutes.</p>
+          <p className="intro-copy">{S.quiz.introCopy}</p>
           <button className="btn btn-lg btn-block intro-go" onClick={start}>
-            Let’s go
+            {S.quiz.go}
           </button>
-          <p className="intro-fine">Your answers are used once to work out your number and are never stored. 18+ only.</p>
+          <p className="intro-fine">{S.quiz.introFine}</p>
         </main>
       </div>
     );
@@ -164,12 +171,12 @@ export function Quiz() {
   return (
     <div className="qz" style={{ ['--c' as string]: color, ['--tint' as string]: CHAPTER_TINT[chapter] ?? '#f1eaff' }}>
       <header className="qz-bar">
-        <button className="qz-back" onClick={back} aria-label="Back">
+        <button className="qz-back" onClick={back} aria-label={S.quiz.back}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <div className="qz-progress" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={index + 1} aria-label={`Question ${index + 1} of ${questions.length}`}>
+        <div className="qz-progress" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={index + 1} aria-label={S.quiz.progress(index + 1, questions.length)}>
           <span style={{ width: `${Math.max(4, progress * 100)}%` }} />
         </div>
         <span className="qz-left">{minutesLeft(questions.length - index)}</span>
@@ -180,7 +187,7 @@ export function Quiz() {
           <div className="qz-nunio">
             <Nunio pose={line.pose} width={128} />
             <div className="bubble tail-left qz-bubble">
-              {line.fact ? <span className="qz-fact">Tortoise fact</span> : null}
+              {line.fact ? <span className="qz-fact">{S.quiz.fact}</span> : null}
               {line.text}
             </div>
           </div>
@@ -215,11 +222,11 @@ export function Quiz() {
               next(nextAnswers);
             }}
           >
-            Not sure
+            {S.quiz.notSure}
           </button>
         ) : null}
         <button className="btn btn-lg qz-next" disabled={!answered} onClick={() => next()}>
-          {index >= questions.length - 1 ? 'See my number' : 'Next'}
+          {index >= questions.length - 1 ? S.quiz.seeNumber : S.quiz.next}
         </button>
       </footer>
     </div>

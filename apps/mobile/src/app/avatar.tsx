@@ -18,7 +18,7 @@ import type { StringKey } from '@/i18n';
 import { openPaywall } from '@/plus/paywall';
 import { usePlus } from '@/plus/usePlus';
 import { useRetention } from '@/retention/useRetention';
-import { colors, jobs, radius, space } from '@/theme';
+import { brand, colors, jobs, radius, space } from '@/theme';
 
 function LockTag({ choice }: { choice: Choice }) {
   if (!choice.need) return null;
@@ -27,7 +27,7 @@ function LockTag({ choice }: { choice: Choice }) {
     <View style={[styles.tag, { backgroundColor: plus ? jobs.plus.fill : jobs.streak.fill }]}>
       <GameIcon name={plus ? 'crown' : 'flame'} size={12} />
       {plus ? null : (
-        <Label variant="micro" color="#ffffff" style={{ fontWeight: '900' }}>
+        <Label variant="micro" color={brand.warmWhite} style={{ fontWeight: '900' }}>
           {String((choice.need as { streak: number }).streak)}
         </Label>
       )}
@@ -79,7 +79,7 @@ export default function AvatarMaker() {
                   accessibilityState={{ selected: on, disabled: !open }}
                   accessibilityLabel={`${t(`avatar.parts.${part}` as StringKey)} ${PARTS[part].indexOf(c) + 1}`}
                   onPress={() => choose(part, c)}
-                  style={[styles.option, on && { borderColor: jobs.primary.fill }]}
+                  style={[styles.option, on && { borderColor: brand.night }]}
                 >
                   <AvatarView avatar={preview} size={56} dim={!open} />
                   <View style={styles.tagSpot}>

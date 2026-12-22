@@ -366,6 +366,7 @@
   },
   "results": {
     "label": "Mensen met jouw antwoorden worden gemiddeld ongeveer",
+    "labelAfter": "De leeftijd die mensen met jouw antwoorden gemiddeld halen",
     "hero": "~{value}",
     "range": "Waarschijnlijke bandbreedte {low} tot {high}",
     "rangeHelp": "De bandbreedte laat zien hoe zeker de studies zijn.",
@@ -1420,7 +1421,7 @@
       "save": "Bespaar {pct}%",
       "perYear": "{price} per jaar",
       "perMonth": "{price} per maand",
-      "perWeek": "Maar {price} per week",
+      "perWeek": "{price} per week",
       "introTerms": "{intro} voor de eerste maand, daarna {price} per maand.",
       "yearlyTerms": "{price}, eens per jaar afgeschreven.",
       "renew": "Verlengt automatisch tot je opzegt. Zeg minstens 24 uur voor verlenging op in je winkelinstellingen.",

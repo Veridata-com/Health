@@ -366,6 +366,7 @@
   },
   "results": {
     "label": "People with your answers live to about",
+    "labelAfter": "The age people with your answers live to, on average",
     "hero": "~{value}",
     "range": "Likely range {low} to {high}",
     "rangeHelp": "The range shows how certain the studies are.",
@@ -1420,7 +1421,7 @@
       "save": "Save {pct}%",
       "perYear": "{price} a year",
       "perMonth": "{price} a month",
-      "perWeek": "Just {price} a week",
+      "perWeek": "{price} a week",
       "introTerms": "{intro} for the first month, then {price} a month.",
       "yearlyTerms": "{price} billed once a year.",
       "renew": "Renews automatically until you cancel. Cancel at least 24 hours before it renews, in your store settings.",

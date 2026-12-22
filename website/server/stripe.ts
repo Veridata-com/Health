@@ -42,19 +42,26 @@ export interface Session {
   metadata: Record<string, string>;
 }
 
-export function createCheckout(opts: { origin: string; answersHash: string; country: string }): Promise<Session> {
+const PRODUCT = {
+  en: { name: 'Your full Nunio report', description: 'Every change ranked by years gained, and your lifetime chance of each cause of death.' },
+  es: { name: 'Tu informe completo de Nunio', description: 'Cada cambio ordenado por años ganados, y tu probabilidad de morir por cada causa.' },
+};
+
+export function createCheckout(opts: { origin: string; answersHash: string; country: string; lang: 'en' | 'es' }): Promise<Session> {
+  const quiz = opts.lang === 'es' ? '/es/quiz' : '/quiz';
   return stripe<Session>('POST', '/checkout/sessions', {
     mode: 'payment',
     'line_items[0][quantity]': 1,
     'line_items[0][price_data][currency]': CURRENCY,
     'line_items[0][price_data][unit_amount]': PRICE_CENTS,
-    'line_items[0][price_data][product_data][name]': 'Your full Nunio report',
-    'line_items[0][price_data][product_data][description]': 'Every change ranked by years gained, and your lifetime chance of each cause of death.',
+    'line_items[0][price_data][product_data][name]': PRODUCT[opts.lang].name,
+    'line_items[0][price_data][product_data][description]': PRODUCT[opts.lang].description,
+    locale: opts.lang === 'es' ? 'es' : 'auto',
     'metadata[answers_hash]': opts.answersHash,
     'metadata[country]': opts.country,
     'payment_intent_data[metadata][product]': 'nunio_web_report',
-    success_url: `${opts.origin}/quiz?paid={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${opts.origin}/quiz?cancelled=1`,
+    success_url: `${opts.origin}${quiz}?paid={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${opts.origin}${quiz}?cancelled=1`,
     allow_promotion_codes: 'true',
   });
 }

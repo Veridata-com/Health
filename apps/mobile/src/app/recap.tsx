@@ -15,7 +15,7 @@ import { Icon } from '@/components/icons';
 import { Gate } from '@/components/journey';
 import { leagueColor, leagueName, STREAK_COLOR, LEVEL_COLOR } from '@/components/retention';
 import { GameIcon } from '@/components/GameIcon';
-import { Button, Eyebrow, Label, MAX_CONTENT, shade } from '@/components/ui';
+import { Button, Eyebrow, Label, MAX_CONTENT, shade, TextLink } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { addDays } from '@/tracking/habits';
 import { lastWeek, promoteAt } from '@/retention/engine';
@@ -47,7 +47,7 @@ function Recap() {
   if (!retention || !week) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.canvas, justifyContent: 'center', padding: space(3) }}>
-        <Button label={t('retention.recap.close')} variant="outline" onPress={close} />
+        <TextLink center label={t('retention.recap.close')} onPress={close} />
       </View>
     );
   }
@@ -84,10 +84,10 @@ function Recap() {
         {index === SLIDES - 1 ? (
           <View style={styles.footer}>
             <View style={{ flex: 1 }}>
-              <Button label={t('retention.celebrate.share')} variant="outline" job="drops" onPress={() => router.replace('/share-streak' as Href)} />
+              <Button label={t('retention.celebrate.share')} variant="outline" onPress={() => router.replace('/share-streak' as Href)} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('retention.recap.close')} job="action" onPress={close} />
+              <Button label={t('retention.recap.close')} onPress={close} />
             </View>
           </View>
         ) : (
