@@ -4,7 +4,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import PostalMime from 'postal-mime';
-import { DAILY_SEND_LIMIT, isOurs, mailboxFor, mailboxes, normalizeAddress } from './config';
+import { DAILY_SEND_LIMIT, DOMAIN, isOurs, mailboxFor, mailboxes, normalizeAddress } from './config';
 import { store } from './db';
 import { HttpError } from './http';
 import { draftDiscarded, draftSent } from './learn';
@@ -197,7 +197,10 @@ export async function send(c: Compose): Promise<Message> {
   if (files.reduce((n, f) => n + f.content.length * 0.75, 0) > 20_000_000) throw new HttpError(413, 'Attachments are too big: keep them under 20 MB in all.');
 
   const box = mailboxFor(from);
-  const headers: Record<string, string> = {};
+  const id = randomUUID();
+  // Our own Message-ID, so replies thread even when the key may only send (it can't look the email up afterwards).
+  const ownMessageId = `<${id}@${DOMAIN}>`;
+  const headers: Record<string, string> = { 'Message-ID': ownMessageId };
   if (c.replyTo && original?.message_id) {
     headers['In-Reply-To'] = original.message_id;
     if (refs) headers.References = refs;
@@ -210,12 +213,11 @@ export async function send(c: Compose): Promise<Message> {
     subject,
     text,
     html,
-    headers: Object.keys(headers).length ? headers : undefined,
+    headers,
     attachments: files.length ? files.map((f) => ({ filename: safeName(f.name), content: f.content, content_type: f.type || undefined })) : undefined,
   });
 
   // Keep our own copy of what went out, files included.
-  const id = randomUUID();
   const attachments: Attachment[] = [];
   for (const f of files) {
     const attId = randomUUID().slice(0, 8);
@@ -230,7 +232,7 @@ export async function send(c: Compose): Promise<Message> {
     direction: 'out',
     folder: 'sent',
     thread_id: c.replyTo && original ? original.thread_id : randomUUID(),
-    message_id: await messageIdOf(sent.id),
+    message_id: (await messageIdOf(sent.id)) ?? ownMessageId,
     in_reply_to: headers['In-Reply-To'] ?? null,
     refs,
     subject_key: subjectKey(subject),

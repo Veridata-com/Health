@@ -42,6 +42,7 @@ export async function messageIdOf(resendId: string): Promise<string | null> {
   if (!KEY) return `<${resendId}@local>`;
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetch(`https://api.resend.com/emails/${resendId}`, { headers: { authorization: `Bearer ${KEY}` } }).catch(() => null);
+    if (res && (res.status === 401 || res.status === 403)) return null; // a sending-only key can't read emails back
     const body = res?.ok ? ((await res.json()) as { message_id?: string }) : null;
     if (body?.message_id) return body.message_id;
     await new Promise((r) => setTimeout(r, 600));

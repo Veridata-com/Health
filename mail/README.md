@@ -128,23 +128,24 @@ Then point the website at Vercel: in Vercel, add `trynunio.app` and `www.trynuni
 
 ### 3. Sending: Resend
 
-1. Make a free account at resend.com, open **Domains**, **Add domain** and enter `trynunio.app`. Pick the region closest to you (EU for the Netherlands).
-2. Resend shows three or four records. Add each in Cloudflare DNS exactly as shown, proxy off. They sit on the `send` subdomain and `resend._domainkey`, so they don't clash with Cloudflare's records at the root:
+Done already (December 22, 2026): `trynunio.app` is added in Resend (region Ireland, click and open tracking off, receiving off), and these records are in Cloudflare DNS, all DNS only:
+
+| Type | Name | Content |
+| --- | --- | --- |
+| CNAME | `send` | `send.forge.rmta.net` |
+| CNAME | `rsend` | `rsend-euw1.forge.rmta.net` |
+| TXT | `resend._domainkey` | the DKIM key Resend shows |
+
+An API key named `nunio-mail` exists with **Sending access** for `trynunio.app` only. Resend shows a key once; if it is lost, delete it and make a new one the same way. A sending-only key can't read emails back, so the app gives each sent email its own Message-ID for threading.
+
+Still to do:
+
+1. Wait until Resend says **Verified** (it checks by itself once the nameservers point to Cloudflare).
+2. DMARC: GoDaddy's record `_dmarc` (`p=quarantine`, reports to GoDaddy) came along in the import. Once sending works, replace it with your own:
 
    | Type | Name | Content |
    | --- | --- | --- |
-   | MX | `send` | `feedback-smtp.<region>.amazonses.com`, priority 10 |
-   | TXT | `send` | `v=spf1 include:amazonses.com ~all` |
-   | TXT | `resend._domainkey` | the DKIM key Resend shows |
-
-3. Add a DMARC record so Gmail and Outlook trust mail from the domain:
-
-   | Type | Name | Content |
-   | --- | --- | --- |
-   | TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:hello@trynunio.app` |
-
-   After a few weeks without problems, change `p=none` to `p=quarantine`.
-4. Press **Verify** in Resend. When it says Verified, open **API Keys**, create a key with **Sending access** for this domain, and copy it.
+   | TXT | `_dmarc` | `v=DMARC1; p=quarantine; rua=mailto:hello@trynunio.app` |
 
 ### 4. Storage: Supabase
 
