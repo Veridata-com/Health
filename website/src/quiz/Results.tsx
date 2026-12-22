@@ -4,7 +4,7 @@
  * of each cause of death. The waitlist asks once, in a pop-up, first.
  */
 import { useEffect, useRef, useState } from 'react';
-import { post, track } from '../shared/api';
+import { post, track, utm } from '../shared/api';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH, PRICE } from '../shared/brand';
 import { InstagramIcon, SupportLink } from '../shared/Chrome';
 import { Nunio, Wordmark } from '../shared/Nunio';
@@ -281,7 +281,7 @@ export function Results({ result, answers, onRestart }: { result: FreeResult; an
     setBusy(true);
     setError(null);
     try {
-      const r = await post<{ url: string }>('/api/checkout', { answers });
+      const r = await post<{ url: string }>('/api/checkout', { answers, utm: utm() });
       window.location.href = r.url;
     } catch (e) {
       setError(e instanceof Error ? e.message : S.results.checkoutFailed);

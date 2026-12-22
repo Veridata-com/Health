@@ -5,7 +5,7 @@ import { createCheckout } from '../server/stripe';
 import { langOf } from '../server/messages';
 
 export default route(['POST'], async (req, res) => {
-  const body = await readJson<{ answers?: unknown }>(req, 8000);
+  const body = await readJson<{ answers?: unknown; utm?: Record<string, unknown> }>(req, 8000);
   const answers = cleanAnswers(body.answers);
   if (!answers) throw new HttpError(400, 'Finish the quiz first.');
   if (process.env.DEMO_UNLOCK === '1' && !process.env.VERCEL) {
@@ -13,7 +13,7 @@ export default route(['POST'], async (req, res) => {
     const quiz = langOf(req) === 'es' ? '/es/quiz' : '/quiz';
     return send(res, 200, { url: `${quiz}?paid=cs_demo_${answersHash(answers).slice(0, 12)}` });
   }
-  const session = await createCheckout({ origin: origin(req), answersHash: answersHash(answers), country: geo(req).country, lang: langOf(req) });
+  const session = await createCheckout({ origin: origin(req), answersHash: answersHash(answers), country: geo(req).country, lang: langOf(req), utm: body.utm });
   if (!session.url) throw new HttpError(502, 'Checkout could not open. Try again in a moment.');
   send(res, 200, { url: session.url });
 });

@@ -30,12 +30,26 @@ function device(): 'phone' | 'tablet' | 'desktop' {
   return 'desktop';
 }
 
-function utm(): Record<string, string> {
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
+const UTM_STORE = 'nunio.utm';
+
+/**
+ * The campaign this visit came from. Read from the address on the first page
+ * and kept for the tab's session, so the quiz, checkout and waitlist on later
+ * pages still know which post or account sent the visitor.
+ */
+export function utm(): Record<string, string> {
   const out: Record<string, string> = {};
   const params = new URLSearchParams(location.search);
-  for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) {
+  for (const k of UTM_KEYS) {
     const v = params.get(k);
     if (v) out[k] = v.slice(0, 60);
+  }
+  try {
+    if (Object.keys(out).length) sessionStorage.setItem(UTM_STORE, JSON.stringify(out));
+    else return JSON.parse(sessionStorage.getItem(UTM_STORE) ?? '{}') as Record<string, string>;
+  } catch {
+    // Private mode without storage: only this page's address counts.
   }
   return out;
 }
@@ -48,7 +62,7 @@ export function track(name: EventName, props: Record<string, string | number | b
       page: location.pathname,
       device: device(),
       referrer: name === 'page_view' && document.referrer && !document.referrer.includes(location.host) ? new URL(document.referrer).host : undefined,
-      props: { ...props, lang, ...(name === 'page_view' ? utm() : {}) },
+      props: { ...props, lang, ...utm() },
     });
     if (navigator.sendBeacon) {
       navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }));
@@ -69,6 +83,6 @@ export async function post<T>(url: string, data: unknown): Promise<T> {
 }
 
 export async function joinWaitlist(email: string, source: string): Promise<void> {
-  // The server records the signup with its button and the page's language.
-  await post('/api/waitlist', { email, source, lang });
+  // The server records the signup with its button, the page's language and the campaign that sent it.
+  await post('/api/waitlist', { email, source, lang, utm: utm() });
 }
