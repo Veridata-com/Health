@@ -1,11 +1,14 @@
 /** Stripe Checkout over its REST API, so no SDK ships with the functions. */
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { HttpError } from './http';
+import { currencyFor, PRICE_CENTS } from '../src/shared/pricing';
+
+// Methods whose money only arrives days later: the report unlocks when the
+// buyer comes back, so checkout offers only methods that confirm at once.
+const DELAYED = ['sepa_debit', 'multibanco', 'pix', 'billie'];
 
 const API = 'https://api.stripe.com/v1';
 
-export const PRICE_CENTS = 499;
-export const CURRENCY = 'usd';
 
 function secret(): string {
   const k = process.env.STRIPE_SECRET_KEY;
@@ -47,7 +50,7 @@ const PRODUCT = {
   es: { name: 'Tu informe completo de Nunio', description: 'Cada cambio ordenado por años ganados, y tu probabilidad de morir por cada causa.' },
 };
 
-export function createCheckout(opts: { origin: string; answersHash: string; country: string; lang: 'en' | 'es'; utm?: Record<string, unknown> }): Promise<Session> {
+export function createCheckout(opts: { origin: string; answersHash: string; country: string; home: string; lang: 'en' | 'es'; utm?: Record<string, unknown> }): Promise<Session> {
   const quiz = opts.lang === 'es' ? '/es/quiz' : '/quiz';
   // The campaign that sent the buyer, so each sale shows its post or account in Stripe.
   const campaign: Record<string, string> = {};
@@ -57,9 +60,10 @@ export function createCheckout(opts: { origin: string; answersHash: string; coun
   }
   return stripe<Session>('POST', '/checkout/sessions', {
     ...campaign,
+    ...Object.fromEntries(DELAYED.map((m, i) => [`excluded_payment_method_types[${i}]`, m])),
     mode: 'payment',
     'line_items[0][quantity]': 1,
-    'line_items[0][price_data][currency]': CURRENCY,
+    'line_items[0][price_data][currency]': currencyFor(opts.home),
     'line_items[0][price_data][unit_amount]': PRICE_CENTS,
     'line_items[0][price_data][product_data][name]': PRODUCT[opts.lang].name,
     'line_items[0][price_data][product_data][description]': PRODUCT[opts.lang].description,
