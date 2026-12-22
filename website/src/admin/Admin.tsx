@@ -93,7 +93,7 @@ function Login({ onIn }: { onIn: () => void }) {
         <Nunio pose="curious" width={150} />
         <h1>Nunio dashboard</h1>
         <p>Owner only. Enter the admin password.</p>
-        <input className="field" type="password" autoComplete="current-password" placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
+        <input className="field" type="password" autoComplete="current-password" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
         <button className="btn btn-lg btn-block btn-night" disabled={busy || !pw}>
           {busy ? 'Checking…' : 'Log in'}
         </button>
