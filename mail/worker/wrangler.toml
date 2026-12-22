@@ -1,0 +1,19 @@
+# The Worker that receives mail for trynunio.app. Cloudflare Email Routing
+# hands it every message (a catch-all rule), it keeps the original in
+# Supabase Storage and tells the inbox. See ../README.md, "Receiving".
+name = "nunio-mail"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# The inbox's address for new mail.
+INBOUND_URL = "https://mail.trynunio.app/api/inbound"
+# The Supabase project the website already uses.
+SUPABASE_URL = "https://infnamwnhvpfpodtgqtq.supabase.co"
+# Strongly recommended: a verified Email Routing destination (your own Gmail,
+# for example) that gets a copy whenever the inbox can't be reached, so no
+# mail is lost. Set it with: npx wrangler secret put BACKUP_TO
+
+# Secrets, set once with:
+#   npx wrangler secret put INBOUND_SECRET       (same value as in Vercel)
+#   npx wrangler secret put SUPABASE_SECRET_KEY  (the sb_secret_... key)
