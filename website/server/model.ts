@@ -39,8 +39,9 @@ export function cleanAnswers(raw: unknown): Answers | null {
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
-// Gains keep two decimals so the page can show small ones in days.
-const round2 = (n: number) => Math.round(n * 100) / 100;
+// Gains keep four decimals: the page turns small ones into days, and coarser
+// rounding would put many people on the same day count.
+const round2 = (n: number) => Math.round(n * 10000) / 10000;
 
 export interface FreeResult {
   age: number;
