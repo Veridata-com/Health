@@ -10,14 +10,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GameIcon } from '@/components/GameIcon';
 import { Icon } from '@/components/icons';
 import { AccentSurface, Button, Label, MAX_CONTENT, TextLink } from '@/components/ui';
 import { intlLocale, language, t } from '@/i18n';
+import { openPrivacy, openTerms } from '@/legal';
 import { CompareTable } from '@/plus/components';
 import { setDevEntitlement, setStoreEntitlement, storeReady } from '@/plus/entitlementSource';
 import { FALLBACK_PLANS, money, weeklyPrice, yearlySaving } from '@/plus/pricing';
@@ -29,9 +29,6 @@ import { PEEK_COST } from '@/retention/drops';
 import { useRetention } from '@/retention/useRetention';
 import { brand, colors, radius, space, withAlpha } from '@/theme';
 
-/** Apple's standard licence, unless the build names its own terms. */
-const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
 
 
 export default function Paywall() {
@@ -40,23 +37,29 @@ export default function Paywall() {
   const { isPlus } = usePlus();
   const retention = useRetention();
   const drops = useDrops(retention?.state ?? null);
-  const [plans, setPlans] = useState<Record<PlanId, Plan>>(FALLBACK_PLANS);
+  const hasStore = storeReady();
+  // Prices only ever come from the store. A dev build without a store key
+  // shows the spec's prices so the page can be seen; a release build never
+  // shows a price the store did not give.
+  const [plans, setPlans] = useState<Record<PlanId, Plan> | null>(!hasStore && __DEV__ ? FALLBACK_PLANS : null);
+  const [loading, setLoading] = useState(hasStore);
   const [picked, setPicked] = useState<PlanId>('yearly');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const hasStore = storeReady();
   const locale = intlLocale(language(), 'US');
 
-  useEffect(() => {
+  const loadPlans = useCallback(() => {
+    if (!hasStore) return;
+    setLoading(true);
     storePlans().then((p) => {
-      if (p) setPlans((prev) => ({ yearly: p.yearly ?? prev.yearly, monthly: p.monthly ?? prev.monthly }));
+      setLoading(false);
+      if (p?.yearly && p.monthly) setPlans({ yearly: p.yearly, monthly: p.monthly });
     });
-  }, []);
+  }, [hasStore]);
+  useEffect(loadPlans, [loadPlans]);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/home' as Href));
-  const yearly = plans.yearly;
-  const monthly = plans.monthly;
-  const saving = yearlySaving(yearly, monthly);
+  const saving = plans ? yearlySaving(plans.yearly, plans.monthly) : 0;
 
   const purchase = async () => {
     if (!hasStore) {
@@ -91,7 +94,7 @@ export default function Paywall() {
   };
 
   const web = Platform.OS === 'web';
-  const sellable = hasStore || __DEV__;
+  const sellable = (hasStore || __DEV__) && plans !== null;
 
   return (
     <AccentSurface.Provider value>
@@ -127,31 +130,44 @@ export default function Paywall() {
               <CompareTable />
             </View>
 
-            {!isPlus ? (
+            {!isPlus && !plans ? (
+              <View style={styles.status}>
+                <Label variant="body" color={INK} style={styles.center}>
+                  {loading ? t('plus.paywall.loading') : web ? t('plus.paywall.web') : hasStore ? t('plus.paywall.pricesFailed') : t('plus.paywall.unavailable')}
+                </Label>
+                {!loading && hasStore ? <TextLink center label={t('plus.paywall.retry')} onPress={loadPlans} /> : null}
+                {note ? (
+                  <Label variant="caption" color={INK} style={styles.center}>
+                    {note}
+                  </Label>
+                ) : null}
+              </View>
+            ) : null}
+            {!isPlus && plans ? (
               <>
                 <View accessibilityRole="radiogroup" style={styles.plans}>
                   <PlanCard
-                    plan={yearly}
+                    plan={plans.yearly}
                     picked={picked === 'yearly'}
                     onPick={() => setPicked('yearly')}
                     title={saving > 0 ? `${t('plus.paywall.yearly')} · ${t('plus.paywall.save', { pct: saving })}` : t('plus.paywall.yearly')}
-                    price={t('plus.paywall.perYear', { price: yearly.priceString })}
-                    weekly={t('plus.paywall.perWeek', { price: money(weeklyPrice(yearly), yearly.currency, locale) })}
+                    price={t('plus.paywall.perYear', { price: plans.yearly.priceString })}
+                    weekly={t('plus.paywall.perWeek', { price: money(weeklyPrice(plans.yearly), plans.yearly.currency, locale) })}
                   />
                   <PlanCard
-                    plan={monthly}
+                    plan={plans.monthly}
                     picked={picked === 'monthly'}
                     onPick={() => setPicked('monthly')}
                     title={t('plus.paywall.monthly')}
-                    price={t('plus.paywall.perMonth', { price: monthly.priceString })}
-                    terms={monthly.intro ? t('plus.paywall.introTerms', { intro: monthly.intro.priceString, price: monthly.priceString }) : undefined}
+                    price={t('plus.paywall.perMonth', { price: plans.monthly.priceString })}
+                    terms={plans.monthly.intro ? t('plus.paywall.introTerms', { intro: plans.monthly.intro.priceString, price: plans.monthly.priceString }) : undefined}
                   />
                 </View>
                 <Label variant="caption" color={INK} style={styles.center}>
                   {/* The monthly card writes out its own intro terms. */}
-                  {picked === 'yearly' ? t('plus.paywall.yearlyTerms', { price: yearly.priceString }) : t('plus.paywall.perMonth', { price: monthly.priceString })}
+                  {picked === 'yearly' ? t('plus.paywall.yearlyTerms', { price: plans.yearly.priceString }) : t('plus.paywall.perMonth', { price: plans.monthly.priceString })}
                 </Label>
-                {sellable && !hasStore ? (
+                {!hasStore ? (
                   <Label variant="caption" color={INK} style={styles.center}>
                     {t('plus.paywall.devNote')}
                   </Label>
@@ -190,24 +206,16 @@ export default function Paywall() {
 
             <View style={styles.links}>
               {!web ? <TextLink label={t('plus.paywall.restore')} onPress={restoreNow} /> : null}
-              <TextLink label={t('plus.paywall.terms')} onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} />
-              <TextLink
-                label={t('plus.paywall.privacy')}
-                onPress={() => (PRIVACY_URL ? WebBrowser.openBrowserAsync(PRIVACY_URL) : router.push('/onboarding/privacy' as Href))}
-              />
+              <TextLink label={t('plus.paywall.terms')} onPress={openTerms} />
+              <TextLink label={t('plus.paywall.privacy')} onPress={openPrivacy} />
             </View>
           </View>
         </ScrollView>
         {/* The one main action stays in view while the page scrolls, with room around it. */}
         {!isPlus ? (
           <SafeAreaView edges={['bottom']} style={styles.footer}>
-            {sellable ? (
-              <Button label={busy ? t('plus.paywall.busy') : hasStore ? t('plus.paywall.buy') : t('plus.paywall.devBuy')} disabled={busy} onPress={purchase} />
-            ) : (
-              <Label variant="body" color={INK} style={styles.center}>
-                {t('plus.paywall.web')}
-              </Label>
-            )}
+            {/* No price, no buy button: the page above says why. */}
+            <Button label={busy ? t('plus.paywall.busy') : hasStore ? t('plus.paywall.buy') : t('plus.paywall.devBuy')} disabled={busy || !sellable} onPress={purchase} />
           </SafeAreaView>
         ) : null}
       </View>
@@ -284,6 +292,7 @@ const styles = StyleSheet.create({
   sheet: { gap: space(1.5), padding: space(2), borderRadius: radius.card, backgroundColor: brand.warmWhite },
   peek: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), padding: space(2), borderRadius: radius.card, backgroundColor: brand.warmWhite },
   plans: { gap: space(1.5) },
+  status: { gap: space(1), paddingVertical: space(2), alignItems: 'center' },
   plan: { borderRadius: radius.card, borderWidth: 2, borderColor: withAlpha(INK, 0.25), padding: space(2), gap: 2 },
   planPicked: { borderColor: INK, borderWidth: 3, backgroundColor: brand.warmWhite },
   planHead: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
