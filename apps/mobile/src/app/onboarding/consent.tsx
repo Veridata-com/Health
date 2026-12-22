@@ -6,6 +6,7 @@ import { OnboardingProgress } from '@/components/OnboardingProgress';
 import { Button, Card, Checkbox, Label, Screen, TextLink } from '@/components/ui';
 import { TRACKING } from '@/features';
 import { t } from '@/i18n';
+import { openPrivacy, openTerms } from '@/legal';
 import { giveConsent } from '@/storage/consent';
 import { brand, colors, space } from '@/theme';
 
@@ -58,11 +59,17 @@ export default function ConsentScreen() {
           accent={accent}
         />
       </Card>
+      {/* The policy and terms, before anything is agreed (guideline 5.1.1(i)). */}
+      <View style={styles.links}>
+        <TextLink label={t('onboarding.consent.privacyLink')} onPress={openPrivacy} />
+        <TextLink label={t('onboarding.consent.termsLink')} onPress={openTerms} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'flex-start', marginTop: space(1) },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3) },
   on: { borderColor: brand.night, backgroundColor: colors.base },
 });

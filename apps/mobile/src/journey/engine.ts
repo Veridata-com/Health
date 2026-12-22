@@ -6,8 +6,10 @@
  * The journey day counts days with a check-in, not calendar days: a missed
  * day does not skip anything, it waits. Paused days neither count nor block.
  * Everything opens by day 7 and stays open, also for a restored backup with
- * a long history. Locks pace the first week; they are never a paywall, so
- * Plus members follow the same path.
+ * a long history. Locks pace the first week for free users. They are never
+ * a paywall, and Plus members get the features they pay for at once:
+ * App Review guideline 3.1.2(a) says subscribers must not have to check in
+ * a number of times to get what they bought.
  *
  * Like the retention rules, the path is worked out again from the check-ins
  * and the record of pages opened, so a restore gives the same path.
@@ -52,6 +54,9 @@ export const UNLOCKS: Record<FeatureId, number> = {
   recap: 7,
   rescore: 7,
 };
+
+/** The parts Plus pays for (see plus/features.ts): open from day 1 for a Plus member. */
+export const PLUS_FEATURES: readonly FeatureId[] = ['trends', 'whatIf', 'breakdown', 'recap', 'rescore'];
 
 /** The day everything is open. */
 export const LAST_UNLOCK_DAY = 7;
@@ -98,18 +103,22 @@ export function unlockDay(feature: FeatureId): number {
   return UNLOCKS[feature];
 }
 
-export function isUnlocked(feature: FeatureId, day: number): boolean {
-  return day >= UNLOCKS[feature];
+export function isUnlocked(feature: FeatureId, day: number, plus = false): boolean {
+  return (plus && PLUS_FEATURES.includes(feature)) || day >= UNLOCKS[feature];
 }
 
 /** Check-ins still needed before a feature opens; each one moves the day on by one. */
-export function checkInsToGo(feature: FeatureId, day: number): number {
-  return Math.max(0, UNLOCKS[feature] - day);
+export function checkInsToGo(feature: FeatureId, day: number, plus = false): number {
+  return isUnlocked(feature, day, plus) ? 0 : Math.max(0, UNLOCKS[feature] - day);
 }
 
-/** Features that opened when the day went from prevDay to day, in the order they open. */
-export function newlyUnlocked(prevDay: number, day: number): FeatureId[] {
-  return FEATURES.filter((f) => UNLOCKS[f] > prevDay && UNLOCKS[f] <= day).sort((a, b) => UNLOCKS[a] - UNLOCKS[b]);
+/**
+ * Features that opened when the day went from prevDay to day, in the order
+ * they open. For a Plus member the paid ones were open already, so they are
+ * not announced again.
+ */
+export function newlyUnlocked(prevDay: number, day: number, plus = false): FeatureId[] {
+  return FEATURES.filter((f) => UNLOCKS[f] > prevDay && UNLOCKS[f] <= day && !(plus && PLUS_FEATURES.includes(f))).sort((a, b) => UNLOCKS[a] - UNLOCKS[b]);
 }
 
 /** The page behind each explore quest, and the feature that opens it; null is open from day 1. */

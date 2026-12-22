@@ -13,6 +13,7 @@ import { CelebrationModal } from '@/components/retention';
 import { newlyUnlocked } from '@/journey/engine';
 import type { FeatureId } from '@/journey/engine';
 import { useJourney } from '@/journey/useJourney';
+import { usePlus } from '@/plus/usePlus';
 import type { TriggerEvent } from '@/plus/triggers';
 import { useTriggers } from '@/plus/useTriggers';
 import { refreshReminders, setStreakContext } from '@/reminders';
@@ -30,6 +31,7 @@ const MAX_IN_A_ROW = 3;
 export function CelebrationHost() {
   const retention = useRetention();
   const journey = useJourney();
+  const { isPlus } = usePlus();
   const { loaded, celebrated, setCelebrated } = useTracking();
   const segments = useSegments();
   const onTabs = segments[0] === '(tabs)';
@@ -60,11 +62,11 @@ export function CelebrationHost() {
       return;
     }
     if (queue.length > 0 || !onTabs) return;
-    const unlocks: Moment[] = newlyUnlocked(celebrated.journey, journey.day).map((feature) => ({ kind: 'unlock', feature }));
+    const unlocks: Moment[] = newlyUnlocked(celebrated.journey, journey.day, isPlus).map((feature) => ({ kind: 'unlock', feature }));
     const pending = [...unlocks, ...pendingCelebrations(state, badges, celebrated)];
     if (pending.length > 0) setQueue(pending.slice(0, MAX_IN_A_ROW));
     else if (!opened.current && fire({ kind: 'open' })) opened.current = true;
-  }, [loaded, retention, journey.day, celebrated, setCelebrated, queue.length, onTabs, fire]);
+  }, [loaded, retention, journey.day, isPlus, celebrated, setCelebrated, queue.length, onTabs, fire]);
 
   // The streak reminder skips evenings that are already logged, so it is
   // scheduled again whenever today's state or the streak changes.

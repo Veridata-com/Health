@@ -120,6 +120,9 @@ function Improve() {
       <Reveal index={0}>
         <View style={{ gap: space(1) }}>
           <Label variant="title">{t('improve.title')}</Label>
+          <Label variant="caption" color={colors.textSecondary}>
+            {t('results.doctor')}
+          </Label>
           <Label variant="body" color={colors.textSecondary}>
             {t('improve.sub')}
           </Label>
@@ -256,7 +259,7 @@ function Improve() {
         <Button label={t('results.whatIf')} variant="outline" onPress={() => router.push('/what-if' as Href)} />
       </Reveal>
       <Label variant="caption" color={colors.textSecondary}>
-        {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+        {`${t('results.disclaimer1')} ${t('results.disclaimer2')} ${t('results.doctor')}`}
       </Label>
     </Screen>
   );
