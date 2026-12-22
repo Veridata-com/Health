@@ -1540,3 +1540,8 @@ button {
     transition: none !important;
   }
 }
+
+a.side-item {
+  text-decoration: none;
+  box-sizing: border-box;
+}

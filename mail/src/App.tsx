@@ -319,6 +319,9 @@ function Inbox({ session, onLogout }: { session: Session; onLogout: () => void }
             </p>
           )}
           {session.ready && !session.ready.sending && <p className="warn">Sending is off until RESEND_API_KEY is set.</p>}
+          <a className="side-item" href="https://trynunio.app/trynunioadminlogin" target="_blank" rel="noopener noreferrer">
+            <Icon name="chart" size={18} /> <span>Site analytics</span>
+          </a>
           <button className="side-item" onClick={onLogout}>
             <Icon name="logout" size={18} /> <span>Log out</span>
           </button>

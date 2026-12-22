@@ -19,6 +19,7 @@ const paths: Record<string, string> = {
   refresh: 'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   menu: 'M4 7h16M4 12h16M4 17h16',
+  chart: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
   sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z',
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
