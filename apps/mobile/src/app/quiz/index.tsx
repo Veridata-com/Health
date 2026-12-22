@@ -3,7 +3,7 @@
  * slides in with an input shaped to it, and the background light follows
  * the chapter color. Between chapters a checkpoint shows the road so far.
  */
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import type { Href } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,7 +23,7 @@ import type { StringKey } from '@/i18n';
 import { liveEstimate } from '@/model/run';
 import { nextAfter } from '@/profile/flow';
 import { useUsername } from '@/profile/useUsername';
-import { initialValue, OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, visibleQuestions } from '@/quiz/definition';
+import { DIET_QUESTIONS, initialValue, multiValues, NONE, OUTSIDE_ESTIMATE, positiveMoodScreen, quizChapters, toggleMulti, visibleOptions, visibleQuestions } from '@/quiz/definition';
 import type { Answers, NumberQuestion, Question } from '@/quiz/definition';
 import { useQuiz } from '@/quiz/store';
 import { NunioSays } from '@/components/NunioSays';
@@ -41,7 +41,10 @@ export default function QuizScreen() {
   const { units, chooseUnits } = useUnits();
   const { name } = useUsername();
   const reduce = useReducedMotion();
-  const visible = useMemo(() => visibleQuestions(answers), [answers]);
+  // focus=diet asks only the diet questions, for a quiz finished before they came, then goes back.
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const only = focus === 'diet' ? DIET_QUESTIONS : null;
+  const visible = useMemo(() => visibleQuestions(answers).filter((x) => !only || only.includes(x.id)), [answers, only]);
   const [index, setIndex] = useState<number | null>(null);
   const [direction, setDirection] = useState<Direction>('forward');
   const [checkpoint, setCheckpoint] = useState<{ chapter: number } | null>(null);
@@ -80,6 +83,11 @@ export default function QuizScreen() {
   const chapterPos = inChapter.findIndex((x) => x.id === q.id) + 1;
 
   const advance = () => {
+    if (isLast && only) {
+      if (router.canGoBack()) router.back();
+      else router.replace('/results' as Href);
+      return;
+    }
     if (isLast) {
       router.replace(nextAfter('quiz', { needsSupport: positiveMoodScreen(answers), hasName: name !== null }));
       return;
@@ -100,7 +108,8 @@ export default function QuizScreen() {
     setDirection('back');
     setIndex(position - 1);
   };
-  const answered = answers[q.id] !== undefined && answers[q.id] !== 'unsure';
+  const multi = q.kind === 'choice' && q.multi === true;
+  const answered = multi ? answers[q.id] === NONE || multiValues(answers[q.id]).length > 0 : answers[q.id] !== undefined && answers[q.id] !== 'unsure';
   const canContinue = q.kind === 'number' ? draft !== null : answered;
   const outside = OUTSIDE_ESTIMATE[q.id];
 
@@ -139,7 +148,7 @@ export default function QuizScreen() {
                     options={
                       q.id === 'country'
                         ? countryOptions()
-                        : q.options.map((o) => ({
+                        : visibleOptions(q, answers).map((o) => ({
                             value: o.value,
                             label: t(o.label),
                             meter: q.input === 'scale' ? Number(o.value) : undefined,
@@ -149,7 +158,12 @@ export default function QuizScreen() {
                     color={color}
                     gradient={gradient}
                     columns={q.input === 'grid' ? 2 : 1}
+                    multi={multi}
                     onSelect={(v) => {
+                      if (multi) {
+                        setAnswer(q.id, toggleMulti(answers[q.id], v, visibleOptions(q, answers).map((o) => o.value)));
+                        return;
+                      }
                       setAnswer(q.id, v);
                       // Height and weight come next; people in the US expect feet and pounds.
                       if (q.id === 'country' && v === 'US') chooseUnits('imperial');
@@ -189,7 +203,7 @@ export default function QuizScreen() {
             <TextLink center label={t('common.back')} onPress={back} />
           ) : null}
           <View style={{ flex: 1 }}>
-            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} disabled={!canContinue} onPress={commit} />
+            <Button label={isLast ? (only ? t('common.continue') : t('quiz.finish')) : t('quiz.next')} disabled={!canContinue} onPress={commit} />
           </View>
         </View>
       </SafeAreaView>

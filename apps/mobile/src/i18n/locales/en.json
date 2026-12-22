@@ -185,7 +185,8 @@
       "mind": "Not in your estimate. These answers only decide if we show a note that help is available.",
       "vaping": "Not in your estimate yet. Long-term studies on vaping and death are lacking.",
       "cannabis": "Not in your estimate yet. Studies so far cannot separate cannabis from other habits.",
-      "why": "Why?"
+      "why": "Why?",
+      "diet": "Not in your estimate. These answers check how varied your diet is."
     },
     "carKm": {
       "title": "How many km do you travel by car in a usual week?",
@@ -215,6 +216,25 @@
       "last": "Last question",
       "underMinute": "Under a minute left",
       "minutes": "About {n} min left"
+    },
+    "dietType": {
+      "title": "How do you eat?",
+      "help": "Pick what fits most days.",
+      "omnivore": "Meat and fish",
+      "pescatarian": "Fish, no meat",
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan"
+    },
+    "dietFoods": {
+      "title": "Which of these do you eat in a usual week?",
+      "help": "Tick all that fit. A rough idea is fine.",
+      "wholeGrains": "Whole grains on most days, like brown bread, oats or brown rice",
+      "nuts": "A handful of nuts or seeds on most days",
+      "legumes": "Beans, lentils, chickpeas or tofu at least once",
+      "fish": "Fish at least once",
+      "dairy": "Milk, yogurt or cheese on most days",
+      "b12": "A B12 supplement or B12-fortified foods",
+      "none": "None of these"
     }
   },
   "countries": {
@@ -432,13 +452,15 @@
     "causeFactors": "Habits that change this cause",
     "disclaimer": "Estimates from population studies, not medical advice.",
     "outsideTitle": "Not in your estimate",
-    "outsideBody": "These questions have no studies that meet our bar, or they only guide support.",
+    "outsideBody": "These questions have no studies that meet our bar, or they guide support and checks.",
     "sleepMix": "Sleep: no European official survey reports sleep hours. The population mix comes from the US National Health Interview Survey 2004 to 2006.",
     "outside": {
       "phq2-instrument": "PHQ-2 asks about low mood. A score of 3 or more shows a note on help.",
       "gad2-instrument": "GAD-2 asks about anxiety. A score of 3 or more shows a note on help.",
       "vape-banks-2023": "A review of 400 publications. Evidence on heart disease and cancer is insufficient or missing.",
-      "cannabis-mortality-2025": "14 cohorts: risk ratio 1.53 (1.09 to 2.14). The results were not adjusted and certainty is low."
+      "cannabis-mortality-2025": "14 cohorts: risk ratio 1.53 (1.09 to 2.14). The results were not adjusted and certainty is low.",
+      "diet-guide-nl-2015": "The 2015 Dutch dietary guidelines. The diet variety check follows their food groups.",
+      "diet-b12-pawlak": "18 studies: B12 runs low in many vegetarians and vegans. Supplements help."
     },
     "road": {
       "car": "{country}, {years}: {deaths} car occupants died over {km} million passenger-km.",
@@ -748,7 +770,7 @@
     "unsureTitle": "Answered not sure",
     "unsureBody": "Answer these to see what a change is worth.",
     "outsideTitle": "Not in your estimate",
-    "outsideBody": "Mood, vaping and cannabis. See why the evidence is not strong enough.",
+    "outsideBody": "Mood, diet variety, vaping and cannabis. See why they are not counted.",
     "throughFitness": "Counted through your fitness. Studies find exercise adds little once fitness is known.",
     "addFitness": "Not in your estimate yet. Add a VO2max from a watch or test to count it."
   },
@@ -1844,7 +1866,17 @@
       }
     },
     "sleepWhy": "In the sleep studies the model uses, about 7 hours had the lowest risk. 9 hours went with 15% more risk, 10 hours with 32% more. So the ladder climbs toward 7, from either side.",
-    "youAreHere": "YOU"
+    "youAreHere": "YOU",
+    "variety": {
+      "title": "Variety tasks",
+      "help": "From your diet variety check. Each one adds a food group.",
+      "wholeGrains": "Eat a wholegrain meal or slice of brown bread.",
+      "nuts": "Eat a handful of unsalted nuts or seeds.",
+      "legumes": "Cook a meal with beans, lentils or chickpeas.",
+      "fish": "Eat a meal with fish.",
+      "dairy": "Have a glass of milk or a bowl of yogurt.",
+      "b12": "Snap a photo of your B12 supplement or fortified food."
+    }
   },
   "shareResult": {
     "title": "Share my result",
@@ -1999,6 +2031,37 @@
       "fading": "I'm a little faded today. Help me?",
       "grey": "I'm turning grey. Can you help me?",
       "vivid": "Look at me shine. Thanks to you!"
+    }
+  },
+  "diet": {
+    "eyebrow": "Diet variety",
+    "title": "How varied is your diet?",
+    "ask": "Two quick questions about what you eat. We check it against dietary guidelines.",
+    "askButton": "Answer two questions",
+    "covered": "{covered} of {checked} food groups covered on a {diet} diet.",
+    "keepItUp": "You cover every food group we check. Keep mixing it up.",
+    "tasks": "See your variety tasks",
+    "update": "Update my answers",
+    "verdict": {
+      "varied": "Your diet is probably varied enough",
+      "mostly": "Your diet is mostly varied",
+      "narrow": "Your diet could be more varied"
+    },
+    "type": {
+      "omnivore": "meat and fish",
+      "pescatarian": "fish but no meat",
+      "vegetarian": "vegetarian",
+      "vegan": "vegan"
+    },
+    "tips": {
+      "fruitVeg": "Add a portion of fruit or veg to one meal a day.",
+      "wholeGrains": "Swap white bread, pasta or rice for wholegrain.",
+      "nuts": "Keep a small handful of unsalted nuts as a snack.",
+      "legumes": "Have beans, lentils or chickpeas at least once a week.",
+      "fish": "Eat fish once a week, oily fish if you can.",
+      "dairy": "Have milk or yogurt with breakfast.",
+      "b12": "Get B12 from dairy and eggs, or take a supplement.",
+      "b12Vegan": "Vegans need extra B12. Take a supplement or eat fortified foods."
     }
   }
 }

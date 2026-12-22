@@ -28,6 +28,8 @@ export const CARE_TASKS: Record<HabitId, CareTask[]> = {
   fruitVeg: [
     task('fruitVeg', 'drag', ['apple', 'carrot', 'broccoli'], 'curious', 'proud'),
     task('fruitVeg', 'tap', ['apple', 'broccoli', 'carrot', 'apple'], 'curious', 'proud'),
+    // A mixed plate: beans, nuts and whole grains, the groups the variety check asks about.
+    task('fruitVeg', 'drag', ['bean', 'nut', 'grain'], 'curious', 'proud'),
   ],
   sleep: [
     task('sleep', 'tap', ['bulb', 'bulb', 'bulb'], 'tired', 'asleep'),

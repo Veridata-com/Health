@@ -185,7 +185,8 @@
       "mind": "No entra en tu estimación. Solo decide si mostramos una nota sobre dónde pedir ayuda.",
       "vaping": "Aún no entra en tu estimación. Faltan estudios a largo plazo sobre vapeo y muerte.",
       "cannabis": "Aún no entra en tu estimación. Los estudios no logran separar el cannabis de otros hábitos.",
-      "why": "¿Por qué?"
+      "why": "¿Por qué?",
+      "diet": "No entra en tu estimación. Estas respuestas miden lo variada que es tu dieta."
     },
     "carKm": {
       "title": "¿Cuántos km haces en coche en una semana normal?",
@@ -215,6 +216,25 @@
       "last": "Última pregunta",
       "underMinute": "Queda menos de un minuto",
       "minutes": "Tiempo restante: {n} min"
+    },
+    "dietType": {
+      "title": "¿Cómo comes?",
+      "help": "Elige lo que encaja la mayoría de los días.",
+      "omnivore": "Carne y pescado",
+      "pescatarian": "Pescado, sin carne",
+      "vegetarian": "Vegetariana",
+      "vegan": "Vegana"
+    },
+    "dietFoods": {
+      "title": "¿Cuáles de estos comes en una semana normal?",
+      "help": "Marca todo lo que encaje. Basta con una idea aproximada.",
+      "wholeGrains": "Cereales integrales casi a diario, como pan integral, avena o arroz integral",
+      "nuts": "Un puñado de frutos secos o semillas casi a diario",
+      "legumes": "Alubias, lentejas, garbanzos o tofu al menos una vez",
+      "fish": "Pescado al menos una vez",
+      "dairy": "Leche, yogur o queso casi a diario",
+      "b12": "Un suplemento de B12 o alimentos enriquecidos con B12",
+      "none": "Ninguno de estos"
     }
   },
   "countries": {
@@ -432,13 +452,15 @@
     "causeFactors": "Hábitos que cambian esta causa",
     "disclaimer": "Estimaciones de estudios de población, no consejo médico.",
     "outsideTitle": "No entra en tu estimación",
-    "outsideBody": "Estas preguntas no tienen estudios a la altura, o solo sirven para ofrecer apoyo.",
+    "outsideBody": "Estas preguntas no tienen estudios que cumplan nuestro criterio, o solo guían ayuda y revisiones.",
     "sleepMix": "Sueño: ninguna encuesta oficial europea recoge las horas de sueño. La mezcla de población sale de la National Health Interview Survey de EE. UU., 2004 a 2006.",
     "outside": {
       "phq2-instrument": "El PHQ-2 pregunta por el ánimo bajo. Con 3 puntos o más se muestra una nota de ayuda.",
       "gad2-instrument": "El GAD-2 pregunta por la ansiedad. Con 3 puntos o más se muestra una nota de ayuda.",
       "vape-banks-2023": "Una revisión de 400 publicaciones. La evidencia sobre corazón y cáncer es insuficiente o no existe.",
-      "cannabis-mortality-2025": "14 cohortes: razón de riesgo 1,53 (1,09 a 2,14). Los resultados no se ajustaron y la certeza es baja."
+      "cannabis-mortality-2025": "14 cohortes: razón de riesgo 1,53 (1,09 a 2,14). Los resultados no se ajustaron y la certeza es baja.",
+      "diet-guide-nl-2015": "Las guías alimentarias neerlandesas de 2015. La revisión de variedad sigue sus grupos.",
+      "diet-b12-pawlak": "18 estudios: muchas personas vegetarianas y veganas tienen poca B12. Los suplementos ayudan."
     },
     "road": {
       "car": "{country}, {years}: murieron {deaths} ocupantes de coche en {km} millones de pasajero-km.",
@@ -748,7 +770,7 @@
     "unsureTitle": "Respondiste No lo sé",
     "unsureBody": "Responde estas para ver cuánto vale un cambio.",
     "outsideTitle": "No entra en tu estimación",
-    "outsideBody": "Ánimo, vapeo y cannabis. Mira por qué la evidencia no basta.",
+    "outsideBody": "Ánimo, variedad de la dieta, vapeo y cannabis. Mira por qué no cuentan.",
     "throughFitness": "Cuenta a través de tu forma física. Si se conoce, el ejercicio suma poco más según los estudios.",
     "addFitness": "Aún no entra en tu estimación. Añade un VO2max de un reloj o una prueba para que cuente."
   },
@@ -1844,7 +1866,17 @@
       }
     },
     "sleepWhy": "En los estudios de sueño del modelo, unas 7 horas tenían el menor riesgo. Con 9 horas el riesgo subía un 15 %, con 10 horas un 32 %. Por eso la escalera sube hacia las 7, desde ambos lados.",
-    "youAreHere": "TÚ"
+    "youAreHere": "TÚ",
+    "variety": {
+      "title": "Tareas de variedad",
+      "help": "Salen de tu revisión de la dieta. Cada una suma un grupo de alimentos.",
+      "wholeGrains": "Come una comida integral o una rebanada de pan integral.",
+      "nuts": "Come un puñado de frutos secos o semillas sin sal.",
+      "legumes": "Cocina un plato con alubias, lentejas o garbanzos.",
+      "fish": "Come un plato con pescado.",
+      "dairy": "Toma un vaso de leche o un bol de yogur.",
+      "b12": "Haz una foto de tu suplemento de B12 o alimento enriquecido."
+    }
   },
   "shareResult": {
     "title": "Compartir mi resultado",
@@ -1999,6 +2031,37 @@
       "fading": "Hoy estoy un poco apagado. ¿Me ayudas?",
       "grey": "Me estoy poniendo gris. ¿Me puedes ayudar?",
       "vivid": "Mira cómo brillo. ¡Gracias a ti!"
+    }
+  },
+  "diet": {
+    "eyebrow": "Variedad de la dieta",
+    "title": "¿Qué tan variada es tu dieta?",
+    "ask": "Dos preguntas rápidas sobre lo que comes. Las comparamos con las guías alimentarias.",
+    "askButton": "Responder dos preguntas",
+    "covered": "Cubres {covered} de {checked} grupos de alimentos con una dieta {diet}.",
+    "keepItUp": "Cubres todos los grupos que revisamos. Sigue variando.",
+    "tasks": "Ver tus tareas de variedad",
+    "update": "Cambiar mis respuestas",
+    "verdict": {
+      "varied": "Tu dieta probablemente es bastante variada",
+      "mostly": "Tu dieta es variada en casi todo",
+      "narrow": "Tu dieta podría ser más variada"
+    },
+    "type": {
+      "omnivore": "con carne y pescado",
+      "pescatarian": "con pescado y sin carne",
+      "vegetarian": "vegetariana",
+      "vegan": "vegana"
+    },
+    "tips": {
+      "fruitVeg": "Añade una ración de fruta o verdura a una comida al día.",
+      "wholeGrains": "Cambia el pan, la pasta o el arroz blancos por integrales.",
+      "nuts": "Ten a mano un puñado de frutos secos sin sal.",
+      "legumes": "Come alubias, lentejas o garbanzos al menos una vez por semana.",
+      "fish": "Come pescado una vez por semana, mejor azul.",
+      "dairy": "Toma leche o yogur en el desayuno.",
+      "b12": "Obtén B12 de lácteos y huevos, o toma un suplemento.",
+      "b12Vegan": "Las personas veganas necesitan B12 extra. Toma un suplemento o alimentos enriquecidos."
     }
   }
 }
