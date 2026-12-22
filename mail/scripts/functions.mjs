@@ -1,4 +1,4 @@
-// Bundles each file in api/ into one self-contained Node function.
+// Bundles each file in endpoints/ (served at /api/...) into one self-contained Node function.
 import * as esbuild from 'esbuild';
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 export const MAIL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function apiEntries() {
-  return readdirSync(path.join(MAIL, 'api'))
+  return readdirSync(path.join(MAIL, 'endpoints'))
     .filter((name) => name.endsWith('.ts'))
-    .map((name) => ({ file: path.join(MAIL, 'api', name), route: `api/${name.replace(/\.ts$/, '')}` }));
+    .map((name) => ({ file: path.join(MAIL, 'endpoints', name), route: `api/${name.replace(/\.ts$/, '')}` }));
 }
 
 export async function bundleAll(outDir, layout) {
