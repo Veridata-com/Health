@@ -2,6 +2,7 @@
 import tokens from '@vitalic/design/tokens.json';
 import type { NunioPalette } from '@/brand/nunio';
 import { LOCALE, S } from './i18n';
+import { currencyFor, PRICE_CENTS } from './pricing';
 
 export const brand = Object.fromEntries(Object.entries(tokens.brand).map(([k, v]) => [k, v.hex])) as Record<keyof typeof tokens.brand, string>;
 export const chapterColors = Object.fromEntries(tokens.chapters.map((c) => [c.id, c.hex])) as Record<string, string>;
@@ -22,4 +23,6 @@ export const INSTAGRAM_HANDLE = '@trynunio';
 export const SUPPORT_EMAIL = 'support@trynunio.app';
 export const SUPPORT_URL = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Nunio')}`;
 export const LAUNCH = S.launch;
-export const PRICE = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'USD' }).format(4.99);
+/** The report's price as shown to someone living in this country. */
+export const priceFor = (country: string | undefined) =>
+  new Intl.NumberFormat(LOCALE, { style: 'currency', currency: currencyFor(country).toUpperCase() }).format(PRICE_CENTS / 100);

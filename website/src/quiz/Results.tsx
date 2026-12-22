@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { post, track, utm } from '../shared/api';
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH, PRICE } from '../shared/brand';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH, priceFor } from '../shared/brand';
 import { InstagramIcon, SupportLink } from '../shared/Chrome';
 import { Nunio, Wordmark } from '../shared/Nunio';
 import { Gauge } from '../shared/Snippets';
@@ -88,6 +88,7 @@ const HIDDEN = S.results.hidden;
 const HIDDEN_CAUSES = S.results.hiddenCauses;
 
 function Paywall({ result, onUnlock, busy, error }: { result: FreeResult; onUnlock: () => void; busy: boolean; error: string | null }) {
+  const PRICE = priceFor(result.country);
   const { teaser } = result;
   const hasGain = teaser.topGain >= 0.1;
   return (
@@ -361,7 +362,7 @@ export function Results({ result, answers, onRestart }: { result: FreeResult; an
         <div className="sticky">
           <div>
             <strong>{result.teaser.topGain >= 0.1 ? S.results.found(gain(result.teaser.topGain)) : S.results.yourCauses}</strong>
-            <span>{S.results.stickyPrice(PRICE)}</span>
+            <span>{S.results.stickyPrice(priceFor(result.country))}</span>
           </div>
           <button className="btn btn-teal" onClick={() => unlock('sticky')} disabled={busy}>
             {S.results.unlock}

@@ -13,7 +13,7 @@ export default route(['POST'], async (req, res) => {
     const quiz = langOf(req) === 'es' ? '/es/quiz' : '/quiz';
     return send(res, 200, { url: `${quiz}?paid=cs_demo_${answersHash(answers).slice(0, 12)}` });
   }
-  const session = await createCheckout({ origin: origin(req), answersHash: answersHash(answers), country: geo(req).country, lang: langOf(req), utm: body.utm });
+  const session = await createCheckout({ origin: origin(req), answersHash: answersHash(answers), country: geo(req).country, home: String(answers.country), lang: langOf(req), utm: body.utm });
   if (!session.url) throw new HttpError(502, 'Checkout could not open. Try again in a moment.');
   send(res, 200, { url: session.url });
 });
