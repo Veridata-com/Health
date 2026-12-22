@@ -3,7 +3,7 @@
  * shapes and words as the real screens, with Vito as the example person.
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { Nunio, Ring } from './Nunio';
+import { IconMark, Nunio } from './Nunio';
 import { SITE_URL } from './brand';
 import { S } from './i18n';
 
@@ -71,7 +71,7 @@ export function ShareSnippet({ age = 87, name = 'Vito' }: { age?: number; name?:
   return (
     <div className="snip-share">
       <div className="snip-share-brand">
-        <Ring size={18} />
+        <IconMark size={18} />
         <span>nunio</span>
       </div>
       <Nunio pose="proud" width="72%" className="snip-share-nunio" />

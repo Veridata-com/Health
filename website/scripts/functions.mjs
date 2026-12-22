@@ -1,10 +1,10 @@
-// Bundles each file in api/ into one self-contained Node function.
+// Bundles each file in endpoints/ (not api/, so Vercel does not build them itself) into one self-contained Node function.
 import * as esbuild from 'esbuild';
 import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { aliases, SITE } from './aliases.mjs';
 
-export function apiEntries(dir = path.join(SITE, 'api'), base = '') {
+export function apiEntries(dir = path.join(SITE, 'endpoints'), base = '') {
   const out = [];
   for (const name of readdirSync(dir)) {
     const full = path.join(dir, name);

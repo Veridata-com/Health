@@ -80,10 +80,15 @@ export function nunioStill(pose: NunioPose): string {
   );
 }
 
+/** The app icon in its rounded app-icon shape, used as the logo mark. */
+export function IconMark({ size = 28 }: { size?: number }) {
+  return <img src="/icon.svg" alt="" aria-hidden width={size} height={size} style={{ display: 'block', borderRadius: size * 0.23, flex: 'none' }} />;
+}
+
 export function Wordmark({ dark = false, size = 26 }: { dark?: boolean; size?: number }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.35, color: dark ? '#fff' : 'var(--night)' }}>
-      <Ring size={size} />
+      <IconMark size={size} />
       <span style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: size * 0.95, letterSpacing: '-0.02em', lineHeight: 1 }}>nunio</span>
     </span>
   );

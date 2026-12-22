@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { post, track } from '../shared/api';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH, PRICE } from '../shared/brand';
-import { InstagramIcon } from '../shared/Chrome';
+import { InstagramIcon, SupportLink } from '../shared/Chrome';
 import { Nunio, Wordmark } from '../shared/Nunio';
 import { Gauge } from '../shared/Snippets';
 import { onWaitlist, ResultsGate, WaitlistForm } from '../shared/Waitlist';
@@ -18,6 +18,18 @@ import { gateSeen, loadReport, markGateSeen, saveReport } from './storage';
 import type { FreeResult, PaidResult } from './types';
 
 const fmt = (n: number) => num(Math.round(n * 10) / 10, 1);
+const DAYS_PER_YEAR = 365.25;
+const toDays = (years: number) => Math.round(years * DAYS_PER_YEAR);
+/** A gain of a year or more reads in years; a smaller one in days, which says more than "+0.2 years". */
+const gain = (years: number, short = false) =>
+  years >= 1 ? (short ? S.results.gainYrs(fmt(years)) : S.results.gainYears(fmt(years))) : S.results.gainDays(Math.max(1, toDays(years)));
+/** The number and its unit apart, for the report's large figures. */
+const gainParts = (years: number): [string, string] => {
+  if (years >= 1) return [fmt(years), S.results.yrsUnit];
+  const d = Math.max(1, toDays(years));
+  return [num(d), S.results.dayUnit(d)];
+};
+const gainRange = (lo: number, hi: number) => (hi >= 1 ? S.results.rangeYears(fmt(lo), fmt(hi)) : S.results.rangeDays(toDays(lo), toDays(hi)));
 
 function useCountUp(target: number, from: number, run: boolean, ms = 1800) {
   const [v, setV] = useState(from);
@@ -87,7 +99,7 @@ function Paywall({ result, onUnlock, busy, error }: { result: FreeResult; onUnlo
         {hasGain ? (
           <h2 id="pw-title" className="display">
             {S.results.oneChangeA}
-            <em className="tnum">{S.results.oneChangeYears(fmt(teaser.topGain))}</em>
+            <em className="tnum">{S.results.oneChangeYears(gain(teaser.topGain))}</em>
           </h2>
         ) : (
           <h2 id="pw-title" className="display">
@@ -107,7 +119,7 @@ function Paywall({ result, onUnlock, busy, error }: { result: FreeResult; onUnlo
               <div className="pw-row" key={i}>
                 <span className="pw-rank">{i + 1}</span>
                 <span className="blurred pw-name">{HIDDEN[i]}</span>
-                <span className="pw-gain tnum">{S.results.yrs(fmt(g))}</span>
+                <span className="pw-gain tnum">{S.results.yrs(gain(g, true))}</span>
               </div>
             ))}
           </div>
@@ -144,7 +156,7 @@ function Paywall({ result, onUnlock, busy, error }: { result: FreeResult; onUnlo
       </ul>
 
       <button className="btn btn-lg btn-block btn-teal pw-cta" onClick={onUnlock} disabled={busy}>
-        {busy ? S.results.opening : hasGain ? S.results.unlockYears(fmt(teaser.topGain), PRICE) : S.results.unlockReport(PRICE)}
+        {busy ? S.results.opening : hasGain ? S.results.unlockYears(gain(teaser.topGain), PRICE) : S.results.unlockReport(PRICE)}
       </button>
       {error ? (
         <p className="pw-error" role="alert">
@@ -177,11 +189,11 @@ function Report({ report, result }: { report: PaidResult; result: FreeResult }) 
               <span className="lv-rank">{i + 1}</span>
               <div className="lv-text">
                 <strong>{t(`factors.${l.factor}.lever`)}</strong>
-                <span>{S.results.leverRange(fmt(l.gain.p10), fmt(l.gain.p90), l.grade)}</span>
+                <span>{S.results.leverRange(gainRange(l.gain.p10, l.gain.p90), l.grade)}</span>
               </div>
               <span className="lv-gain tnum">
-                +{fmt(l.gain.p50)}
-                <small> {S.results.yrsUnit}</small>
+                +{gainParts(l.gain.p50)[0]}
+                <small> {gainParts(l.gain.p50)[1]}</small>
               </span>
             </li>
           ))}
@@ -283,9 +295,12 @@ export function Results({ result, answers, onRestart }: { result: FreeResult; an
         <a href={href('/')} aria-label={S.home}>
           <Wordmark />
         </a>
-        <button className="link-btn rs-retake" onClick={onRestart}>
-          {S.results.retake}
-        </button>
+        <span className="rs-top-right">
+          <SupportLink where="results" />
+          <button className="link-btn rs-retake" onClick={onRestart}>
+            {S.results.retake}
+          </button>
+        </span>
       </header>
 
       <main>
@@ -345,7 +360,7 @@ export function Results({ result, answers, onRestart }: { result: FreeResult; an
       {!report && sticky && !gate ? (
         <div className="sticky">
           <div>
-            <strong>{result.teaser.topGain >= 0.1 ? S.results.found(fmt(result.teaser.topGain)) : S.results.yourCauses}</strong>
+            <strong>{result.teaser.topGain >= 0.1 ? S.results.found(gain(result.teaser.topGain)) : S.results.yourCauses}</strong>
             <span>{S.results.stickyPrice(PRICE)}</span>
           </div>
           <button className="btn btn-teal" onClick={() => unlock('sticky')} disabled={busy}>

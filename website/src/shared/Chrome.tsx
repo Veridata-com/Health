@@ -1,5 +1,5 @@
 import { track } from './api';
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH } from './brand';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH, SUPPORT_URL } from './brand';
 import { href, S, switchLanguage } from './i18n';
 import { Wordmark } from './Nunio';
 
@@ -30,6 +30,15 @@ export function LanguageLink({ className }: { className?: string }) {
   );
 }
 
+/** A small "Help" link for the top bars: opens an email to support. */
+export function SupportLink({ where }: { where: string }) {
+  return (
+    <a className="support-link" href={SUPPORT_URL} onClick={() => track('support_click', { button: where })}>
+      {S.footer.help}
+    </a>
+  );
+}
+
 export function Footer() {
   return (
     <footer className="footer">
@@ -39,6 +48,9 @@ export function Footer() {
         <nav className="footer-links">
           <a href={href('/quiz')}>{S.footer.quiz}</a>
           <a href={href('/privacy')}>{S.footer.privacy}</a>
+          <a href={SUPPORT_URL} onClick={() => track('support_click', { button: 'footer' })}>
+            {S.footer.support}
+          </a>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener" onClick={() => track('instagram_click', { button: 'footer' })}>
             Instagram {INSTAGRAM_HANDLE}
           </a>
