@@ -157,6 +157,7 @@ function Hero({ onWaitlist }: { onWaitlist: () => void }) {
             <span className="hl">{S.landing.titleYou}</span>
             {S.landing.titleB}
           </h1>
+          <p className="hero-proof">{S.landing.proof}</p>
           <div className="hero-actions">
             <button className="btn btn-lg btn-block" onClick={() => goQuiz('hero_reveal')}>
               {S.landing.reveal}
