@@ -948,8 +948,7 @@
   color: var(--teal-text);
 }
 
-.lv-gain::after {
-  content: ' yrs';
+.lv-gain small {
   font-size: 14px;
 }
 

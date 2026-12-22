@@ -17,6 +17,16 @@ import { gateSeen, loadReport, markGateSeen, saveReport } from './storage';
 import type { FreeResult, PaidResult } from './types';
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
+const DAYS_PER_YEAR = 365.25;
+const toDays = (years: number) => Math.round(years * DAYS_PER_YEAR);
+/** A gain of a year or more reads in years; a smaller one in days, which says more than "+0.2 years". */
+const gainUnit = (years: number, short = false): [string, string] => {
+  if (years >= 1) return [fmt(years), short ? 'yrs' : 'years'];
+  const d = Math.max(1, toDays(years));
+  return [String(d), d === 1 ? 'day' : 'days'];
+};
+const gain = (years: number, short = false) => gainUnit(years, short).join(' ');
+const gainRange = (lo: number, hi: number) => (hi >= 1 ? `${fmt(lo)} to ${fmt(hi)} years` : `${toDays(lo)} to ${toDays(hi)} days`);
 
 function useCountUp(target: number, from: number, run: boolean, ms = 1800) {
   const [v, setV] = useState(from);
@@ -85,7 +95,7 @@ function Paywall({ result, onUnlock, busy, error }: { result: FreeResult; onUnlo
         </p>
         {hasGain ? (
           <h2 id="pw-title" className="display">
-            One change could add <em className="tnum">+{fmt(teaser.topGain)} years</em>
+            One change could add <em className="tnum">+{gain(teaser.topGain)}</em>
           </h2>
         ) : (
           <h2 id="pw-title" className="display">
@@ -107,7 +117,7 @@ function Paywall({ result, onUnlock, busy, error }: { result: FreeResult; onUnlo
               <div className="pw-row" key={i}>
                 <span className="pw-rank">{i + 1}</span>
                 <span className="blurred pw-name">{HIDDEN[i]}</span>
-                <span className="pw-gain tnum">+{fmt(g)} yrs</span>
+                <span className="pw-gain tnum">+{gain(g, true)}</span>
               </div>
             ))}
           </div>
@@ -144,7 +154,7 @@ function Paywall({ result, onUnlock, busy, error }: { result: FreeResult; onUnlo
       </ul>
 
       <button className="btn btn-lg btn-block btn-teal pw-cta" onClick={onUnlock} disabled={busy}>
-        {busy ? 'Opening secure checkout…' : hasGain ? `Unlock my +${fmt(teaser.topGain)} years · ${PRICE}` : `Unlock my full report · ${PRICE}`}
+        {busy ? 'Opening secure checkout…' : hasGain ? `Unlock my +${gain(teaser.topGain)} · ${PRICE}` : `Unlock my full report · ${PRICE}`}
       </button>
       {error ? (
         <p className="pw-error" role="alert">
@@ -176,10 +186,12 @@ function Report({ report, result }: { report: PaidResult; result: FreeResult }) 
               <div className="lv-text">
                 <strong>{t(`factors.${l.factor}.lever`)}</strong>
                 <span>
-                  Range {fmt(l.gain.p10)} to {fmt(l.gain.p90)} years · Evidence grade {l.grade}
+                  Range {gainRange(l.gain.p10, l.gain.p90)} · Evidence grade {l.grade}
                 </span>
               </div>
-              <span className="lv-gain tnum">+{fmt(l.gain.p50)}</span>
+              <span className="lv-gain tnum">
+                +{gainUnit(l.gain.p50, true)[0]} <small>{gainUnit(l.gain.p50, true)[1]}</small>
+              </span>
             </li>
           ))}
         </ol>
@@ -340,7 +352,7 @@ export function Results({ result, answers, onRestart }: { result: FreeResult; an
       {!report && sticky && !gate ? (
         <div className="sticky">
           <div>
-            <strong>{result.teaser.topGain >= 0.1 ? `+${fmt(result.teaser.topGain)} years found` : 'Your causes of death'}</strong>
+            <strong>{result.teaser.topGain >= 0.1 ? `+${gain(result.teaser.topGain)} found` : 'Your causes of death'}</strong>
             <span>Full report · {PRICE}</span>
           </div>
           <button className="btn btn-teal" onClick={() => unlock('sticky')} disabled={busy}>
