@@ -19,6 +19,8 @@ const en = {
     copy: 'Results are averages for people with similar habits. They are not a personal prediction, a diagnosis or medical advice.',
     quiz: 'Take the quiz',
     privacy: 'Privacy',
+    support: 'Support',
+    help: 'Help',
     fine: (launch: string) => `© 2026 Nunio · App launching around ${launch}`,
   },
   landing: {
@@ -285,7 +287,7 @@ const en = {
       ],
       [
         'The waitlist',
-        'If you join the waitlist we keep your email address, which button you used, the language of the page and the country your visit came from. We use it to tell you when the Nunio app launches and to send occasional news about it. We never sell or share it. Reply to any email or write to us on Instagram to be removed.',
+        'If you join the waitlist we keep your email address, which button you used, the language of the page and the country your visit came from. We use it to tell you when the Nunio app launches and to send occasional news about it. We never sell or share it. Reply to any email, write to privacy@trynunio.app or message us on Instagram to be removed.',
       ],
       [
         'Visit statistics',
@@ -298,7 +300,7 @@ const en = {
       ],
       [
         'How long we keep data, and contact',
-        'App data stays on your phone until you delete it. Waitlist emails are kept until you ask us to remove them. Quiz answers sent to our server are not stored. For any question or request about your data, write to @trynunio on Instagram.',
+        'App data stays on your phone until you delete it. Waitlist emails are kept until you ask us to remove them. Quiz answers sent to our server are not stored. For any question or request about your data, write to privacy@trynunio.app or to @trynunio on Instagram.',
       ],
     ] as [string, string][],
   },
@@ -319,6 +321,8 @@ const es: SiteStrings = {
     copy: 'Los resultados son medias para gente con hábitos parecidos. No son una predicción personal, ni un diagnóstico, ni consejo médico.',
     quiz: 'Hacer el test',
     privacy: 'Privacidad',
+    support: 'Soporte',
+    help: 'Ayuda',
     fine: (launch: string) => `© 2026 Nunio · La app llega hacia ${launch}`,
   },
   landing: {
@@ -586,7 +590,7 @@ const es: SiteStrings = {
       ],
       [
         'La lista de espera',
-        'Si te apuntas a la lista de espera, guardamos tu correo, el botón que usaste, el idioma de la página y el país desde el que entraste. Lo usamos para avisarte cuando salga la app de Nunio y para enviarte alguna novedad de vez en cuando. Nunca lo vendemos ni lo compartimos. Responde a cualquier correo o escríbenos por Instagram para que te borremos.',
+        'Si te apuntas a la lista de espera, guardamos tu correo, el botón que usaste, el idioma de la página y el país desde el que entraste. Lo usamos para avisarte cuando salga la app de Nunio y para enviarte alguna novedad de vez en cuando. Nunca lo vendemos ni lo compartimos. Responde a cualquier correo, escribe a privacy@trynunio.app o escríbenos por Instagram para que te borremos.',
       ],
       [
         'Estadísticas de visitas',
@@ -599,7 +603,7 @@ const es: SiteStrings = {
       ],
       [
         'Cuánto tiempo guardamos los datos, y contacto',
-        'Los datos de la app se quedan en tu móvil hasta que los borras. Los correos de la lista de espera se guardan hasta que nos pidas borrarlos. Las respuestas del test que llegan a nuestro servidor no se guardan. Para cualquier pregunta o petición sobre tus datos, escribe a @trynunio en Instagram.',
+        'Los datos de la app se quedan en tu móvil hasta que los borras. Los correos de la lista de espera se guardan hasta que nos pidas borrarlos. Las respuestas del test que llegan a nuestro servidor no se guardan. Para cualquier pregunta o petición sobre tus datos, escribe a privacy@trynunio.app o a @trynunio en Instagram.',
       ],
     ],
   },

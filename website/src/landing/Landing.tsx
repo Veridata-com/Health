@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { track } from '../shared/api';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH } from '../shared/brand';
-import { Footer, InstagramIcon, LanguageLink } from '../shared/Chrome';
+import { Footer, InstagramIcon, LanguageLink, SupportLink } from '../shared/Chrome';
 import { href, S } from '../shared/i18n';
 import { Nunio, Wordmark } from '../shared/Nunio';
 import { CareSnippet, ChangeSnippet, Phone, QuestSnippet, QuizSnippet, ResultSnippet, ShareSnippet } from '../shared/Snippets';
@@ -116,7 +116,10 @@ function Hero({ onWaitlist }: { onWaitlist: () => void }) {
       <a href={href('/')} className="hero-logo" aria-label={S.home}>
         <Wordmark size={34} />
       </a>
-      <LanguageLink className="hero-lang" />
+      <div className="hero-corner">
+        <SupportLink where="hero" />
+        <LanguageLink className="hero-lang" />
+      </div>
       <div className="hero-inner">
         <div className="hero-art">
           <div className="hero-glow" aria-hidden />
@@ -204,9 +207,12 @@ export function Landing() {
         <a href={href('/')} aria-label={S.home}>
           <Wordmark size={28} />
         </a>
-        <button className="btn topbar-cta" onClick={() => goQuiz('nav')} tabIndex={scrolled ? 0 : -1}>
-          {S.landing.takeQuiz}
-        </button>
+        <div className="topbar-right">
+          <SupportLink where="nav" />
+          <button className="btn topbar-cta" onClick={() => goQuiz('nav')} tabIndex={scrolled ? 0 : -1}>
+            {S.landing.takeQuiz}
+          </button>
+        </div>
       </header>
 
       <main>

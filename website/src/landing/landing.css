@@ -204,6 +204,12 @@ body {
   text-decoration: none;
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
 .topbar-cta {
   min-height: 46px;
   padding: 8px 20px;
@@ -228,17 +234,32 @@ body {
   animation: fade-in 600ms var(--ease-out) both;
 }
 
-.hero-lang {
+.hero-corner {
   position: absolute;
   top: 28px;
   right: 22px;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  animation: fade-in 600ms var(--ease-out) both;
+}
+
+.hero-corner .support-link {
+  color: var(--night);
+  opacity: 0.7;
+}
+
+.hero-corner .support-link:hover {
+  opacity: 1;
+}
+
+.hero-lang {
   font-weight: 800;
   font-size: 15px;
   color: var(--night);
   opacity: 0.7;
   text-decoration: none;
-  animation: fade-in 600ms var(--ease-out) both;
 }
 
 .hero-lang:hover {
@@ -766,5 +787,13 @@ body {
     letter-spacing: 0.04em;
     padding-left: 14px;
     padding-right: 14px;
+  }
+}
+
+/* On a phone the logo sits in the middle: keep only the language link
+   beside it. Help stays in the bar that slides in and in the footer. */
+@media (max-width: 520px) {
+  .hero-corner .support-link {
+    display: none;
   }
 }

@@ -19,7 +19,8 @@ export type EventName =
   | 'share_download'
   | 'checkout_start'
   | 'report_view'
-  | 'instagram_click';
+  | 'instagram_click'
+  | 'support_click';
 
 function device(): 'phone' | 'tablet' | 'desktop' {
   const w = Math.min(window.screen.width, window.screen.height);

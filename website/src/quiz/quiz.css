@@ -1177,3 +1177,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+.rs-top-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}

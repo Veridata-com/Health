@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { post, track } from '../shared/api';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL, LAUNCH, PRICE } from '../shared/brand';
-import { InstagramIcon } from '../shared/Chrome';
+import { InstagramIcon, SupportLink } from '../shared/Chrome';
 import { Nunio, Wordmark } from '../shared/Nunio';
 import { Gauge } from '../shared/Snippets';
 import { onWaitlist, ResultsGate, WaitlistForm } from '../shared/Waitlist';
@@ -295,9 +295,12 @@ export function Results({ result, answers, onRestart }: { result: FreeResult; an
         <a href={href('/')} aria-label={S.home}>
           <Wordmark />
         </a>
-        <button className="link-btn rs-retake" onClick={onRestart}>
-          {S.results.retake}
-        </button>
+        <span className="rs-top-right">
+          <SupportLink where="results" />
+          <button className="link-btn rs-retake" onClick={onRestart}>
+            {S.results.retake}
+          </button>
+        </span>
       </header>
 
       <main>
