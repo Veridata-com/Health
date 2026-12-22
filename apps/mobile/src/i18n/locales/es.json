@@ -1,0 +1,2004 @@
+{
+  "common": {
+    "continue": "Continuar",
+    "back": "Atrás",
+    "appName": "Nunio",
+    "sources": "Fuentes"
+  },
+  "onboarding": {
+    "progress": "Paso {step} de {total}",
+    "what": {
+      "title": "¿Cuánto vas a vivir *tú*?",
+      "note": "Describe a gente como tú. No es un diagnóstico.",
+      "sub": "Unos 3 minutos de preguntas. Luego ves tu número.",
+      "cta": "Ver mi número",
+      "cardLabel": "Tu tarjeta de resultado, borrosa hasta que respondas.",
+      "nunio": "Hola, soy Nunio. Tengo 190 años.",
+      "nunioLabel": "Nunio, la tortuga, saludando."
+    },
+    "privacy": {
+      "title": "Tus respuestas se quedan en *este* teléfono",
+      "noAi": "Esta app no usa IA",
+      "item1": "Nada de lo que respondes sale de tu teléfono",
+      "item2": "Borra todo cuando quieras",
+      "note": "Cifrado y fuera de las copias en la nube.",
+      "nunioLabel": "Nunio, la tortuga, asomándose de su caparazón."
+    },
+    "consent": {
+      "title": "Dos casillas y luego tu *número*",
+      "ageLabel": "Tengo 18 años o más.",
+      "ageHelp": "Las preguntas tocan el alcohol, el ánimo y lo que puede acortar una vida.",
+      "consentLabel": "Acepto que Nunio procese mis respuestas de salud en este teléfono.",
+      "consentHelp": "Puedes retirarlo en Ajustes. Al retirarlo se borran tus respuestas.",
+      "start": "Ver mi número",
+      "privacyLink": "Política de privacidad",
+      "termsLink": "Condiciones de uso",
+      "restore": "Tengo un archivo de copia"
+    }
+  },
+  "quiz": {
+    "chapters": {
+      "you": "Tú",
+      "sleep": "Sueño",
+      "mind": "Mente",
+      "movement": "Movimiento",
+      "food": "Comida",
+      "safety": "Seguridad",
+      "substances": "Sustancias"
+    },
+    "units": {
+      "years": "años",
+      "cm": "cm",
+      "kg": "kg",
+      "days": "días a la semana",
+      "minutes": "minutos al día",
+      "yearsAgo": "años atrás",
+      "drinks": "bebidas a la semana",
+      "in": "pulgadas",
+      "lb": "libras",
+      "feetInches": "{feet} ft {inches} in",
+      "hoursNight": "horas por noche",
+      "kmWeek": "km a la semana",
+      "milesWeek": "millas a la semana",
+      "vo2": "ml/kg/min"
+    },
+    "notSure": "No lo sé",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "estimateLabel": "La gente con estas respuestas vive hasta unos",
+    "estimateWaiting": "Tu estimación aparece después de edad, sexo y país.",
+    "estimateRange": "Rango de {low} a {high}",
+    "change": "{sign}{value} años",
+    "progress": "Pregunta {step} de {total}",
+    "finish": "Ver mis resultados",
+    "age": {
+      "title": "¿Cuántos años tienes?"
+    },
+    "sex": {
+      "title": "¿Qué sexo te asignaron al nacer?",
+      "help": "Las tablas de vida se publican por sexo al nacer.",
+      "female": "Mujer",
+      "male": "Hombre"
+    },
+    "country": {
+      "title": "¿Dónde vives?",
+      "help": "Tu país marca las tasas de mortalidad de partida."
+    },
+    "height": {
+      "title": "¿Cuánto mides?"
+    },
+    "weight": {
+      "title": "¿Cuánto pesas?"
+    },
+    "vigorousDays": {
+      "title": "¿Cuántos días hiciste ejercicio intenso la semana pasada?",
+      "help": "Intenso es cuando respiras mucho más fuerte de lo normal. Piensa en correr, pedalear rápido o cargar peso. Cuenta solo ratos de al menos 10 minutos."
+    },
+    "vigorousMinutes": {
+      "title": "Esos días, ¿cuánto duró?"
+    },
+    "moderateDays": {
+      "title": "¿Cuántos días hiciste ejercicio moderado la semana pasada?",
+      "help": "Moderado es cuando respiras algo más fuerte de lo normal. Piensa en pedalear tranquilo o cargar cosas ligeras. No cuentes caminar."
+    },
+    "moderateMinutes": {
+      "title": "Esos días, ¿cuánto duró?"
+    },
+    "walkingDays": {
+      "title": "¿Cuántos días caminaste al menos 10 minutos la semana pasada?",
+      "help": "Cuenta lo que caminas en el trabajo, en casa, para moverte y por gusto."
+    },
+    "walkingMinutes": {
+      "title": "Esos días, ¿cuánto caminaste?"
+    },
+    "fruitVeg": {
+      "title": "¿Cuántas raciones de fruta y verdura comes al día?",
+      "help": "Una ración son unos 80 g. Piensa en un puñado, una manzana o una ensalada pequeña.",
+      "none": "Menos de una",
+      "some": "De 1 a 4",
+      "five": "5 o más"
+    },
+    "smoking": {
+      "title": "¿Fumas tabaco?",
+      "never": "Nunca he fumado",
+      "former": "Antes fumaba",
+      "current": "Fumo ahora, a diario o de vez en cuando"
+    },
+    "quitYears": {
+      "title": "¿Hace cuántos años dejaste de fumar?",
+      "help": "El riesgo extra baja con los años después de dejarlo."
+    },
+    "alcohol": {
+      "title": "¿Bebes alcohol?",
+      "never": "Nunca he bebido alcohol",
+      "former": "Antes bebía, pero lo dejé",
+      "current": "Bebo ahora, aunque sea poco"
+    },
+    "drinksPerWeek": {
+      "title": "¿Cuántas bebidas tomas en una semana normal?",
+      "help": "Una bebida es una copa pequeña de vino, una cerveza pequeña o un chupito. Son unos 10 g de alcohol."
+    },
+    "mind": {
+      "help": "Dos últimas sobre cómo te has sentido. En las últimas 2 semanas, ¿con qué frecuencia te ha pasado esto?",
+      "phq1": "Poco interés o placer en hacer cosas",
+      "phq2": "Sentirte decaído(a), deprimido(a) o sin esperanza",
+      "f0": "Ningún día",
+      "f1": "Varios días",
+      "f2": "Más de la mitad de los días",
+      "f3": "Casi todos los días"
+    },
+    "roadmap": {
+      "label": "Tu mapa: {done} de {total} capítulos hechos",
+      "hint": "Abre el mapa completo",
+      "done": "Hecho",
+      "count": "{answered} de {total} respondidas",
+      "title": "Tu mapa",
+      "close": "Volver a la pregunta",
+      "chapterOf": "Capítulo {n} de {total}",
+      "questions": "{count} preguntas",
+      "question": "1 pregunta",
+      "next": "Lo siguiente"
+    },
+    "days": {
+      "letters": "L M X J V S D",
+      "none": "Ningún día"
+    },
+    "sleepHours": {
+      "title": "¿Cuánto sueles dormir entre semana?",
+      "help": "Cuenta las horas que duermes, no el tiempo en la cama."
+    },
+    "vaping": {
+      "title": "¿Usas cigarrillos electrónicos o vapeadores?",
+      "never": "Nunca he vapeado",
+      "former": "Antes sí, pero lo dejé",
+      "sometimes": "De vez en cuando",
+      "daily": "Todos los días"
+    },
+    "cannabis": {
+      "title": "¿Con qué frecuencia consumiste cannabis el último año?",
+      "none": "Nada en el último año",
+      "monthly": "Menos de una vez por semana",
+      "weekly": "Cada semana, pero no a diario",
+      "daily": "Todos o casi todos los días"
+    },
+    "outside": {
+      "mind": "No entra en tu estimación. Solo decide si mostramos una nota sobre dónde pedir ayuda.",
+      "vaping": "Aún no entra en tu estimación. Faltan estudios a largo plazo sobre vapeo y muerte.",
+      "cannabis": "Aún no entra en tu estimación. Los estudios no logran separar el cannabis de otros hábitos.",
+      "why": "¿Por qué?"
+    },
+    "carKm": {
+      "title": "¿Cuántos km haces en coche en una semana normal?",
+      "help": "Como conductor o pasajero. Un cálculo a ojo vale."
+    },
+    "motorbike": {
+      "title": "¿Vas en moto, scooter o ciclomotor?",
+      "help": "Cuenta solo vehículos de dos ruedas con motor.",
+      "no": "No",
+      "yes": "Sí"
+    },
+    "motoKm": {
+      "title": "¿Cuántos km haces en moto en una semana normal?"
+    },
+    "fitnessSource": {
+      "title": "¿Sabes tu VO2max?",
+      "help": "Muchos relojes deportivos lo muestran como VO2 máx. o forma cardio. En un laboratorio se mide en cinta o bici.",
+      "watch": "Sí, de un reloj",
+      "lab": "Sí, de una prueba de laboratorio",
+      "no": "No"
+    },
+    "vo2max": {
+      "title": "¿Cuál es tu VO2max?",
+      "help": "En ml/kg/min. La regla empieza en la media para tu edad y sexo."
+    },
+    "pace": {
+      "last": "Última pregunta",
+      "underMinute": "Queda menos de un minuto",
+      "minutes": "Tiempo restante: {n} min"
+    }
+  },
+  "countries": {
+    "AT": "Austria",
+    "BE": "Bélgica",
+    "BG": "Bulgaria",
+    "CY": "Chipre",
+    "CZ": "Chequia",
+    "DE": "Alemania",
+    "DK": "Dinamarca",
+    "EE": "Estonia",
+    "EL": "Grecia",
+    "ES": "España",
+    "FI": "Finlandia",
+    "FR": "Francia",
+    "HR": "Croacia",
+    "HU": "Hungría",
+    "IE": "Irlanda",
+    "IT": "Italia",
+    "LT": "Lituania",
+    "LU": "Luxemburgo",
+    "LV": "Letonia",
+    "MT": "Malta",
+    "NL": "Países Bajos",
+    "PL": "Polonia",
+    "PT": "Portugal",
+    "RO": "Rumanía",
+    "SE": "Suecia",
+    "SI": "Eslovenia",
+    "SK": "Eslovaquia",
+    "US": "Estados Unidos",
+    "UK": "Reino Unido",
+    "CA": "Canadá",
+    "MX": "México",
+    "BR": "Brasil",
+    "AR": "Argentina",
+    "IN": "India",
+    "CN": "China",
+    "JP": "Japón",
+    "XX": "Otro país"
+  },
+  "format": {
+    "between": "de {low} a menos de {high}",
+    "span": "de {low} a {high}",
+    "atLeast": "{value} o más",
+    "under": "menos de {value}",
+    "average": "la media de tu país",
+    "locale": "es-ES"
+  },
+  "factors": {
+    "smoking": {
+      "name": "Tabaco",
+      "lever": "Dejar de fumar",
+      "unit": "",
+      "never": "Nunca ha fumado",
+      "former": "Exfumador",
+      "current": "Fumador actual",
+      "stoppedAt": "Lo dejó a los {ages} años, de media a los {mean}",
+      "stillSmoking": "Sigue fumando"
+    },
+    "bmi": {
+      "name": "Índice de masa corporal",
+      "lever": "Llegar a un IMC de 22,5 a 25",
+      "unit": "kg/m²"
+    },
+    "physicalActivity": {
+      "name": "Actividad física",
+      "lever": "Hacer 150 minutos de ejercicio moderado a la semana",
+      "unit": "MET-minutos a la semana",
+      "fitOverlap": "Activo pero sin forma física, frente a inactivo y sin forma"
+    },
+    "fruitVeg": {
+      "name": "Fruta y verdura",
+      "lever": "Comer 5 raciones de fruta y verdura al día",
+      "unit": "raciones al día",
+      "per200g": "Por cada 200 g más al día"
+    },
+    "alcohol": {
+      "name": "Alcohol",
+      "lever": "Beber menos de 25 g al día",
+      "unit": "g de alcohol al día",
+      "never": "Nunca ha bebido",
+      "former": "Exbebedor",
+      "occasional": "Menos de 1,3 g al día"
+    },
+    "sleepDuration": {
+      "name": "Sueño",
+      "lever": "Dormir 7 horas por noche",
+      "unit": "horas"
+    },
+    "carTravel": {
+      "name": "Viajes en coche",
+      "lever": "Conducir menos",
+      "unit": "km a la semana"
+    },
+    "motorbike": {
+      "name": "Ir en moto",
+      "lever": "Dejar de ir en moto",
+      "unit": "km a la semana"
+    },
+    "fitness": {
+      "name": "Forma física (VO2max)",
+      "lever": "Subir tu VO2max 3,5 ml/kg/min",
+      "unit": "MET",
+      "perMet": "Por cada MET más de forma física (3,5 ml/kg/min)",
+      "below": "De {low} a {high} MET por debajo de la media",
+      "above": "De {low} a {high} MET por encima de la media",
+      "around": "A menos de {value} MET de la media",
+      "farBelow": "Más de {value} MET por debajo de la media",
+      "farAbove": "{value} MET o más por encima de la media"
+    }
+  },
+  "causes": {
+    "all": "Todas las causas",
+    "allCancer": "Todos los cánceres",
+    "lungCancer": "Cáncer de pulmón",
+    "colorectalCancer": "Cáncer colorrectal",
+    "breastCancer": "Cáncer de mama",
+    "prostateCancer": "Cáncer de próstata",
+    "pancreasCancer": "Cáncer de páncreas",
+    "upperAerodigestiveCancer": "Cáncer de boca, garganta y esófago",
+    "liverCancer": "Cáncer de hígado",
+    "stomachCancer": "Cáncer de estómago",
+    "melanoma": "Melanoma",
+    "otherCancer": "Otros cánceres",
+    "ischaemicHeart": "Infarto y enfermedad coronaria",
+    "stroke": "Ictus",
+    "otherCirculatory": "Otras enfermedades del corazón y los vasos",
+    "diabetes": "Diabetes",
+    "chronicRespiratory": "Enfermedad pulmonar crónica",
+    "pneumoniaInfluenza": "Neumonía y gripe",
+    "dementia": "Demencia",
+    "liverDisease": "Enfermedad del hígado",
+    "kidneyDisease": "Enfermedad del riñón",
+    "transport": "Accidentes de tráfico",
+    "otherExternal": "Lesiones y otras causas externas",
+    "other": "El resto de causas juntas"
+  },
+  "computing": {
+    "title": "Calculando tus números",
+    "lifeTable": "Cargadas {rows} edades de tasas de mortalidad de {country}",
+    "factors": "Aplicados {applied} de {total} factores de hábitos",
+    "simulations": "Hechas {total} simulaciones",
+    "levers": "Probados {done} de {total} cambios",
+    "waiting": "En espera",
+    "counter": "{count} de {total} rondas",
+    "dots": "Cada punto es la edad de muerte en una ronda.",
+    "continue": "Ver mis resultados"
+  },
+  "results": {
+    "label": "La gente con tus respuestas vive hasta unos",
+    "labelAfter": "La edad media a la que vive la gente con tus respuestas",
+    "hero": "~{value}",
+    "range": "Rango probable de {low} a {high}",
+    "rangeHelp": "El rango muestra lo seguros que son los estudios.",
+    "national": "Media de {country} a los {age}: {value}",
+    "diff": "{sign}{value} años frente a esa media",
+    "leversTitle": "Los cambios que más años suman",
+    "gain": "+{p50} años, rango de {p10} a {p90}",
+    "grade": "Nivel de evidencia {grade}",
+    "unranked": "Evidencia más débil, sin puesto",
+    "noLevers": "Tus respuestas ya cumplen cada objetivo que cubre el modelo.",
+    "causesTitle": "Probabilidad de cada causa a lo largo de la vida",
+    "share": "{p50} %, rango de {p10} a {p90} %",
+    "tapHint": "Toca cualquier número para ver de dónde sale.",
+    "disclaimer1": "Son medias para gente con hábitos parecidos.",
+    "disclaimer2": "No son una predicción personal ni un diagnóstico.",
+    "doctor": "Habla con un médico antes de cambiar tu medicación, tu alimentación o el ejercicio.",
+    "sources": "Biblioteca de fuentes",
+    "change": "Cambiar mis respuestas",
+    "missing": "Faltan unas respuestas. Termínalas para ver tu número.",
+    "toQuiz": "Volver a las preguntas",
+    "survivalTitle": "Probabilidad de seguir con vida",
+    "ageAtDeathTitle": "Edad probable de muerte",
+    "averageShare": "Persona media: {value} %",
+    "whatIf": "Prueba cambios con «¿Y si…?»",
+    "methodology": "Cómo funciona el modelo",
+    "settings": "Ajustes",
+    "years": "años",
+    "seeAllChanges": "Ver los {count} cambios",
+    "seeAllCauses": "Ver las {count} causas",
+    "named": "{name}, esta es tu estimación",
+    "unlockCauses": {
+      "title": "Mira qué podría *acortarla*",
+      "body": "Anota tu primer día para ver a qué apuntan tus respuestas.",
+      "reward": "+{xp} puntos"
+    }
+  },
+  "sources": {
+    "title": "Fuentes",
+    "close": "Cerrar",
+    "methodTitle": "Cómo funciona el modelo",
+    "method1": "Parte de las tasas oficiales de mortalidad de tu país, por edad y causa.",
+    "method2": "Cada hábito ajusta esas tasas según su riesgo relativo en los estudios.",
+    "method3": "El modelo repite esto {runs} veces, sacando cada riesgo de su intervalo.",
+    "method4": "Los rangos muestran el 80 % central de esas rondas.",
+    "lifeTableTitle": "Tasas de mortalidad por edad",
+    "lifeTable": "Tabla de vida de Eurostat para {country}, {year}.",
+    "officialE0": "Esperanza de vida oficial al nacer: {value}.",
+    "causesTitle": "Causas de muerte",
+    "causesBody": "Causas de muerte de Eurostat para {country}, {years}.",
+    "habitsTitle": "Lo común que es cada hábito",
+    "habitsBody": "Encuesta Europea de Salud 2019, {country}.",
+    "open": "Abrir la fuente",
+    "rr": "Riesgo relativo {rr}",
+    "interval": "Intervalo del {ci} %: de {low} a {high}",
+    "exposure": "{level}, frente a {reference}",
+    "who": "{sex}, {cause}",
+    "where": "En el artículo: {location}",
+    "grade": "Nivel {grade}",
+    "sexAll": "Todos",
+    "sexFemale": "Mujeres",
+    "sexMale": "Hombres",
+    "yourLevel": "Tu respuesta",
+    "causeFactors": "Hábitos que cambian esta causa",
+    "disclaimer": "Estimaciones de estudios de población, no consejo médico.",
+    "outsideTitle": "No entra en tu estimación",
+    "outsideBody": "Estas preguntas no tienen estudios a la altura, o solo sirven para ofrecer apoyo.",
+    "sleepMix": "Sueño: ninguna encuesta oficial europea recoge las horas de sueño. La mezcla de población sale de la National Health Interview Survey de EE. UU., 2004 a 2006.",
+    "outside": {
+      "phq2-instrument": "El PHQ-2 pregunta por el ánimo bajo. Con 3 puntos o más se muestra una nota de ayuda.",
+      "gad2-instrument": "El GAD-2 pregunta por la ansiedad. Con 3 puntos o más se muestra una nota de ayuda.",
+      "vape-banks-2023": "Una revisión de 400 publicaciones. La evidencia sobre corazón y cáncer es insuficiente o no existe.",
+      "cannabis-mortality-2025": "14 cohortes: razón de riesgo 1,53 (1,09 a 2,14). Los resultados no se ajustaron y la certeza es baja."
+    },
+    "road": {
+      "car": "{country}, {years}: murieron {deaths} ocupantes de coche en {km} millones de pasajero-km.",
+      "moto": "{country}, {years}: murieron {deaths} conductores de moto y ciclomotor en {km} millones de vehículo-km.",
+      "pooled": "{country} no publica kilómetros. Usamos los {count} países que sí lo hacen. Tuvieron {deaths} muertes en {km} millones de km.",
+      "rate": "{rate} muertes por cada mil millones de km",
+      "interval": "Rango de {low} a {high}, según el número de muertes.",
+      "only": "Esto solo cambia el riesgo de morir en la carretera."
+    },
+    "trackingTitle": "Cómo cuentan los registros",
+    "tracking1": "Cada registro entra en una media móvil de 30 días.",
+    "tracking2": "Tras 7 días de registros, la media sustituye tu respuesta del cuestionario.",
+    "tracking3": "El tabaco cuenta como dejado tras 30 días seguidos sin fumar.",
+    "tracking4": "El peso cuenta desde tu primer pesaje de los últimos 30 días.",
+    "tracking5": "Los minutos de ejercicio cuentan como esfuerzo moderado. Cada uno vale 4 MET, como en el IPAQ.",
+    "tracking6": "Los años ganados comparan registros y respuestas en las mismas {runs} rondas.",
+    "tracking7": "Los objetivos diarios salen del objetivo de cada hábito en los estudios.",
+    "tracking8": "En un estudio, los hábitos nuevos tardaron una mediana de 66 días en volverse automáticos.",
+    "tracking9": "El rango fue de 18 a 254 días.",
+    "tracking10": "Saltarse un día no cambió cómo se formaba el hábito. Lally y otros, 2010.",
+    "fitnessMix": "Forma física: ninguna encuesta oficial la mide. La media sale del HUNT 3 Fitness Study, en Noruega.",
+    "fitness": {
+      "average": "VO2max medio de {sex} de {age} años: {mean} ml/kg/min (desviación estándar {sd}).",
+      "men": "hombres",
+      "women": "mujeres",
+      "yours": "Tu VO2max: {value}, a {mets} MET de esa media.",
+      "how1": "1 MET son 3,5 ml/kg/min. El modelo cuenta pasos de 1 MET, hasta 4 a cada lado.",
+      "how2": "Con los años, mantienes la misma distancia respecto a la media.",
+      "healthy": "El grupo del estudio estaba sano, así que seguramente en mejor forma que la media. Tu estimación puede quedarse algo corta.",
+      "watch": "Los relojes fallan en unos {sd} ml/kg/min. Tu rango incluye ese error.",
+      "watchSource": "Molina-Garcia et al. Sports Med, 2022",
+      "overlap": "Con un dato de forma física, el ejercicio solo cuenta a través de ella. Actividad física muestra el estudio."
+    },
+    "lifeTableOns": "Tabla de vida de la ONS para {country}, {year}.",
+    "lifeTableCdc": "Tabla de vida de los CDC para {country}, {year}.",
+    "causesCdc": "Causas de muerte de los CDC para {country}, {years}.",
+    "lifeTableApprox": "Para {country} la app no tiene una tabla oficial completa. Usa la esperanza de vida de la ONU ({year}) con un patrón medio.",
+    "lifeTableOther": "Los demás países usan el valor central de la tabla de la ONU. Por eso tus rangos son mucho más amplios.",
+    "causesApprox": "Causas de muerte: la media de los países de la UE.",
+    "habitsPooled": "Fuera de Europa: la media de la UE en la Encuesta Europea de Salud 2019."
+  },
+  "charts": {
+    "survivalLabel": "Probabilidad de seguir con vida a cada edad. Toca una edad para leerla.",
+    "survivalHint": "Toca el gráfico para leer cualquier edad.",
+    "survivalRead": "A los {age}: tú {you} %, media {average} %.",
+    "survivalReadAfter": "A los {age}: ahora {you} %, después {after} %, media {average} %.",
+    "ageAtDeathRead": "Mediana {median}. 8 de cada 10 mueren entre los {low} y los {high}.",
+    "you": "Tú",
+    "now": "Ahora",
+    "after": "Tras el cambio",
+    "average": "Persona media"
+  },
+  "lever": {
+    "curveTitle": "Antes y después del cambio",
+    "causesTitle": "Causas que mueve este cambio",
+    "noCauses": "Ninguna causa cambia más de un 0,1 %.",
+    "causeChange": "{before} % ahora, {after} % después",
+    "stopSmoking": "Déjalo ya. El riesgo extra baja en las décadas siguientes.",
+    "nowTarget": "Ahora: {from}. Objetivo: {to}."
+  },
+  "whatIf": {
+    "title": "¿Y si…?",
+    "weight": "{kg} kg, IMC {bmi}",
+    "minutes": "{minutes} minutos de ejercicio moderado a la semana",
+    "minutesHelp": "Un minuto de ejercicio intenso cuenta como dos.",
+    "unsureNote": "Los hábitos que respondiste con No lo sé quedan en la media de la población.",
+    "drinks": "{drinks} bebidas a la semana",
+    "weightLb": "{lb} lb, IMC {bmi}",
+    "vo2": "VO2max {value} ml/kg/min",
+    "vo2Help": "Con un dato de forma física, el ejercicio cuenta a través de ella.",
+    "changeLabel": "con estos cambios, frente a tus respuestas"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "units": "Unidades",
+    "metric": "Métrico (cm, kg)",
+    "imperial": "Imperial (ft, in, lb)",
+    "country": "País",
+    "noCountry": "Aún sin elegir",
+    "changeCountry": "Cambiar de país",
+    "hideCountries": "Ocultar la lista",
+    "yourData": "Tus datos",
+    "retake": "Responder de nuevo las preguntas",
+    "export": "Exportar mis datos",
+    "exportTitle": "Exportación de datos de Nunio",
+    "exportHelp": "Comparte un archivo legible con tus respuestas, registros y consentimiento.",
+    "consent": "Consentimiento",
+    "consentAge": "Confirmación de edad, versión {version}, dada el {at}",
+    "consentHealth": "Consentimiento de respuestas de salud, versión {version}, dado el {at}",
+    "deleteHelp": "Retirar el consentimiento borra todos tus datos de este teléfono.",
+    "deleteConfirm": "Esto borra todas las respuestas y la clave de la base de datos. No se puede deshacer.",
+    "deleteYes": "Borrar todo",
+    "deleteNo": "Conservar mis datos",
+    "delete": "Retirar el consentimiento y borrar todos los datos",
+    "legal": "Legal",
+    "reminders": "Recordatorios",
+    "remindersHelp": "Horas para el registro, para relajarte y para moverte.",
+    "backup": "Copia y restauración",
+    "backupHelp": "Un archivo cifrado para pasar tus datos a un teléfono nuevo.",
+    "username": "Nombre de usuario",
+    "usernameNone": "Aún sin elegir"
+  },
+  "legal": {
+    "disclaimerTitle": "Aviso médico",
+    "disclaimer": "Nunio ofrece estimaciones de estudios de población para gente con hábitos como los tuyos. No es consejo médico, ni un diagnóstico, ni una predicción personal. Habla con un médico sobre tu salud.",
+    "licensesTitle": "Fuentes y licencias",
+    "data": {
+      "eurostat": "Tablas de vida, causas de muerte y datos de encuestas de salud: Eurostat. Reutilizados según el aviso de derechos de autor de Eurostat.",
+      "ons": "Tablas de vida del Reino Unido: Office for National Statistics. Contiene información del sector público bajo la Open Government Licence v3.0.",
+      "cdc": "Muertes por causa en EE. UU.: CDC WONDER, National Center for Health Statistics. Usado según las condiciones de uso de datos de CDC WONDER.",
+      "nchs": "Tablas de vida de EE. UU.: National Center for Health Statistics, United States Life Tables 2024.",
+      "ipaq": "Preguntas de movimiento adaptadas del International Physical Activity Questionnaire (IPAQ), con licencia CC BY 4.0. Cambios: preguntas reordenadas y opción No lo sé añadida.",
+      "phq": "Preguntas de ánimo: PHQ-2 y GAD-2, desarrolladas por los Dres. Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke y colegas, con una beca educativa de Pfizer Inc. No se necesita permiso para reproducirlas."
+    },
+    "studies": "Cada estudio aparece citado con su enlace en la biblioteca de fuentes.",
+    "openSource": "Software de código abierto ({count} paquetes)"
+  },
+  "method": {
+    "stepsTitle": "Pasos",
+    "step1": "Tomar las tasas de mortalidad de tu país por edad y sexo, divididas por causa.",
+    "step2": "Dividir cada tasa por el riesgo medio de los hábitos. Así, unos hábitos medios dan el resultado nacional.",
+    "step3": "Multiplicar la tasa de cada causa por el riesgo relativo de tus hábitos.",
+    "step4": "Avanzar la supervivencia año a año, desde tu edad hasta los 110.",
+    "step5": "Leer la esperanza de vida, la curva de supervivencia y el peso de cada causa.",
+    "step6": "Repetirlo {runs} veces, sacando cada riesgo relativo de su intervalo.",
+    "step7": "Dar la mediana y el rango del percentil 10 al 90.",
+    "step8": "Para cada cambio, repetir las mismas rondas con un solo hábito distinto.",
+    "gradesTitle": "Niveles de evidencia",
+    "bar": "Los efectos salen de metaanálisis de cohortes prospectivas o ensayos en adultos.",
+    "gradeA": "Metaanálisis coherentes y apoyo causal. Se usa y se clasifica.",
+    "gradeB": "Metaanálisis de cohortes coherentes, ajustados por factores de confusión. Se usa y se clasifica.",
+    "gradeC": "Resultados mixtos o con confusión. Se usa, se marca y nunca se clasifica.",
+    "limitsTitle": "Límites",
+    "limit1": "Los estudios muestran medias de grupos, no lo que le pasa a una persona.",
+    "limit2": "Los hábitos se toman tal como son ahora y se mantienen de por vida.",
+    "limit3": "Algunos riesgos vienen de casos de enfermedad y aquí se usan para muertes."
+  },
+  "library": {
+    "title": "Biblioteca de fuentes",
+    "search": "Busca estudios, hábitos o causas",
+    "count": "{count} de {total} filas"
+  },
+  "support": {
+    "title": "Tus respuestas apuntan a una racha difícil",
+    "body1": "Mucha gente se siente así a veces. Hablar con alguien suele ayudar.",
+    "available": "Hay ayuda disponible.",
+    "trusted": "Cuéntale cómo te sientes a alguien de confianza.",
+    "body2": "Nunio no usa estas respuestas en ninguna estimación.",
+    "doctor": "Tu médico puede ayudarte, también con el ánimo bajo o la ansiedad.",
+    "continue": "Seguir a mi estimación"
+  },
+  "share": {
+    "title": "Comparte tu cambio principal",
+    "myLever": "Mi cambio principal",
+    "average": "Una media para gente con hábitos como los míos.",
+    "showNumber": "Mostrar los años",
+    "preview": "Vista previa de la tarjeta. Toca para ver las fuentes.",
+    "share": "Compartir imagen",
+    "download": "Descargar imagen",
+    "noLever": "Responde las preguntas para tener una tarjeta.",
+    "open": "Compartir mi cambio",
+    "style": "Estilo",
+    "size": "Tamaño",
+    "theme": {
+      "ink": "Tinta",
+      "paper": "Papel",
+      "vivid": "Color"
+    },
+    "years": "años, rango de {low} a {high}"
+  },
+  "tabs": {
+    "home": "Camino",
+    "quests": "Misiones",
+    "league": "Liga",
+    "results": "Tú",
+    "plus": "Plus"
+  },
+  "habits": {
+    "sleep": {
+      "name": "Sueño",
+      "prompt": "Horas que dormiste anoche",
+      "unit": "horas"
+    },
+    "activity": {
+      "name": "Ejercicio",
+      "prompt": "Minutos de hoy. El ejercicio intenso cuenta doble.",
+      "unit": "minutos"
+    },
+    "fruitVeg": {
+      "name": "Fruta y verdura",
+      "prompt": "Raciones de hoy, más o menos un puñado cada una",
+      "unit": "raciones"
+    },
+    "alcohol": {
+      "name": "Alcohol",
+      "prompt": "Bebidas de hoy, 10 gramos de alcohol cada una",
+      "unit": "bebidas"
+    },
+    "smokeFree": {
+      "name": "Sin humo",
+      "prompt": "¿Pasaste el día sin fumar?",
+      "yes": "Sin fumar",
+      "no": "Fumé"
+    },
+    "weight": {
+      "name": "Peso",
+      "prompt": "Pésate cuando quieras",
+      "kg": "kg",
+      "lb": "lb"
+    },
+    "fitness": {
+      "name": "Forma física",
+      "prompt": "Anota tu VO2max cuando tu reloj o una prueba den uno nuevo",
+      "unit": "ml/kg/min"
+    }
+  },
+  "home": {
+    "morning": "Buenos días",
+    "afternoon": "Buenas tardes",
+    "evening": "Buenas noches",
+    "settings": "Ajustes",
+    "gained": "Años ganados desde que empezaste",
+    "gainedRange": "Rango de {low} a {high}",
+    "noGainYet": "Tus registros mueven este número a partir de 7 días.",
+    "counts": "Cuenta en tu estimación",
+    "needs": "{days} de {min} días anotados",
+    "smokeNeeds": "{days} de {min} días seguidos sin fumar",
+    "weightNeeds": "Cuenta desde tu primer pesaje",
+    "estimateTitle": "Tu número ahora",
+    "vsQuiz": "desde tus primeras respuestas",
+    "topTitle": "Tu mayor cambio",
+    "remindersTitle": "Recordatorios",
+    "remindersOff": "Ninguno activo",
+    "remindersOn": "El próximo a las {time}",
+    "backupTitle": "Copia",
+    "backupNever": "Aún no hay copia",
+    "backupLast": "La última, {date}",
+    "daysLogged": "Días anotados, últimos {total}",
+    "inARow": "Días de racha",
+    "checkinEyebrow": "Registro diario",
+    "checkinStart": "{count} preguntas rápidas sobre hoy",
+    "checkinPart": "{done} de {total} anotados hoy",
+    "checkinDone": "Hoy ya está anotado",
+    "checkinWhy": "A partir de 7 días, tus registros sustituyen tus primeras respuestas.",
+    "checkinGo": "Empezar el registro",
+    "checkinContinue": "Seguir con el registro",
+    "checkinEdit": "Cambiar lo de hoy",
+    "notLogged": "Sin anotar",
+    "optional": "Opcional",
+    "fitnessNeeds": "Cuenta desde tu primera lectura"
+  },
+  "checkin": {
+    "today": "Hoy",
+    "close": "Cerrar",
+    "previous": "Pregunta anterior",
+    "next": "Siguiente",
+    "save": "Guardar",
+    "skip": "Saltar",
+    "none": "Ninguna",
+    "remove": "Quitar esta respuesta",
+    "onTarget": "En el objetivo",
+    "q": {
+      "sleep": "¿Cuánto dormiste anoche?",
+      "activity": "¿Cuántos minutos de ejercicio hiciste hoy?",
+      "fruitVeg": "¿Cuántas raciones de fruta y verdura comiste hoy?",
+      "alcohol": "¿Cuántas bebidas tomaste hoy?",
+      "smokeFree": "¿Pasaste el día sin fumar?",
+      "weight": "¿Cuánto pesas hoy?",
+      "fitness": "¿Cuál es tu VO2max ahora?"
+    },
+    "qPast": {
+      "sleep": "¿Cuánto dormiste la noche anterior?",
+      "activity": "¿Cuántos minutos de ejercicio hiciste ese día?",
+      "fruitVeg": "¿Cuántas raciones de fruta y verdura comiste ese día?",
+      "alcohol": "¿Cuántas bebidas tomaste ese día?",
+      "smokeFree": "¿Pasaste ese día sin fumar?",
+      "weight": "¿Cuánto pesabas ese día?",
+      "fitness": "¿Cuál era tu VO2max ese día?"
+    },
+    "help": {
+      "sleep": "Desliza la regla a los lados. Va de media en media hora.",
+      "activity": "Todo lo que te haga respirar más fuerte de lo normal. El ejercicio intenso cuenta doble.",
+      "fruitVeg": "Una ración es más o menos un puñado. Toca un cuadro para fijar la cantidad.",
+      "alcohol": "Una bebida tiene 10 gramos de alcohol. Toca un cuadro para fijar la cantidad.",
+      "smokeFree": "Responde por el día entero.",
+      "weight": "Opcional. Sáltalo si hoy no te pesaste.",
+      "fitness": "Opcional. Anótalo cuando tu reloj o una prueba den uno nuevo."
+    },
+    "savedTitle": "Registro guardado",
+    "savedToday": "Hoy queda anotado en este teléfono.",
+    "savedDay": "{date} queda anotado en este teléfono.",
+    "skipped": "Saltado",
+    "consistency": "de los últimos {total} días anotados",
+    "missOk": "Saltarte un día no deshace un hábito que estás creando.",
+    "why": "Por qué un día perdido no importa",
+    "done": "Listo"
+  },
+  "improve": {
+    "title": "Cosas que mejorar",
+    "sub": "Ordenadas por los años que suman a gente como tú.",
+    "first": "Mayor cambio",
+    "years": "Años sumados, rango de {p10} a {p90}",
+    "track": "Síguelo en Hoy",
+    "noChangeTitle": "Sin cambio sugerido",
+    "noChangeBody": "Ya cumples el objetivo, o los estudios no respaldan un cambio.",
+    "unsureTitle": "Respondiste No lo sé",
+    "unsureBody": "Responde estas para ver cuánto vale un cambio.",
+    "outsideTitle": "No entra en tu estimación",
+    "outsideBody": "Ánimo, vapeo y cannabis. Mira por qué la evidencia no basta.",
+    "throughFitness": "Cuenta a través de tu forma física. Si se conoce, el ejercicio suma poco más según los estudios.",
+    "addFitness": "Aún no entra en tu estimación. Añade un VO2max de un reloj o una prueba para que cuente."
+  },
+  "progress": {
+    "title": "Progreso",
+    "week": "Semana",
+    "month": "Mes",
+    "streakNow": "Días seguidos con todos los registros",
+    "streakBest": "Tu racha más larga",
+    "gainTitle": "Años ganados",
+    "estimateTitle": "Tu estimación en el tiempo",
+    "onePoint": "Cada día que abres la app aparece un punto nuevo.",
+    "tapPoint": "Toca un punto para ver los registros que hay detrás.",
+    "pointTitle": "{date}",
+    "pointGain": "ganados hasta este día",
+    "pointEstimate": "Estimación ~{value}",
+    "basisCounts": "{habit}: {days} días, media {value}",
+    "basisQuiz": "{habit}: respuesta del cuestionario, {days} días anotados",
+    "notLogged": "sin anotar",
+    "onTarget": "{met} de {total} días anotados en el objetivo",
+    "weighIns": "{count} pesajes",
+    "average": "Media de 30 días {value}, de {days} días",
+    "legendMet": "En el objetivo",
+    "legendLogged": "Anotado",
+    "legendNone": "Sin anotar",
+    "tapDay": "Toca un día para rellenarlo o cambiarlo.",
+    "readings": "{count} lecturas"
+  },
+  "reminders": {
+    "title": "Recordatorios",
+    "intro": "Los recordatorios se quedan en este teléfono y funcionan sin conexión.",
+    "channel": "Recordatorios",
+    "time": "Hora",
+    "bedtime": "Hora de dormir",
+    "web": "Los recordatorios funcionan en la app del teléfono.",
+    "denied": "Las notificaciones de Nunio están desactivadas. Actívalas en los ajustes del teléfono.",
+    "openSettings": "Abrir los ajustes del teléfono",
+    "checkIn": {
+      "name": "Registro diario",
+      "help": "Un toque para anotar el día.",
+      "title": "Hora de tu registro",
+      "body": "Anota tu sueño, ejercicio y comida de hoy. Son segundos.",
+      "titleNamed": "{name}, tus misiones de hoy están listas",
+      "bodyNunio": "Nunio se está apagando un poco. Abre la app y ayúdalo."
+    },
+    "streak": {
+      "name": "Salvarrachas",
+      "help": "Por la noche, si hoy está sin anotar. Nunio insiste más cerca de medianoche.",
+      "title": "Tu racha te espera",
+      "titleCount": "Mantén tu racha de {count} días",
+      "body": "El registro de hoy sigue abierto. Te lleva menos de un minuto.",
+      "titleNamed": "Tu racha te espera, {name}",
+      "titleCountNamed": "Tu racha de {count} días sigue abierta, {name}",
+      "bodyNamed": "Un registro y la salvas.",
+      "nunio1": {
+        "title": "Aquí Nunio. Hoy sigue abierto.",
+        "titleCount": "Aquí Nunio. Tu racha de {count} días sigue abierta.",
+        "body": "He sobrevivido a tres imperios. Tú puedes con un registro."
+      },
+      "nunio2": {
+        "title": "Soy una tortuga y estoy corriendo.",
+        "titleCount": "Tu racha de {count} días acaba a medianoche. Estoy corriendo.",
+        "body": "Un minuto y la salvas. Lo haría yo, pero no tengo pulgares."
+      }
+    },
+    "comeback": {
+      "name": "Vuelve",
+      "help": "Una nota suave tras dos y cinco días sin entrar. Nunca durante una pausa.",
+      "title": "Tus hábitos te echan de menos",
+      "body": "Un registro de un minuto y retomas el hilo.",
+      "bodyLater": "Vuelve hoy y llévate un bonus de regreso.",
+      "titleNamed": "Te guardamos el camino, {name}",
+      "bodyNamed": "Sigue donde lo dejaste."
+    },
+    "windDown": {
+      "name": "Desconectar",
+      "help": "Pon tu hora de dormir; el aviso llega antes.",
+      "title": "Hora de desconectar",
+      "body": "Te vas a dormir en una hora.",
+      "at": "Aviso a las {time}, {minutes} minutos antes de dormir",
+      "titleNamed": "Hora de desconectar, {name}"
+    },
+    "move": {
+      "name": "Muévete",
+      "help": "Un aviso diario para hacer ejercicio.",
+      "title": "Hora de moverse",
+      "body": "Un paseo a buen ritmo suma a tus 150 minutos de esta semana.",
+      "titleNamed": "Hora de moverse, {name}"
+    }
+  },
+  "backup": {
+    "title": "Copia y restauración",
+    "intro1": "Tus datos solo viven en este teléfono.",
+    "intro2": "Una copia es un archivo cifrado que guardas tú.",
+    "intro3": "Guárdala en Archivos, en una nube o en otro dispositivo.",
+    "codeTitle": "Tu código de recuperación",
+    "codeHelp": "Este código abre tus copias. Apúntalo y guárdalo bien.",
+    "codeWarn": "Sin él nadie puede abrir el archivo, ni siquiera nosotros.",
+    "make": "Crear copia",
+    "shareTitle": "Copia de Nunio",
+    "working": "Trabajando",
+    "last": "Última copia {date}",
+    "never": "Aún no hay copia",
+    "restoreTitle": "Restaurar desde una copia",
+    "restoreHelp": "Esto reemplaza todo lo que hay en este teléfono por la copia.",
+    "pick": "Elegir archivo",
+    "pickAgain": "Elegir otro archivo",
+    "picked": "Archivo elegido. Ahora escribe su código de recuperación.",
+    "codeInput": "Código de recuperación",
+    "restore": "Restaurar",
+    "notBackup": "Este archivo no es una copia de Nunio.",
+    "wrongCode": "Este código no abre el archivo. Revísalo y vuelve a probar.",
+    "startFresh": "Empezar de cero con las preguntas"
+  },
+  "causesPage": {
+    "title": "Causas de muerte",
+    "sub": "Probabilidad a lo largo de la vida para gente con tus respuestas.",
+    "mixTitle": "Reparto de muertes por causa",
+    "lowers": "Cambios que la reducen",
+    "whereFrom": "De dónde sale este número",
+    "drivers": "Qué cambia este riesgo",
+    "driversHelp": "Tus hábitos que mueven este riesgo, del más fuerte al más débil. Toca uno para ver el estudio.",
+    "noSpecific": "Ningún estudio de la tabla midió solo esta causa. Se le aplican estos riesgos generales.",
+    "specific": "Para esta causa",
+    "allCause": "Para todas las causas",
+    "biggest": "Mayor diferencia:",
+    "times": "{rr} veces el riesgo, rango de {low} a {high}",
+    "timesOnly": "{rr} veces el riesgo",
+    "youReference": "Tu respuesta es el nivel de comparación.",
+    "you": "Tu respuesta: {exposure}.",
+    "shareNote": "Un porcentaje puede subir cuando mejora un hábito. Vivir más deja más años para otras causas.",
+    "otherNote1": "Todas las causas que no salen arriba, sumadas.",
+    "otherNote2": "Por ejemplo infecciones, párkinson, otras enfermedades de pulmón e intestino, y fragilidad.",
+    "fitnessYou": "Tu forma física: {level} para tu edad.",
+    "fitnessMissing": "No entra en tu estimación. Añade un VO2max a tus respuestas para que cuente.",
+    "throughFitness": "Cuenta a través de tu forma física, así no se suma dos veces.",
+    "worst": {
+      "eyebrow": "Tu mayor palanca",
+      "years": "Años que este hábito te puede costar",
+      "cta": "Mira qué puedes hacer"
+    },
+    "open": "Ver mis causas",
+    "act": {
+      "eyebrow": "Tu primer paso",
+      "title": "Baja tu riesgo de {cause}, desde hoy",
+      "allDone": "Ya hiciste todas las misiones de hoy. Vuelve mañana por más.",
+      "cta": "Ir a las misiones de hoy"
+    },
+    "inN": "{n} de cada {per} personas como tú",
+    "averageInN": "Persona media: {n} de cada {per}",
+    "lessThanOne": "menos de 1",
+    "timesWords": "unas {n} veces el riesgo",
+    "moreWords": "{n} % más de riesgo",
+    "lessWords": "{n} % menos de riesgo",
+    "sameWords": "más o menos el mismo riesgo",
+    "youWords": "Tú, {exposure}: {effect}.",
+    "mostWords": "El mayor efecto: {exposure}, {effect}.",
+    "compared": "Frente a {reference}.",
+    "verdict": {
+      "lowers": "Baja tu riesgo",
+      "raises": "Sube tu riesgo",
+      "neutral": "Sin efecto real",
+      "baseline": "Eres la referencia",
+      "unknown": "No está en tus respuestas"
+    }
+  },
+  "retention": {
+    "streak": "Racha de {count} días",
+    "streakShort": "Racha",
+    "streakNone": "Empieza una racha hoy",
+    "streakAtRisk": "Haz tu registro hoy para mantener tu racha de {count} días.",
+    "streakSafe": "Racha a salvo por hoy",
+    "streakRepair": "Ayer se te pasó. Anótalo ahora y tu racha sigue.",
+    "streakRepairButton": "Anotar ayer",
+    "freezes": "Protectores de racha",
+    "freezesHelp": "Cada 7 días completos ganas un protector, hasta 2. Un protector cubre un día perdido.",
+    "freezeCount": "{count} de {max} protectores",
+    "level": "Nivel {level}",
+    "levelShort": "Nv {level}",
+    "points": "{into} de {span} puntos para el nivel {next}",
+    "pointsToday": "+{xp} puntos hoy",
+    "pointsEarned": "+{xp}",
+    "pointsWhy": "Los puntos salen de registros, objetivos cumplidos, misiones y rachas.",
+    "weekTitle": "Esta semana",
+    "weekGoal": "{done} de {goal} días completos",
+    "weekGoalMet": "Meta semanal cumplida. +{xp} puntos.",
+    "weekFrozen": "Cubierto por un protector",
+    "questsTitle": "Misiones de hoy",
+    "questsLeft": "{done} de {total} hechas",
+    "questsAll": "Todas las misiones hechas. +{xp} puntos extra.",
+    "questsBonus": "Completa las tres y gana +{xp} puntos extra",
+    "quest": {
+      "logAll": "Anota todos los hábitos del día",
+      "target": "Cumple el objetivo: {habit}",
+      "twoTargets": "Cumple dos objetivos hoy",
+      "morningSleep": "Anota el sueño de anoche antes de las 10:00",
+      "explore": {
+        "lever": "Abre uno de tus cambios",
+        "whatIf": "Prueba un control de «¿Y si…?»",
+        "causes": "Mira qué cambia una causa de muerte",
+        "sources": "Lee de dónde sale un número",
+        "progress": "Repasa tu semana"
+      },
+      "perfect": "Cumple todos los objetivos hoy",
+      "weighIn": "Pésate hoy"
+    },
+    "upNextTitle": "Ya casi",
+    "upNext": "{days} días más y tus registros de {habit} cuentan en tu estimación.",
+    "upNextOne": "Un día más y tus registros de {habit} cuentan en tu estimación.",
+    "upNextSmoke": "{days} días más sin fumar y el modelo te cuenta como alguien que lo dejó.",
+    "milestonesTitle": "Logros",
+    "milestonesAll": "Todos los logros",
+    "milestonesHelp": "Cada logro tiene niveles. Llega a una cifra para ganar el siguiente.",
+    "tier": "Nivel {tier} de {total}",
+    "tierNone": "Sin empezar",
+    "tierNext": "{value} de {next}",
+    "tierTop": "Nivel máximo alcanzado",
+    "badge": {
+      "bestStreak": {
+        "name": "Racha",
+        "unit": "días seguidos"
+      },
+      "checkIns": {
+        "name": "Registros",
+        "unit": "registros"
+      },
+      "targetsMet": {
+        "name": "En el objetivo",
+        "unit": "objetivos cumplidos"
+      },
+      "quests": {
+        "name": "Misiones",
+        "unit": "misiones hechas"
+      },
+      "perfectDays": {
+        "name": "Días perfectos",
+        "unit": "días con todas las misiones hechas"
+      },
+      "weeks": {
+        "name": "Meta semanal",
+        "unit": "semanas con 5 días completos"
+      },
+      "smokeFree": {
+        "name": "Sin humo",
+        "unit": "días seguidos sin fumar"
+      },
+      "explored": {
+        "name": "Exploración",
+        "unit": "partes de la app exploradas"
+      },
+      "perfectCheckIns": {
+        "name": "Registros perfectos",
+        "unit": "registros con todos los objetivos cumplidos"
+      },
+      "months": {
+        "name": "Reto mensual",
+        "unit": "meses con 20 días completos"
+      },
+      "league": {
+        "name": "Ascenso de liga",
+        "unit": "ligas alcanzadas por encima de Bronce"
+      },
+      "mastery": {
+        "name": "Dominio",
+        "unit": "nivel más alto de un hábito"
+      },
+      "comebacks": {
+        "name": "Regreso",
+        "unit": "regresos tras una pausa"
+      }
+    },
+    "celebrate": {
+      "streakTitle": "Racha de {days} días",
+      "streakBody": "Son {days} días completos seguidos. Los hábitos se asientan repitiendo.",
+      "levelTitle": "Nivel {level}",
+      "levelBody": "Tus registros, objetivos y misiones te trajeron hasta aquí.",
+      "badgeTitle": "{name}, nivel {tier}",
+      "badgeBody": "{unit}: {value}.",
+      "continue": "Continuar",
+      "share": "Compartir mi racha",
+      "societyTitle": "Ya eres del *Club de los 7 días*",
+      "societyBody": "Los hábitos suelen asentarse hacia el día 7. Nunio ya te apuntó."
+    },
+    "saved": {
+      "streakUp": "Racha de {count} días",
+      "streakKept": "Tu racha está a salvo por hoy",
+      "questDone": "Misión hecha",
+      "levelUp": "Subes de nivel",
+      "streakUpOne": "Racha de 1 día"
+    },
+    "share": {
+      "title": "Tarjeta de racha",
+      "days": "días seguidos",
+      "line": "Cuidando mis hábitos cada día."
+    },
+    "streakOne": "Racha de 1 día",
+    "rank": {
+      "starter": "Inicio",
+      "regular": "Costumbre",
+      "committed": "Compromiso",
+      "dedicated": "Dedicación",
+      "steady": "Constancia",
+      "seasoned": "Experiencia",
+      "master": "Maestría",
+      "legend": "Leyenda"
+    },
+    "levelRank": "Nivel {level}, {rank}",
+    "league": {
+      "title": "Liga semanal",
+      "name": {
+        "bronze": "Bronce",
+        "silver": "Plata",
+        "gold": "Oro",
+        "sapphire": "Zafiro",
+        "amethyst": "Amatista",
+        "emerald": "Esmeralda",
+        "diamond": "Diamante"
+      },
+      "suffix": "Liga {name}",
+      "help": "Compites con tus propias semanas. Los puntos te suben o bajan cada lunes.",
+      "toPromote": "{points} puntos más esta semana para llegar a {next}.",
+      "promoted": "Suficiente para {next}. Subes el lunes.",
+      "top": "Liga más alta. Mantente por encima de {floor} puntos para seguir.",
+      "danger": "Con menos de {floor} puntos esta semana, bajas.",
+      "weekPoints": "{points} puntos esta semana",
+      "daysLeft": "Quedan {days} días de semana"
+    },
+    "month": {
+      "title": "Reto mensual",
+      "goal": "{done} de {goal} días completos este mes",
+      "met": "Reto cumplido. +{xp} puntos.",
+      "left": "Quedan {days} días de mes"
+    },
+    "mastery": {
+      "title": "Dominio de hábitos",
+      "help": "Los días en el objetivo suben el nivel de cada hábito. Tu serie muestra días seguidos.",
+      "level": "Nivel {level}",
+      "run": "{days} días seguidos en el objetivo",
+      "runOne": "1 día en el objetivo",
+      "noRun": "Aún sin serie",
+      "next": "{days} de {next} días en el objetivo",
+      "top": "Nivel máximo"
+    },
+    "chest": {
+      "opened": "Cofre abierto: +{xp} puntos",
+      "freeze": "Cofre abierto: +{xp} puntos y un protector de racha",
+      "closed": "Completa las tres para abrir el cofre de hoy"
+    },
+    "perfect": "Registro perfecto. Todos los objetivos cumplidos. +{xp}",
+    "comeback": {
+      "title": "Qué bueno verte",
+      "body": "Termina el registro de hoy y gana un bonus de regreso de {xp} puntos.",
+      "earned": "Bonus de regreso: +{xp} puntos"
+    },
+    "pause": {
+      "title": "Pausa tu racha",
+      "intro": "¿Enfermedad o viaje? Un día en pausa mantiene tu racha sin gastar protectores.",
+      "allowance": "Te quedan {left} de {total} días de pausa este año",
+      "days": "Días de pausa",
+      "start": "Pausar {days} días",
+      "startOne": "Pausar 1 día",
+      "active": "En pausa hasta el {date}",
+      "upcoming": "La pausa empieza el {date}",
+      "end": "Terminar la pausa",
+      "none": "No te quedan días de pausa este año",
+      "open": "Pausar racha",
+      "pausedToday": "Tu racha está en pausa hoy"
+    },
+    "recap": {
+      "card": "Tu semana en resumen",
+      "cardHelp": "La semana pasada, en pocas diapositivas",
+      "points": "puntos la semana pasada",
+      "full": "días completos",
+      "fullOf": "{done} de 7 días anotados por completo",
+      "best": "Hábito más fuerte",
+      "bestDays": "{days} días en el objetivo",
+      "bestNone": "La semana pasada no cumpliste objetivos. Esta semana empiezas de cero.",
+      "leagueUp": "Subes a {name}",
+      "leagueDown": "Bajas a {name}",
+      "leagueStay": "Sigues en {name}",
+      "streak": "Racha al final de la semana",
+      "next": "Esta semana: llega a {points} puntos para subir.",
+      "tapHint": "Toca para seguir",
+      "close": "Cerrar"
+    },
+    "masteryCelebrate": {
+      "title": "{habit}, nivel {level}",
+      "body": "{days} días en el objetivo hasta ahora."
+    },
+    "leagueCelebrate": {
+      "title": "Liga {name}",
+      "body": "Una semana fuerte te subió de liga."
+    },
+    "rankCelebrate": "Nuevo rango: {rank}",
+    "questEyebrow": "Misión de hoy",
+    "questDone": "Misión hecha",
+    "questGoal": {
+      "sleep": "Anota 6,5 o 7 horas de sueño para completarla.",
+      "activity": "Anota 22 minutos de movimiento o más para completarla.",
+      "fruitVeg": "Anota 5 raciones de fruta y verdura o más para completarla.",
+      "alcohol": "Anota 2 bebidas o menos hoy para completarla.",
+      "smokeFree": "Anota un día sin fumar para completarla.",
+      "weight": "Anota tu peso hoy para completarla.",
+      "fitness": "Anota una nueva lectura de VO2max para completarla.",
+      "logAll": "Anota todos los hábitos del día hoy.",
+      "twoTargets": "Cumple la meta en dos hábitos hoy.",
+      "perfect": "Cumple la meta en todos los hábitos hoy.",
+      "morningSleep": "Anota tu sueño antes de las 10:00.",
+      "explore": {
+        "lever": "El cambio que más años te suma. Abrirlo es la misión.",
+        "whatIf": "Mueve un control y mira cómo cambia tu número.",
+        "causes": "Abre cualquier causa para ver qué la mueve.",
+        "sources": "Cada número sale de un estudio. Abrir esta lista es la misión.",
+        "progress": "Mira cómo se movió tu estimación con tus registros.",
+        "share": "Crea una tarjeta para compartir.",
+        "recap": "Abre el resumen de la semana pasada."
+      }
+    }
+  },
+  "path": {
+    "start": "Inicio",
+    "tomorrow": "Mañana",
+    "next": "Lo siguiente",
+    "chest": "Cofre",
+    "checkpoint": "Punto de control",
+    "unitDays": "Días {from} a {to}",
+    "unitPlain": "Registros diarios",
+    "unitHelp": "Haz tu registro cada día para avanzar.",
+    "theme": {
+      "sleep": "Semana del sueño",
+      "activity": "Semana del movimiento",
+      "fruitVeg": "Semana de la comida",
+      "alcohol": "Semana de las bebidas",
+      "smokeFree": "Semana sin humo",
+      "weight": "Semana del peso",
+      "fitness": "Semana de forma física"
+    },
+    "dayTitle": {
+      "1": "Tu punto de partida",
+      "2": "Tus causas principales",
+      "3": "Tu primera tendencia",
+      "4": "Tu liga",
+      "5": "Tus hábitos, en orden",
+      "6": "Enseña tu progreso",
+      "7": "Tu primera semana"
+    },
+    "task": {
+      "logOne": "Anota un hábito",
+      "checkIn": "Registro completo",
+      "topChange": "Abre tu cambio principal",
+      "topCause": "Lee tu causa principal",
+      "whatIf": "Prueba un «¿Y si…?»",
+      "points": "Gana {points} puntos en un día",
+      "chest": "Abre tu primer cofre",
+      "share": "Comparte o guarda una tarjeta",
+      "recap": "Abre tu resumen",
+      "unitDay": "Día {day}"
+    },
+    "state": {
+      "done": "Hecho",
+      "current": "Lo siguiente",
+      "open": "Abierto",
+      "locked": "Cerrado"
+    },
+    "lock": {
+      "day": "Día {day}",
+      "opensOn": "Se abre el día {day}",
+      "toGo": "{count} registros más",
+      "toGoOne": "1 registro más",
+      "checkInNow": "Hacer mi registro",
+      "tomorrow": "Vuelve mañana",
+      "notNow": "Ahora no",
+      "dayTeaser": "Cada día que haces tu registro, el camino avanza un día."
+    },
+    "open": {
+      "eyebrow": "Llegó el día {day}",
+      "title": "{name}: ya disponible",
+      "go": "Echar un vistazo",
+      "later": "Luego"
+    },
+    "feature": {
+      "result": {
+        "name": "Tu número",
+        "teaser": "Hasta dónde apuntan tus hábitos, con su rango."
+      },
+      "path": {
+        "name": "Camino",
+        "teaser": "Un pasito al día."
+      },
+      "quests": {
+        "name": "Misiones",
+        "teaser": "Tres metas pequeñas cada día."
+      },
+      "streak": {
+        "name": "Racha",
+        "teaser": "Días seguidos con registro."
+      },
+      "points": {
+        "name": "Puntos",
+        "teaser": "Los ganas con cada registro y cada misión."
+      },
+      "causes": {
+        "name": "Causas",
+        "teaser": "A qué apuntan tus respuestas, causa por causa."
+      },
+      "trends": {
+        "name": "Tendencias",
+        "teaser": "Mira cómo se mueve tu estimación con cada registro."
+      },
+      "whatIf": {
+        "name": "¿Y si…?",
+        "teaser": "Cambia un hábito y mira cómo le siguen los años."
+      },
+      "league": {
+        "name": "Liga",
+        "teaser": "Sube siete ligas superando tus propias semanas."
+      },
+      "breakdown": {
+        "name": "Desglose de hábitos",
+        "teaser": "Cada cambio ordenado por los años que podría sumar."
+      },
+      "chests": {
+        "name": "Cofres",
+        "teaser": "Completa las tres misiones y llévate un cofre de puntos extra."
+      },
+      "share": {
+        "name": "Tarjetas para compartir",
+        "teaser": "Convierte tus números en una tarjeta para compartir o guardar."
+      },
+      "badges": {
+        "name": "Logros",
+        "teaser": "Colecciona logros por niveles mientras crecen tus hábitos."
+      },
+      "recap": {
+        "name": "Resumen semanal",
+        "teaser": "Tu semana de un vistazo, diapositiva a diapositiva."
+      },
+      "rescore": {
+        "name": "Tu estimación recalculada",
+        "teaser": "Tras 7 días de registros, tus hábitos sustituyen tus primeras respuestas."
+      }
+    }
+  },
+  "tabScreens": {
+    "questsTitle": "Misiones",
+    "questsHelp": "Tres misiones nuevas cada día, cada una con puntos.",
+    "leagueTitle": "Liga",
+    "leagueHelp": "Compites con tus propias semanas pasadas.",
+    "historyTitle": "Semanas pasadas",
+    "historyEmpty": "Tu primera semana está en marcha.",
+    "weekOf": "Semana del {date}",
+    "weekPoints": "{points} puntos",
+    "move": {
+      "up": "Subiste",
+      "down": "Bajaste",
+      "stay": "Te quedaste"
+    },
+    "badgesHelp": "Todos los logros con sus niveles.",
+    "youMore": "Ver más a fondo"
+  },
+  "username": {
+    "title": "Por último, elige un nombre de usuario",
+    "subtitle": "Lo usaremos para animarte.",
+    "editTitle": "Cambia tu nombre de usuario",
+    "editSubtitle": "Tus recordatorios usarán el nombre nuevo.",
+    "input": "Nombre de usuario",
+    "rules": "De 3 a 20 letras, números o guiones bajos.",
+    "suggestions": "O elige uno de estos",
+    "dice": "Nuevas ideas",
+    "continue": "Ver mi resultado",
+    "save": "Guardar",
+    "errors": {
+      "short": "Un poco más largo, por favor: al menos 3 caracteres.",
+      "long": "Ese es algo largo: 20 caracteres como máximo.",
+      "chars": "Usa solo letras, números y guiones bajos.",
+      "blocked": "Prueba con algo un poco más amable."
+    },
+    "greeting": {
+      "morning": "Buenos días, {name}",
+      "afternoon": "Buenas tardes, {name}",
+      "evening": "Buenas noches, {name}"
+    },
+    "themes": {
+      "sleep": {
+        "first": "Lirón Búho Oso Gato Panda Koala",
+        "second": "Soñador Lunar Estelar Dormido Sereno Nocturno"
+      },
+      "steps": {
+        "first": "Zorro Ciervo Lobo Corzo Halcón Rebeco",
+        "second": "Andante Viajero Caminante Errante Ligero Rápido"
+      },
+      "greens": {
+        "first": "Conejo Panda Loro Galápago Pinzón Koala",
+        "second": "Verde Fresco Jugoso Crujiente Frutal Goloso"
+      },
+      "calm": {
+        "first": "Lince Panda Petirrojo Tejón Delfín Gorrión Castor",
+        "second": "Tranquilo Valiente Feliz Sereno Alegre Veloz Audaz"
+      }
+    }
+  },
+  "years": {
+    "unit": "años",
+    "range": "De {low} a {high} años, estimación",
+    "hiddenLabel": "Años ocultos. Con Plus ves este número.",
+    "plusSees": "Con Plus ves este número.",
+    "valueLabel": "{value} años, rango de {low} a {high}",
+    "ifKept": "si lo mantienes",
+    "keeping": "manteniéndolo, frente a la media",
+    "earned": "ganados hasta ahora",
+    "topbarTitle": "Años sumados hasta ahora",
+    "topbarBody": "Por tus registros desde que empezaste, frente a tus primeras respuestas.",
+    "topbarRange": "Rango de {low} a {high} años.",
+    "devOn": "Plus está activado en esta versión de desarrollo",
+    "devOff": "Plus está desactivado en esta versión de desarrollo",
+    "headline": {
+      "earned": "Mira cuántos años has sumado",
+      "sleep": "Mira cuánto vale tu sueño",
+      "activity": "Mira cuánto vale tu ejercicio",
+      "fruitVeg": "Mira cuánto valen tu fruta y tu verdura",
+      "alcohol": "Mira cuánto vale beber menos",
+      "smokeFree": "Mira cuánto vale una vida sin humo",
+      "weight": "Mira cuánto vale tu peso",
+      "fitness": "Mira cuánto vale tu forma física",
+      "lever": "Mira cuánto vale este cambio",
+      "whatIf": "Mira cuánto valen tus cambios",
+      "quest": "Mira cuánto vale la misión de hoy",
+      "ranking": "Tus *años*, tu plan"
+    },
+    "rangeOne": "Unos {value} años, estimación"
+  },
+  "plus": {
+    "title": "Nunio Plus",
+    "close": "Cerrar",
+    "defaultHeadline": "Mira cuánto valen tus hábitos",
+    "table": {
+      "feature": "Qué incluye",
+      "free": "Gratis",
+      "plus": "Plus",
+      "yes": "Incluido",
+      "no": "Solo Plus"
+    },
+    "features": {
+      "estimate": "Estimación, rango, causas y fuentes",
+      "loop": "Camino, misiones, racha, liga y cofres",
+      "years": "Años en cada tarea, misión y hábito",
+      "earned": "Años ganados desde que empezaste",
+      "rescore": "Estimación recalculada",
+      "whatIf": "Simulador «¿Y si…?»",
+      "breakdown": "Desglose de hábitos",
+      "plan": "Plan personal con misiones que se adaptan",
+      "trends": "Tendencias",
+      "recap": "Resumen semanal y de diciembre",
+      "freezes": "Protectores de racha guardados"
+    },
+    "limits": {
+      "weekly": "Semanal",
+      "everyCheckIn": "Con cada registro",
+      "slidersOnly": "Solo controles",
+      "orderOnly": "Solo el orden",
+      "days14": "14 días",
+      "allHistory": "Todo",
+      "short": "Corto",
+      "full": "Completo",
+      "freezesFree": "2",
+      "freezesPlus": "5 y una reparación"
+    },
+    "paywall": {
+      "yearly": "Anual",
+      "monthly": "Mensual",
+      "save": "Ahorra un {pct} %",
+      "perYear": "{price} al año",
+      "perMonth": "{price} al mes",
+      "perWeek": "{price} a la semana",
+      "introTerms": "{intro} el primer mes, luego {price} al mes.",
+      "yearlyTerms": "{price} cobrados una vez al año.",
+      "renew": "Se renueva solo hasta que lo canceles. Cancela al menos 24 horas antes de la renovación, en los ajustes de tu tienda.",
+      "buy": "Hazte Plus",
+      "busy": "Un momento",
+      "restore": "Restaurar compras",
+      "restored": "Ya tienes Plus otra vez.",
+      "restoreNone": "No hay ninguna compra de Plus en esta cuenta.",
+      "restoreFailed": "No se pudo conectar con la tienda. Inténtalo más tarde.",
+      "failed": "La compra no se completó. No se cobró nada.",
+      "terms": "Condiciones de uso",
+      "privacy": "Política de privacidad",
+      "devNote": "Versión de desarrollo sin clave de tienda. Este botón activa Plus para probarlo.",
+      "devBuy": "Activar Plus para pruebas",
+      "web": "Plus se vende en la app del teléfono.",
+      "loading": "Cargando los precios de la tienda",
+      "pricesFailed": "No se pudieron cargar los precios de la tienda. Revisa tu conexión y vuelve a intentarlo.",
+      "retry": "Volver a intentar",
+      "unavailable": "Plus no se puede comprar en esta versión de la app.",
+      "member": "Tienes Plus. Todos los números son tuyos.",
+      "compare": "Gratis y Plus"
+    },
+    "peek": {
+      "offer": "Vistazo por {cost} Gotas",
+      "offerHelp": "Ve este número durante 24 horas. Un Vistazo por semana.",
+      "short": "Un Vistazo cuesta {cost} Gotas. Tienes {balance}.",
+      "used": "Ya usaste el Vistazo de esta semana. El próximo llega el lunes.",
+      "shown": "Vistazo de hoy"
+    },
+    "drops": {
+      "name": "Gotas",
+      "label": "{count} Gotas",
+      "title": "Gotas",
+      "body": "Las ganas por aparecer. Gástalas en protectores y Vistazos.",
+      "earnTitle": "Cómo se ganan",
+      "fullDay": "Un día completo de registros",
+      "chest": "Un cofre de misiones",
+      "streakWeek": "Cada 7 días de racha",
+      "promotion": "Subir de liga",
+      "amount": "+{count}",
+      "spendTitle": "En qué gastarlas",
+      "freeze": "Protector de racha",
+      "freezeHelp": "Cubre un día perdido. Tienes {count} de {max}.",
+      "freezeBuy": "Comprar por {cost} Gotas",
+      "freezeFull": "Ya tienes todos los protectores que caben.",
+      "freezeShort": "Un protector cuesta {cost} Gotas.",
+      "freezeBought": "Protector añadido.",
+      "peek": "Vistazo",
+      "peekHelp": "Toca un número de años oculto para verlo 24 horas. Una vez por semana, {cost} Gotas.",
+      "peekPlus": "Con Plus ves todos los números, así que no te hace falta un Vistazo.",
+      "plusFreezes": "Con Plus guardas hasta {max} protectores."
+    },
+    "tab": {
+      "title": "Plus",
+      "heroTitle": "Años sumados hasta ahora",
+      "heroBody": "Tus registros han movido tu estimación. Plus te enseña cuánto.",
+      "previewsTitle": "Lo que te enseña Plus",
+      "previewsBody": "Tus propios hábitos, calculados por el modelo.",
+      "cta": "Ver Plus",
+      "memberTitle": "Tu Plus",
+      "plan": "Tu plan",
+      "planHelp": "12 semanas, un paso por semana.",
+      "freezes": "Protectores de racha",
+      "repair": "Reparar racha",
+      "repairReady": "Te queda una reparación gratis este mes.",
+      "repairUsed": "Ya usada este mes. El mes que viene tienes otra.",
+      "repairBroken": "Se rompió tu racha de {count} días. Puedes repararla.",
+      "repairNow": "Reparar mi racha",
+      "repairDone": "Racha reparada.",
+      "manage": "Gestionar suscripción",
+      "manageHelp": "Cambia o cancela tu plan en los ajustes de tu tienda.",
+      "freezesNone": "Ninguno guardado. Plus guarda hasta {max}.",
+      "freezesRoom": "{count} guardados, caben {room} más",
+      "planFree": "12 semanas, un paso por semana. La semana 1 es gratis."
+    },
+    "plan": {
+      "title": "Tu plan",
+      "body": "Hecho con lo que el modelo dice que más te importa. Cambia a la vez que tus hábitos.",
+      "today": "Misiones de hoy",
+      "locked": "Un plan hecho con tus propios hábitos es parte de Plus.",
+      "top": "Tu cambio principal",
+      "done": "Hecho hoy",
+      "empty": "Responde las preguntas para tener un plan.",
+      "weekOf": "Semana {week} de {total}",
+      "finished": "Las 12 semanas, hechas",
+      "finishedBody": "Terminaste el programa. Tus rangos siguen contando, y un plan nuevo arranca desde donde estás.",
+      "worthEyebrow": "El plan entero",
+      "worthHeadline": "Cuánto vale el plan entero",
+      "worthNone": "Tus hábitos ya están en lo alto de cada escalera que cuenta el modelo.",
+      "working": "Calculándolo",
+      "worthBody": "Cada marcador en Árbol, frente a ti ahora. Mismo modelo, mismas rondas.",
+      "ahead": "Años que tus hábitos te dan sobre una persona media como tú",
+      "aheadHeadline": "Años por delante de la media",
+      "weeks": "Semanas {from} a {to}",
+      "holdAll": "Mantenerlo todo",
+      "lockedTitle": "La semana {week} es parte de Plus",
+      "lockedBody": "La semana 1 era para probar. Plus sigue el programa las 12 semanas.",
+      "lockedHeadline": "Sigue con tu plan",
+      "thisWeek": "Esta semana",
+      "toward": "Subiendo hacia {rank}",
+      "holdTop": "Mantén lo alto de la escalera esta semana.",
+      "daysGoal": "{have} de {goal} días esta semana",
+      "weeklyMarker": "Tu repaso semanal cuenta para este.",
+      "holdingTitle": "Manteniendo",
+      "keep": "Sigue así",
+      "reviewTitle": "La semana pasada",
+      "reviewGood": "Llegaste a tu objetivo {days} días. El próximo paso sigue en 5 días.",
+      "reviewShort": "Llegaste {days} días. Esta semana toca {goal}.",
+      "reviewChange": "Cambio en tu estimación",
+      "reviewYears": "{value} años",
+      "readingMarker": "Anota una lectura de VO2max cada vez que te midas."
+    },
+    "triggers": {
+      "day3": "Tu estimación se movió. Plus te dice qué hábito la movió.",
+      "day7": "7 días dentro. Te has ganado tu desglose completo.",
+      "league": "Subiste de liga. Mira cuántos años valió tu semana.",
+      "fiveDays": "{count} hábitos están dando forma a tu estimación. Mira cuáles.",
+      "fiveDaysOne": "Un hábito está dando forma a tu estimación. Mira cuál."
+    },
+    "nudges": {
+      "resultCard": "Tu cambio principal podría sumar años. Plus te dice cuántos.",
+      "resultCardCta": "Ver Plus",
+      "resultCardClose": "Ahora no",
+      "quests": "Con Plus ves cuánto vale cada misión.",
+      "trends": "Llevas {count} días anotados. Plus ya puede enseñarte qué mueve tu estimación.",
+      "trendsWindow": "Gratis ves las tendencias de los últimos 14 días."
+    },
+    "welcome": {
+      "title": "Ya tienes Plus",
+      "numbers": "Todos los números son tuyos",
+      "gift": "Tu regalo de bienvenida",
+      "drops": "{count} Gotas",
+      "freezes": "{count} protectores de racha",
+      "start": "Empezar la semana 1 de tu plan"
+    }
+  },
+  "avatar": {
+    "title": "Tu avatar",
+    "sub": "Toca una parte para cambiarla. Las de llama vienen con una racha; las de corona, con Plus.",
+    "shuffle": "Al azar",
+    "plusHeadline": "Piezas de avatar raras",
+    "streakHint": "Llega a una racha de {days} días para llevar esto.",
+    "edit": "Editar avatar",
+    "parts": {
+      "skin": "Piel",
+      "hair": "Pelo",
+      "hairColor": "Color de pelo",
+      "top": "Parte de arriba",
+      "extra": "Extras",
+      "bg": "Fondo"
+    }
+  },
+  "causesIntro": {
+    "title": "Tus causas se abren tras tu primer registro",
+    "body": "Anota el día de hoy una vez y verás tus causas de muerte justo después.",
+    "row1": "Un minuto: sueño, movimiento, comida y bebidas",
+    "row2": "El día 2 de tu camino se abre con él",
+    "start": "Empezar mi primer registro",
+    "later": "Luego"
+  },
+  "ranks": {
+    "title": "Tus rangos",
+    "help": "Una escalera por hábito. Demuestra un paso para subir.",
+    "private": "Los rangos son privados. Una mala semana frena tu avance, pero nunca te quita un rango.",
+    "open": "Tus rangos",
+    "openHelp": "Sube una escalera por cada hábito.",
+    "names": {
+      "seed": "Semilla",
+      "sprout": "Brote",
+      "sapling": "Arbolito",
+      "tree": "Árbol",
+      "roots": "Raíces profundas"
+    },
+    "markers": {
+      "sleep": "Sueño",
+      "movement": "Movimiento",
+      "fitness": "Forma física",
+      "diet": "Fruta y verdura",
+      "alcohol": "Alcohol",
+      "smoking": "Tabaco"
+    },
+    "rankOf": "Rango {n} de 5",
+    "next": "Siguiente: {rank}",
+    "top": "Rango máximo. Sigue haciéndolo crecer.",
+    "fromQuiz": "Tus respuestas te pusieron aquí.",
+    "progress": {
+      "days": "{have} de {need} días, últimos {window} días",
+      "weeks": "{have} de {need} semanas, últimas {window} semanas",
+      "readings": "{have} de 2 lecturas",
+      "streak": "{have} de {need} días seguidos sin fumar"
+    },
+    "headline": "Mira cuánto vale tu próximo rango",
+    "atNext": "en {rank}",
+    "noYears": "Este paso crea el hábito. Los años llegan con un rango posterior.",
+    "challengeTitle": "Reto para subir",
+    "rankUpXp": "+{xp} XP al subir",
+    "challenge": {
+      "sleep": "Duerme unas {value} horas en {need} de {window} noches.",
+      "movement": "Muévete {value} minutos al día en {need} de {window} días.",
+      "fitness": "Anota dos lecturas de VO2max de {value} o más, con dos semanas de diferencia.",
+      "diet": "Come {value} raciones de fruta y verdura en {need} de {window} días.",
+      "alcohol": "Quédate en {value} bebidas o menos en {need} de {window} semanas.",
+      "smoking": "Ten {value} días sin fumar en {need} de {window} semanas.",
+      "rootDaily": "Mantén el paso Árbol en {need} de {window} días.",
+      "rootWeekly": "Mantén el paso Árbol en {need} de {window} semanas.",
+      "rootFitness": "Anota dos lecturas de Árbol con al menos cuatro semanas de diferencia.",
+      "rootSmoking": "Sigue sin fumar {need} días seguidos.",
+      "dietOne": "Come 1 ración de fruta y verdura en {need} de {window} días."
+    },
+    "steps": {
+      "start": "Donde todo el mundo puede empezar",
+      "sleep": "Unas {value} horas por noche",
+      "movement": "{value} minutos al día",
+      "fitness": "VO2max de {value} o más",
+      "diet": "{value} raciones al día",
+      "alcohol": "{value} bebidas a la semana o menos",
+      "smoking": "{value} días sin fumar a la semana",
+      "rootDaily": "Árbol casi todos los días durante cuatro semanas",
+      "rootWeekly": "Árbol en cuatro de cinco semanas",
+      "rootFitness": "Lecturas de Árbol con cuatro semanas de diferencia",
+      "rootSmoking": "30 días seguidos sin fumar",
+      "sleepDown": "Bajar a unas {value} horas por noche",
+      "sleepUp": "Subir a unas {value} horas por noche",
+      "sleepBest": "Unas {value} horas, el menor riesgo",
+      "dietOne": "1 ración al día"
+    },
+    "ladder": "La escalera",
+    "tasksTitle": "Tareas de este rango",
+    "taskXp": "+{xp} XP",
+    "taskDone": "Hecha",
+    "latest": "Últimamente: {value}",
+    "rankUp": "{marker} ya está en {rank}",
+    "weekly": {
+      "title": "Repaso semanal",
+      "help": "Un vistazo atrás a esta semana. Tus registros diarios lo rellenan por ti.",
+      "drinks": "Bebidas esta semana",
+      "smokeFree": "Días sin fumar esta semana",
+      "save": "Guardar esta semana",
+      "card": "¿Qué tal fue esta semana?",
+      "cardBody": "Anota bebidas y días sin fumar para tus rangos.",
+      "done": "Esta semana ya está anotada."
+    },
+    "advice": {
+      "sleep": {
+        "r0": "Empieza con una hora fija para levantarte, también el fin de semana.",
+        "r1": "Acerca un poco tu hora de dormir a las 7 horas.",
+        "r2": "Mantén el mismo ritmo una semana entera.",
+        "r3": "Duermes cerca de 7 horas. Ahora hazlo constante.",
+        "r4": "Raíces profundas. Tu ritmo de sueño ya es parte de ti."
+      },
+      "movement": {
+        "r0": "Todo movimiento cuenta. Empieza con un paseo corto.",
+        "r1": "Ve sumando hasta 150 minutos a la semana, lo que aconseja la OMS.",
+        "r2": "Cumples lo que aconseja la OMS. Añade un poco más.",
+        "r3": "Más de 30 minutos al día. Ve variando.",
+        "r4": "Raíces profundas. Moverte es simplemente lo que haces."
+      },
+      "fitness": {
+        "r0": "Camina un poco más rápido de lo normal, y a menudo.",
+        "r1": "Añade ratos cortos de más esfuerzo.",
+        "r2": "Estás en la media para tu edad. Apunta un poco más alto.",
+        "r3": "Por encima de la media para tu edad. Mantén las sesiones duras.",
+        "r4": "Raíces profundas. Tu forma física se mantiene en el tiempo."
+      },
+      "diet": {
+        "r0": "Añade una ración de fruta o verdura al día.",
+        "r1": "Apunta a tres raciones casi todos los días.",
+        "r2": "Cinco al día es el objetivo. Estás cerca.",
+        "r3": "Cinco al día. Ahora mantenlo.",
+        "r4": "Raíces profundas. La fruta y la verdura llenan tus días."
+      },
+      "alcohol": {
+        "r0": "Cuenta tus bebidas esta semana, sin juzgarte.",
+        "r1": "Cambia una bebida por una sin alcohol.",
+        "r2": "Unos cuantos días más sin beber y llegas a Árbol.",
+        "r3": "Lo que bebes está en la franja más baja del modelo. Mantenlo ahí.",
+        "r4": "Raíces profundas. Tu forma de beber es estable."
+      },
+      "smoking": {
+        "r0": "Un día sin fumar ya es un buen comienzo.",
+        "r1": "Estira a más días sin fumar cada semana.",
+        "r2": "Casi toda la semana sin fumar. Ve a por la semana entera.",
+        "r3": "Una semana entera sin fumar. Sigue contando días.",
+        "r4": "Raíces profundas. El modelo ya te cuenta como alguien que lo dejó."
+      }
+    },
+    "tasks": {
+      "sleep": {
+        "r0": {
+          "t1": "Elige una hora para levantarte y pon una alarma.",
+          "t2": "Deja el teléfono fuera del dormitorio esta noche."
+        },
+        "r1": {
+          "t1": "Pon un recordatorio una hora antes de dormir.",
+          "t2": "Baja las luces después de cenar."
+        },
+        "r2": {
+          "t1": "Nada de cafeína después de comer durante tres días.",
+          "t2": "Apunta las tareas de mañana antes de dormir."
+        },
+        "r3": {
+          "t1": "Levántate el fin de semana casi a la misma hora que entre semana.",
+          "t2": "Toma luz del día en la primera hora después de despertar."
+        },
+        "r4": {
+          "t1": "Comparte tu rutina de noche con alguien.",
+          "t2": "Planea tu sueño para tu próximo viaje."
+        }
+      },
+      "movement": {
+        "r0": {
+          "t1": "Sal a dar un paseo corto hoy.",
+          "t2": "Sube por las escaleras una vez hoy."
+        },
+        "r1": {
+          "t1": "Camina a buen ritmo después de una comida.",
+          "t2": "Apunta tres paseos en tu calendario."
+        },
+        "r2": {
+          "t1": "Prueba un paseo o una salida en bici más larga esta semana.",
+          "t2": "Añade una sesión de fuerza."
+        },
+        "r3": {
+          "t1": "Prueba un deporte o una ruta nueva.",
+          "t2": "Invita a alguien a entrenar contigo."
+        },
+        "r4": {
+          "t1": "Ponte una meta para un evento divertido.",
+          "t2": "Enséñale tu rutina a alguien."
+        }
+      },
+      "fitness": {
+        "r0": {
+          "t1": "Da un paseo rápido en el que te cueste más hablar.",
+          "t2": "Anota tu próxima lectura de VO2max."
+        },
+        "r1": {
+          "t1": "Mete unos minutos rápidos en un paseo o en la bici.",
+          "t2": "Vuelve a anotar una lectura en dos semanas."
+        },
+        "r2": {
+          "t1": "Añade una sesión de intervalos esta semana.",
+          "t2": "Sube las escaleras a más ritmo."
+        },
+        "r3": {
+          "t1": "Mantén una sesión dura cada semana.",
+          "t2": "Anota una lectura cada pocas semanas."
+        },
+        "r4": {
+          "t1": "Ponte a prueba en una ruta que conozcas.",
+          "t2": "Planea una semana suave después de varias duras."
+        }
+      },
+      "diet": {
+        "r0": {
+          "t1": "Mete una pieza de fruta en la mochila.",
+          "t2": "Añade verdura a una comida hoy."
+        },
+        "r1": {
+          "t1": "Añade una ensalada a la cena.",
+          "t2": "Ten verdura cortada lista en la nevera."
+        },
+        "r2": {
+          "t1": "Toma fruta en el desayuno.",
+          "t2": "Llena medio plato de verdura una vez al día."
+        },
+        "r3": {
+          "t1": "Prueba una verdura nueva esta semana.",
+          "t2": "Planea las comidas de la semana alrededor de la verdura."
+        },
+        "r4": {
+          "t1": "Cocina un plato de verdura para alguien.",
+          "t2": "Prueba una fruta que nunca hayas comido."
+        }
+      },
+      "alcohol": {
+        "r0": {
+          "t1": "Anota cada bebida durante una semana.",
+          "t2": "Elige dos días sin alcohol."
+        },
+        "r1": {
+          "t1": "Prueba una cerveza sin alcohol o un cóctel sin alcohol.",
+          "t2": "Bebe agua entre copa y copa."
+        },
+        "r2": {
+          "t1": "Planea tres días sin beber esta semana.",
+          "t2": "Usa vasos más pequeños en casa."
+        },
+        "r3": {
+          "t1": "Mantén al menos dos días sin beber a la semana.",
+          "t2": "Di que no una vez sin dar explicaciones."
+        },
+        "r4": {
+          "t1": "Organiza una noche con bebidas sin alcohol.",
+          "t2": "Fíjate en cómo duermes los días sin beber."
+        }
+      },
+      "smoking": {
+        "r0": {
+          "t1": "Elige tu primer día sin fumar.",
+          "t2": "Cuéntale tu plan a alguien de confianza."
+        },
+        "r1": {
+          "t1": "Apunta cuándo te dan ganas y por qué.",
+          "t2": "Piensa en algo que hacer en su lugar."
+        },
+        "r2": {
+          "t1": "Quita ceniceros y encendedores de casa.",
+          "t2": "Pregunta a tu médico o en la farmacia por ayudas para dejarlo."
+        },
+        "r3": {
+          "t1": "Date un capricho con el dinero que ahorraste.",
+          "t2": "Prepárate para el momento más difícil de tu día."
+        },
+        "r4": {
+          "t1": "Escribe qué ha cambiado desde que lo dejaste.",
+          "t2": "Ten un plan listo para un día difícil."
+        }
+      }
+    },
+    "sleepWhy": "En los estudios de sueño del modelo, unas 7 horas tenían el menor riesgo. Con 9 horas el riesgo subía un 15 %, con 10 horas un 32 %. Por eso la escalera sube hacia las 7, desde ambos lados.",
+    "youAreHere": "TÚ"
+  },
+  "shareResult": {
+    "title": "Compartir mi resultado",
+    "help": "Una tarjeta para tus historias. Muestra tu resultado, nunca tus respuestas.",
+    "label": "La gente con mis hábitos vive hasta unos",
+    "footer": "¿Cuánto podrías vivir con tus hábitos? Descúbrelo en Nunio.",
+    "biggestRisk": "Mi mayor riesgo",
+    "topChange": "Mi cambio principal",
+    "onTarget": "Ya en todos los objetivos",
+    "above": "{value} años por encima de la media de {country}",
+    "causesLater": "Tu mayor riesgo se suma a la tarjeta cuando se revelen tus causas.",
+    "open": "Compartir mi resultado",
+    "nunio": "Nunio dice: tengo 190. Te toca."
+  },
+  "proof": {
+    "eyebrow": "Tareas de rango",
+    "question": "¿Hiciste esto hoy?",
+    "questionHelp": "Di que sí solo los días que de verdad lo hiciste.",
+    "dropsToday": "Gotas ganadas hoy, sumadas a tu saldo",
+    "tag": "Básicamente para presumir",
+    "title": "Galería de pruebas",
+    "countOne": "1 foto de algo que lograste.",
+    "count": "{count} fotos de cosas que lograste.",
+    "emptyTitle": "Aún no hay fotos",
+    "emptyBody": "Termina una tarea con foto en cualquier rango. La foto llega aquí.",
+    "moreOne": "1 foto más en tu galería",
+    "more": "{count} fotos más en tu galería",
+    "plusBody": "Plus te enseña toda tu galería. Las {free} más nuevas siempre son gratis.",
+    "plusHeadline": "Ve toda tu galería de pruebas",
+    "nextTitle": "Tareas con foto abiertas ya",
+    "private": "Las fotos se quedan en este teléfono. Nadie más las ve.",
+    "tasksHelp": "Marcar una casilla es demasiado fácil. Cada tarea pide una prueba.",
+    "open": "Abrir tu galería de pruebas",
+    "photoAdded": "Prueba añadida a tu galería.",
+    "inCheckInOnce": "Tu registro diario te pregunta por esto.",
+    "inCheckIn": "Tu registro diario te pregunta por esto. {have} de {need} días.",
+    "photoNeeded": "Termínala con una foto como prueba.",
+    "takePhoto": "Tomar foto",
+    "choosePhoto": "Elegir foto",
+    "daysSoFar": "{have} de {need} días hasta ahora",
+    "yesToday": "Sí, hoy",
+    "notToday": "Hoy no",
+    "progressTitle": "Tus tareas de rango",
+    "addPhoto": "Añadir foto"
+  },
+  "nunio": {
+    "chapter": {
+      "you": "Primero, un poco sobre ti. Aquí no hay respuestas malas.",
+      "sleep": "Ahora el sueño. Yo duermo catorce horas al día, la verdad.",
+      "mind": "Ahora la mente. Los amigos cuentan más de lo que crees.",
+      "movement": "Movimiento. Soy lento, y aun así camino cada día.",
+      "food": "Ahora la comida. Llevo 190 años comiéndome la verdura.",
+      "safety": "Seguridad. Me preocupan más las carreteras que los cumpleaños.",
+      "substances": "Lo último: bebida y tabaco. Yo no juzgo."
+    },
+    "welcomeBack": "Has vuelto. Yo tampoco me he movido mucho.",
+    "result": {
+      "good": "Nada mal. Sigue así y a los 190 seremos vecinos.",
+      "gentle": "Bueno. Ahora ya lo sabemos. Cada hábito puede devolverte algo."
+    },
+    "remind": {
+      "ask": "¿Te aviso a las 20:00 para tu registro?",
+      "yes": "Sí, avísame",
+      "no": "Ahora no",
+      "done": "Hecho. Te aviso a las 20:00. Puedes cambiarlo en Ajustes."
+    },
+    "earnBack": {
+      "one": "Se rompió tu racha de {count} días. Un día completo más y la recuperas.",
+      "more": "Se rompió tu racha de {count} días. {days} días completos seguidos y la recuperas."
+    },
+    "frozen": "Un protector salvó tu racha de {count} días. Le presté mi bufanda."
+  },
+  "care": {
+    "intro": "Me estoy apagando. ¿Me echas una mano?",
+    "help": "Ayudar a Nunio",
+    "later": "Luego",
+    "step": "{n} de {total}",
+    "need": {
+      "fruitVeg": "Tengo un hambre… ¿Me das algo de fruta?",
+      "sleep": "Casi no puedo mantener los ojos abiertos.",
+      "activity": "Mis patas piden un paseíto.",
+      "fitness": "Estoy entumecido. ¿Estiramos juntos?",
+      "alcohol": "Para mí solo agua esta noche, por favor.",
+      "smokeFree": "El aire pesa. ¿Me lo limpias?",
+      "weight": "Hoy noto el caparazón pesado."
+    },
+    "how": {
+      "fruitVeg": {
+        "drag": "Arrastra la comida hasta Nunio.",
+        "tap": "Toca la comida para dársela."
+      },
+      "sleep": {
+        "tap": "Toca para apagar las luces.",
+        "hold": "Mantén presionado para arroparlo."
+      },
+      "activity": {
+        "tap": "Toca los pasos para sacarlo a pasear.",
+        "hold": "Mantén presionado para pasearlo alrededor del estanque."
+      },
+      "fitness": {
+        "hold": "Mantén presionado para estirar con él.",
+        "tap": "Toca los pasos para calentar."
+      },
+      "alcohol": {
+        "drag": "Arrastra el agua hasta Nunio.",
+        "tap": "Toca el agua para servirla."
+      },
+      "smokeFree": {
+        "tap": "Toca el humo para quitarlo.",
+        "drag": "Arrastra las plantas hasta Nunio."
+      },
+      "weight": {
+        "drag": "Prepárale un pícnic ligero.",
+        "tap": "Toca los tentempiés ligeros."
+      }
+    },
+    "hold": "Mantén",
+    "give": "Darle esto a Nunio",
+    "thanks": "¡Gracias! Vuelvo a *brillar*.",
+    "turn": {
+      "title": "Ahora te toca a *ti*.",
+      "body": "Haz esto hoy y los dos seguimos brillando.",
+      "go": "Anotarlo ya",
+      "later": "Más tarde",
+      "item": {
+        "fruitVeg": "Come una ración de fruta o verdura",
+        "sleep": "Acuéstate a tu hora esta noche",
+        "activity": "Da un paseo de 10 minutos",
+        "fitness": "Haz un entrenamiento o una prueba de forma física",
+        "alcohol": "Esta noche, sin alcohol",
+        "smokeFree": "Hoy, sin fumar",
+        "weight": "Pésate y anótalo"
+      }
+    },
+    "settings": {
+      "title": "Lo que necesita Nunio",
+      "body": "Nunio se apaga cuando un hábito se queda atrás. Ayúdalo y él te lo devuelve.",
+      "on": "Pedir ayuda cuando abro la app",
+      "habits": "Hábitos que Nunio puede pedirte"
+    },
+    "a11y": {
+      "nunio": "Nunio, la tortuga, {look}.",
+      "look": {
+        "vivid": "con brillo y feliz",
+        "normal": "bien",
+        "fading": "algo apagado",
+        "grey": "poniéndose gris",
+        "frozen": "descansando con su bufanda"
+      }
+    },
+    "home": {
+      "fading": "Hoy estoy un poco apagado. ¿Me ayudas?",
+      "grey": "Me estoy poniendo gris. ¿Me puedes ayudar?",
+      "vivid": "Mira cómo brillo. ¡Gracias a ti!"
+    }
+  }
+}

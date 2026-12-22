@@ -16,7 +16,7 @@ import { BigSlider, DayStrip, HourDial } from '@/components/quizInputs';
 import { Icon } from '@/components/icons';
 import { QuizBar } from '@/components/QuizBar';
 import { RoadmapFull, travelled } from '@/components/Roadmap';
-import { Button, Eyebrow, Label, MAX_CONTENT } from '@/components/ui';
+import { Button, Eyebrow, Label, MAX_CONTENT, TextLink } from '@/components/ui';
 import { countryOptions } from '@/data/countries';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
@@ -167,7 +167,7 @@ export default function QuizScreen() {
                   <Label variant="caption" color={colors.textSecondary}>
                     {t(outside.note)}
                   </Label>
-                  <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
+                  <Label variant="caption" color={colors.text} style={{ fontWeight: '800', textDecorationLine: 'underline' }}>
                     {t('quiz.outside.why')}
                   </Label>
                 </Pressable>
@@ -186,12 +186,10 @@ export default function QuizScreen() {
         </View>
         <View style={styles.footer}>
           {position > 0 ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={t('quiz.back')} onPress={back} style={styles.back}>
-              <Icon name="back" color={colors.textSecondary} size={24} stroke={2.8} />
-            </Pressable>
+            <TextLink center label={t('common.back')} onPress={back} />
           ) : null}
           <View style={{ flex: 1 }}>
-            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} job="action" disabled={!canContinue} onPress={commit} />
+            <Button label={isLast ? t('quiz.finish') : t('quiz.next')} disabled={!canContinue} onPress={commit} />
           </View>
         </View>
       </SafeAreaView>
@@ -401,7 +399,7 @@ function MapSheet({
         </ScrollView>
         <View style={styles.footer}>
           <View style={{ flex: 1 }}>
-            <Button label={t('quiz.roadmap.close')} job="action" onPress={onClose} />
+            <Button label={t('quiz.roadmap.close')} onPress={onClose} />
           </View>
         </View>
       </SafeAreaView>

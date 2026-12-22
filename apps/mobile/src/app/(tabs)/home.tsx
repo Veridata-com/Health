@@ -181,7 +181,7 @@ export default function Home() {
         <Reveal index={2}>
           <Card tint={STREAK_COLOR}>
             <Label variant="body">{t('retention.streakRepair')}</Label>
-            <Button label={t('retention.streakRepairButton')} job="streak" onPress={() => router.push({ pathname: '/checkin', params: { date: addDays(today, -1) } } as Href)} />
+            <Button label={t('retention.streakRepairButton')} onPress={() => router.push({ pathname: '/checkin', params: { date: addDays(today, -1) } } as Href)} />
           </Card>
         </Reveal>
       ) : null}
@@ -244,7 +244,7 @@ export default function Home() {
       ) : null}
 
       <Label variant="caption" color={colors.textSecondary}>
-        {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+        {`${t('results.disclaimer1')} ${t('results.disclaimer2')} ${t('results.doctor')}`}
       </Label>
     </Screen>
   );
@@ -318,7 +318,7 @@ function CheckInCard({
       {dayDone ? (
         <Button label={t('home.checkinEdit')} variant="outline" onPress={() => open()} />
       ) : (
-        <Button label={doneCount === 0 ? t('home.checkinGo') : t('home.checkinContinue')} job="action" onPress={() => open()} />
+        <Button label={doneCount === 0 ? t('home.checkinGo') : t('home.checkinContinue')} onPress={() => open()} />
       )}
     </Card>
   );

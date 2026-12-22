@@ -186,7 +186,7 @@ export function RescueFlow({ habits, tasks, from, onClose }: { habits: HabitId[]
 
       {phase.kind === 'intro' ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + space(2) }]}>
-          <Button label={t('care.help')} job="action" onPress={() => setPhase({ kind: 'task', index: 0 })} />
+          <Button label={t('care.help')} onPress={() => setPhase({ kind: 'task', index: 0 })} />
         </View>
       ) : null}
 
@@ -223,7 +223,7 @@ export function TurnCard({ habits, onGo, onLater, bottom }: { habits: HabitId[];
             </View>
           ))}
         </View>
-        <Button label={t('care.turn.go')} job="action" onPress={onGo} />
+        <Button label={t('care.turn.go')} onPress={onGo} />
         <View style={{ alignItems: 'center' }}>
           <TextLink label={t('care.turn.later')} onPress={onLater} />
         </View>

@@ -26,7 +26,6 @@ import { openPaywall } from '@/plus/paywall';
 import { usePlus } from '@/plus/usePlus';
 import { Years } from '@/years';
 
-const PLUS_GRADIENT = [jobs.plus.fill, jobs.plus.fill] as const;
 
 export default function LeverDetail() {
   useMarkVisit('lever');
@@ -54,9 +53,9 @@ export default function LeverDetail() {
 
   // One next step: Plus shows what the change is worth; members try it out in what-if.
   const footer = isPlus ? (
-    <Button label={t('results.whatIf')} job="action" onPress={() => router.push('/what-if' as Href)} />
+    <Button label={t('results.whatIf')} onPress={() => router.push('/what-if' as Href)} />
   ) : (
-    <Button label={t('plus.tab.cta')} gradient={PLUS_GRADIENT} onPress={() => openPaywall({ source: 'lever', headline: t('years.headline.lever') })} />
+    <Button label={t('plus.tab.cta')} onPress={() => openPaywall({ source: 'lever', headline: t('years.headline.lever') })} />
   );
 
   return (
@@ -115,7 +114,7 @@ export default function LeverDetail() {
       </Reveal>
 
       <Label variant="caption" color={colors.textSecondary}>
-        {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+        {`${t('results.disclaimer1')} ${t('results.disclaimer2')} ${t('results.doctor')}`}
       </Label>
     </Screen>
   );

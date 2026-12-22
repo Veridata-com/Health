@@ -46,7 +46,7 @@ export function DropsPill({ amount }: { amount: number }) {
   return (
     <View style={styles.dropsPill}>
       <GameIcon name="drop" size={16} />
-      <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
+      <Label variant="caption" color={colors.text} style={{ fontWeight: '800', textDecorationLine: 'underline' }}>
         {`+${num(amount)}`}
       </Label>
     </View>

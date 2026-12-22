@@ -127,7 +127,7 @@ export default function PlusWelcome() {
           </Reveal>
         </ScrollView>
         <View style={styles.footer}>
-          <Button label={t('plus.welcome.start')} job="plus" onPress={() => router.replace('/plan' as Href)} />
+          <Button label={t('plus.welcome.start')} onPress={() => router.replace('/plan' as Href)} />
         </View>
       </SafeAreaView>
     </View>

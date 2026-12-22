@@ -10,7 +10,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { t } from '@/i18n';
 import { XP } from '@/retention/engine';
-import { jobs, radius, space, withAlpha } from '@/theme';
+import { brand, jobs, radius, space, withAlpha } from '@/theme';
 import { GameIcon } from './GameIcon';
 import { Label } from './ui';
 
@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 5,
     borderBottomColor: GOLD.lip,
   },
-  icon: { width: 64, height: 64, borderRadius: radius.inner, backgroundColor: withAlpha('#ffffff', 0.35), alignItems: 'center', justifyContent: 'center' },
-  reward: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: '#ffffff', borderRadius: radius.pill, paddingHorizontal: space(1), paddingVertical: 2 },
+  icon: { width: 64, height: 64, borderRadius: radius.inner, backgroundColor: withAlpha(brand.warmWhite, 0.35), alignItems: 'center', justifyContent: 'center' },
+  reward: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: brand.warmWhite, borderRadius: radius.pill, paddingHorizontal: space(1), paddingVertical: 2 },
 });

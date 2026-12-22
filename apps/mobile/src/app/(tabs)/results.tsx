@@ -151,9 +151,7 @@ export default function Results() {
           <Sourced focus="method" label={`${t('results.label')} ${t('results.hero', { value: num(le.p50) })}. ${range}`}>
             <View style={{ alignItems: 'center', gap: space(1), flex: 1 }}>
               <Hourglass />
-              <Label variant="body" color={colors.textSecondary} style={{ textAlign: 'center' }}>
-                {t('results.label')}
-              </Label>
+              {/* Number first, label second. */}
               <HeroGauge age={age} p10={le.p10} p50={le.p50} p90={le.p90} size={gaugeSize}>
                 <Label variant="hero" color={accent}>
                   {t('results.hero', { value: num(hero) })}
@@ -162,9 +160,16 @@ export default function Results() {
                   {t('results.years')}
                 </Label>
               </HeroGauge>
+              <Label variant="body" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+                {t('results.labelAfter')}
+              </Label>
               <Label variant="headline">{range}</Label>
               <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>
                 {t('results.rangeHelp')}
+              </Label>
+              {/* Guideline 1.4.1: the reminder to see a doctor sits next to the number. */}
+              <Label variant="caption" color={colors.textSecondary} style={{ textAlign: 'center', fontWeight: '800' }}>
+                {t('results.doctor')}
               </Label>
             </View>
           </Sourced>
@@ -183,7 +188,7 @@ export default function Results() {
           <NunioVerdict diff={diff} />
         </View>
         <View style={{ marginTop: space(1.5) }}>
-          <Button label={t('shareResult.open')} variant="outline" job="drops" onPress={() => router.push('/share-result' as Href)} />
+          <Button label={t('shareResult.open')} variant="outline" onPress={() => router.push('/share-result' as Href)} />
         </View>
       </Reveal>
 
@@ -238,7 +243,7 @@ export default function Results() {
             ) : (
               <Label variant="body">{t('results.noLevers')}</Label>
             )}
-            <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
+            <Label variant="caption" color={colors.text} style={{ fontWeight: '800', textDecorationLine: 'underline' }}>
               {t('results.seeAllChanges', { count: levers.ranked.length + levers.unranked.length })}
             </Label>
           </Card>
@@ -268,7 +273,7 @@ export default function Results() {
                 </View>
               );
             })}
-            <Label variant="caption" color={jobs.drops.text} style={{ fontWeight: '800' }}>
+            <Label variant="caption" color={colors.text} style={{ fontWeight: '800', textDecorationLine: 'underline' }}>
               {t('results.seeAllCauses', { count: causes.length })}
             </Label>
           </Card>
@@ -290,7 +295,7 @@ export default function Results() {
           {t('results.tapHint')}
         </Label>
         <Label variant="caption" color={colors.textSecondary}>
-          {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+          {`${t('results.disclaimer1')} ${t('results.disclaimer2')} ${t('results.doctor')}`}
         </Label>
       </View>
     </Screen>

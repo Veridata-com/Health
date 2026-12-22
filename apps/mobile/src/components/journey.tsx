@@ -14,7 +14,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { GameIcon } from '@/components/GameIcon';
 import type { GameIconName } from '@/components/GameIcon';
-import { Button, Card, Label, Screen } from '@/components/ui';
+import { Button, Card, Label, Screen, TextLink } from '@/components/ui';
 import { num, t } from '@/i18n';
 import type { StringKey } from '@/i18n';
 import { unlockDay } from '@/journey/engine';
@@ -177,18 +177,17 @@ function LockActions({ onClose, closeLabel }: { onClose: () => void; closeLabel:
   return (
     <View style={{ gap: space(1.5) }}>
       {journey.doneToday ? (
-        <Button label={t('path.lock.tomorrow')} job="action" onPress={onClose} />
+        <Button label={t('path.lock.tomorrow')} onPress={onClose} />
       ) : (
         <Button
           label={t('path.lock.checkInNow')}
-          job="action"
           onPress={() => {
             onClose();
             router.push('/checkin' as Href);
           }}
         />
       )}
-      {!journey.doneToday ? <Button label={closeLabel} variant="outline" onPress={onClose} /> : null}
+      {!journey.doneToday ? <TextLink center label={closeLabel} onPress={onClose} /> : null}
     </View>
   );
 }
@@ -302,8 +301,8 @@ export function UnlockCelebration({ feature, onClose }: { feature: FeatureId | n
           </Animated.View>
         </View>
         <View style={styles.footer}>
-          <Button label={t('path.open.go')} job="action" onPress={go} />
-          <Button label={t('path.open.later')} variant="outline" onPress={onClose} />
+          <Button label={t('path.open.go')} onPress={go} />
+          <TextLink center label={t('path.open.later')} onPress={onClose} />
         </View>
       </View>
     </Modal>

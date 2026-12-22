@@ -78,7 +78,6 @@ export default function DropsPage() {
         ) : null}
         <Button
           label={t('plus.drops.freezeBuy', { cost: FREEZE_COST })}
-          job="drops"
           disabled={!drops.canFreeze}
           onPress={() => setBought(drops.buyFreeze())}
         />
@@ -110,7 +109,7 @@ export default function DropsPage() {
         </View>
       </Card>
 
-      {!isPlus ? <Button label={t('plus.tab.cta')} variant="outline" job="plus" onPress={() => router.navigate('/plus' as Href)} /> : null}
+      {!isPlus ? <Button label={t('plus.tab.cta')} variant="outline" onPress={() => router.navigate('/plus' as Href)} /> : null}
     </Screen>
   );
 }

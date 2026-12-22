@@ -13,6 +13,7 @@ import {
   journeyDays,
   LAST_UNLOCK_DAY,
   newlyUnlocked,
+  PLUS_FEATURES,
   UNLOCKS,
   unitOf,
   unlockDay,
@@ -82,6 +83,24 @@ describe('unlocks', () => {
     expect(newlyUnlocked(2, 4)).toEqual(['trends', 'whatIf', 'league']);
     expect(newlyUnlocked(6, 12)).toEqual(['recap', 'rescore']);
     expect(newlyUnlocked(7, 40)).toEqual([]);
+  });
+
+  it('opens what Plus pays for on day 1 for a Plus member (guideline 3.1.2(a))', () => {
+    for (const f of PLUS_FEATURES) {
+      expect(isUnlocked(f, 1)).toBe(false);
+      expect(isUnlocked(f, 1, true)).toBe(true);
+      expect(checkInsToGo(f, 1, true)).toBe(0);
+    }
+    // The free parts keep their pace.
+    expect(isUnlocked('league', 1, true)).toBe(false);
+    expect(checkInsToGo('league', 2, true)).toBe(2);
+    // Paid parts that were open already are not announced again.
+    expect(newlyUnlocked(2, 4, true)).toEqual(['league']);
+    expect(newlyUnlocked(6, 12, true)).toEqual([]);
+  });
+
+  it('names only features the Plus table sells', () => {
+    expect(PLUS_FEATURES).toEqual(['trends', 'whatIf', 'breakdown', 'recap', 'rescore']);
   });
 });
 

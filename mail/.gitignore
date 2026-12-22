@@ -1,0 +1,9 @@
+node_modules
+dist
+.vercel
+.data
+.dev
+.env*
+!.env.example
+worker/node_modules
+worker/.wrangler

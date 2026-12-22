@@ -14,7 +14,7 @@ import { Gate } from '@/components/journey';
 import { factorColor, Legend, Sourced } from '@/components/parts';
 import { QuestBanner } from '@/components/QuestBanner';
 import { BackBar } from '@/components/BackBar';
-import { Button, Card, cardContentWidth, Label, Screen } from '@/components/ui';
+import { Button, Card, cardContentWidth, Label, Screen, TextLink } from '@/components/ui';
 import { num, t } from '@/i18n';
 import { FULL_RUNS, isCountry, LIVE_RUNS, resultsFor, whatIf } from '@/model/run';
 import { VO2_MAX, VO2_MIN } from '@/quiz/fitness';
@@ -110,24 +110,27 @@ function WhatIf() {
     <Screen
       footer={
         isPlus ? (
-          <Button label={t('common.back')} variant="outline" onPress={() => router.back()} />
+          <TextLink center label={t('common.back')} onPress={() => router.back()} />
         ) : (
-          <Button label={t('plus.tab.cta')} gradient={[jobs.plus.fill, jobs.plus.fill]} onPress={() => openPaywall({ source: 'whatIf', headline: t('years.headline.whatIf') })} />
+          <Button label={t('plus.tab.cta')} onPress={() => openPaywall({ source: 'whatIf', headline: t('years.headline.whatIf') })} />
         )
       }
     >
       <BackBar />
       <QuestBanner />
       <Label variant="title">{t('whatIf.title')}</Label>
+      <Label variant="caption" color={colors.textSecondary}>
+        {t('results.doctor')}
+      </Label>
       <Card tint={jobs.plus.fill}>
         {/* Free users see their estimate as it is now: the changed one would give the gain away. */}
         <Sourced focus="method" label={`${t(isPlus ? 'results.label' : 'home.estimateTitle')} ${t('results.hero', { value: num(shown.p50) })}`}>
           <View style={{ flex: 1, gap: space(0.5) }}>
-            <Label variant="body" color={colors.textSecondary}>
-              {t(isPlus ? 'results.label' : 'home.estimateTitle')}
-            </Label>
             <Label variant="display" color={accent}>
               {t('results.hero', { value: num(shown.p50) })}
+            </Label>
+            <Label variant="body" color={colors.textSecondary}>
+              {t(isPlus ? 'results.labelAfter' : 'home.estimateTitle')}
             </Label>
             <Label variant="body">{t('results.range', { low: num(shown.p10, 1), high: num(shown.p90, 1) })}</Label>
           </View>
@@ -252,7 +255,7 @@ function WhatIf() {
         {t('whatIf.unsureNote')}
       </Label>
       <Label variant="caption" color={colors.textSecondary}>
-        {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+        {`${t('results.disclaimer1')} ${t('results.disclaimer2')} ${t('results.doctor')}`}
       </Label>
     </Screen>
   );

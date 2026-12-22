@@ -109,7 +109,7 @@ function Free() {
         </View>
       </Reveal>
       <Reveal index={4}>
-        <Button label={t('plus.tab.cta')} gradient={GRADIENT} onPress={see} />
+        <Button label={t('plus.tab.cta')} onPress={see} />
       </Reveal>
     </>
   );
@@ -163,7 +163,7 @@ function Member({ state }: { state: RetentionState | null }) {
                 </Label>
               </View>
             </View>
-            {drops.canRepair && !repaired ? <Button label={t('plus.tab.repairNow')} job="streak" onPress={() => setRepaired(drops.repair())} /> : null}
+            {drops.canRepair && !repaired ? <Button label={t('plus.tab.repairNow')} onPress={() => setRepaired(drops.repair())} /> : null}
           </Card>
         </Reveal>
       ) : null}

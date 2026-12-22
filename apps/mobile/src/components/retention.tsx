@@ -117,7 +117,7 @@ export function LevelChip({ state, onPress }: { state: RetentionState; onPress?:
     <Pressable accessibilityRole="button" accessibilityLabel={t('retention.level', { level: state.level.level })} onPress={onPress} hitSlop={6} style={styles.chip}>
       <GameIcon name="bolt" size={24} />
       <Label variant="headline" color={LEVEL_COLOR} style={styles.chipNum}>
-        {compactCount(state.xp, language() === 'nl' ? ',' : '.')}
+        {compactCount(state.xp, language() === 'en' ? '.' : ',')}
       </Label>
     </Pressable>
   );
@@ -585,7 +585,7 @@ export function ComebackCard({ onStart }: { onStart: () => void }) {
       <Eyebrow label={t('retention.comeback.title')} color={color} />
       <NunioSays line={t('nunio.welcomeBack')} pose="hello" width={120} />
       <Label variant="headline">{t('retention.comeback.body', { xp: XP.comeback })}</Label>
-      <Button label={t('home.checkinGo')} job="action" onPress={onStart} />
+      <Button label={t('home.checkinGo')} onPress={onStart} />
     </View>
   );
 }
@@ -756,8 +756,8 @@ export function CelebrationModal({ item, onClose, onShare }: { item: Celebration
           </Animated.View>
         </View>
         <View style={styles.celebrateFooter}>
-          {item.kind === 'streak' && onShare ? <Button label={t('retention.celebrate.share')} variant="outline" job="drops" onPress={onShare} /> : null}
-          <Button label={t('retention.celebrate.continue')} job="action" onPress={onClose} />
+          {item.kind === 'streak' && onShare ? <Button label={t('retention.celebrate.share')} variant="outline" onPress={onShare} /> : null}
+          <Button label={t('retention.celebrate.continue')} onPress={onClose} />
         </View>
       </View>
     </Modal>
