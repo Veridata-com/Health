@@ -402,6 +402,7 @@
     "tapHint": "Tap any number to see where it comes from.",
     "disclaimer1": "These are averages for people with similar habits.",
     "disclaimer2": "They are not a personal prediction or a diagnosis.",
+    "doctor": "Talk to a doctor before you change your medication, diet or exercise.",
     "sources": "Sources library",
     "change": "Change my answers",
     "missing": "A few answers to go. Finish them to see your number.",
@@ -1459,6 +1460,10 @@
       "devNote": "Dev build without a store key. This button turns Plus on to test it.",
       "devBuy": "Turn on Plus for testing",
       "web": "Plus is sold in the phone app.",
+      "loading": "Loading prices from the store",
+      "pricesFailed": "The prices could not be loaded from the store. Check your connection and try again.",
+      "retry": "Try again",
+      "unavailable": "Plus cannot be bought in this version of the app.",
       "member": "You have Plus. Every number is yours to see.",
       "compare": "Free and Plus"
     },

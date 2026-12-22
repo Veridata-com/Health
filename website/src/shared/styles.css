@@ -505,3 +505,14 @@ em {
     opacity: 0 !important;
   }
 }
+
+.support-link {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.support-link:hover {
+  color: var(--text);
+}

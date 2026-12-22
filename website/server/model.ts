@@ -39,6 +39,9 @@ export function cleanAnswers(raw: unknown): Answers | null {
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
+// Gains keep four decimals: the page turns small ones into days, and coarser
+// rounding would put many people on the same day count.
+const round2 = (n: number) => Math.round(n * 10000) / 10000;
 
 export interface FreeResult {
   age: number;
@@ -84,10 +87,10 @@ export function compute(answers: Answers): { free: FreeResult; paid: PaidResult;
     national: round1(nationalAtAge(country, sex, age)),
     deaths: result.sampledDeaths.slice(0, 600).map((d) => Math.round(d * 10) / 10),
     teaser: {
-      topGain: ranked.length ? round1(Math.max(0, ranked[0]!.yearsGained.p50)) : 0,
+      topGain: ranked.length ? round2(Math.max(0, ranked[0]!.yearsGained.p50)) : 0,
       changes: ranked.length,
       causes: causes.filter((c) => c.share.p50 >= 0.005).length,
-      gains: ranked.slice(0, 5).map((l) => round1(l.yearsGained.p50)),
+      gains: ranked.slice(0, 5).map((l) => round2(l.yearsGained.p50)),
       causeShares: causes.slice(0, 5).map((c) => Math.round(c.share.p50 * 1000) / 10),
     },
   };
@@ -97,7 +100,7 @@ export function compute(answers: Answers): { free: FreeResult; paid: PaidResult;
       from: l.fromLevel,
       to: l.toLevel,
       grade: l.grade,
-      gain: { p10: round1(l.yearsGained.p10), p50: round1(l.yearsGained.p50), p90: round1(l.yearsGained.p90) },
+      gain: { p10: round2(l.yearsGained.p10), p50: round2(l.yearsGained.p50), p90: round2(l.yearsGained.p90) },
     })),
     causes: causes.map((c) => ({ cause: c.cause, p10: c.share.p10, p50: c.share.p50, p90: c.share.p90 })),
   };

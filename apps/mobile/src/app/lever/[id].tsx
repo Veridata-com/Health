@@ -114,7 +114,7 @@ export default function LeverDetail() {
       </Reveal>
 
       <Label variant="caption" color={colors.textSecondary}>
-        {`${t('results.disclaimer1')} ${t('results.disclaimer2')}`}
+        {`${t('results.disclaimer1')} ${t('results.disclaimer2')} ${t('results.doctor')}`}
       </Label>
     </Screen>
   );

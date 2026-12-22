@@ -4,23 +4,24 @@
  */
 import { useState } from 'react';
 import { track } from '../shared/api';
-import { brand, nunioPalette, SITE_URL } from '../shared/brand';
+import { brand, SITE_URL } from '../shared/brand';
 import { nunioStill } from '../shared/Nunio';
-import { ringSvg } from '@/brand/nunio';
 import { ShareSnippet } from '../shared/Snippets';
 import { lang, S } from '../shared/i18n';
 
 const W = 1080;
 const H = 1920;
 
-function loadSvg(svg: string): Promise<HTMLImageElement> {
+function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = reject;
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    img.src = src;
   });
 }
+
+const loadSvg = (svg: string) => loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
 
 /** Writes one line of text, shrinking the font until it fits the width. */
 function fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, weight: number, size: number) {
@@ -47,8 +48,13 @@ export async function drawCard(age: number, name: string): Promise<Blob> {
   ctx.fillRect(0, 0, W, H);
 
   // Logo.
-  const ring = await loadSvg(ringSvg(nunioPalette));
-  ctx.drawImage(ring, 96, 110, 64, 64);
+  const icon = await loadImage('/icon-192.png');
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(96, 108, 64, 64, 15);
+  ctx.clip();
+  ctx.drawImage(icon, 96, 108, 64, 64);
+  ctx.restore();
   ctx.fillStyle = brand.night;
   ctx.font = '800 64px "Baloo 2 Variable", "Nunito Variable", sans-serif';
   ctx.textBaseline = 'middle';

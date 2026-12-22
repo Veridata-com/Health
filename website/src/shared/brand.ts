@@ -19,5 +19,7 @@ export const nunioPalette: NunioPalette = {
 export const SITE_URL = 'trynunio.app';
 export const INSTAGRAM_URL = 'https://www.instagram.com/trynunio/';
 export const INSTAGRAM_HANDLE = '@trynunio';
+export const SUPPORT_EMAIL = 'support@trynunio.app';
+export const SUPPORT_URL = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Nunio')}`;
 export const LAUNCH = S.launch;
 export const PRICE = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'USD' }).format(4.99);

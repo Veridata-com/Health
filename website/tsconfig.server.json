@@ -36,7 +36,7 @@
     }
   },
   "include": [
-    "api",
+    "endpoints",
     "server",
     "src/shims.d.ts"
   ]

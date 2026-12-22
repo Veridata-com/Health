@@ -10,7 +10,8 @@
     "test": "vitest run",
     "check:palette": "node scripts/palette-check.mjs",
     "check:text": "node scripts/text-check.mjs",
-    "check": "npm run typecheck && npm run test && npm run check:palette && npm run check:text"
+    "check": "npm run typecheck && npm run test && npm run check:palette && npm run check:text",
+    "check:release": "node scripts/release-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
