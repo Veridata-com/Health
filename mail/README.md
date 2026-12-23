@@ -43,6 +43,7 @@ Set in `MAILBOXES` as `local:Display name`, separated by `|`. The default is:
 | privacy@ | Nunio Privacy | Data requests (GDPR, deletion) | Drafts for approval |
 | billing@ | Nunio Billing | Payments, receipts and refunds | Drafts for approval |
 | manasse@ | Manasse from Nunio | Personal | Off limits |
+| nuniougc1@ to nuniougc5@ | Nunio UGC 1 to 5 | Creator (UGC) account sign-ups | Off limits |
 
 To change them, set `MAILBOXES` in Vercel, for example `hello:Nunio|support:Nunio Support|privacy:Nunio Privacy|billing:Nunio Billing|manasse:Manasse from Nunio`. Any address not in the first four rows is personal: Claude never reads or answers it through the connector.
 
