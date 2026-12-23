@@ -16,7 +16,9 @@ export interface Mailbox {
   claude: 'send' | 'draft' | 'off';
 }
 
-const DEFAULTS = 'hello:Nunio|support:Nunio Support|privacy:Nunio Privacy|billing:Nunio Billing|manasse:Manasse from Nunio';
+const DEFAULTS =
+  'hello:Nunio|support:Nunio Support|privacy:Nunio Privacy|billing:Nunio Billing|manasse:Manasse from Nunio' +
+  '|nuniougc1:Nunio UGC 1|nuniougc2:Nunio UGC 2|nuniougc3:Nunio UGC 3|nuniougc4:Nunio UGC 4|nuniougc5:Nunio UGC 5';
 
 const PURPOSE: Record<string, { purpose: string; claude: Mailbox['claude'] }> = {
   hello: { purpose: 'General questions, partners and press', claude: 'draft' },
@@ -34,7 +36,8 @@ export function mailboxes(): Mailbox[] {
     .map((part) => {
       const [local, ...name] = part.split(':');
       const key = local!.trim().toLowerCase();
-      const known = PURPOSE[key];
+      // nuniougc1@ and up: sign-ups for creator (UGC) accounts. Their codes stay private, so Claude stays off.
+      const known = PURPOSE[key] ?? (/^nuniougc\d+$/.test(key) ? { purpose: 'Creator (UGC) account sign-ups', claude: 'off' as const } : undefined);
       return {
         address: `${key}@${DOMAIN}`,
         name: name.join(':').trim() || 'Nunio',
