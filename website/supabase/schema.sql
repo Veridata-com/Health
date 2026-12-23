@@ -46,6 +46,9 @@ create table if not exists public.purchases (
   visitor text
 );
 
+-- When the owner was emailed about the sale; empty if not (yet).
+alter table public.purchases add column if not exists notified_at timestamptz;
+
 create index if not exists events_created_at_idx on public.events (created_at);
 create index if not exists events_name_idx on public.events (name, created_at);
 create index if not exists waitlist_created_at_idx on public.waitlist (created_at);

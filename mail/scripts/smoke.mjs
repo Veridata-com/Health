@@ -2,6 +2,9 @@
 // threading, search, sending, drafts, and Claude's connector with its rules.
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { MAIL } from './functions.mjs';
 import { deliver, eml } from './mailtest.mjs';
 
 const base = process.env.MAIL_URL ?? `http://localhost:${process.env.PORT ?? 3100}`;
@@ -189,6 +192,26 @@ assert.ok((await tool('get_playbook', {})).data.lessons_from_the_owner.some((l) 
 await call('/api/review', { method: 'POST', body: JSON.stringify({ action: 'deleteLesson', id: lesson.data.id }) });
 assert.ok(!(await tool('get_playbook', {})).data.lessons_from_the_owner.some((l) => l.id === lesson.data.id));
 step('hand a type to Claude, locked types and personal mail stay yours, lessons can be deleted');
+
+// Sales: one email per recorded purchase, 30 a day at most. Uses the local store directly.
+if (!process.env.MAIL_URL) {
+  const file = path.join(process.env.LOCAL_STORE ?? path.join(MAIL, '.data'), 'purchases.json');
+  const rows = Array.from({ length: 32 }, (_, i) => ({ id: i + 1, stripe_session: `cs_test_${tag}_${i}`, amount: 499, currency: 'eur', country: 'NL', notified_at: null }));
+  writeFileSync(file, JSON.stringify(rows));
+  const sale = (session) => call('/api/sale', { method: 'POST', body: JSON.stringify({ session }), headers: { cookie: '', origin: '' } });
+  const mails = async () => (await call(`/api/messages?folder=sent&mailbox=billing@${domain}&limit=100`)).body.messages.filter((m) => m.subject === 'New Nunio sale: €4.99' && m.sent_at >= began);
+  const began = new Date().toISOString();
+  assert.equal((await sale('cs_test_unknown')).status, 404);
+  assert.equal((await sale('nonsense')).status, 400);
+  assert.equal((await mails()).length, 0);
+  for (let i = 0; i < 2; i++) assert.equal((await sale(rows[0].stripe_session)).status, 200);
+  assert.equal((await mails()).length, 1, 'a repeated call sends nothing');
+  assert.equal((await mails())[0].to_addrs[0].address, 'owner@example.com');
+  for (const r of rows.slice(1)) assert.equal((await sale(r.stripe_session)).status, 200);
+  assert.equal((await mails()).length, 30);
+  assert.match((await call(`/api/thread?id=${(await mails())[0].id}`)).body.thread[0].text_body, /Netherlands[^]*30 of 30/);
+  step('a sale emails the owner once, 30 a day at most');
+}
 
 // Lockout: five wrong tries from one address pause logins from it.
 const attacker = { 'x-forwarded-for': `203.0.113.${Math.floor(Math.random() * 200)}` };

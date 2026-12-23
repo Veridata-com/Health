@@ -58,6 +58,10 @@ To change them, set `MAILBOXES` in Vercel, for example `hello:Nunio|support:Nuni
 - **Strict browser rules** on every page: HTTPS only (HSTS), no framing, a content security policy, and no search engine indexing.
 - **Mail authenticity:** SPF, DKIM and DMARC records (below) stop others from sending mail that pretends to be from trynunio.app.
 
+## An email for every sale
+
+When someone buys the full report, the website's Stripe webhook records the purchase and calls `/api/sale` here, which emails `SALES_NOTIFY_TO` from `billing@` with the price and country. Each sale is emailed once, 30 a day at most (counted from midnight UTC); the 30th says it's the last. If an email fails, Stripe calls the webhook again later and it's retried. The emails show in **Sent** and count towards Resend's 100 a day. Remove `SALES_NOTIFY_TO` in Vercel and redeploy to turn them off.
+
 ## Review page and learning
 
 **To review** at the top of the sidebar is where everything waiting for you sits. Each draft from Claude shows next to the email it answers, with Claude's note on why it waits. Edit the text right there and press **Send** (or Ctrl + Enter), or **Discard** with a short reason.
@@ -169,6 +173,7 @@ Still to do:
    | `MCP_TOKEN` | random text, 32 characters or more, for Claude's connector |
    | `MAIL_TOTP_SECRET` | the key for login codes: run `node scripts/login-code-setup.mjs`, add the key to your authenticator app, and paste the same key here |
    | `CLAUDE_DAILY_SEND_LIMIT` | optional, default 40 |
+   | `SALES_NOTIFY_TO` | optional: where to email you when someone buys the report (see below) |
 
    Make random text with `openssl rand -base64 32`.
 3. Deploy, then under **Settings**, **Domains** add `mail.trynunio.app`, and add the CNAME Vercel shows to Cloudflare DNS (proxy off).
