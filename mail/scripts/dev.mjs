@@ -10,6 +10,7 @@ process.env.LOCAL_STORE ??= path.join(MAIL, '.data');
 process.env.MAIL_PASSWORD ??= 'nunio-local';
 process.env.INBOUND_SECRET ??= 'local-inbound';
 process.env.MCP_TOKEN ??= 'local-mcp';
+process.env.SALES_NOTIFY_TO ??= 'owner@example.com';
 // The RFC 6238 test key, so local login codes work in any authenticator.
 process.env.MAIL_TOTP_SECRET ??= 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 const port = Number(process.env.PORT ?? 3100);

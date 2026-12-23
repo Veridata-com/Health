@@ -135,7 +135,7 @@ function cleanList(xs: string[] | undefined): string[] {
   return [...new Set(out)].slice(0, 50);
 }
 
-const startOfDay = () => `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
+export const startOfDay = () => `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
 
 export async function sentToday(author?: 'claude'): Promise<number> {
   return store().sentSince(startOfDay(), author);

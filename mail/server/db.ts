@@ -31,12 +31,13 @@ export interface Store {
   select(table: Table, filter: Filter, opts?: { order?: string; limit?: number }): Promise<Row[]>;
   insertRow(table: Table, row: Row): Promise<Row>;
   upsertRow(table: Table, row: Row, onConflict: string): Promise<void>;
-  patchRows(table: Table, filter: Filter, patch: Row): Promise<void>;
+  /** Changes the matching rows and returns them. */
+  patchRows(table: Table, filter: Filter, patch: Row): Promise<Row[]>;
   deleteRows(table: Table, filter: Filter): Promise<void>;
   countRows(table: Table, filter: Filter): Promise<number>;
 }
 
-export type Table = 'mail_reviews' | 'mail_autonomy' | 'mail_lessons' | 'mail_auth';
+export type Table = 'mail_reviews' | 'mail_autonomy' | 'mail_lessons' | 'mail_auth' | 'purchases';
 export type Row = Record<string, unknown>;
 export type Filter = Record<string, string>;
 
@@ -158,7 +159,8 @@ const supabase: Store = {
     await call(`${table}?on_conflict=${onConflict}`, { method: 'POST', body: JSON.stringify(row), headers: { prefer: 'return=minimal,resolution=merge-duplicates' } });
   },
   async patchRows(table, filter, patch) {
-    await call(`${table}?${new URLSearchParams(filter)}`, { method: 'PATCH', body: JSON.stringify(patch), headers: { prefer: 'return=minimal' } });
+    const res = await call(`${table}?${new URLSearchParams(filter)}`, { method: 'PATCH', body: JSON.stringify(patch), headers: { prefer: 'return=representation' } });
+    return (await res.json()) as Row[];
   },
   async deleteRows(table, filter) {
     if (!Object.keys(filter).length) throw new Error('Refusing to delete a whole table');
@@ -306,7 +308,15 @@ function fileStore(dir: string): Store {
       writeTable(t, rows);
     },
     async patchRows(t, filter, patch) {
-      writeTable(t, readTable(t).map((r) => (matches(r, filter) ? { ...r, ...patch } : r)));
+      const changed: Row[] = [];
+      const rows = readTable(t).map((r) => {
+        if (!matches(r, filter)) return r;
+        const next = { ...r, ...patch };
+        changed.push(next);
+        return next;
+      });
+      writeTable(t, rows);
+      return changed;
     },
     async deleteRows(t, filter) {
       writeTable(t, readTable(t).filter((r) => !matches(r, filter)));
