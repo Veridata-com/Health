@@ -173,6 +173,7 @@ Still to do:
    | `INBOUND_SECRET` | random text, 32 characters or more, the same as the Worker's |
    | `MCP_TOKEN` | random text, 32 characters or more, for Claude's connector |
    | `MAIL_TOTP_SECRET` | the key for login codes: run `node scripts/login-code-setup.mjs`, add the key to your authenticator app, and paste the same key here |
+   | `MAIL_LOGIN_CODE` | optional: `off` pauses the login code so the password alone signs in. Remove it to turn codes back on with the same authenticator entry. |
    | `CLAUDE_DAILY_SEND_LIMIT` | optional, default 40 |
    | `SALES_NOTIFY_TO` | optional: where to email you when someone buys the report (see below) |
 

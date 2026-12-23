@@ -66,7 +66,13 @@ function codeStep(secretB32: string, code: string): number | null {
   return null;
 }
 
-export const needsCode = () => Boolean(process.env.MAIL_TOTP_SECRET) || LIVE;
+/**
+ * MAIL_LOGIN_CODE=off pauses the login code: the password alone signs in, and
+ * MAIL_TOTP_SECRET stays set so the same authenticator entry works again once
+ * the variable is removed. Lockout and every other check still apply.
+ */
+const codePaused = () => process.env.MAIL_LOGIN_CODE?.trim().toLowerCase() === 'off';
+export const needsCode = () => !codePaused() && (Boolean(process.env.MAIL_TOTP_SECRET) || LIVE);
 
 // ---------- Login with lockout ----------
 
