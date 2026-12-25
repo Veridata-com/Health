@@ -1,5 +1,6 @@
 /**
- * The landing page. One quiet first screen: Nunio, one question, two
+ * The landing page, at /about while the home page opens the quiz itself
+ * (README, "The home page"). One quiet first screen: Nunio, one question, two
  * buttons. Below it, one idea per screen, each one moving in as you scroll.
  */
 import { useEffect, useState } from 'react';

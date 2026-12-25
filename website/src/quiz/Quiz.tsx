@@ -1,5 +1,6 @@
 /**
- * The quiz page: Nunio's welcome, the questions, the computing screen and
+ * The quiz page, also the home page: a first screen that already asks
+ * the first question (age), the other questions, the computing screen and
  * the result. Answers stay in this browser; the server sees them only to
  * work out the number and keeps none of them.
  */
@@ -7,26 +8,26 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { initialValue } from '@/quiz/definition';
 import type { NumberQuestion } from '@/quiz/definition';
 import { track } from '../shared/api';
-import { Nunio, Wordmark } from '../shared/Nunio';
-import { LanguageLink } from '../shared/Chrome';
-import { href, S } from '../shared/i18n';
+import { Nunio } from '../shared/Nunio';
+import { S } from '../shared/i18n';
 import { appCountryFor } from '../shared/countries';
 import { Computing } from './Computing';
 import { CHAPTER_COLOR, CHAPTER_TINT, minutesLeft, NUNIO_LINES, t, webVisible } from './content';
 import type { Answers } from './content';
+import { FIRST_AGE, FirstScreen } from './FirstScreen';
 import { ChoiceInput, CountryInput, DaysInput, NumberInput } from './inputs';
 import type { Units } from './inputs';
 import { Results } from './Results';
 import { load, save, clearAll } from './storage';
 import type { FreeResult } from './types';
 
-type Phase = 'intro' | 'question' | 'computing' | 'result';
+type Phase = 'question' | 'computing' | 'result';
 
 export function Quiz() {
   const stored = useMemo(load, []);
   const [answers, setAnswers] = useState<Answers>(stored.answers);
   const [index, setIndex] = useState(stored.index);
-  const [phase, setPhase] = useState<Phase>(stored.result ? 'result' : stored.index > 0 ? 'question' : 'intro');
+  const [phase, setPhase] = useState<Phase>(stored.result ? 'result' : 'question');
   const [result, setResult] = useState<FreeResult | null>(stored.result);
   const [units, setUnits] = useState<Units>(stored.units);
   const startedAt = useRef<number>(stored.startedAt ?? 0);
@@ -54,10 +55,10 @@ export function Quiz() {
 
   // Number questions start at their default the first time they show.
   useEffect(() => {
-    if (phase !== 'question' || q.kind !== 'number' || typeof answers[q.id] === 'number' || answers[q.id] === 'unsure') return;
+    if (phase !== 'question' || index === 0 || q.kind !== 'number' || typeof answers[q.id] === 'number' || answers[q.id] === 'unsure') return;
     if (q.input === 'days') return;
     setAnswers((a) => ({ ...a, [q.id]: initialValue(q as NumberQuestion, a) }));
-  }, [phase, q, answers]);
+  }, [phase, index, q, answers]);
 
   // Preselect the visitor's country and units, which they can change.
   useEffect(() => {
@@ -67,11 +68,13 @@ export function Quiz() {
     }
   }, [phase, q.id, geo, answers.country]);
 
-  const start = () => {
+  // The first screen's button both starts the quiz and answers its first question.
+  const start = (age: number) => {
     startedAt.current = Date.now();
     track('quiz_start');
-    setPhase('question');
-    setIndex(0);
+    track('quiz_step', { index: 0, question: 'age' });
+    setAnswers((a) => ({ ...a, age }));
+    setIndex(1);
   };
 
   const set = (v: number | string) => {
@@ -103,10 +106,7 @@ export function Quiz() {
     if (autoAdvance) window.setTimeout(() => next(nextAnswers), 220);
   };
 
-  const back = () => {
-    if (index === 0) setPhase('intro');
-    else setIndex(index - 1);
-  };
+  const back = () => setIndex(index - 1);
 
   const restart = () => {
     clearAll();
@@ -114,7 +114,7 @@ export function Quiz() {
     setResult(null);
     setIndex(0);
     startedAt.current = 0;
-    setPhase('intro');
+    setPhase('question');
   };
 
   if (phase === 'result' && result) return <Results result={result} answers={answers} onRestart={restart} />;
@@ -130,36 +130,7 @@ export function Quiz() {
       />
     );
 
-  if (phase === 'intro') {
-    return (
-      <div className="qz qz-intro">
-        <header className="qz-top">
-          <a href={href('/')} aria-label={S.home}>
-            <Wordmark dark />
-          </a>
-          <LanguageLink className="qz-lang" />
-        </header>
-        <main className="intro">
-          <div className="bubble dark tail-down intro-bubble">
-            {S.quiz.introBubbleA}
-            <em>190</em>
-            {S.quiz.introBubbleB}
-          </div>
-          <Nunio pose="hello" width="min(300px, 70vw)" />
-          <h1 className="display on-dark intro-title">
-            {S.quiz.titleA}
-            <em>{S.quiz.titleYou}</em>
-            {S.quiz.titleB}
-          </h1>
-          <p className="intro-copy">{S.quiz.introCopy}</p>
-          <button className="btn btn-lg btn-block intro-go" onClick={start}>
-            {S.quiz.go}
-          </button>
-          <p className="intro-fine">{S.quiz.introFine}</p>
-        </main>
-      </div>
-    );
-  }
+  if (index === 0) return <FirstScreen age={typeof answers.age === 'number' ? answers.age : FIRST_AGE} onStart={start} />;
 
   const line = NUNIO_LINES[q.id];
   const chapter = q.chapter;

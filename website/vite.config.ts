@@ -40,10 +40,12 @@ export default defineConfig({
       input: {
         index: path.join(SITE, 'index.html'),
         quiz: path.join(SITE, 'quiz.html'),
+        about: path.join(SITE, 'about.html'),
         admin: path.join(SITE, 'admin.html'),
         privacy: path.join(SITE, 'privacy.html'),
         'es/index': path.join(SITE, 'es/index.html'),
         'es/quiz': path.join(SITE, 'es/quiz.html'),
+        'es/about': path.join(SITE, 'es/about.html'),
         'es/privacy': path.join(SITE, 'es/privacy.html'),
       },
     },
