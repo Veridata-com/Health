@@ -14,6 +14,12 @@ The site is in English and Spanish. Spanish lives under `/es` (`/es`, `/es/quiz`
 
 If you set up Supabase before the language column existed, run `supabase/schema.sql` again: it adds `waitlist.lang` and changes nothing else. Signups keep working without it.
 
+## The home page
+
+For now `/` and `/es` open the quiz itself, because visitors come for the quiz. Its first screen (`src/quiz/FirstScreen.tsx`) says what the quiz does and already asks the first question. `/quiz` shows the same page. The full landing page, with the app waitlist, lives at `/about` and `/es/about`.
+
+To put the landing page back on the home page, point the script in `index.html` and `es/index.html` at `/src/landing/main.tsx` again.
+
 ## What runs where
 
 | Part | Where |

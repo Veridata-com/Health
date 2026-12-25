@@ -24,9 +24,11 @@ const vite = await createVite({ configFile: path.join(SITE, 'vite.config.ts'), s
 const pages = {
   '/quiz': '/quiz.html',
   '/trynunioadminlogin': '/admin.html',
+  '/about': '/about.html',
   '/privacy': '/privacy.html',
   '/es': '/es/index.html',
   '/es/quiz': '/es/quiz.html',
+  '/es/about': '/es/about.html',
   '/es/privacy': '/es/privacy.html',
 };
 
